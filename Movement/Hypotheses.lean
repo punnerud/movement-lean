@@ -1021,4 +1021,20 @@ theorem condensate_share {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) : 0 ≤ 1 - t ^
   have h4 : 0 ≤ t ^ 3 := pow_nonneg h0 3
   constructor <;> linarith
 
+/-! ### H87: a memory made of a signal in transit -/
+
+/-- **What a line holds (H87).** The bits in transit are the transit time
+`L/v` times the bit rate `R`: twice the length, twice the bits. -/
+theorem transit_bits_scale (L v R : ℝ) : 2 * L / v * R = 2 * (L / v * R) := by
+  ring
+
+/-- **How long a rewritten pattern lasts (H87).** If each decision is wrong
+with the chance `p`, a pattern of `n` decisions is still whole with the
+chance `(1 − p)^n ≥ 1 − n·p`. -/
+theorem pattern_survives {p : ℝ} (hp : p ≤ 1) (n : ℕ) : 1 - n * p ≤ (1 - p) ^ n := by
+  have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ -p by linarith) n
+  calc 1 - n * p = 1 + n * (-p) := by ring
+    _ ≤ (1 + -p) ^ n := h
+    _ = (1 - p) ^ n := by rw [← sub_eq_add_neg]
+
 end Movement

@@ -3784,6 +3784,53 @@
    ],
    "finite_size_coefficient": 2.18
   },
+  "H87_delay_line_memory": {
+   "status": "holds",
+   "one_pass_grid": [
+    210.33,
+    0.5038,
+    2.368
+   ],
+   "one_pass_formula": [
+    210.03,
+    0.4896,
+    2.418
+   ],
+   "passes": [
+    1,
+    2,
+    3,
+    5,
+    10,
+    20,
+    50,
+    200
+   ],
+   "wrong_bits_fed_back": [
+    0,
+    0,
+    0,
+    14,
+    8,
+    26,
+    30,
+    29
+   ],
+   "wrong_bits_rewritten": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "error_rate_noise_0.3": [
+    0.0006042,
+    0.0006086
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

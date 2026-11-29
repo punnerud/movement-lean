@@ -94,6 +94,7 @@
     hypotheses.py localisation_length H84: the localisation length in a disordered chain against W^2 / (24 (4 - E^2))
     hypotheses.py hall_plateau  H85: the Hall conductance of a filled band is a whole number (a winding), also on a spoiled lattice
     hypotheses.py condensation  H86: bosons in a bowl: the share 1 - (T / T_c)^3 in the lowest state
+    hypotheses.py delay_line_memory H87: a memory made of a signal in transit: lost in a few passes if fed back as it is, kept if decided and written afresh
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4091,6 +4092,108 @@ def condensation():
     print(f"if the particles could be told apart (N = 1e5, T = T_c / 2 = {T:.1f} quanta): share in the lowest state {(1 - np.exp(-1 / T)) ** 3:.2e}")
 
 
+def delay_line_memory():
+    """H87: a memory made of a signal on its way. Bits are sent as pulses of a wave into a line (a plate,
+    a fibre), read at the far end before they are lost, and written in again at the near end: what is
+    stored is whatever is in transit. The line here has a mass term and a loss
+    (u_tt = u_xx - m^2 u - g u_t), so pulses spread and weaken as in glass, and the reading adds noise.
+    Predictions: (a) one pass over the line does what the line's k(w) = sqrt(w^2 - m^2 + i g w) says
+    (the grid against that formula); (b) the line holds (transit time) / (time per bit) bits; fed back
+    as it is, only amplified, the pattern is lost within a few passes (spreading and noise add up pass
+    after pass); decided bit by bit against a threshold and written afresh, it is kept for as long as
+    one cares to run; (c) with more noise the freshly written pattern is still lost in the end, at
+    the rate (1/2) erfc(d / (2 sqrt 2 s)) per bit and pass, d the distance between a one and a zero at
+    the detector and s the noise there. (d) What that gives for real lines, from transit time times
+    bit rate."""
+    from scipy.special import erfc
+    from scipy.signal import hilbert
+    from scipy import constants as C
+    m, gam, Lline, wc = 0.3, 0.004, 200.0, 2.0
+    kof = lambda w_: np.sqrt(w_ * w_ - m * m + 1j * gam * w_ + 0j)
+    vg = np.real(kof(wc)) / wc                                      # group speed k / w
+    sig, slot, bits = 1.2, 6.0, 64
+    # (a) one pulse on the grid
+    dx = 0.05
+    dt = 0.5 * dx
+    x = np.arange(0, Lline + 60, dx)
+    iL = int(round(Lline / dx))
+    u, uo = np.zeros(len(x)), np.zeros(len(x))
+    t0, rec, ts = 8.0, [], []
+    for step in range(int(275 / dt)):
+        t = step * dt
+        un = np.zeros(len(x))
+        un[1:-1] = (2 * u[1:-1] - uo[1:-1] * (1 - gam * dt / 2) + dt * dt * ((u[2:] - 2 * u[1:-1] + u[:-2]) / dx ** 2 - m * m * u[1:-1])) / (1 + gam * dt / 2)
+        un[0] = np.exp(-(t + dt - t0) ** 2 / (2 * sig ** 2)) * np.cos(wc * (t + dt - t0))
+        uo, u = u, un
+        if step % 4 == 0:
+            ts.append(t + dt); rec.append(u[iL])
+    ts, rec = np.array(ts), np.array(rec)
+    env = np.abs(hilbert(rec))
+    # the same pulse through the formula
+    tt = ts
+    a_in = np.exp(-(tt - t0) ** 2 / (2 * sig ** 2))
+    W = -2 * np.pi * np.fft.fftfreq(len(tt), tt[1] - tt[0])        # envelope frequency (field ~ exp(-i w t))
+    carried = lambda W_: wc + W_ > 1.2 * m                          # frequencies the line carries (the pulse has nothing outside them)
+    a_out = np.fft.ifft(np.fft.fft(a_in) * np.where(carried(W), np.exp(1j * kof(np.where(carried(W), wc + W, wc)) * Lline), 0))
+    def stats(e):
+        near = np.abs(tt - tt[np.argmax(e)]) < 15
+        e2, t2 = e[near] ** 2, tt[near]
+        return tt[np.argmax(e)], e.max(), np.sqrt(np.sum(e2 * (t2 - np.sum(e2 * t2) / np.sum(e2)) ** 2) / np.sum(e2))
+    sg, sf = stats(env), stats(np.abs(a_out))
+    print(f"(a) one pulse over the line (length {Lline:.0f}, group speed {vg:.4f}):   arrival   height   width")
+    print(f"    grid                                                  {sg[0]:7.2f}   {sg[1]:.4f}   {sg[2]:.3f}")
+    print(f"    from k(w)                                             {sf[0]:7.2f}   {sf[1]:.4f}   {sf[2]:.3f}     (sent: height 1, width {sig / np.sqrt(2):.3f})")
+    # (b), (c): many passes with the line's response
+    dts = 0.25
+    n = int(bits * slot / dts)
+    tg = np.arange(n) * dts
+    W = -2 * np.pi * np.fft.fftfreq(n, dts)
+    Hline = np.where(carried(W), np.exp(1j * (kof(np.where(carried(W), wc + W, wc)) - np.real(kof(wc))) * Lline - 1j * W * Lline / vg), 0)   # one pass, the common delay and the carrier's phase taken out
+    gain = np.exp(np.imag(kof(wc)) * Lline)
+    centres = (np.arange(bits) + 0.5) * slot
+    pulse = lambda c: np.exp(-((tg - c + n * dts / 2) % (n * dts) - n * dts / 2) ** 2 / (2 * sig ** 2))
+    P = np.array([pulse(c) for c in centres])                       # the clean pulse of each slot
+    Q = np.fft.ifft(np.fft.fft(P, axis=1) * Hline, axis=1)          # what each arrives as after one pass
+    norm = np.real(np.sum(Q[0] * np.conj(Q[0])))
+    rng = np.random.default_rng(71)
+    pattern = rng.integers(0, 2, bits)
+    write = lambda b: b @ P + 0j
+    def read(a):
+        return np.real(a @ np.conj(Q).T) / norm
+    print(f"(b) the line holds {bits} bits (transit {Lline / vg:.0f}, {slot:.0f} per bit); loss per pass: amplitude x {1 / gain:.3f}")
+    print("    pass:                                  1    2    3    5   10   20   50  200")
+    for label, s_n, regen in (("fed back as it is, amplified: wrong bits", 0.01, False), ("decided and written afresh: wrong bits  ", 0.01, True)):
+        a, out = write(pattern), {}
+        for k in range(1, 201):
+            a = np.fft.ifft(np.fft.fft(a) * Hline) + s_n * (rng.normal(size=n) + 1j * rng.normal(size=n))
+            got = (read(a) > 0.5).astype(int)
+            if k in (1, 2, 3, 5, 10, 20, 50, 200):
+                out[k] = int(np.sum(got != pattern))
+            a = write(got) if regen else a * gain
+        print(f"    {label} " + " ".join(f"{out[k]:4d}" for k in (1, 2, 3, 5, 10, 20, 50, 200)), flush=True)
+    print("(c) decided and written afresh, with more noise:  noise   wrong decisions per bit and pass   (1/2) erfc(d / (2 sqrt 2 s))   passes the pattern lasts by the formula (1 / (64 x rate))")
+    one = read(np.fft.ifft(np.fft.fft(write(np.ones(bits))) * Hline))
+    zero_next_to_ones = read(np.fft.ifft(np.fft.fft(write(np.array([1, 0] * (bits // 2)))) * Hline))[1::2]
+    d = one.min() - zero_next_to_ones.max()
+    for s_n in (0.15, 0.2, 0.3):
+        s_det = s_n / np.sqrt(norm)                                 # noise of the detector's sum, real part
+        passes, wrong = 3000, 0
+        for k in range(passes):
+            cur = rng.integers(0, 2, bits)
+            a = np.fft.ifft(np.fft.fft(write(cur)) * Hline) + s_n * (rng.normal(size=n) + 1j * rng.normal(size=n))
+            wrong += np.sum((read(a) > 0.5).astype(int) != cur)
+        rate = wrong / (passes * bits)
+        pred = 0.5 * erfc(d / (2 * np.sqrt(2) * s_det))
+        seen = f"{rate:.3e}" if wrong else f"none in {passes * bits}"
+        print(f"                                                   {s_n:.2f}    {seen:16s}                    {pred:.3e}                    {1 / (bits * pred):.3g}", flush=True)
+    print(f"    (a one reads {one.min():.3f} to {one.max():.3f}, a zero between ones up to {zero_next_to_ones.max():.3f}: d = {d:.3f})")
+    print("(d) bits in transit = length x index / c x bit rate (index of glass 1.5 and speed of sound in glass 5.5 km/s from memory):")
+    for label, length, speed, rate in (("light through a glass plate, 10 cm, 10 Gbit/s", 0.1, C.c / 1.5, 1e10), ("the same at 100 Gbit/s", 0.1, C.c / 1.5, 1e11),
+                                       ("the same folded by mirrors, 1000 passes, 100 Gbit/s", 100.0, C.c / 1.5, 1e11), ("1 km of fibre, 10 Gbit/s", 1e3, C.c / 1.5, 1e10),
+                                       ("sound through the 10 cm plate, 10 Mbit/s", 0.1, 5.5e3, 1e7), ("fibre needed for 1 Gbit at 100 Gbit/s", C.c / 1.5 * 1e9 / 1e11, C.c / 1.5, 1e11)):
+        print(f"    {label:52s} length {length:10.4g} m   transit {length / speed:.3g} s   bits {length / speed * rate:.3g}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4120,7 +4223,7 @@ def main():
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
-                 "hall_plateau", "condensation"):
+                 "hall_plateau", "condensation", "delay_line_memory"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
