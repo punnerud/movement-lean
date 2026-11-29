@@ -155,4 +155,18 @@ theorem circle_at_c_darwin_third {m c ħ r : ℝ} (hm : 0 < m) (hc : 0 < c)
   rw [hr]
   ring
 
+/-- **With the full size of the spin, a circle at `c` gives the Darwin term exactly.**
+The quantum spin has `S² = s(s+1) ħ² = 3 (ħ/2)²`: its length is `√3` times its
+projection `ħ/2`. If the circulation at `c` carries that length, `(m c r)² = 3 (ħ/2)²`,
+the smearing is `r² = 3 (ħ/2mc)²`, which is what the Dirac equation needs. So the
+factor 3 is `s(s+1)/s²` for `s = 1/2`; the factor 2 in the magnetic moment
+(`zitter_moment`) is not removed by this. -/
+theorem circle_at_c_full_spin_darwin {m c ħ r : ℝ} (hm : 0 < m) (hc : 0 < c)
+    (hspin : (m * c * r) ^ 2 = 3 * (ħ / 2) ^ 2) :
+    r ^ 2 = 3 * (ħ / (2 * m * c)) ^ 2 := by
+  have hm' : m ≠ 0 := hm.ne'
+  have hc' : c ≠ 0 := hc.ne'
+  field_simp
+  nlinarith [hspin]
+
 end Movement
