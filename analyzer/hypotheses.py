@@ -3804,7 +3804,7 @@ def aharonov_bohm():
 def casimir():
     """H79: fewer modes fit between two walls. A chain of masses and springs (wave speed 1, spacing 1)
     2000 long with fixed ends, and one more mass held fixed at the distance d from one end. Every mode
-    has the zero-point energy w / 2 (H2). Predictions: the total zero-point energy depends on d as
+    has the zero-point energy w / 2. Predictions: the total zero-point energy depends on d as
     -pi / (24 d) - pi / (24 (L - d)) besides a part that does not change when the wall moves, so the wall
     is pulled towards the nearer end with the force pi / 24 (1 / d^2 - 1 / (L - d)^2): an attraction
     out of nothing but the counting of modes. (For real plates: pi^2 hbar c / (240 d^4) per area, from
