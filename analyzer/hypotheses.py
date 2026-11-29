@@ -53,6 +53,10 @@
     hypotheses.py kink          H50: a twist in a chain of pendulums obeys relativity with the chain's wave speed
     hypotheses.py pair_creation H51: a particle not turned by its mass = Landau-Zener = Schwinger's exponent; Zener breakdown in a chain
     hypotheses.py wave_virial   H52: electric + springs = magnetic + motion in a travelling wave
+    hypotheses.py koide         Koide's relation as one angle: theta = 2/9?, quarks, running masses
+    hypotheses.py proton_radius the proton's radius = 4.00 hbar/mc: history, other particles, chance, a model
+    hypotheses.py nambu_all     Nambu's half-units of 70 MeV on every hadron in the PDG table
+    hypotheses.py dead_or_alive every near-miss against today's errors
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2299,6 +2303,206 @@ def wave_virial():
         print(f"{label:8s}    {w:.1f}     {uE / tot:.4f}     {uS / tot:.4f}    {uB / tot:.4f}     {uK / tot:.4f}    {(uE + uS + uB) / tot:.4f}                          {uK / tot:.4f}", flush=True)
 
 
+# Charge radii in fm from the Particle Data Group's API (https://pdgapi.lbl.gov/summaries/S008, S010, S016, S017, S020;
+# fetched 2026-11-29), and the proton's radius in earlier CODATA sets (https://physics.nist.gov/cuu/Constants/ArchiveASCII/).
+PDG_RADII = {"pi+-": (0.6590, 0.0038), "K+-": (0.560, 0.031), "p": (0.84075, 0.00064), "p (magnetic)": (0.851, 0.026),
+             "n (magnetic)": (0.8641, 0.0086), "Sigma-": (0.78, 0.10)}
+CODATA_RP = {2006: (0.8768, 0.0069), 2010: (0.8775, 0.0051), 2014: (0.8751, 0.0061), 2018: (0.8414, 0.0019), 2022: (0.84075, 0.00064)}
+
+
+def _pdg_table():
+    """The PDG 2024 table of masses and widths (data/pdg_mass_width_2024.txt, from
+    https://pdg.lbl.gov/2024/mcdata/mass_width_2024.txt): rows (ids, mass MeV, error MeV, width MeV or None, name)."""
+    import os
+    rows = []
+    for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "pdg_mass_width_2024.txt")):
+        if line.startswith("*") or not line[33:51].strip():
+            continue
+        w = line[70:88].strip()
+        rows.append(([int(v) for v in line[:32].split()], 1000 * float(line[33:51]), 1000 * float(line[52:60]),
+                     1000 * float(w) if w else None, " ".join(line[107:].split())))
+    return rows
+
+
+def _koide_q(a, b, c):
+    return (a + b + c) / (np.sqrt(a) + np.sqrt(b) + np.sqrt(c)) ** 2
+
+
+def _koide_masses(th):
+    return np.sort(1 + np.sqrt(2) * np.cos(th + 2 * np.pi * np.arange(3) / 3)) ** 2
+
+
+def koide():
+    """Koide's relation, second round. (a) Written as sqrt(m_i) = M (1 + sqrt 2 cos(theta + 2 pi i / 3)) the
+    relation holds for any angle (Lean koide_from_angle), so the three lepton masses are one scale M and
+    one angle. What is the angle? (b) What theta = 2/9 exactly would predict. (c) How much of the allowed
+    range of theta simple fractions cover at that closeness. (d) The same quantity for triples of quarks
+    (PDG 2024 masses; quark masses depend on the definition and the scale they are quoted at). (e) Does
+    2/3 survive when the masses are carried to one common energy scale (QED running, one loop:
+    m(mu) = m [1 - (alpha/pi)(1 + (3/4) ln(mu^2/m^2))], a formula we had from memory; the literature,
+    arXiv:hep-ph/0602134, says the relation fails for running masses by about 0.2 % at the Z mass)."""
+    from scipy import constants as C
+    pc = C.physical_constants
+    me = pc["electron mass energy equivalent in MeV"][0]
+    rme, drme = pc["muon-electron mass ratio"][0], pc["muon-electron mass ratio"][2]
+    tab = {r[4].split()[0]: r for r in _pdg_table() if r[0][0] < 100}
+    mu, tau, dtau = tab["mu"][1], tab["tau"][1], tab["tau"][2]
+    Q = _koide_q(me, mu, tau)
+    dQ = abs(_koide_q(me, mu, tau + dtau) - Q)
+    print(f"(a) leptons: Q = {Q:.7f} +- {dQ:.7f}; 2/3 is {(Q - 2 / 3) / dQ:+.2f} errors away")
+    f1 = lambda t, r: _koide_masses(t)[1] / _koide_masses(t)[0] - r
+    f2 = lambda t, r: _koide_masses(t)[2] / _koide_masses(t)[1] - r
+    th1 = brentq(f1, 0.15, 0.26, args=(rme,), xtol=1e-15)
+    dth1 = abs(brentq(f1, 0.15, 0.26, args=(rme + drme,), xtol=1e-15) - th1)
+    th2 = brentq(f2, 0.15, 0.26, args=(tau / mu,), xtol=1e-15)
+    dth2 = abs(brentq(f2, 0.15, 0.26, args=((tau + dtau) / mu,), xtol=1e-15) - th2)
+    print(f"    the angle from m_mu / m_e alone:  {th1:.10f} +- {dth1:.1e}")
+    print(f"    the angle from m_tau / m_mu alone: {th2:.7f} +- {dth2:.1e}   (the two agree: that is Koide's relation)")
+    print(f"    2/9 = {2 / 9:.10f}: {abs(th1 - 2 / 9) / (2 / 9):.2e} of itself from the first, {(th1 - 2 / 9) / dth1:+.0f} of its errors; {(th2 - 2 / 9) / dth2:+.2f} errors from the second")
+    m = _koide_masses(2 / 9)
+    print(f"(b) theta = 2/9 exactly predicts m_mu / m_e = {m[1] / m[0]:.5f} (measured {rme:.7f}: {m[1] / m[0] / rme - 1:+.2e}, {(m[1] / m[0] - rme) / drme:+.0f} errors)")
+    print(f"    and m_tau = {mu * m[2] / m[1]:.3f} MeV (measured {tau:.2f} +- {dtau:.2f}: {(mu * m[2] / m[1] - tau) / dtau:+.2f} errors)")
+    eps = 1e-7
+    sens = (np.log(_koide_masses(th1 * (1 + eps))[1] / _koide_masses(th1 * (1 + eps))[0]) - np.log(rme)) / eps
+    print(f"    (the electron sits near the zero of the cosine: a change of theta by one part moves m_mu / m_e by {sens:.1f} parts)")
+    top = np.pi / 12
+    tol = abs(th1 - 2 / 9)
+    from math import gcd
+    fams = {"a/b, b <= 9": [a / b for b in range(1, 10) for a in range(1, b) if gcd(a, b) == 1],
+            "a/b and pi a/b, b <= 30": [a / b * k for b in range(1, 31) for a in range(1, b) if gcd(a, b) == 1 for k in (1, np.pi)]}
+    print(f"(c) theta must lie between 0 and pi/12 = {top:.4f} (all three roots positive); share of that range within {tol:.1e} of a formula:")
+    for label, vals in fams.items():
+        v = np.unique([x for x in vals if 0 < x < top])
+        print(f"    {label}: {len(v)} formulas in range, covering {2 * tol * len(v) / top:.1e}")
+    rng = np.random.default_rng(7)
+    print("(d) quarks (PDG 2024):  triple        Q +- error")
+    q = {k: tab[k] for k in "udscbt"}
+    for tr in ("uds", "dsb", "uct", "scb", "cbt"):
+        s_ = np.array([rng.normal(q[k][1], q[k][2], 20000) for k in tr])
+        vals = _koide_q(*s_)
+        print(f"                        {', '.join(tr)}       {_koide_q(*[q[k][1] for k in tr]):.4f} +- {vals.std():.4f}")
+    print("(e) the lepton masses carried to one scale (one-loop QED):  scale (MeV)   Q          Q / (2/3) - 1")
+    al = C.fine_structure
+    for scale in (mu, tau, 1e3, tab["Z"][1], 1e16 * 1e3):
+        run = [mm * (1 - al / np.pi * (1 + 0.75 * np.log(scale ** 2 / mm ** 2))) for mm in (me, mu, tau)]
+        Qr = _koide_q(*run)
+        print(f"                                                                {scale:10.4g}    {Qr:.6f}   {Qr / (2 / 3) - 1:+.2e}")
+
+
+def proton_radius():
+    """The proton's charge radius is 4.00 of its own hbar / m c (found in the mass numerology). (a) Through
+    the history of the measurement. (b) The same ratio for other particles whose radius is measured.
+    (c) The chance of such a hit. (d) What the simplest model of massless parts in a sphere gives. Radii
+    from the PDG (API) and CODATA archives, fetched; masses from the PDG table."""
+    from scipy import constants as C
+    from scipy.special import spherical_jn
+    from scipy.integrate import quad
+    hbarc = C.physical_constants["reduced Planck constant times c in MeV fm"][0]
+    tab = {r[4]: r for r in _pdg_table()}
+    mass = {"pi+-": tab["pi +"][1], "K+-": tab["K +"][1], "p": tab["p +"][1], "p (magnetic)": tab["p +"][1],
+            "n (magnetic)": tab["n 0"][1], "Sigma-": tab["Sigma -"][1]}
+    lam = hbarc / mass["p"]
+    print(f"(a) the proton's hbar / m c = {lam:.6f} fm; a radius of exactly 4 of them would be {4 * lam:.5f} fm")
+    print("    CODATA set   radius (fm)        radius / (hbar / m c)   errors from 4")
+    for year, (r, dr) in CODATA_RP.items():
+        print(f"    {year}         {r:.5f} +- {dr:.5f}   {r / lam:.4f} +- {dr / lam:.4f}        {(r / lam - 4) / (dr / lam):+.1f}")
+    print("(b) particle        radius (fm)        hbar / m c (fm)   ratio")
+    for k, (r, dr) in PDG_RADII.items():
+        l_ = hbarc / mass[k]
+        print(f"    {k:14s}  {r:.4f} +- {dr:.4f}   {l_:.4f}            {r / l_:.3f} +- {dr / l_:.3f}")
+    r, dr = CODATA_RP[2022]
+    d = abs(r / lam - 4)
+    print(f"(c) the ratio is {d:.4f} from a whole number; a random ratio is that close to a whole number {2 * d:.4f} of the time, "
+          f"to a whole or half number {4 * d:.4f}; with six radii in the table and two kinds of radius, a few times that")
+    x = brentq(lambda z: spherical_jn(0, z) - spherical_jn(1, z), 1, 3)
+    f = lambda rr, p: (spherical_jn(0, x * rr) ** 2 + spherical_jn(1, x * rr) ** 2) * rr ** (2 + p)
+    rms = np.sqrt(quad(f, 0, 1, args=(2,))[0] / quad(f, 0, 1, args=(0,))[0])
+    print(f"(d) massless particles in a sphere of radius R (lowest state x = {x:.4f}): the charge's rms radius is {rms:.4f} R; "
+          f"mass x radius / hbar c = {3 * x * rms:.3f} from the three energies alone, {4 * x * rms:.3f} with the energy of the "
+          f"pressure that holds them in (4/3 of the first); measured {r / lam:.4f}")
+
+
+def nambu_all():
+    """Nambu's half-units outside the hand-picked list. The rule is frozen from the first round: unit
+    m_e / alpha = 70.025 MeV, distance of mass / unit to the nearest half. Samples fixed before looking:
+    A: every hadron in the PDG 2024 table below 2000 MeV with a width under 10 MeV (a wider one has no mass
+    to a quarter unit), equal masses counted once; B: the same with partners within 10 MeV of each other
+    merged into their mean; C: every hadron below 2000 MeV. Chance: mean distance 0.125. Then the same
+    for every unit between 40 and 120 MeV: is 70 special?"""
+    from scipy import constants as C
+    unit = C.physical_constants["electron mass energy equivalent in MeV"][0] / C.fine_structure
+    rows = [r for r in _pdg_table() if r[0][0] >= 100 and 0 < r[1] < 2000]
+    def uniq(ms):
+        return np.unique(np.round(ms, 6))
+    A = uniq([r[1] for r in rows if r[3] is not None and r[3] < 10])
+    groups, cur = [], [A[0]]
+    for v in A[1:]:
+        if v - cur[-1] < 10:
+            cur.append(v)
+        else:
+            groups.append(np.mean(cur)); cur = [v]
+    groups.append(np.mean(cur))
+    B = np.array(groups)
+    Cc = uniq([r[1] for r in rows])
+    byname = {}
+    for r in rows:                                                # added after the first look: C with charge partners
+        byname.setdefault(r[4].rsplit(" ", 1)[0], []).append(r[1])  # (same name) counted once, since they are not independent
+    D = np.array(sorted(np.mean(v) for v in byname.values()))
+    err = {}
+    for r in rows:
+        err.setdefault(r[4].rsplit(" ", 1)[0], []).append(r[2])
+    Derr = np.array([max(err[k]) for k in sorted(byname, key=lambda k: np.mean(byname[k]))])
+    dist = lambda ms, u: np.abs(2 * ms / u - np.round(2 * ms / u)) / 2
+    rng = np.random.default_rng(3)
+    print(f"unit {unit:.3f} MeV")
+    for label, ms in (("A narrow hadrons", A), ("B merged partners", B), ("C all hadrons", Cc), ("D = C, one per name", D)):
+        d = dist(ms, unit).mean()
+        sim = rng.uniform(0, 0.25, size=(100000, len(ms))).mean(1)
+        print(f"{label:18s}: {len(ms):3d} masses, mean distance {d:.4f} (chance 0.125); a random list does as well {np.mean(sim <= d):.3f} of the time")
+    print("B in units: " + "  ".join(f"{v / unit:.2f}" for v in B))
+    print("D split by how well the mass is measured (added after the first look):")
+    for label, sel in (("error under 1 MeV", Derr < 1), ("error 1 to 5 MeV", (Derr >= 1) & (Derr < 5)), ("error 5 MeV or more", Derr >= 5)):
+        sim = rng.uniform(0, 0.25, size=(100000, sel.sum())).mean(1)
+        print(f"    {label:20s}: {sel.sum():3d} masses, mean distance {dist(D[sel], unit).mean():.4f}; a random list does as well {np.mean(sim <= dist(D[sel], unit).mean()):.3f} of the time")
+    print(f"    {np.sum(np.abs(D / 10 - np.round(D / 10)) < 1e-6)} of the {len(D)} masses in D are quoted as whole multiples of 10 MeV")
+    bad = Derr >= 5
+    jit = np.array([dist(D[bad] + rng.normal(0, Derr[bad]), unit).mean() for _ in range(20000)])
+    print(f"    the {bad.sum()} poorly measured ones moved within their own errors: mean distance {jit.mean():.4f} +- {jit.std():.4f} "
+          f"(as quoted {dist(D[bad], unit).mean():.4f}; as low as quoted {np.mean(jit <= dist(D[bad], unit).mean()):.4f} of the time)")
+    res = np.round(D[bad] % 70).astype(int)
+    print("    their quoted masses modulo 70 MeV: " + " ".join(str(v) for v in np.sort(res)))
+    us = np.arange(40.0, 120.0, 0.05)
+    for label, ms in (("A", A), ("B", B), ("C", Cc), ("D", D)):
+        ds = np.array([dist(ms, u).mean() for u in us])
+        best = us[np.argsort(ds)[:5]]
+        print(f"units 40 to 120 MeV, sample {label}: {np.mean(ds <= dist(ms, unit).mean()):.3f} of them do as well as {unit:.2f} or better; the best five: "
+              + ", ".join(f"{u:.2f} ({dist(ms, u).mean():.4f})" for u in best))
+
+
+def dead_or_alive():
+    """Every near-miss found so far, taken as an exact relation and held against today's errors."""
+    from scipy import constants as C
+    pc = C.physical_constants
+    me = pc["electron mass energy equivalent in MeV"][0]
+    tab = {r[4]: r for r in _pdg_table()}
+    hbarc = pc["reduced Planck constant times c in MeV fm"][0]
+    ia = pc["inverse fine-structure constant"]
+    rows = [("m_p / m_e = 6 pi^5", pc["proton-electron mass ratio"][0], pc["proton-electron mass ratio"][2], 6 * np.pi ** 5),
+            ("m_mu / m_e = 3 / (2 alpha)", pc["muon-electron mass ratio"][0], pc["muon-electron mass ratio"][2], 1.5 * ia[0]),
+            ("m_pi / m_e = 2 / alpha", tab["pi +"][1] / me, tab["pi +"][2] / me, 2 * ia[0]),
+            ("1 / alpha = 4 pi^3 + pi^2 + pi", ia[0], ia[2], 4 * np.pi ** 3 + np.pi ** 2 + np.pi),
+            ("m_mu / m_e from theta = 2/9", pc["muon-electron mass ratio"][0], pc["muon-electron mass ratio"][2],
+             _koide_masses(2 / 9)[1] / _koide_masses(2 / 9)[0])]
+    mu, tau, dtau = tab["mu -"][1], tab["tau -"][1], tab["tau -"][2]
+    Q = _koide_q(me, mu, tau)
+    rows.append(("Koide's Q = 2/3", Q, abs(_koide_q(me, mu, tau + dtau) - Q), 2 / 3))
+    lam = hbarc / tab["p +"][1]
+    rows.append(("r_p = 4 hbar / m_p c", CODATA_RP[2022][0] / lam, CODATA_RP[2022][1] / lam, 4.0))
+    print("relation                        measured          formula          apart (relative)   in errors    the measurement is good to")
+    for label, val, err, form in rows:
+        print(f"{label:30s}  {val:<16.10g}  {form:<15.10g}  {val / form - 1:+.2e}          {(val - form) / err:+10.1f}   {err / val:.1e}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2321,7 +2525,8 @@ def main():
                  "orbit_timing", "zeno_leak", "ddmu_study", "anti_zeno_weak",
                  "massive_light", "vacuum_light", "resampling",
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
-                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial"):
+                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
+                 "dead_or_alive"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

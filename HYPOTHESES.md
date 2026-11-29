@@ -706,3 +706,60 @@ The proton's measured charge radius, 0.84075(64) fm, is 3.9977 ± 0.0030 times i
 | plasma, 3.0 | 0.5002 | 0 | 0.4442 | 0.0556 | 0.5002 | 0.4998 |
 
 No wave: springs at ω = 2.1: electric 0.0190, springs 0.4537, magnetic 0.0273, together 0.5000, motion 0.5000; plasma at ω = 0.6: 0.1800 + 0.3200 = 0.5000, motion 0.5000. **Holds.** It is the rule of a pendulum (kinetic = potential on average) for light and matter together; the second rule was not expected beforehand and came out of the algebra (`n² < 0` turns the sign of the magnetic part).
+
+## Mass ratios against chance, second round
+
+Sources fetched for this round: the PDG 2024 table of masses and widths (`analyzer/data/pdg_mass_width_2024.txt`), charge radii from the PDG's API, the proton radius in the CODATA sets of 2006 to 2022 from NIST's archive; the other constants from CODATA 2022 (`scipy.constants`).
+
+### Dead or alive
+
+`python3 analyzer/hypotheses.py dead_or_alive`: every near-miss taken as an exact relation and held against today's errors.
+
+| relation | measured | formula | apart | in errors | the measurement is good to |
+|---|---|---|---|---|---|
+| `m_p/m_e = 6π⁵` | 1836.152673 | 1836.118109 | 1.9·10⁻⁵ | 1 080 000 | 1.7·10⁻¹¹ |
+| `m_μ/m_e = 3/(2α)` | 206.768283 | 205.553999 | 5.9·10⁻³ | 264 000 | 2.2·10⁻⁸ |
+| `m_π/m_e = 2/α` | 273.13244 | 274.07200 | 3.4·10⁻³ | 2 700 | 1.3·10⁻⁶ |
+| `1/α = 4π³ + π² + π` | 137.0359992 | 137.0363038 | 2.2·10⁻⁶ | 14 500 | 1.5·10⁻¹⁰ |
+| `m_μ/m_e` from Koide's angle = 2/9 | 206.768283 | 206.770316 | 9.8·10⁻⁶ | 442 | 2.2·10⁻⁸ |
+| Koide's Q = 2/3 | 0.6666645 | 0.6666667 | 3.3·10⁻⁶ | **0.4** | 7.6·10⁻⁶ |
+| `r_p = 4ħ/m_pc` | 3.99769 | 4 | 5.8·10⁻⁴ | **0.8** | 7.6·10⁻⁴ |
+
+Five are dead as exact relations by hundreds to a million errors. The two that live are the two whose measurement is weakest (the tau mass and the proton radius): a relation survives where it cannot yet be tested, which is what chance would also give.
+
+### Koide's relation as one angle
+
+`python3 analyzer/hypotheses.py koide`. Koide's quantity lies between 1/3 and 1 for any three masses (`koide_range`); the value 2/3 means that the vector of the square roots makes 45° with (1, 1, 1) (`koide_is_45_degrees`). Written as `√m_i = M(1 + √2·cos(θ + 2πi/3))` the relation holds for every angle (`three_cosines`, `koide_from_angle`), so the three lepton masses are one scale and one angle.
+
+- *The angle.* From `m_μ/m_e` alone: θ = 0.2222220471(4). From `m_τ/m_μ` alone: 0.222227(10). That the two agree is Koide's relation. And 2/9 = 0.2222222222: 7.9·10⁻⁷ of itself from the first.
+- *θ = 2/9 exactly* would predict `m_μ/m_e` = 206.77032 (measured 206.7682827: 9.8·10⁻⁶ apart, but 442 errors) and `m_τ` = 1776.967 MeV (measured 1776.93 ± 0.09: 0.4 errors). The electron sits near the zero of the cosine, so one part in θ moves the mass ratio by 12.5 parts.
+- *Chance.* θ must lie between 0 and π/12. The 7 fractions with denominators up to 9 in that range cover 9·10⁻⁶ of it at this closeness; 92 formulas (fractions and π times fractions, denominators up to 30) cover 1.2·10⁻⁴. So a hit of 1 in 10⁴ to 10⁵, on top of Koide itself, yet certainly not exact. It has no explanation; corrections of order `α/π` = 2·10⁻³ would be expected in any real theory and are a hundred times larger than the miss.
+- *Quarks* (PDG 2024 masses, which are quoted at different scales and in a different definition from the leptons'): (u, d, s) 0.567(2), (d, s, b) 0.731(1), (u, c, t) 0.849, (s, c, b) 0.458, (c, b, t) 0.6692(3). The last is 0.4 % from 2/3 and 8 errors away.
+- *One common scale.* With the lepton masses carried to one scale by one-loop QED (`m(μ) = m[1 − (α/π)(1 + ¾ ln(μ²/m²))]`, a formula we had from memory), Q/(2/3) − 1 = +1.7·10⁻³ at every scale from the muon mass to 10¹⁹ MeV; the literature (arXiv:hep-ph/0602134, fetched) says "about 0.2 % at the Z mass". So the relation holds to 3·10⁻⁶ for the masses as measured on free particles and fails 500 times worse for the masses that enter the equations at any one energy. That is the strongest argument that it is a coincidence, and the reason it is not accepted as a law: a law would be expected to hold for the latter.
+
+### The proton's radius = 4.00 of its own ħ/mc
+
+`python3 analyzer/hypotheses.py proton_radius`.
+
+| CODATA set | radius (fm) | radius/(ħ/mc) | errors from 4 |
+|---|---|---|---|
+| 2006 | 0.8768(69) | 4.169 ± 0.033 | +5.2 |
+| 2010 | 0.8775(51) | 4.172 ± 0.024 | +7.1 |
+| 2014 | 0.8751(61) | 4.161 ± 0.029 | +5.6 |
+| 2018 | 0.8414(19) | 4.0008 ± 0.0090 | +0.1 |
+| 2022 | 0.84075(64) | 3.9977 ± 0.0030 | −0.8 |
+
+The hit exists only since the radius was revised downward (muonic hydrogen); before 2018 it was 5 to 7 errors away. Other measured radii over their own `ħ/mc`: pion 0.466(3), kaon 1.40(8), Σ⁻ 4.7(6), the proton's magnetic radius 4.05(12), the neutron's 4.11(4): nothing special, the baryons are all near 0.8 fm and the ratio simply grows with the mass. A random ratio is as close to a whole number 0.5 % of the time (1 % for whole or half numbers), and with six radii of two kinds to look at, a few per cent. Massless particles in a sphere give `mass × radius/ħc` = 4.47 from their energies alone and 5.96 with the pressure that holds them in (our own integration; the charge's rms radius is 0.729 of the sphere's): the simplest model does not give 4. **A coincidence, as far as we can tell**; recorded as an open prediction: `r_p` = 0.84124 fm if it were exact.
+
+### Nambu's half-units on every hadron
+
+`python3 analyzer/hypotheses.py nambu_all`. The rule was frozen from the first round (unit `m_e/α` = 70.025 MeV, distance to the nearest half-unit, chance 0.125) and the samples fixed before looking.
+
+| sample | masses | mean distance | a random list does as well |
+|---|---|---|---|
+| A: hadrons below 2 GeV narrower than 10 MeV | 22 | 0.106 | 11 % |
+| B: A with partners within 10 MeV merged | 14 | 0.112 | 26 % |
+| C: all hadrons below 2 GeV | 113 | 0.111 | 2.0 % |
+| D: C with charge partners counted once (added afterwards) | 110 | 0.108 | 0.8 % |
+
+Expected: the pattern washes out. It does for the narrow, well-measured particles (A, B; 14 % and 25 % of all units between 40 and 120 MeV do as well as 70.03, and 51.9, 68.0 and 98.4 MeV do better). It did **not** wash out in the full list (C, D), so we looked for where it sits: split by the quality of the mass, the 22 masses known to better than 1 MeV give 0.1259 (pure chance), the 15 known to 1–5 MeV 0.117, and the 73 known only to 5 MeV or worse 0.1015 (0.2 %). Moving those 73 within their own errors gives 0.121 ± 0.008, and only 0.7 % of such moves are as low as the quoted values. So the pattern lives below the measurement error: it is in the *quoted* numbers, not in the masses. 40 of the 110 masses are quoted as whole multiples of 10 MeV, and the quoted values modulo 70 MeV pile up at 40 (twelve), 0, 30 and 60 (six or seven each): round numbers such as 1300, 1370, 1440, 1720 that happen to fall near half-units. **An artefact of rounding**; where the masses are well measured there is nothing.
