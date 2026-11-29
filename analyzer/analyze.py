@@ -317,7 +317,15 @@ row(G_HEAT, "He", "speed of sound at 20 °C", "ideal gas + acoustic virial coeff
 STABILITY = []            # (description, bool): qualitative conclusions that must hold
 # The simple models that fail do so in a proved direction: the measured value must lie inside the bracket.
 CP = DATA["Cp_298K_J_per_molK"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from diffusion_mc import radial_levels                   # noqa: E402
+# coulomb_scaling: our radial solver, run for several masses and charges on a grid scaled with 1/(mu Z),
+# must give the same relative error for all of them, i.e. energies exactly mu Z^2 times hydrogen's
+_scaled = [radial_levels(m, lambda r, z=z: -z / r, 0, r_max=60.0 / (m * z))[0] / (-m * z * z / 2) for m, z in
+           ((1.0, 1), (0.5, 1), (185.84, 1), (1.0, 2), (0.9, 3))]
 STABILITY += [
+    ("radial solver: energy is mass × charge² × hydrogen's (coulomb_scaling), the same to 1e-9 for five cases",
+     max(_scaled) - min(_scaled) < 1e-9 and abs(_scaled[0] - 1) < 1e-5),
     ("diamond: the measured heat capacity lies between nothing and the classical 3R",
      0 < DATA["solid_Cp_298K_J_per_molK"]["diamond"] < 3 * R_GAS),
     ("He: the measured energy lies between the model without repulsion (lower bound) and the variational one (upper bound)",

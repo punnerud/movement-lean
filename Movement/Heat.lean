@@ -1,4 +1,5 @@
 import Movement.Basic
+import Movement.Spectrum
 
 /-!
 # 4. From the random walk to the heat equation
@@ -16,6 +17,18 @@ import Movement.Basic
   of `-D ∂ₓₓ + V` with energy `E`, under diffusion with death rate `V - E_T`,
   only changes size, at the rate `E_T - E`; it is steady exactly when `E_T = E`.
   This is what `analyzer/diffusion_mc.py` uses to find energies.
+* `importance_sampling` (with `product_second_derivative`, `drift_flux_derivative`):
+  the walkers do not sample `ψ` but `f = g ψ`, with `g` a guess. Then `f` drifts
+  along `2D g'/g`, diffuses, and reacts at the rate set by the local energy
+  `E_L = (−D g'' + V g)/g`. That is the equation `cikernel/src/walk.rs` simulates.
+* `local_energy_exact`: if the guess is an eigenstate, `E_L = E` everywhere, so
+  every walker reports the same energy (zero variance).
+* `mixed_estimator_exact`: the mean of `E_L` over `f` is `⟨ψ, H g⟩ / ⟨ψ, g⟩`, which
+  is the exact energy for any guess, because `H` is symmetric.
+* `excited_states_die_out`: in a mixture, a higher state shrinks relative to the
+  lowest one as `exp(−(E₁ − E₀) t)`; this is why the walkers find the ground state.
+* `odd_state_node`: a state that is odd under reflection vanishes on the mirror
+  plane. That zero surface is exact (used for the P state of two particles).
 -/
 
 namespace Movement
@@ -132,6 +145,79 @@ theorem second_difference_tendsto {f f' : ℝ → ℝ} {f'' x : ℝ}
       simpa using this
     exact this.mono_left nhdsWithin_le_nhds
 
+/-- The mode of a walk with steps `1/√n`: `n (cos(k/√n) − 1) → −k²/2`. -/
+theorem cos_scaled_limit (k : ℝ) :
+    Tendsto (fun n : ℕ => (n : ℝ) * (Real.cos (k / Real.sqrt n) - 1)) atTop (𝓝 (-(k ^ 2) / 2)) := by
+  have hb : ∀ᶠ n : ℕ in atTop,
+      |(n : ℝ) * (Real.cos (k / Real.sqrt n) - 1) - (-(k ^ 2) / 2)| ≤ k ^ 4 * (5 / 96) / n := by
+    filter_upwards [eventually_ge_atTop (⌈k ^ 2⌉₊ + 1)] with n hn
+    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast le_trans (Nat.le_add_left 1 _) hn
+    have hn0 : (0 : ℝ) < n := by linarith
+    have hk2 : k ^ 2 ≤ n := le_trans (Nat.le_ceil _) (by exact_mod_cast le_trans (Nat.le_succ _) hn)
+    set x := k / Real.sqrt n with hxdef
+    have hx2 : x ^ 2 = k ^ 2 / n := by rw [hxdef, div_pow, Real.sq_sqrt hn0.le]
+    have hx : |x| ≤ 1 := by
+      rw [← sq_le_one_iff_abs_le_one, hx2]
+      exact (div_le_one hn0).mpr hk2
+    have hc := Real.cos_bound hx
+    have e : (n : ℝ) * (Real.cos x - 1) - (-(k ^ 2) / 2) = n * (Real.cos x - (1 - x ^ 2 / 2)) := by
+      rw [hx2]
+      field_simp
+      ring
+    have h4 : |x| ^ 4 = k ^ 4 / n ^ 2 := by
+      calc |x| ^ 4 = (|x| ^ 2) ^ 2 := by ring
+        _ = (x ^ 2) ^ 2 := by rw [sq_abs]
+        _ = k ^ 4 / n ^ 2 := by rw [hx2]; ring
+    rw [e, abs_mul, abs_of_pos hn0]
+    calc (n : ℝ) * |Real.cos x - (1 - x ^ 2 / 2)| ≤ n * (|x| ^ 4 * (5 / 96)) :=
+          mul_le_mul_of_nonneg_left hc hn0.le
+      _ = k ^ 4 * (5 / 96) / n := by rw [h4]; field_simp
+  have hz : Tendsto (fun n : ℕ => k ^ 4 * (5 / 96) / (n : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_div_atTop_nhds_zero_nat _
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) ?_ hz
+  simpa [Real.norm_eq_abs] using hb
+
+/-- **The walk's distribution converges to the heat kernel, mode by mode.** With
+`n` steps of length `1/√n` (so that the mean squared distance stays 1), the mean
+of `cos(k x)` over all paths is `cosⁿ(k/√n)` (`walk_mode`), and this tends to
+`exp(−k²/2)`: the damping that the heat equation gives the same mode
+(`norm_heat_mode` with `D t = 1/2`). Every Fourier mode of the walk's
+distribution converges to that of the Gaussian, which is the central limit
+theorem for this walk in the form physicists use. -/
+theorem walk_mode_tendsto (k : ℝ) :
+    Tendsto (fun n : ℕ => Real.cos (k / Real.sqrt n) ^ n) atTop (𝓝 (Real.exp (-(k ^ 2) / 2))) := by
+  set c : ℕ → ℝ := fun n => Real.cos (k / Real.sqrt n) with hc
+  have hlim := cos_scaled_limit k
+  have h1 : Tendsto (fun n : ℕ => c n - 1) atTop (𝓝 0) := by
+    have h := hlim.div_atTop tendsto_natCast_atTop_atTop
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn0 : (n : ℝ) ≠ 0 := by positivity
+    simp only [hc]
+    field_simp
+  have hc1 : Tendsto c atTop (𝓝 1) := by simpa using h1.add_const 1
+  have hpos : ∀ᶠ n in atTop, 0 < c n := hc1.eventually (lt_mem_nhds one_pos)
+  have upper : Tendsto (fun n : ℕ => (n : ℝ) * (c n - 1)) atTop (𝓝 (-(k ^ 2) / 2)) := hlim
+  have lower : Tendsto (fun n : ℕ => (n : ℝ) * (c n - 1) / c n) atTop (𝓝 (-(k ^ 2) / 2)) := by
+    have h := upper.div hc1 one_ne_zero
+    rw [div_one] at h
+    exact h
+  have hlog : Tendsto (fun n : ℕ => (n : ℝ) * Real.log (c n)) atTop (𝓝 (-(k ^ 2) / 2)) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' lower upper ?_ ?_
+    · filter_upwards [hpos] with n hn
+      have h := Real.one_sub_inv_le_log_of_pos hn
+      have e : (n : ℝ) * (c n - 1) / c n = n * (1 - (c n)⁻¹) := by field_simp
+      rw [e]
+      exact mul_le_mul_of_nonneg_left h (Nat.cast_nonneg n)
+    · filter_upwards [hpos] with n hn
+      exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hn) (Nat.cast_nonneg n)
+  have hexp := (Real.continuous_exp.tendsto _).comp hlog
+  refine hexp.congr' ?_
+  filter_upwards [hpos] with n hn
+  simp only [Function.comp]
+  rw [Real.exp_nat_mul, Real.exp_log hn]
+
 end Limit
 
 /-! ### The heat kernel solves the heat equation -/
@@ -245,5 +331,93 @@ theorem steady_iff_shift_eq_energy (E E_T : ℝ) :
     simp
 
 end Kernel
+
+/-! ### Diffusion with a guess: what the walkers actually simulate -/
+
+section Guess
+
+/-- The second derivative of a product: `(g ψ)'' = g'' ψ + 2 g' ψ' + g ψ''`, with
+`g₁, g₂, ψ₁, ψ₂` the first and second derivatives. -/
+theorem product_second_derivative {g g₁ g₂ ψ ψ₁ ψ₂ : ℝ → ℝ} {x : ℝ}
+    (hg : ∀ y, HasDerivAt g (g₁ y) y) (hg₁ : HasDerivAt g₁ (g₂ x) x)
+    (hψ : ∀ y, HasDerivAt ψ (ψ₁ y) y) (hψ₁ : HasDerivAt ψ₁ (ψ₂ x) x) :
+    (∀ y, HasDerivAt (fun y => g y * ψ y) (g₁ y * ψ y + g y * ψ₁ y) y) ∧
+      HasDerivAt (fun y => g₁ y * ψ y + g y * ψ₁ y) (g₂ x * ψ x + 2 * g₁ x * ψ₁ x + g x * ψ₂ x) x := by
+  refine ⟨fun y => (hg y).mul (hψ y), ?_⟩
+  exact ((hg₁.mul (hψ x)).add ((hg x).mul hψ₁)).congr_deriv (by ring)
+
+/-- The drift flux. Where `g ≠ 0`, the walkers' density `f = g ψ` moving with the
+drift velocity `2D g'/g` carries the flux `2D (g'/g) f = 2D g' ψ`. -/
+theorem drift_flux_eq {D g g₁ ψ : ℝ} (hg : g ≠ 0) : 2 * D * (g₁ / g) * (g * ψ) = 2 * D * g₁ * ψ := by
+  field_simp
+
+/-- The slope of the drift flux `2D g' ψ`. -/
+theorem drift_flux_derivative {g₁ g₂ ψ ψ₁ : ℝ → ℝ} {x : ℝ} (D : ℝ)
+    (hg₁ : HasDerivAt g₁ (g₂ x) x) (hψ : HasDerivAt ψ (ψ₁ x) x) :
+    HasDerivAt (fun y => 2 * D * g₁ y * ψ y) (2 * D * (g₂ x * ψ x + g₁ x * ψ₁ x)) x := by
+  have h := (hg₁.mul hψ).const_mul (2 * D)
+  refine h.congr_deriv ?_ |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => by simp only [Pi.mul_apply]; ring)
+  ring
+
+/-- **Importance sampling.** Let `ψ` solve diffusion with reaction,
+`∂ₜψ = D ψ'' − (V − E_T) ψ`, and let `g` be a guess. Then `f = g ψ` satisfies
+`∂ₜf = D f'' − (2D g' ψ)' − (E_L − E_T) f` with the local energy
+`E_L = (−D g'' + V g)/g`: diffusion, a drift along `2D g'/g` (the flux of
+`drift_flux_eq`), and reaction at the rate `E_L − E_T`. Here `f''` and the slope of
+the flux are written out as `product_second_derivative` and
+`drift_flux_derivative` give them. The potential `V` itself has gone; only `E_L`
+is left, and where the guess is good `E_L` hardly varies. -/
+theorem importance_sampling {D V E_T g g₁ g₂ ψ ψ₁ ψ₂ ψₜ : ℝ} (hg : g ≠ 0)
+    (h : ψₜ = D * ψ₂ - (V - E_T) * ψ) :
+    g * ψₜ = D * (g₂ * ψ + 2 * g₁ * ψ₁ + g * ψ₂) - 2 * D * (g₂ * ψ + g₁ * ψ₁)
+      - ((-D * g₂ + V * g) / g - E_T) * (g * ψ) := by
+  rw [h]
+  field_simp
+  ring
+
+/-- **Zero variance.** If the guess is itself an eigenstate, `−D g'' + V g = E g`,
+the local energy is `E` at every point: every walker reports the exact energy. -/
+theorem local_energy_exact {D V E g g₂ : ℝ} (hg : g ≠ 0) (h : -D * g₂ + V * g = E * g) :
+    (-D * g₂ + V * g) / g = E := by
+  rw [h]
+  field_simp
+
+/-- **The mixed estimate is exact.** The walkers average `E_L = (H g)/g` over
+`f = g ψ`, which is `⟨ψ, H g⟩ / ⟨ψ, g⟩`. If `H` is symmetric and `H ψ = E ψ`,
+this is `E` for every guess `g` that overlaps `ψ`: a poor guess costs noise, not
+accuracy, as long as the walkers really sample `g ψ`. -/
+theorem mixed_estimator_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {H : E →ₗ[ℂ] E} (hH : H.IsSymmetric) {μ : ℂ} {ψ g : E} (hψ : ψ ≠ 0) (h : H ψ = μ • ψ)
+    (hov : inner ℂ ψ g ≠ 0) :
+    inner ℂ ψ (H g) / inner ℂ ψ g = μ := by
+  rw [← hH ψ g, h, inner_smul_left, symmetric_eigenvalue_real hH hψ h]
+  exact mul_div_cancel_right₀ μ hov
+
+/-- **Higher states die out.** Under diffusion with reaction each eigenstate
+changes size as `exp(−(E − E_T) t)` (`eigenstate_reaction_diffusion`). In a
+mixture `c₀ ψ₀ + c₁ ψ₁` with `E₀ < E₁`, the ratio of the two parts goes to zero,
+whatever the shift `E_T`: the walkers forget the higher state. -/
+theorem excited_states_die_out {c₀ c₁ E₀ E₁ E_T : ℝ} (hc : c₀ ≠ 0) (hE : E₀ < E₁) :
+    Tendsto (fun t => (c₁ * Real.exp (-(E₁ - E_T) * t)) / (c₀ * Real.exp (-(E₀ - E_T) * t)))
+      atTop (𝓝 0) := by
+  have key : ∀ t, (c₁ * Real.exp (-(E₁ - E_T) * t)) / (c₀ * Real.exp (-(E₀ - E_T) * t)) =
+      c₁ / c₀ * Real.exp (-((E₁ - E₀) * t)) := by
+    intro t
+    rw [show -((E₁ - E₀) * t) = -(E₁ - E_T) * t - -(E₀ - E_T) * t by ring, Real.exp_sub]
+    field_simp
+  simp_rw [key]
+  have h := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+    (tendsto_id.const_mul_atTop (sub_pos.mpr hE))).const_mul (c₁ / c₀)
+  simpa using h
+
+/-- **An exact zero surface.** A state that is odd under reflection,
+`ψ(−z) = −ψ(z)`, vanishes on the mirror plane `z = 0`. Walkers that keep to one
+side of that plane therefore lose nothing (the P state of two particles). -/
+theorem odd_state_node {ψ : ℝ → ℝ} (h : ∀ z, ψ (-z) = -ψ z) : ψ 0 = 0 := by
+  have h0 := h 0
+  rw [neg_zero] at h0
+  linarith
+
+end Guess
 
 end Movement

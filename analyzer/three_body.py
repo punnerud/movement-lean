@@ -17,6 +17,7 @@ Bohr radius, its hartree):
 
     python3 analyzer/three_body.py [quick] [limit] [plain | following] [name ...]   # simpler shapes of the guess, for comparison
     python3 analyzer/three_body.py study [quick]      # why H2+ came out too high: one thing changed at a time
+    python3 analyzer/three_body.py spread             # the spread of the local energy for those guesses, by quadrature
     python3 analyzer/three_body.py population         # positronium with too narrow and too wide guesses, 3000 and 300 walkers
 """
 import sys
@@ -137,8 +138,39 @@ def population():
                   f"(the guess alone {alone:.4f})", flush=True)
 
 
+def spread():
+    """The spread of the local energy for the same positronium guesses, computed by quadrature
+    (no walkers): Lean's `local_energy_exact` says it is zero for the exact guess. Also the energy
+    of the guess alone, which checks the engine's own number, and the walkers' bias from
+    `population` beside it."""
+    from scipy.integrate import quad
+    import json
+    from pathlib import Path
+    stored = json.loads((Path(__file__).resolve().parent / "precomputed.json").read_text())
+    bias = stored["diffusion_with_reaction"]["guess_shape_and_population"]
+    print("slope far away   guess alone   spread of E_L   walkers' bias (3000 / 300 walkers, milli)")
+    for far in (-1.5, -1.0, -0.7, -0.5, -0.35, -0.25):
+        a, b, c = -0.5, 1.0, far
+
+        def parts(r):
+            q = 1 + b * r
+            top = a + 2 * c * r + b * c * r * r
+            u, u1, u2 = (a * r + c * r * r) / q, top / q ** 2, 2 * c / q - 2 * b * top / q ** 3
+            return u, -(u2 + 2 * u1 / r + u1 * u1) - 1 / r       # reduced mass 1/2: E_L = -(u'' + 2u'/r + u'^2) - 1/r
+
+        weight = lambda r: np.exp(2 * parts(r)[0]) * r * r
+        norm = quad(weight, 0, np.inf, limit=400)[0]
+        mean = quad(lambda r: weight(r) * parts(r)[1], 0, np.inf, limit=400)[0] / norm
+        square = quad(lambda r: weight(r) * parts(r)[1] ** 2, 0, np.inf, limit=400)[0] / norm
+        b3, b03 = bias[str(far)]
+        print(f"{far:+.2f}            {mean:+.4f}       {np.sqrt(max(square - mean * mean, 0)):.4f}          "
+              f"{b3[0]:+.1f} ± {b3[1]:.1f} / {b03[0]:+.1f} ± {b03[1]:.1f}", flush=True)
+
+
 def main():
     args = sys.argv[1:]
+    if "spread" in args:
+        return spread()
     if "study" in args:
         return study()
     if "population" in args:

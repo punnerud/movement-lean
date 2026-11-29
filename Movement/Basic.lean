@@ -350,6 +350,63 @@ theorem mean_sq_displacement (n : ℕ) :
   push_cast
   field_simp
 
+theorem sum_map_affine₂ (L : List ℤ) (f g : ℤ → ℤ) (a b c : ℤ) :
+    (L.map fun x => a * f x + b * g x + c).sum = a * (L.map f).sum + b * (L.map g).sum + c * L.length := by
+  induction L with
+  | nil => simp
+  | cons x L ih => simp [ih]; ring
+
+/-- **The fourth moment.** Summed over all `2ⁿ` paths, `x⁴` gives `(3n² − 2n)·2ⁿ`.
+With `sum_sq_positions` the kurtosis (mean of `x⁴` over the square of the mean of
+`x²`) is `3 − 2/n`, which tends to 3, the value for a Gaussian. -/
+theorem sum_fourth_positions (n : ℕ) :
+    ((positions n).map fun x => x ^ 4).sum = (3 * (n : ℤ) ^ 2 - 2 * n) * 2 ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [positions, step_map_sum]
+    rw [show (fun x : ℤ => (x + 1) ^ 4 + (x - 1) ^ 4) = fun x => 2 * x ^ 4 + 12 * x ^ 2 + 2 by
+      funext x; ring]
+    rw [sum_map_affine₂, ih, sum_sq_positions, length_positions]
+    push_cast; ring
+
+/-- The kurtosis of the walk: `3 − 2/n`. -/
+theorem kurtosis_positions {n : ℕ} (hn : n ≠ 0) :
+    ((((positions n).map fun x => x ^ 4).sum : ℤ) : ℚ) * (positions n).length /
+        ((((positions n).map fun x => x ^ 2).sum : ℤ) : ℚ) ^ 2 = 3 - 2 / n := by
+  rw [sum_fourth_positions, sum_sq_positions, length_positions]
+  have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn
+  push_cast
+  field_simp
+
+theorem step_map_sum_real (L : List ℤ) (g : ℤ → ℝ) :
+    ((step L).map g).sum = (L.map fun x => g (x + 1) + g (x - 1)).sum := by
+  induction L with
+  | nil => rfl
+  | cons a L ih =>
+    simp only [step, List.flatMap_cons] at ih ⊢
+    simp [ih]; ring
+
+/-- **A Fourier mode of the walk.** Summed over all `2ⁿ` paths, `cos(k x)` gives
+`2ⁿ cosⁿ k`: each step multiplies the mode by `cos k`. (The sine part sums to
+zero by symmetry.) Compare `mode` in `Quantum.lean`, which the heat equation
+multiplies by `exp(−D k² t)`. -/
+theorem walk_mode (n : ℕ) (k : ℝ) :
+    ((positions n).map fun x : ℤ => Real.cos (k * x)).sum = 2 ^ n * Real.cos k ^ n := by
+  induction n with
+  | zero => simp [positions]
+  | succ n ih =>
+    rw [positions, step_map_sum_real]
+    have h : (fun x : ℤ => Real.cos (k * ((x + 1 : ℤ) : ℝ)) + Real.cos (k * ((x - 1 : ℤ) : ℝ))) =
+        fun x : ℤ => (2 * Real.cos k) * Real.cos (k * x) := by
+      funext x
+      push_cast
+      rw [show k * (x + 1) = k * x + k by ring, show k * (x - 1) = k * x - k by ring,
+        Real.cos_add, Real.cos_sub]
+      ring
+    rw [h, List.sum_map_mul_left, ih]
+    ring
+
 end RandomWalk
 
 end Movement

@@ -86,6 +86,21 @@ Each collision randomises the direction. The simplest model of this is a ±1 ran
 | `sum_positions` | The mean displacement is 0. |
 | `sum_sq_positions` | The squared displacement summed over all paths is `n·2ⁿ`. |
 | `mean_sq_displacement` | The **mean squared displacement is exactly `n`**, so the RMS spread is `√n`. |
+| `sum_fourth_positions`, `kurtosis_positions` | The fourth moment is `(3n² − 2n)·2ⁿ`, so the kurtosis is `3 − 2/n`: it tends to 3, the Gaussian value. |
+| `walk_mode` | Summed over all paths, `cos(kx)` gives `2ⁿ cosⁿ k`: each step multiplies a Fourier mode by `cos k`. |
+
+`python3 analyzer/collisions.py walk` checks both against the exact binomial counts and against 400 000 simulated paths (kurtosis 2.9972 against 2.9980 at `n = 1000`).
+
+**Where the random walk comes from.** [`Thermal.lean`](Movement/Thermal.lean) connects section 2c to this section. A heavy ball (mass `M`) hit by light ones (`m`) with uncorrelated velocities keeps the fraction `ρ = (M − m)/(M + m)` of its velocity per collision (`velocity_memory`); its velocity spread settles where `V = ρ²V + σ²` (`stationary_variance`), at the temperature of the gas; and steps correlated as `ρ^|i−j|` give the mean squared distance `n(1+ρ)/(1−ρ) − 2ρ(1−ρⁿ)/(1−ρ)²` (`persistent_walk_msd`). So the motion is still diffusion, growing like `n`, but `(1+ρ)/(1−ρ) = M/m` times faster than independent steps of the same size. `python3 analyzer/collisions.py heavy` tests the chain with one ball of mass 20 among balls of mass 1:
+
+| | Simulation | Formula |
+|---|---|---|
+| velocity kept per collision | 0.9017 | (M − m)/(M + m) = 0.9048 |
+| `⟨V²⟩` after settling | 0.0505 | equal energy: T/M = 0.0500 |
+| mean squared distance after 1000 collisions | 996 | 990 |
+| the same over `n⟨V²⟩` after 1000 collisions | 19.9 | tends to M/m = 20 |
+
+The step from deterministic collisions to uncorrelated velocities is still assumed (the light balls are drawn fresh each time); everything after it is proved.
 
 Without collisions a particle moves ballistically and its distance grows like `n`. Collisions *slow* spreading down to `√n`, and that is diffusion. The diffusion coefficient scales roughly as `D ≈ ⅓ · speed · mean free path`, so light, fast gas molecules diffuse faster (Graham's law). In liquids, size and viscosity dominate instead (Stokes–Einstein, `D = kT / 6πηr`).
 
@@ -101,6 +116,7 @@ Without collisions a particle moves ballistically and its distance grows like `n
 | `einstein_relation` | Mean squared displacement `n·h² = 2Dt`. |
 | `second_difference_tendsto` | The discrete Laplacian converges: `(f(x+h) − 2f(x) + f(x−h))/h² → f''(x)` as `h → 0`. |
 | `heatKernel_dt`, `heatKernel_dxx`, `heatKernel_solves` | The Gaussian `exp(−x²/4Dt)/√t` solves **`∂ₜu = D ∂ₓₓu`**. |
+| `cos_scaled_limit`, `walk_mode_tendsto` | With `n` steps of length `1/√n`, every Fourier mode of the walk converges: `cosⁿ(k/√n) → exp(−k²/2)`, which is the damping the heat equation gives the same mode. |
 
 ## 5. From diffusion to quantum mechanics
 
@@ -366,6 +382,10 @@ The list is a table with a composite key (spin-up string, spin-down string) and 
 
 **Exponents from derivatives instead of by hand.** The exponents of the correlating functions were chosen by hand. `exponent_gradient.py` computes the derivative of the CI energy with respect to them from the functions themselves: forward-mode automatic differentiation (dual numbers, the mechanism of PyTorch's `jvp`) through the Gaussian integrals, orbitals that follow the moving functions, and no derivative of the CI vector, since it sits at a minimum. For Cl⁻ with one d shell the result, −51.801166 mEh per unit of ln(exponent), agrees with central differences of the whole calculation (−51.801123). `optimize_exponents.py` follows these derivatives to the minimum of E(Cl⁻) + E(Cl). With a single d shell it moves the exponent from 0.40 to 0.598 in five evaluations and lowers the two energies by 10 and 16 mEh, but the electron affinity gets worse, 3.12 → 2.96 eV: the neutral atom gains more from a tight d function than the ion does, and one shell cannot serve both. A lower total energy is not a better energy difference; the difference needs a tight and a diffuse shell.
 
+### Scaling with mass and charge
+
+`coulomb_scaling` ([`Atoms.lean`](Movement/Atoms.lean)): if `u` solves hydrogen's radial equation, `u(μZr)` solves it for mass `μ` and charge product `Z`, with `μZ²` times the energy. This is what lets `three_body.py` work in units of the light particle and puts the threshold of a muonic molecule at `−μ/2`. The analyzer checks that our radial solver, run on grids scaled with `1/(μZ)`, gives the same relative error for five masses and charges (to 10⁻⁹).
+
 ### Vibrations, solids and transport: more of what collisions share
 
 Lean now has the pieces the vibration rows were using without proof:
@@ -511,6 +531,18 @@ Three things should be said plainly:
 | H₃, richer form, search then simplex | 0.176 | 3.9 |
 
 The richer form cuts the noise of H₂ by a factor of four, which the simple form could not do with any parameters. The iterated search is the more robust of the two: on helium the simplex let the scale of the new terms run off until they vanished, and gained nothing. Where the simplex works it gets slightly further, and the search followed by a simplex polish is best or close to best in all three. For H₃ the new terms do not move the zero surfaces, so the error from them remains: the short runs with the richer guess lie 4 to 12 mEh above the reference, with error bars of 3 to 4. 
+**What Lean says about the walkers.** The engine does not simulate `ψ` but `f = gψ`, with `g` the guess. [`Heat.lean`](Movement/Heat.lean) proves what that changes:
+
+| Theorem | Statement |
+|---|---|
+| `importance_sampling` (with `product_second_derivative`, `drift_flux_derivative`) | `f = gψ` diffuses, drifts along `2D g'/g`, and reacts at the rate `E_L − E_T` with the local energy `E_L = (−Dg'' + Vg)/g`. This is the equation `walk.rs` simulates; the potential itself has gone. |
+| `local_energy_exact` | If the guess is an eigenstate, `E_L = E` everywhere: zero variance. That is why hydrogen with its exact guess gives ±0.00000. |
+| `mixed_estimator_exact` | The walkers' average `⟨ψ, Hg⟩/⟨ψ, g⟩` is the exact energy for *any* guess that overlaps `ψ`, because `H` is symmetric. A poor guess costs noise, not accuracy, in the limit of many walkers. |
+| `excited_states_die_out` | In a mixture, a higher state shrinks relative to the lowest as `exp(−(E₁ − E₀)t)`. |
+| `odd_state_node` | A state odd under reflection vanishes on the mirror plane: an exact zero surface (the P state of two particles). |
+
+The proviso "in the limit of many walkers" is where the observed biases enter: `three_body.py spread` computes, by quadrature and without walkers, the spread of `E_L` for positronium guesses of different widths, and the walkers' bias at fixed population follows it (zero spread at the exact guess, 0.16 at slope −0.7 with a bias of +1.8 mEh, 1.13 at slope −1.5 with +85 mEh for 300 walkers). The same quadrature reproduces the engine's energy of each guess alone within its noise.
+
 **Long runs with the improved guesses, and a second calculation of our own.** The six species were run again with guesses improved from samples (`diffusion_mc.py improved`; no reference value enters anywhere). Beside them stands a calculation by a different method with nothing from the literature: full CI in our own Gaussian functions (`own_reference.py`), which is an upper bound limited by its small basis. A published value is then a third opinion.
 
 | | Walkers, improved guess | Walkers, simple guess | Our full CI (upper bound) | Published | Walkers − published |
@@ -683,7 +715,7 @@ The gap ratio is the smaller of two neighbouring gaps divided by the larger; it 
 
 - That deterministic hard-sphere collisions in a gas actually *produce* a random walk, or that colliding molecules keep uncorrelated velocities (the assumption behind section 2c). This is the hard part of statistical mechanics.
 - The factor 5/2 between heat conduction and viscosity, the Lamb formula for magnetic shielding, and anything about superconductivity beyond the decay of the field: pairing, the isotope effect and the flux quantum are not here.
-- That the random-walk distribution itself converges to the heat kernel (the de Moivre–Laplace / central limit theorem). Section 4 proves that the *equation* converges and that the Gaussian solves the limit equation, not that the solutions converge.
+- That the random-walk distribution converges to the heat kernel *as a distribution*. Section 4 now proves that every Fourier mode converges (`walk_mode_tendsto`); the step from there to the distributions themselves (Lévy's continuity theorem) is not formalised here.
 - The Schrödinger equation with a potential, beyond two special cases: a constant potential (section 10, diffusion with reaction) and the ground state of the oscillator. Nothing about measurement. Section 7 is algebra about a classical model of spin; it does not formalise quantum spin itself.
 
 See [*Where this leads*](https://punnerud.github.io/movement-lean/#further) on the website for the connection to the Boltzmann and Navier–Stokes equations.

@@ -173,4 +173,39 @@ theorem gamma_vibration_bracket {f v m : ℝ} (hf : 0 < f) (hv : 0 ≤ v) (hm : 
   · rw [div_le_div_iff₀ (by linarith) hf]
     nlinarith
 
+
+/-! ### Scaling with mass and charge -/
+
+/-- **One solution serves every mass and charge.** Let `u` solve the radial
+equation of hydrogen in its own units, `−½ u'' − u/s = E u` (mass 1, charge
+product 1). Then `w(r) = u(μ Z r)` solves `−(1/2μ) w'' − (Z/r) w = μ Z² E w`: a
+particle of mass `μ` bound by the charge product `Z` has `μ Z²` times the energy,
+in a cloud `1/(μ Z)` times the size. This is why muonic hydrogen is 186 times
+more tightly bound than hydrogen, why the threshold of a muonic molecule is
+`−μ/2` in muon units, and why `analyzer/three_body.py` can work in units of the
+light particle. The three parts are: the slope of `w`, its second derivative, and
+the equation. -/
+theorem coulomb_scaling {u u₁ u₂ : ℝ → ℝ} {E μ Z r : ℝ}
+    (hu : ∀ s, HasDerivAt u (u₁ s) s) (hu₁ : ∀ s, HasDerivAt u₁ (u₂ s) s)
+    (heq : ∀ s, 0 < s → -(1 / 2) * u₂ s - u s / s = E * u s)
+    (hμ : 0 < μ) (hZ : 0 < Z) (hr : 0 < r) :
+    HasDerivAt (fun r => u (μ * Z * r)) (μ * Z * u₁ (μ * Z * r)) r ∧
+      HasDerivAt (fun r => μ * Z * u₁ (μ * Z * r)) ((μ * Z) ^ 2 * u₂ (μ * Z * r)) r ∧
+      -(1 / (2 * μ)) * ((μ * Z) ^ 2 * u₂ (μ * Z * r)) - Z / r * u (μ * Z * r) =
+        μ * Z ^ 2 * E * u (μ * Z * r) := by
+  have hin : HasDerivAt (fun r : ℝ => μ * Z * r) (μ * Z) r := by
+    simpa using (hasDerivAt_id' r).const_mul (μ * Z)
+  refine ⟨?_, ?_, ?_⟩
+  · exact ((hu (μ * Z * r)).comp r hin).congr_deriv (by ring)
+  · exact (((hu₁ (μ * Z * r)).comp r hin).const_mul (μ * Z)).congr_deriv (by ring)
+  · have hs : 0 < μ * Z * r := by positivity
+    have h1 := heq _ hs
+    have key : Z / r * u (μ * Z * r) = μ * Z ^ 2 * (u (μ * Z * r) / (μ * Z * r)) := by
+      field_simp
+    have kin : -(1 / (2 * μ)) * ((μ * Z) ^ 2 * u₂ (μ * Z * r)) =
+        μ * Z ^ 2 * (-(1 / 2) * u₂ (μ * Z * r)) := by
+      field_simp
+    rw [key, kin]
+    linear_combination (μ * Z ^ 2) * h1
+
 end Movement

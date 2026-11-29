@@ -99,6 +99,83 @@ theorem vib_share {mA mB u : ℝ} (hA : 0 < mA) (hB : 0 < mB) (hu : u ≠ 0) :
   have hA' : mA ≠ 0 := hA.ne'
   field_simp
 
+/-! ### From collisions to a random walk -/
+
+/-- **A heavy ball keeps part of its velocity.** A ball of mass `M` and velocity
+`V` hits a ball of mass `m` with velocity `u`. If the velocities are uncorrelated,
+`∑ V u = 0`, the velocity after the collision is correlated with the one before
+by the factor `ρ = (M − m)/(M + m)`: a heavy ball forgets its motion slowly. -/
+theorem velocity_memory {ι : Type*} (s : Finset ι) {M m : ℝ} (V u : ι → ℝ) (h : M + m ≠ 0)
+    (hcross : ∑ i ∈ s, V i * u i = 0) :
+    ∑ i ∈ s, ((M - m) * V i + 2 * m * u i) / (M + m) * V i = (M - m) / (M + m) * ∑ i ∈ s, V i ^ 2 := by
+  have e : ∀ i ∈ s, ((M - m) * V i + 2 * m * u i) / (M + m) * V i =
+      (M - m) / (M + m) * V i ^ 2 + 2 * m / (M + m) * (V i * u i) := by
+    intro i _
+    field_simp
+  rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hcross]
+  ring
+
+/-- **The stationary spread of a velocity with memory.** If each step keeps the
+fraction `ρ` of the velocity and adds an independent kick of variance `σ²`, the
+variance settles where `V = ρ² V + σ²`, that is at `V = σ²/(1 − ρ²)`. With
+`energy_flows_hot_to_cold` that variance is fixed by the temperature. -/
+theorem stationary_variance {ρ σ V : ℝ} (hρ : ρ ^ 2 < 1) :
+    V = ρ ^ 2 * V + σ ^ 2 ↔ V = σ ^ 2 / (1 - ρ ^ 2) := by
+  have h : 1 - ρ ^ 2 ≠ 0 := by linarith
+  constructor
+  · intro hV
+    field_simp
+    linarith
+  · intro hV
+    rw [hV]
+    field_simp
+    ring
+
+/-- One row of the correlation table: `∑_{j<n} ρ^{n−j} = ρ (1 − ρⁿ)/(1 − ρ)`. -/
+theorem correlation_row {ρ : ℝ} (hρ : ρ ≠ 1) (n : ℕ) :
+    ∑ j ∈ Finset.range n, ρ ^ (n - j) = ρ * (1 - ρ ^ n) / (1 - ρ) := by
+  have h : 1 - ρ ≠ 0 := sub_ne_zero.mpr (Ne.symm hρ)
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, Nat.add_sub_cancel_left, pow_one]
+    have e : ∀ j ∈ Finset.range n, ρ ^ (n + 1 - j) = ρ * ρ ^ (n - j) := by
+      intro j hj
+      rw [Finset.mem_range] at hj
+      rw [show n + 1 - j = (n - j) + 1 by omega, pow_succ]
+      ring
+    rw [Finset.sum_congr rfl e, ← Finset.mul_sum, ih]
+    field_simp
+    ring
+
+/-- **A persistent random walk.** Steps whose correlation falls off as
+`ρ^{|i−j|}` give, summed over all pairs of `n` steps, the mean squared distance
+`n (1 + ρ)/(1 − ρ) − 2ρ (1 − ρⁿ)/(1 − ρ)²` in units of one step's variance. For
+large `n` this is `n (1 + ρ)/(1 − ρ)`: still diffusion, growing like `n`, but with a
+diffusion coefficient `(1 + ρ)/(1 − ρ)` times that of independent steps. With
+`velocity_memory` (`ρ = (M − m)/(M + m)`) the factor is `M/m`. -/
+theorem persistent_walk_msd {ρ : ℝ} (hρ : ρ ≠ 1) (n : ℕ) :
+    ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, ρ ^ (max i j - min i j) =
+      n * (1 + ρ) / (1 - ρ) - 2 * ρ * (1 - ρ ^ n) / (1 - ρ) ^ 2 := by
+  have h : 1 - ρ ≠ 0 := sub_ne_zero.mpr (Ne.symm hρ)
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have col : ∀ i ∈ Finset.range n, ρ ^ (max i n - min i n) = ρ ^ (n - i) := by
+      intro i hi
+      rw [Finset.mem_range] at hi
+      rw [max_eq_right hi.le, min_eq_left hi.le]
+    have row : ∀ j ∈ Finset.range n, ρ ^ (max n j - min n j) = ρ ^ (n - j) := by
+      intro j hj
+      rw [Finset.mem_range] at hj
+      rw [max_eq_left hj.le, min_eq_right hj.le]
+    simp only [Finset.sum_range_succ]
+    rw [Finset.sum_add_distrib, ih, Finset.sum_congr rfl col, Finset.sum_congr rfl row, correlation_row hρ,
+      max_self, min_self, Nat.sub_self, pow_zero]
+    push_cast
+    field_simp
+    ring
+
 /-! ### Vibrations -/
 
 /-- **Isotopes vibrate at frequencies that go as one over the square root of
