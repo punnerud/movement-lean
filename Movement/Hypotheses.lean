@@ -791,4 +791,114 @@ times as fast as one alone. -/
 theorem in_step_all {n a : ℝ} (hn : n ≠ 0) : (n * a) ^ 2 / n = n * a ^ 2 := by
   field_simp
 
+/-! ### H67–H69: the qubit, the volt, and Bell -/
+
+/-- **The transmon's trade (H67).** The sensitivity to stray charge falls as
+`exp(−x)` with `x = √(8 E_J/E_C)`, the unevenness of the levels only as a
+power, `1/x`: the exponential is always the smaller. -/
+theorem exp_below_power {x : ℝ} (hx : 0 < x) : Real.exp (-x) < 1 / x := by
+  have h := Real.add_one_le_exp x
+  rw [Real.exp_neg, inv_eq_one_div]
+  exact one_div_lt_one_div_of_lt hx (by linarith)
+
+/-- **A frequency fixes a voltage (H68).** The steps `V_n = n·h·f/(2e)` are
+evenly spaced by `h·f/(2e)`, with nothing of the junction in it. -/
+theorem shapiro_spacing {h f e : ℝ} (n : ℝ) (he : e ≠ 0) :
+    (n + 1) * h * f / (2 * e) - n * h * f / (2 * e) = h * f / (2 * e) := by
+  field_simp
+  ring
+
+/-- **Instructions give exactly 2 (H69).** If each side carries an answer
+`±1` for both of its directions, the combination
+`a·b − a·b' + a'·b + a'·b'` is `±2` for every one of the 16 sets of answers;
+so no mixture of instructions exceeds 2 on average. -/
+theorem chsh_instructions {a a' b b' : ℝ} (ha : a = 1 ∨ a = -1) (ha' : a' = 1 ∨ a' = -1)
+    (hb : b = 1 ∨ b = -1) (hb' : b' = 1 ∨ b' = -1) :
+    |a * b - a * b' + a' * b + a' * b'| = 2 := by
+  rcases ha with rfl | rfl <;> rcases ha' with rfl | rfl <;> rcases hb with rfl | rfl <;>
+    rcases hb' with rfl | rfl <;> norm_num
+
+/-- **The pair of total spin 0 gives 2√2 (H69).** With `E = −cos(angle)` and
+the directions 0°, 90° on one side, 45°, 135° on the other. -/
+theorem chsh_quantum :
+    -Real.cos (Real.pi / 4) - (-Real.cos (Real.pi - Real.pi / 4)) + -Real.cos (Real.pi / 4)
+      + -Real.cos (Real.pi / 4) = -(2 * Real.sqrt 2) := by
+  rw [Real.cos_pi_sub, Real.cos_pi_div_four]
+  ring
+
+/-- **And 2√2 is more than 2 (H69).** -/
+theorem quantum_beats_instructions : (2 : ℝ) < 2 * Real.sqrt 2 := by
+  have h : (1 : ℝ) < Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  linarith
+
+/-! ### H70: when the push takes time to arrive -/
+
+/-- **What one state gains the other loses (H70).** The rates of the in-step
+and opposite-step states of two charges, `G(1 ± cos kd)`, are both between 0
+and `2G` and always add up to `2G`. -/
+theorem pair_rates {G : ℝ} (θ : ℝ) (hG : 0 ≤ G) :
+    0 ≤ G * (1 + Real.cos θ) ∧ 0 ≤ G * (1 - Real.cos θ) ∧
+      G * (1 + Real.cos θ) + G * (1 - Real.cos θ) = 2 * G := by
+  have h1 := Real.neg_one_le_cos θ
+  have h2 := Real.cos_le_one θ
+  refine ⟨mul_nonneg hG (by linarith), mul_nonneg hG (by linarith), by ring⟩
+
+/-- **The share two distant charges keep (H70).** With `x = G·d/2 > 0`, the
+share `1/(2(1 + x)²)` is below the half that two charges at one point keep:
+the further apart, the less. -/
+theorem held_share {x : ℝ} (hx : 0 < x) : 1 / (2 * (1 + x) ^ 2) < 1 / 2 := by
+  apply one_div_lt_one_div_of_lt (by norm_num)
+  nlinarith [sq_nonneg x]
+
+/-- **Charges and the light between them (H70).** The charges keep
+`1/(2(1 + x)²)` and the light standing between them `x` times that; together
+`1/(2(1 + x))`. -/
+theorem held_in_all {x : ℝ} (hx : 0 < x) :
+    1 / (2 * (1 + x) ^ 2) + x * (1 / (2 * (1 + x) ^ 2)) = 1 / (2 * (1 + x)) := by
+  have h : (1 + x) ≠ 0 := by positivity
+  field_simp
+
+/-! ### H71–H72: the jump as a swing; pulses in step -/
+
+/-- **The jump's frequency lies between the two orbits' (H71).** The light of
+the jump `n + 1 → n` has the frequency `(1/n² − 1/(n+1)²)/2`, always between
+the rates of going round of the upper orbit, `1/(n+1)³`, and the lower,
+`1/n³`; for large orbits the three agree. -/
+theorem jump_between_orbits {n : ℝ} (hn : 0 < n) :
+    1 / (n + 1) ^ 3 < (1 / n ^ 2 - 1 / (n + 1) ^ 2) / 2 ∧
+      (1 / n ^ 2 - 1 / (n + 1) ^ 2) / 2 < 1 / n ^ 3 := by
+  have h1 : (0 : ℝ) < n + 1 := by linarith
+  have hn0 : n ≠ 0 := ne_of_gt hn
+  have h10 : n + 1 ≠ 0 := ne_of_gt h1
+  constructor
+  · have e : (1 / n ^ 2 - 1 / (n + 1) ^ 2) / 2 - 1 / (n + 1) ^ 3
+        = (3 * n + 1) / (2 * n ^ 2 * (n + 1) ^ 3) := by
+      field_simp <;> ring
+    have : 0 < (3 * n + 1) / (2 * n ^ 2 * (n + 1) ^ 3) := by positivity
+    linarith
+  · have e : 1 / n ^ 3 - (1 / n ^ 2 - 1 / (n + 1) ^ 2) / 2
+        = (3 * n + 2) / (2 * n ^ 3 * (n + 1) ^ 2) := by
+      field_simp <;> ring
+    have : 0 < (3 * n + 2) / (2 * n ^ 3 * (n + 1) ^ 2) := by positivity
+    linarith
+
+/-- **A swing needs both levels (H71).** The swinging part of the charge is
+`2ab` with `a² + b² = 1`; it is at most 1 (equal shares) and vanishes in a
+pure level. -/
+theorem swing_needs_both {a b : ℝ} (h : a ^ 2 + b ^ 2 = 1) : 2 * a * b ≤ 1 := by
+  nlinarith [sq_nonneg (a - b)]
+
+/-- **Pulses in and out of step (H72).** A train of pulses, each leaving the
+share `q` of the last one's spin turned by the angle `θ`, builds up
+`1/|1 − q·e^{iθ}|`; the square of that denominator lies between `(1 − q)²`
+(in step) and `(1 + q)²` (out of step). -/
+theorem pulse_train_bounds {q : ℝ} (θ : ℝ) (hq : 0 ≤ q) :
+    (1 - q) ^ 2 ≤ 1 - 2 * q * Real.cos θ + q ^ 2 ∧ 1 - 2 * q * Real.cos θ + q ^ 2 ≤ (1 + q) ^ 2 := by
+  have h1 := Real.neg_one_le_cos θ
+  have h2 := Real.cos_le_one θ
+  constructor <;> nlinarith [mul_nonneg hq (by linarith : (0 : ℝ) ≤ 1 - Real.cos θ),
+    mul_nonneg hq (by linarith : (0 : ℝ) ≤ 1 + Real.cos θ)]
+
 end Movement

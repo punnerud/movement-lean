@@ -73,6 +73,13 @@
     hypotheses.py plate_sync    H64: self-driven pendulums on a movable plate fall into step below a plate mass
     hypotheses.py spins_in_step H65: spins on a lattice agree below T_c = 2.269 (Onsager, Yang)
     hypotheses.py in_step_shines H66: N charges in step lose energy N times faster; out of step they keep it (dark state)
+    hypotheses.py freed_scaling H42: does the gap between waves and the classical ensemble close for a more classical packet?
+    hypotheses.py transmon      H67: the superconducting qubit is the quantum pendulum; charge sensitivity falls exponentially
+    hypotheses.py shapiro       H68: a driven junction locks to the drive (Shapiro steps): a frequency fixes a voltage
+    hypotheses.py bell          H69: Bell's inequality: instructions give |S| <= 2, the spin-0 pair 2 sqrt 2
+    hypotheses.py far_apart     H70: swingers a distance apart: the delay d / c decides between in step and opposite step; light held between two charges
+    hypotheses.py jump_is_a_swing H71: a quantum jump is a swing of the charge cloud; its light by Larmor gives the decay rate, except for a fully excited atom
+    hypotheses.py pulses_in_step H72: pulses that hit or miss a turning spin; spin echo as a memory in the timing
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -1816,26 +1823,27 @@ def mass_ramp():
         print(f"{w:4.1f}    {10 + 20 * w * w:5.1f}           {c_out - c_in:7.2f}                               {4 + 80 * w * w:7.2f}", flush=True)
 
 
-def freed_energy(n0=30, sigma=2.5, Z1=0.8):
+def freed_energy(n0=30, sigma=2.5, Z1=0.8, span=8, ecut=0.02, h=0.25, quiet=False):
     """H42: the part of the electron torn loose in H18b: its energy depends on where in the orbit the change
     came. Prediction (sudden change, each piece of the cloud keeping its place): a piece at r ends with the
     energy E0 + (1 - Z1)/r, so the freed part's mean energy is the average of that over the cloud inside
     r = 360, largest when the packet is at the nucleus."""
     from scipy.linalg import eigh_tridiagonal
-    h = 0.25
-    lo, hi = n0 - 8, n0 + 8
+    lo, hi = n0 - span, n0 + span
     R = 3.5 * hi ** 2
     r = h * np.arange(1, int(R / h))
     off = np.full(len(r) - 1, -0.5 / h ** 2)
     e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r, off, select="i", select_range=(lo - 1, hi - 1))
-    ef, vf = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(0.0, 0.02))
+    ef, vf = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(0.0, ecut))
     F = vf.T @ v
     n = np.arange(lo, hi + 1)
     c = np.exp(-0.5 * ((n - n0) / sigma) ** 2); c /= np.linalg.norm(c)
     E0 = float(np.sum(c ** 2 * e))
     T = 2 * np.pi * n0 ** 3
-    print(f"{len(ef)} free states up to 0.02 on the grid")
-    print("time / Kepler period   freed share   mean energy of the freed part (x 1e4)   each piece keeps its place (x 1e4)")
+    out = []
+    if not quiet:
+        print(f"{len(ef)} free states up to {ecut} on the grid")
+        print("time / Kepler period   freed share   mean energy of the freed part (x 1e4)   each piece keeps its place (x 1e4)")
     for f in (0.375, 0.4375, 0.5, 0.5625, 0.625):
         psi_n = c * np.exp(-1j * e * f * T)
         amp = F @ psi_n
@@ -1844,7 +1852,10 @@ def freed_energy(n0=30, sigma=2.5, Z1=0.8):
         Ein = E0 + (1 - Z1) / r
         m = Ein > 0
         cl = np.sum(cloud[m] * Ein[m]) / np.sum(cloud[m])
-        print(f"{f:7.4f}                {p.sum():.4f}        {1e4 * np.sum(p * ef) / p.sum():7.3f}                                {1e4 * cl:7.3f}", flush=True)
+        out.append((f, p.sum(), np.sum(p * ef) / p.sum()))
+        if not quiet:
+            print(f"{f:7.4f}                {p.sum():.4f}        {1e4 * np.sum(p * ef) / p.sum():7.3f}                                {1e4 * cl:7.3f}", flush=True)
+    return out
 
 
 def bloch():
@@ -2853,6 +2864,44 @@ def metals():
     print(f"    in sodium the light's mass is hbar wp / c^2 = {C.hbar * w / C.c ** 2 / C.m_e:.2e} electron masses")
 
 
+def freed_classical(n0, sigma, Z1=0.8, ecut=0.02, N=400000, fs=(0.375, 0.4375, 0.5, 0.5625, 0.625)):
+    """The classical ensemble of freed_ensemble for any packet: rows (time / period, freed share, mean freed energy)."""
+    rng = np.random.default_rng(5)
+    sn = sigma / np.sqrt(2)
+    n = rng.normal(n0, sn, N)
+    phi0 = rng.normal(np.pi, 1 / (2 * sn), N)
+    T = 2 * np.pi * n0 ** 3
+    out = []
+    for f in fs:
+        M = np.mod(phi0 + f * T / n ** 3, 2 * np.pi)
+        lo, hi = np.zeros_like(M), np.full_like(M, 2 * np.pi)
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            g = mid - np.sin(mid) - M
+            lo, hi = np.where(g < 0, mid, lo), np.where(g < 0, hi, mid)
+        r = n ** 2 * (1 - np.cos(0.5 * (lo + hi)))
+        E = -0.5 / n ** 2 + (1 - Z1) / np.maximum(r, 1e-9)
+        free = E > 0
+        out.append((f, free.mean(), E[free & (E < ecut)].mean()))
+    return out
+
+
+def freed_scaling():
+    """H42, the part left over: the waves' freed energy falls 1.9 times through the passage, the classical
+    ensemble's 1.2 times. If the difference is a wave effect of a small, narrow packet it should shrink
+    as the packet is made more classical: the same passage for n = 30 (spread 2.5), n = 60 (spread 5)
+    and n = 60 (spread 2.5), energies in units of 1 / n^2."""
+    print("packet            time / period:      0.375    0.4375   0.5      0.5625   0.625     first / last")
+    for n0, sigma, span, h in ((30, 2.5, 8, 0.25), (60, 5.0, 16, 0.5), (60, 2.5, 8, 0.5)):
+        ecut = 0.02 * (30 / n0) ** 2
+        q = freed_energy(n0, sigma, span=span, ecut=ecut, h=h, quiet=True)
+        c = freed_classical(n0, sigma, ecut=ecut)
+        for label, rows in (("waves", q), ("ensemble", c)):
+            e = [r_[2] * n0 ** 2 for r_ in rows]
+            print(f"n = {n0}, spread {sigma}: {label:8s} energy x n^2   " + "  ".join(f"{v:.4f}" for v in e) + f"     {e[0] / e[-1]:.3f}", flush=True)
+            print(f"                      {label:8s} freed share    " + "  ".join(f"{r_[1]:.4f}" for r_ in rows), flush=True)
+
+
 def freed_ensemble(n0=30, sigma=2.5, Z1=0.8, N=400000):
     """H42 again: why the freed part's energy falls through the passage. Suspect: the packet is sorted.
     A classical ensemble with the packet's spread: radial orbits with n drawn around 30 (spread
@@ -3133,14 +3182,15 @@ def plate_sync(N=10):
     |mean of exp(i phase)| goes to 1 and the spread of their frequencies to 0). (a) The first model:
     small swings (x'' + mu (x^2 - 1) x' + w_i^2 x = -X''), the plate on a weak spring with friction.
     (b) Real pendulums (sin of the angle; the plate pushes through cos, the pendulums push back through
-    the acceleration of sin), plate free to roll. (c) The idealised case where every swinger feels the
+    the acceleration of sin), plate free to roll, for several plate masses and several sizes of swing
+    (the escapement holds the swing near 2 th0). (c) The idealised case where every swinger feels the
     mean of all (Kuramoto), frequencies spread as a Lorentz curve of width g: in step only above the
     coupling K_c = 2 g, with the order sqrt(1 - K_c / K) (both formulas from memory)."""
     rng = np.random.default_rng(19)
     ws = 1 + 0.01 * rng.normal(size=N)
     a0, b0 = rng.uniform(0, 2 * np.pi, N), rng.uniform(0, 2 * np.pi, N)
-    def run(M, mu, real, c=0.0, K=0.0, T=3000.0):
-        m, th0 = 1.0, 0.6
+    def run(M, mu, real, c=0.0, K=0.0, T=3000.0, th0=0.6):
+        m = 1.0
         def rhs(t, y):
             x, v, X, V = y[:N], y[N:2 * N], y[-2], y[-1]
             if real:
@@ -3150,7 +3200,7 @@ def plate_sync(N=10):
             f = -mu * (x * x - 1) * v - ws ** 2 * x
             A = (-c * V - K * X - m * f.sum()) / M
             return np.concatenate([v, f - A, [V, A]])
-        amp = 0.6 if real else 2.0
+        amp = th0 if real else 2.0
         sol = solve_ivp(rhs, (0, T), np.concatenate([amp * np.cos(a0), amp * np.sin(b0), [0, 0]]), method="DOP853", rtol=1e-8, atol=1e-10,
                         t_eval=np.linspace(0, T, int(T * 4) + 1))
         x, v = sol.y[:N], sol.y[N:2 * N]
@@ -3158,18 +3208,24 @@ def plate_sync(N=10):
         late = sol.t > 0.75 * T
         freq = np.array([np.polyfit(sol.t[late], ph[i, late], 1)[0] for i in range(N)])
         order = np.abs(np.exp(1j * ph).mean(0))
-        return freq.std(), order[late].mean(), np.sqrt(np.mean(sol.y[-2, late] ** 2))
+        X = sol.y[-2, late] - np.polyval(np.polyfit(sol.t[late], sol.y[-2, late], 1), sol.t[late])   # a free plate may roll steadily
+        return freq.std(), order[late].mean(), np.sqrt(np.mean(X ** 2)), freq.mean(), np.abs(x[:, late]).max()
     print(f"own frequencies of the {N} pendulums: spread {ws.std():.4f} around {ws.mean():.4f}")
     print("(a) small swings, plate on a spring with friction:")
     print("    plate mass   escapement   spread of their frequencies at the end   order (1 = all in step)   the plate's swing (rms)")
     for M, mu in ((10000.0, 0.3), (1000.0, 0.3), (100.0, 0.3), (30.0, 0.3)):
-        f, o, px = run(M, mu, False, c=0.02 * M, K=0.04 * M)
+        f, o, px = run(M, mu, False, c=0.02 * M, K=0.04 * M)[:3]
         print(f"    {M:8.0f}     {mu:.1f}          {f:.5f}                                  {o:.3f}                     {px:.4f}", flush=True)
     print("(b) real pendulums, plate free to roll:")
     print("    plate mass   escapement   spread of their frequencies at the end   order (1 = all in step)   the plate's swing (rms)")
-    for M, mu in ((100000.0, 0.1), (10000.0, 0.1), (3000.0, 0.1), (1000.0, 0.1), (300.0, 0.1), (100.0, 0.1), (30.0, 0.1), (30.0, 0.0)):
-        f, o, px = run(M, mu, True)
+    for M, mu in ((100000.0, 0.1), (1000.0, 0.1), (300.0, 0.1), (100.0, 0.1), (30.0, 0.1), (30.0, 0.0)):
+        f, o, px = run(M, mu, True)[:3]
         print(f"    {M:8.0f}     {mu:.1f}          {f:.5f}                                  {o:.3f}                     {px:.4f}", flush=True)
+    print(f"    the same, plate mass 30, by size of swing (random phases would give the order {np.sqrt(np.pi / (4 * N)):.2f}):")
+    print("    largest swing (radians)   spread of their frequencies at the end   order    their mean frequency")
+    for th0 in (0.05, 0.15, 0.2, 0.25, 0.3, 0.6):
+        f, o, px, fm, sw = run(30.0, 0.1, True, th0=th0)
+        print(f"    {sw:.3f}                     {f:.5f}                                  {o:.3f}    {fm:.4f}", flush=True)
     n, g = 4000, 0.05
     om = g * np.tan(np.pi * (np.linspace(0.001, 0.999, n) - 0.5))
     print("(c) every swinger feels the mean of all:  K / K_c   order measured   sqrt(1 - K_c / K)")
@@ -3264,6 +3320,319 @@ def in_step_shines():
         print(f"                                    {N:3d}       {en[-1, 1] / en[0, 1]:.4f}                   {1 - abs(amps.sum()) ** 2 / (N * N):.4f}", flush=True)
 
 
+def transmon():
+    """H67: the superconducting qubit is the quantum pendulum of H54. A Josephson junction's phase is the
+    angle of a pendulum: H = 4 E_C (n - n_g)^2 - E_J cos(phi), n the number of pairs that have crossed
+    (the angular momentum), n_g a stray charge nobody controls. Predictions: (a) the pendulum formulas of
+    H54: first step sqrt(8 E_J E_C) - E_C, each next step E_C smaller; that difference is what lets one
+    address two levels as a qubit; (b) the stray charge shifts level m by an amount that falls as
+    exp(-sqrt(8 E_J / E_C)) (the phase tunnelling once round: a twist of H50 in time), by Koch and
+    others' formula E_C 2^(4m+5) / m! sqrt(2/pi) (E_J / 2 E_C)^(m/2 + 3/4) exp(-sqrt(8 E_J / E_C)) (from
+    memory); so a heavy pendulum (large E_J / E_C) loses its sensitivity to charge exponentially while
+    losing its unevenness only as a power: the transmon's trade."""
+    from scipy.linalg import eigh_tridiagonal
+    from math import factorial
+    nmax = 60
+    n = np.arange(-nmax, nmax + 1)
+    lev = lambda EJ, ng: eigh_tridiagonal(4.0 * (n - ng) ** 2, np.full(len(n) - 1, -EJ / 2), select="i", select_range=(0, 3))[0]
+    print("(a) E_J / E_C   first step   sqrt(8 E_J) - 1   second minus first step   -1 (= -E_C)   unevenness / first step")
+    for r in (10.0, 20.0, 50.0, 100.0, 400.0):
+        e = lev(r, 0.25)
+        print(f"    {r:6.0f}      {e[1] - e[0]:8.4f}     {np.sqrt(8 * r) - 1:8.4f}          {(e[2] - e[1]) - (e[1] - e[0]):+.4f}                  -1.0000        {((e[2] - e[1]) - (e[1] - e[0])) / (e[1] - e[0]):+.4f}")
+    print("(b) E_J / E_C   shift of level 0 by the stray charge   formula      shift of level 1   formula")
+    for r in (5.0, 10.0, 20.0, 50.0, 100.0):
+        d = lev(r, 0.5) - lev(r, 0.0)
+        f = lambda m: (-1) ** m * 2 ** (4 * m + 5) / factorial(m) * np.sqrt(2 / np.pi) * (r / 2) ** (m / 2 + 0.75) * np.exp(-np.sqrt(8 * r))
+        print(f"    {r:6.0f}      {d[0]:+.4e}                            {f(0):+.4e}  {d[1]:+.4e}        {f(1):+.4e}")
+    print("    (in units of E_C; with E_J = 15 GHz and E_C = 0.3 GHz, typical values we had from memory, the qubit is at "
+          f"{np.diff(lev(50.0, 0.25))[0] * 0.3:.2f} GHz, uneven by {((lambda e: (e[2] - e[1]) - (e[1] - e[0]))(lev(50.0, 0.25))) * 300:.0f} MHz, "
+          f"and a stray charge moves it by {abs((lev(50.0, 0.5) - lev(50.0, 0.0))[1]) * 0.3e6:.1f} kHz)")
+
+
+def shapiro():
+    """H68: a junction falls into step with a drive (Shapiro steps): H64's locking, read as a voltage.
+    The phase of a junction with friction, phi' = i0 + i1 sin(W t) - sin(phi) (currents in units of the
+    critical current); its mean rate of turning <phi'> is the voltage, 2 e V / hbar. Predictions: over
+    whole stretches of the steady current i0 the mean rate sits exactly on n W (the phase turns n times
+    per beat of the drive, whatever the current), and for a fast drive the n-th stretch is
+    2 |J_n(i1 / W)| wide (Bessel; from memory). So a frequency fixes a voltage, V = n h f / 2e, which is
+    how the volt is realised."""
+    from scipy.special import jv
+    from scipy import constants as C
+    print(f"2e / h = {2 * C.e / C.h / 1e9:.4f} GHz per volt: 1 GHz makes steps {C.h / (2 * C.e) * 1e9 * 1e6:.4f} microvolts apart")
+    for W, i1 in ((5.0, 5.0), (5.0, 10.0), (1.0, 1.0)):
+        i0 = np.arange(0.0, 3.6 * W, 0.005 * W / 5 if W > 1 else 0.002)
+        per = 2 * np.pi / W
+        dt = per / 400
+        f = lambda t, p: i0 + i1 * np.sin(W * t) - np.sin(p)
+        p = np.zeros_like(i0)
+        def advance(p, t0, periods):
+            t = t0
+            for _ in range(int(periods * 400)):
+                k1 = f(t, p); k2 = f(t + dt / 2, p + dt / 2 * k1); k3 = f(t + dt / 2, p + dt / 2 * k2); k4 = f(t + dt, p + dt * k3)
+                p = p + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt
+            return p
+        p = advance(p, 0.0, 60)
+        p2 = advance(p.copy(), 60 * per, 200)
+        rate = (p2 - p) / (200 * per) / W
+        print(f"drive frequency {W}, strength {i1} (i1 / W = {i1 / W:.1f}):")
+        print("    step n   stretch of steady current on it   width measured   2 |J_n(i1 / W)|   largest departure of <phi'> / W from n on it")
+        for nn in range(4):
+            on = np.abs(rate - nn) < 2e-4
+            if on.sum() < 2:
+                print(f"    {nn}        none found"); continue
+            width = (2 if nn == 0 else 1) * (i0[on].max() - i0[on].min())   # step 0 runs equally far to negative currents
+            print(f"    {nn}        {i0[on].min():.3f} to {i0[on].max():.3f}                 {width:.3f}            {2 * abs(jv(nn, i1 / W)):.3f}             {np.max(np.abs(rate[on] - nn)):.1e}", flush=True)
+
+
+def bell():
+    """H69: the best documented strange property. Two spins made together in the state of total spin 0 are
+    measured far apart, each along a direction chosen on the spot (a or a' on one side, b or b' on the
+    other), results +-1. With E the average product of the two results, S = E(a,b) - E(a,b') + E(a',b)
+    + E(a',b'). (a) If each pair carries any instructions made at the source (answers for both directions
+    on each side, however clever), |S| <= 2: all 16 sets of instructions give exactly 2 (Lean
+    chsh_instructions). (b) Quantum mechanics: E = -cos(a - b), from the state itself (4 x 4 matrices,
+    no formula put in), and S = 2 sqrt 2 at the best angles. (c) Sampled pairs with the quantum
+    probabilities, and with the most natural instruction model (a shared random direction; each side
+    answers by the sign of its projection). Measured: 2.42 +- 0.20 with every loophole closed (Hensen
+    and others 2015, arXiv:1508.05949, fetched)."""
+    from itertools import product
+    vals = [abs(a * b - a * b2 + a2 * b + a2 * b2) for a, a2, b, b2 in product((1, -1), repeat=4)]
+    print(f"(a) all 16 sets of instructions: |S| = {sorted(set(vals))}")
+    sx = np.array([[0, 1], [1, 0]], complex); sz = np.array([[1, 0], [0, -1]], complex)
+    spin = lambda th: np.cos(th) * sz + np.sin(th) * sx
+    psi = np.array([0, 1, -1, 0], complex) / np.sqrt(2)
+    E = lambda a, b: np.real(psi.conj() @ np.kron(spin(a), spin(b)) @ psi)
+    print("(b) angle between the directions   E from the state   -cos(angle)")
+    for th in (0.0, np.pi / 8, np.pi / 4, np.pi / 2, 3 * np.pi / 4, np.pi):
+        print(f"    {th:.4f}                         {E(0.3, 0.3 + th):+.6f}          {-np.cos(th):+.6f}")
+    a, a2, b, b2 = 0.0, np.pi / 2, np.pi / 4, 3 * np.pi / 4
+    S = E(a, b) - E(a, b2) + E(a2, b) + E(a2, b2)
+    best = max(abs(E(0, y) - E(0, y2) + E(x2, y) + E(x2, y2)) for x2 in np.linspace(0, np.pi, 61) for y in np.linspace(0, np.pi, 61) for y2 in np.linspace(0, np.pi, 61))
+    print(f"    S at a = 0, a' = 90, b = 45, b' = 135 degrees: {S:+.6f}; 2 sqrt 2 = {2 * np.sqrt(2):.6f}; largest |S| over a grid of all angles: {best:.6f}")
+    rng = np.random.default_rng(37)
+    N = 400000
+    def sample_quantum(x, y):
+        # joint probabilities of the four outcomes from the state: project on the eigenvectors of the two spins
+        wa, va = np.linalg.eigh(spin(x)); wb, vb = np.linalg.eigh(spin(y))
+        pr = np.array([[abs(np.kron(va[:, i], vb[:, j]).conj() @ psi) ** 2 for j in range(2)] for i in range(2)])
+        k = rng.choice(4, N, p=pr.ravel() / pr.sum())
+        return np.mean(wa[k // 2] * wb[k % 2])
+    def sample_local(x, y):
+        lam = rng.uniform(0, 2 * np.pi, N)
+        return np.mean(np.sign(np.cos(x - lam)) * -np.sign(np.cos(y - lam)))
+    for label, smp in (("quantum probabilities", sample_quantum), ("shared random direction", sample_local)):
+        Es = [smp(a, b), smp(a, b2), smp(a2, b), smp(a2, b2)]
+        print(f"(c) {N} pairs per setting, {label}: E = " + ", ".join(f"{e:+.4f}" for e in Es) + f"; |S| = {abs(Es[0] - Es[1] + Es[2] + Es[3]):.4f} +- {2 / np.sqrt(N) * 2:.4f}")
+
+
+def far_apart():
+    """H70: the push takes time to arrive. In H64 and H66 the swingers shared a plate or a point of the
+    field and felt each other at once. Here swinging charges sit a distance d apart on a line of field,
+    and each feels the other's light a time d / c late; one charge alone loses energy at the rate
+    G = q^2 / 2. Predictions (derived here from x'' + w0^2 x = -(q^2 / 2) sum of v_i(t - distance)):
+    (a) two charges in step lose energy at G (1 + cos kd), in opposite step at G (1 - cos kd): half a
+    wavelength apart the roles of H66 are exchanged, and in step is the dark state; (b) a quarter
+    wavelength apart, energy given to one goes over to the other and back (frequencies split by
+    G sin kd): the other reaches at most exp(-pi/2) / 2 = 0.104 of it, at t = pi / (2 G); a whole number
+    of half wavelengths apart, one charge set swinging leaves the pair with the share
+    1 / (2 (1 + G d / 2)^2) for ever, and light standing between them; (c) four charges in step, evenly
+    spaced (a weaker charge, so that the delays across the row matter less): rate at first
+    G |sum of exp(i k x_j)|^2 / 4, that is 4 G a whole wavelength apart and nothing at a half or a
+    quarter; (d) two charges each with its own drive (as the
+    escapement of H64) settle in the state that sends out least: opposite step where cos kd > 0, in
+    step where cos kd < 0."""
+    q2, w0 = 0.02, 1.0
+    G = q2 / 2
+    dx = np.pi / 64
+    dt, sq = 0.5 * dx, np.sqrt(q2)
+    r = dt / dx
+    mur = (dt - dx) / (dt + dx)
+    def run(cells, amps, T, mu=0.0, every=40, sq=sq):
+        cells = np.asarray(cells)
+        n = int(cells.max() - cells.min()) + 600
+        idx = cells - cells.min() + 300
+        x = np.real(amps).astype(float); v = -w0 * np.imag(amps).astype(float)
+        E = np.zeros(n); H = np.zeros(n - 1)
+        ts, en, am = [], [], []
+        for step in range(int(T / dt)):
+            if step % every == 0:
+                ts.append(step * dt); en.append(0.5 * (v * v + w0 * w0 * x * x)); am.append(x - 1j * v / w0)
+            H -= r * (E[1:] - E[:-1])
+            e0, e1, a0, a1 = E[1], E[-2], E[0], E[-1]
+            v += dt * (-w0 * w0 * x + mu * (1 - x * x) * v + sq * E[idx])
+            x += dt * v
+            E[1:-1] -= r * (H[1:] - H[:-1])
+            np.subtract.at(E, idx, r * sq * v)
+            E[0] = e0 + mur * (E[1] - a0)
+            E[-1] = e1 + mur * (E[-2] - a1)
+        field = 0.5 * dx * (np.sum(E * E) + np.sum(H * H))
+        return np.array(ts), np.array(en), np.array(am), field
+    def rate(t, e, t0, t1):
+        m = (t >= t0) & (t <= t1)
+        return -np.polyfit(t[m], np.log(e[m]), 1)[0]
+    print(f"(a) two charges, kd apart; rates in units of one charge's own rate G = {G}")
+    print("    kd / pi   in step: measured   1 + cos kd     opposite step: measured   1 - cos kd")
+    for half in (0, 1, 2, 3, 4):
+        c = 32 * half
+        out = []
+        for sgn in (1, -1):
+            pred = G * (1 + sgn * np.cos(np.pi * half / 2))
+            t, e, _, _ = run([0, c], np.array([1, sgn], complex), 60 + min(300.0, 2.5 / max(pred, 1e-3)))
+            out.append(rate(t, e.sum(1), 20 + c * dx, t[-1]) / G)
+        print(f"    {half / 2:.1f}       {out[0]:+.4f}             {1 + np.cos(np.pi * half / 2):.4f}         {out[1]:+.4f}                    {1 - np.cos(np.pi * half / 2):.4f}", flush=True)
+    t, e, _, _ = run([0, 32], np.array([1, 0], complex), 500.0, every=8)
+    k = np.argmax(e[:, 1])
+    print(f"(b) a quarter wavelength apart, one set swinging: the other reaches {e[k, 1] / e[0, 0]:.4f} of the energy at t = {t[k]:.1f}"
+          f" (predicted {np.exp(-np.pi / 2) / 2:.4f} at {np.pi / (2 * G):.1f})")
+    print("    half wavelengths apart   G d     share the charges keep   1 / (2 (1 + G d / 2)^2)   light standing between them   each charge's share")
+    for halves in (1, 11, 41):
+        d = halves * np.pi
+        t, e, _, field = run([0, 64 * halves], np.array([1, 0], complex), 1500 + 45 * d)
+        print(f"    {halves:3d}                      {G * d:.4f}  {e[-1].sum() / e[0, 0]:.4f}                   {0.5 / (1 + G * d / 2) ** 2:.4f}                    {field / e[0, 0]:.4f}"
+              f"                        {e[-1, 0] / e[0, 0]:.4f}, {e[-1, 1] / e[0, 0]:.4f}", flush=True)
+    Gc = 0.001
+    print(f"(c) four charges in step, evenly spaced, each with the rate G = {Gc} alone:")
+    print("    spacing kd / pi   rate at first / G   |sum exp(i k x)|^2 / 4   energy kept at t = 3000")
+    for c in (128, 64, 32, 16):
+        kx = np.arange(4) * c * dx
+        t, e, _, _ = run(np.arange(4) * c, np.ones(4, complex), 3000.0, sq=np.sqrt(2 * Gc))
+        span = 3 * c * dx
+        print(f"    {c / 64:.2f}              {rate(t, e.sum(1), span + 5, span + 105) / Gc:+.3f}              {abs(np.exp(1j * kx).sum()) ** 2 / 4:.3f}"
+              f"                   {e[-1].sum() / e[0].sum():.4f}", flush=True)
+    rng = np.random.default_rng(41)
+    print("(d) two charges each with its own drive:")
+    print("    kd / pi   cos kd   phase difference at the end (degrees)   common frequency - 1   -+(G / 2) sin kd   power sent out / that of two alone   1 - |cos kd|")
+    for eighth in range(9):
+        c = 16 * eighth
+        ph = rng.uniform(0, 2 * np.pi, 2)
+        t, e, a, _ = run([0, c], 2 * np.exp(1j * ph), 4000.0, mu=0.05, every=20)
+        late = t > 3200
+        diff = np.angle(np.mean(a[late, 1] * np.conj(a[late, 0])))
+        lock = abs(np.mean(np.exp(1j * np.angle(a[late, 1] * np.conj(a[late, 0])))))
+        freq = np.polyfit(t[late], np.unwrap(np.angle(a[late, 0])), 1)[0]
+        # power sent out = G |a1 + a2 exp(i kd)|^2-type sum over the two directions, against 2 G |a|^2
+        A = a[late]
+        kd = np.pi * eighth / 4
+        out = np.mean(np.abs(A[:, 0] + A[:, 1] * np.exp(1j * kd)) ** 2 + np.abs(A[:, 0] + A[:, 1] * np.exp(-1j * kd)) ** 2) / (2 * np.mean(np.abs(A) ** 2) * 2)
+        sign = 1 if abs(diff) < np.pi / 2 else -1                 # in step: +, opposite step: -
+        print(f"    {eighth / 4:.2f}      {np.cos(kd):+.3f}   {abs(np.degrees(diff)):5.1f} (held to {lock:.3f})                  {freq - 1:+.5f}               {sign * G / 2 * np.sin(kd):+.5f}           {out:.3f}                                {1 - abs(np.cos(kd)):.3f}", flush=True)
+
+
+def jump_is_a_swing():
+    """H71: a quantum jump is a swing of the orbit. Hydrogen in a pure level has a charge cloud at rest
+    and sends out nothing. In a mixture a |1s> + b |2p> the cloud's centre swings to and fro at the
+    frequency (E_2p - E_1s) / hbar with the amplitude 2 a b d: the atom is one of the swinging charges
+    of H66 for as long as the jump lasts. Predictions: (a) the swing, from the state on a grid;
+    (b) the light that swinging charge sends out by Larmor's formula (2/3) alpha^3 <(d^2 z / dt^2)^2>,
+    from memory, takes the upper share down at the rate A a^2 b^2 with A = (4/3) alpha^3 w^3 d^2: for a
+    slightly excited atom (a^2 near 1) that is the measured decay rate 6.2648e8 per second (NIST ASD,
+    fetched); (c) where the picture must fail: a fully excited atom (a = 0) does not swing and would
+    never start; (d) the jump's frequency lies between the two orbits' rates of going round and
+    becomes the rate of going round for large orbits."""
+    from scipy.linalg import eigh_tridiagonal
+    from scipy import constants as C
+    h, R = 0.01, 60.0
+    r = np.arange(1, int(R / h)) * h
+    def level(l, k):
+        w, v = eigh_tridiagonal(1 / h ** 2 + l * (l + 1) / (2 * r * r) - 1 / r, np.full(len(r) - 1, -0.5 / h ** 2), select="i", select_range=(k, k))
+        u = v[:, 0] / np.sqrt(h)
+        return w[0], u * np.sign(u[np.argmax(np.abs(u))])
+    E1, u1 = level(0, 0)
+    E2, u2 = level(1, 0)
+    w = E2 - E1
+    th = (np.arange(400) + 0.5) * np.pi / 400
+    Y0, Y1 = np.full_like(th, 1 / np.sqrt(4 * np.pi)), np.sqrt(3 / (4 * np.pi)) * np.cos(th)
+    def zmean(a, b, t):
+        psi = a * np.exp(-1j * E1 * t) * np.outer(u1, Y0) + b * np.exp(-1j * E2 * t) * np.outer(u2, Y1)      # u = r R
+        return 2 * np.pi * np.sum(np.abs(psi) ** 2 * np.outer(r, np.cos(th)) * np.sin(th)) * h * (np.pi / 400)
+    d = zmean(np.sqrt(0.5), np.sqrt(0.5), 0.0)
+    print(f"levels {E1:.5f} and {E2:.5f}; the jump's frequency {w:.5f} (3/8 = 0.375)")
+    print(f"(a) equal mixture: the cloud's centre at t = 0, 1/4, 1/2 period: {d:+.4f}, {zmean(np.sqrt(0.5), np.sqrt(0.5), np.pi / (2 * w)):+.4f}, "
+          f"{zmean(np.sqrt(0.5), np.sqrt(0.5), np.pi / w):+.4f} (128 sqrt 2 / 243 = {128 * np.sqrt(2) / 243:.4f}); pure 1s: {zmean(1, 0, 1.0):+.1e}; pure 2p: {zmean(0, 1, 1.0):+.1e}")
+    alpha, tau0 = C.alpha, C.physical_constants["atomic unit of time"][0]
+    mu = 1 / (1 + 1 / C.physical_constants["proton-electron mass ratio"][0])
+    A = 4 / 3 * alpha ** 3 * w ** 3 * d ** 2
+    print(f"(b) A = (4/3) alpha^3 w^3 d^2 = {A:.4e} atomic units = {A / tau0 * mu:.4e} per second with the nucleus's recoil (measured 6.2648e8); "
+          f"the swing lasts {w / (2 * np.pi * A):.3g} turns")
+    print("    lower share a^2   photons per time from Larmor / A   a^2 b^2")
+    for a2 in (0.999, 0.9, 0.5, 0.1):
+        a, b = np.sqrt(a2), np.sqrt(1 - a2)
+        ts = np.linspace(0, 2 * np.pi / w, 201)[:-1]
+        z = np.array([zmean(a, b, t) for t in ts])
+        zk = np.fft.fft(z)
+        acc = np.real(np.fft.ifft(-(2 * np.pi * np.fft.fftfreq(len(ts), ts[1] - ts[0])) ** 2 * zk))
+        P = 2 / 3 * alpha ** 3 * np.mean(acc ** 2)
+        print(f"    {a2:.3f}             {P / w / A:.5f}                            {a2 * (1 - a2):.5f}", flush=True)
+    print("(c) time (in units of 1 / A) for the upper share to fall to half of what it was:")
+    print("    upper share at the start   swing picture (d b^2 / dt = -A a^2 b^2)                           real atoms (exponential)")
+    for b2 in (0.01, 0.5, 0.99, 0.999999, 1.0):
+        if b2 == 1.0:
+            print("    1.000000                   never                                                         0.693"); continue
+        t_half = np.log((1 - b2 / 2) / (b2 / 2)) - np.log((1 - b2) / b2)       # from b^2(t) = 1 / (1 + ((1 - b0) / b0) exp(A t))
+        print(f"    {b2:.6f}                   {t_half:.3f}                                                         0.693")
+    print("(d) jump n+1 -> n:  n   its frequency x n^3   upper orbit's rate of going round x n^3   lower orbit's")
+    for n in (1, 2, 5, 10, 100, 1000):
+        print(f"                    {n:5d}   {0.5 * (1 / n ** 2 - 1 / (n + 1) ** 2) * n ** 3:.4f}             {n ** 3 / (n + 1) ** 3:.4f}                                  1.0000")
+
+
+def pulses_in_step():
+    """H72: pulses that hit or miss a turning spin. A spin turns about a field at the rate w and forgets
+    its direction in the time tau. Pulses arrive every T, each adding one unit of spin along the same
+    direction. Predictions: (a) the spin built up is 1 / |1 - exp((-1/tau + i w) T)|: pulses arriving
+    after a whole number of turns add up (to 1 / (1 - exp(-T / tau))), pulses arriving half a turn late
+    cancel (1 / (1 + exp(-T / tau))) (resonant spin amplification); (b) pulses of random sign, as an
+    ordinary current carries (as many spins up as down), build up the same whatever the timing:
+    1 / sqrt(1 - exp(-2 T / tau)); (c) a memory in the timing: many spins turning at slightly different
+    rates run out of step in a time about 1, and what two pulses at t = 0 and t = 3 wrote seems gone;
+    a flip of all the spins at t = 20 brings both back, in the opposite order, at t = 37 and t = 40
+    (spin echo; for small pulses the heights are the pulses' sizes times exp(-t / T2))."""
+    tau, w = 1.0, 2 * np.pi * 5
+    def factor(T):                                                 # one unit of spin carried over the time T (Runge-Kutta)
+        s, n = 1 + 0j, 2000
+        f = lambda s_: (1j * w - 1 / tau) * s_
+        dt = T / n
+        for _ in range(n):
+            k1 = f(s); k2 = f(s + dt / 2 * k1); k3 = f(s + dt / 2 * k2); k4 = f(s + dt * k3)
+            s += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        return s
+    rng = np.random.default_rng(43)
+    print("turns between pulses   (a) spin built up, same sign   formula    (b) random sign (rms)   formula")
+    for turns in (2.0, 2.125, 2.25, 2.5, 2.75, 3.0):
+        T = turns * 2 * np.pi / w
+        f = factor(T)
+        s = 0j
+        for _ in range(80):
+            s = f * s + 1
+        signs = rng.choice((-1.0, 1.0), 20000)
+        s2, acc = 0j, []
+        for sg in signs:
+            s2 = f * s2 + sg
+            acc.append(abs(s2) ** 2)
+        print(f"{turns:5.3f}                  {abs(s):.4f}                         {1 / abs(1 - np.exp((-1 / tau + 1j * w) * T)):.4f}     {np.sqrt(np.mean(acc[100:])):.4f}                  {1 / np.sqrt(1 - np.exp(-2 * T / tau)):.4f}")
+    N, T2 = 20000, 200.0
+    dw = rng.normal(0, 1, N)
+    print("(c) time   signal |mean spin|   expected")
+    S = np.zeros(N, complex)
+    events = {0.0: ("write", 1.0), 3.0: ("write", 0.5), 20.0: ("flip", 0)}
+    def expected(t):                                               # each pulse's spins are in step again at 40 - (its time), for a time about 1
+        out = 0.0
+        for tk, size in ((0.0, 1.0), (3.0, 0.5)):
+            if t >= tk:
+                out += size * np.exp(-(t - (tk if t < 20 else 40 - tk)) ** 2 / 2 - (t - tk) / T2)
+        return out
+    expect = {tt: expected(tt) for tt in (0.5, 2.9, 3.0, 10.0, 19.9, 30.0, 37.0, 38.5, 40.0, 45.0)}
+    t, dt = 0.0, 0.01
+    for step in range(4501):
+        t = round(step * dt, 2)
+        if t in events:
+            kind, size = events[t]
+            S = S + size if kind == "write" else np.conj(S)
+        if t in expect:
+            print(f"    {t:5.1f}  {abs(S.mean()):.4f}             {expect[t]:.4f}" + ("   (the second pulse returns first)" if t == 37.0 else "   (then the first)" if t == 40.0 else ""))
+        S = S * np.exp((1j * dw - 1 / T2) * dt)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -3289,7 +3658,8 @@ def main():
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
                  "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line", "gap_threshold",
-                 "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines"):
+                 "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines", "freed_scaling", "transmon",
+                 "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

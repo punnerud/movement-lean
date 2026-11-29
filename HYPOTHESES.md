@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H60 `traveller_younger`; H61 `bound_line_floor`; H62 `gap_threshold_below_turn`; H63 `heavier_diffuses_less`; H64 `kuramoto_order`; H65 `onsager_point`; H66 `in_step_part_le`, `in_step_all`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H60 `traveller_younger`; H61 `bound_line_floor`; H62 `gap_threshold_below_turn`; H63 `heavier_diffuses_less`; H64 `kuramoto_order`; H65 `onsager_point`; H66 `in_step_part_le`, `in_step_all`; H67 `exp_below_power`; H68 `shapiro_spacing`; H69 `chsh_instructions`, `chsh_quantum`, `quantum_beats_instructions`; H70 `pair_rates`, `held_share`, `held_in_all`; H71 `jump_between_orbits`, `swing_needs_both`; H72 `pulse_train_bounds`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -70,7 +70,16 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H60 | The twin paradox in the pendulum chain: a clock sent away and thrown back by the chain's end has made `√(1 − v²)` as many swings as one that stayed | **holds**: 0.9540, 0.8001, 0.6007 against 0.9539, 0.8000, 0.6000; Lean `traveller_younger` |
 | H61 | An atom held by a spring keeps the share `exp(−k²σ²)` of its line perfectly sharp, however long one waits and however hard it is knocked; a free atom keeps nothing | **holds**: late coherence 0.778, 0.366, 0.104, 0.018 (and 0.779, 0.369, 0.107, 0.020 with five times the knocks) against 0.779, 0.368, 0.105, 0.018; Lean `bound_line_floor` |
 | H62 | A chain shaken below its mass gap lets energy in only above the amplitude `4·arctan(√(1 − ω²)/ω)`, and then as particles | **holds roughly**: a jump of two to three orders of magnitude at 0.985 (ω = 0.9) and 1.065 (ω = 0.6) of the predicted amplitude; but not zero below: a third harmonic leaks in as amplitude⁶ |
+| H63 | A twist in a warm pendulum chain wanders as a particle of its own mass: `D = T/(M·g)` with M = 8 | **holds within the errors**: 0.961, 0.925, 0.974, 0.976 of the formula, each within 1.2 errors; all four low, which is a hint of a small real deficit |
+| H64 | Self-driven pendulums on a movable plate fall into step when the plate is light enough | **refuted as stated, holds in part**: with small swings they settle where their pushes on the plate cancel (order 0.03, a tenth of chance), whatever the plate; with swings above about 0.6 radians they fall into step (order 0.52, 0.91, 0.998, 1.000 for plate mass 1000, 300, 100, 30); without their own drive, neither. The idealised case follows `√(1 − K_c/K)` to 0.003 |
+| H65 | Spins on a lattice fall into step below `T_c = 2/ln(1 + √2)`, with Yang's exact magnetisation | **holds**: 0.9993, 0.9866, 0.9120, 0.7891 against 0.9993, 0.9865, 0.9113, 0.7848; above T_c it falls to the size a finite lattice allows |
 | H66 | What being in step does: N swinging charges in step lose their energy to light N times faster; out of step they keep all but the part in step, `|Σa|²/(NΣ|a|²)`, for ever | **holds**: rates 1.000, 2.000, 5.000, 9.996 times one charge's; energy kept 0.2453, 0.9557, 0.8948, 0.8902, 0.9817 against 0.2441, 0.9561, 0.8942, 0.8931, 0.9803; Lean |
+| H67 | The superconducting qubit is the quantum pendulum of H54: first step `√(8E_J E_C) − E_C`, each next step `E_C` smaller; a stray charge shifts the levels by an amount falling as `exp(−√(8E_J/E_C))` | **holds as a limit**: unevenness −1.61, −1.31, −1.15, −1.10, −1.04 E_C for E_J/E_C = 10 … 400; charge shift within 16 %, 12 %, 8 %, 5 %, 3 % of the formula for level 0 over nine orders of magnitude |
+| H68 | A junction driven at a frequency falls into step with it: the mean turning rate sits exactly on n times the drive over whole stretches of current, of width `2·J_n(i₁/Ω)` for a fast drive | **holds**: on the steps the rate is n to 10⁻⁴ … 10⁻¹¹; widths within 2 % of Bessel for the fast drive, 2–26 % off for the slow one, as expected |
+| H69 | Bell: answers fixed at the source give \|S\| ≤ 2; the pair of total spin 0 gives 2√2 | **holds**: all 16 sets of instructions give exactly 2 (Lean); from the state −cos(angle) to six digits and S = 2.828427; sampled 2.829 ± 0.006 against 2.001 ± 0.006 for a shared random direction; measured 2.42 ± 0.20 |
+| H70 | When the push takes the time d/c to arrive, the distance decides: two swinging charges lose energy at `G(1 ± cos kd)`; half a wavelength apart, in step is the dark state; light is held between two charges; self-driven pairs settle in the state that sends out least | **holds**: rates within 3 % (the misfit is the delay itself); passed-over energy 0.106 at t = 158 against 0.104 at 157; share kept 0.479, 0.359, 0.183 against 0.485, 0.364, 0.185; self-driven pairs in opposite step where cos kd > 0 and in step where cos kd < 0, in all nine cases |
+| H71 | A quantum jump is a swing of the charge cloud: in a mixture of 1s and 2p the cloud's centre swings at the jump's frequency, and the light of that swing by Larmor's formula takes the upper share down at `A·a²b²` | **holds for a slightly excited atom, fails for a fully excited one**: swing ±0.7450 at 0.37499; A = 6.2648·10⁸ per second against 6.2648·10⁸ measured; Larmor/A = a²b² to five digits; but an atom wholly in 2p does not swing and by this picture never starts, where real atoms decay at A from the first moment |
+| H72 | Pulses that hit or miss a turning spin: in step they add up, half a turn late they cancel; pulses of random sign build up the same whatever the timing; a flip brings back what out-of-step spins seemed to have lost, in the opposite order | **holds**: built-up spin 3.03, 1.41, 0.84, 0.62, 0.87, 2.22 as the formula; random signs 1.35 … 1.20 against 1.35 … 1.20 with no trace of the timing; echoes 0.429 and 0.822 at t = 37 and 40 against 0.431 and 0.823 |
 
 ## Tested earlier
 
@@ -931,3 +940,203 @@ Threshold found: 0.984–0.987 of the predicted for ω = 0.9, 1.064–1.066 for 
 *Statement:* N identical swinging charges at one place in a line of field (light in one dimension on a grid; each charge feels the field where it sits, and the field is made by all of them). One charge alone loses its energy to light at the rate `q²/2`. (a) N charges in step lose it N times faster (`in_step_all`): the light is N² times stronger, which is why atoms in step (a laser, superradiance) are bright. (b) N charges out of step keep most of their energy for ever: only the part of their motion that is in step, `|Σa|²/(N·Σ|a|²)` (`in_step_part_le`), is sent out; the rest pushes on the field with zero sum and stays, a dark state.
 *Test:* `python3 analyzer/hypotheses.py in_step_shines` (q² = 0.02, ω₀ = 1, grid spacing 0.05, ends that swallow the light).
 *Result:* (a) N = 1, 2, 5, 10: rate 0.01001, 0.02001, 0.05003, 0.10002 against 0.01, 0.02, 0.05, 0.10. (b) random phases, N = 2, 5, 10, 10, 30: energy kept 0.2453, 0.9557, 0.8948, 0.8902, 0.9817 against 0.2441, 0.9561, 0.8942, 0.8931, 0.9803. **Holds.** (A first run used the time step at which the grid carries light exactly; with charges on it that step is unstable and the energies ran away to 10⁷². Half the step cured it.) Being in step is not a detail: it decides whether N swingers shine N times as fast or hardly at all. The dark state is also what the pendulums of H64 fall into on a plate with friction: the plate is their common field, and they settle where their pushes on it cancel.
+
+## H63. A particle made of vibration, jostled by vibration
+
+*Statement:* the twist of H50 in a pendulum chain kept warm (every pendulum with friction g and random kicks of temperature T) is jostled by the chain's own vibrations. If it is a particle with the mass M = 8 that H50 measured from its inertia, it wanders by Einstein's relation, `D = T/(M·g)` (`heavier_diffuses_less`).
+*Test:* `python3 analyzer/hypotheses.py kink_diffusion` (400 chains; the twist's place read from the chain's mean angle; D from the slope of the mean square displacement between t = 100 and 400).
+*Result:*
+
+| temperature | friction | D measured | T/(8g) | ratio |
+|---|---|---|---|---|
+| 0.05 | 0.2 | 0.0300 ± 0.0021 | 0.03125 | 0.961 |
+| 0.10 | 0.2 | 0.0578 ± 0.0041 | 0.0625 | 0.925 |
+| 0.05 | 0.4 | 0.0152 ± 0.0011 | 0.01562 | 0.974 |
+| 0.02 | 0.1 | 0.0244 ± 0.0017 | 0.0250 | 0.976 |
+
+**Holds within the errors**: doubling the temperature doubles D, doubling the friction halves it, and the mass in the formula is the one read from the twist's inertia. All four ratios are below 1, each by no more than 1.2 errors; four in the same direction is a hint (about 1 in 16 by chance) of a small real deficit that grows with temperature, as it would if the warm chain's vibrations dress the twist and make it a little heavier. We have not resolved it.
+
+## H65. Spins fall into step below a temperature
+
+*Statement:* the simplest material in which spins can agree: spins on a square lattice, each up or down, each preferring to agree with its four neighbours, shaken by a temperature T. Above `T_c = 2/ln(1 + √2) = 2.269` they point every way and the net magnetisation is nothing; below, they agree, with the magnetisation `(1 − sinh(2/T)⁻⁴)^(1/8)` (Onsager's and Yang's exact results, which we had from memory; `onsager_point` shows the expression vanishes at T_c).
+*Test:* `python3 analyzer/hypotheses.py spins_in_step` (64 × 64 spins, Metropolis on a chessboard, 3000 sweeps after 1000).
+*Result:*
+
+| temperature | 1.0 | 1.5 | 2.0 | 2.2 | 2.27 | 2.35 | 2.5 | 3.0 | 4.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| magnetisation measured | 0.9993 | 0.9866 | 0.9120 | 0.7891 | 0.598 | 0.225 | 0.093 | 0.043 | 0.026 |
+| exact, endless lattice | 0.9993 | 0.9865 | 0.9113 | 0.7848 | 0 | 0 | 0 | 0 | 0 |
+
+**Holds.** Below T_c the measured values follow the exact curve to 0.1–0.5 %; above it the magnetisation falls towards the 1/64 that 4096 spins pointing at random leave, and right at T_c a lattice of this size is still half ordered (the exact curve is for an endless lattice). So spins do come into step in a material, with a threshold, and by the same structure as the swingers of H64 (c): a pull towards agreement against disorder. What differs is the kind of step: here they agree on a direction, at rest; in H66 and H68 swingers agree on a phase, in motion.
+
+## H67. The superconducting qubit is a pendulum
+
+*Statement:* the phase across a Josephson junction is the angle of a pendulum: `H = 4E_C(n − n_g)² − E_J·cos φ`, with n the number of pairs that have crossed (the pendulum's angular momentum) and n_g a stray charge nobody controls. (a) The quantum pendulum of H54: the first step is `√(8E_J E_C) − E_C` and each next step is `E_C` smaller; that unevenness is what lets one address two levels and no more: the qubit. (b) The stray charge shifts level m by an amount that falls as `exp(−√(8E_J/E_C))`, the phase tunnelling once round (a twist of H50 in time); the formula with its prefactor is Koch and others' (arXiv:cond-mat/0703002; the abstract fetched, the formula from memory). A heavy pendulum loses its sensitivity to charge exponentially and its unevenness only as a power (`exp_below_power`): the transmon's trade.
+*Test:* `python3 analyzer/hypotheses.py transmon` (the matrix in the basis of n, −60 … 60).
+*Result:*
+
+| E_J/E_C | 10 | 20 | 50 | 100 | 400 |
+|---|---|---|---|---|---|
+| first step (E_C) | 7.768 | 11.546 | 18.942 | 27.245 | 55.550 |
+| √(8E_J/E_C) − 1 | 7.944 | 11.649 | 19.000 | 27.284 | 55.569 |
+| second step − first (E_C) | −1.612 | −1.308 | −1.149 | −1.096 | −1.043 |
+
+| E_J/E_C | 5 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|
+| shift of level 0 (E_C) | 7.67·10⁻² | 9.97·10⁻³ | 4.27·10⁻⁴ | 5.62·10⁻⁷ | 2.44·10⁻¹⁰ |
+| formula | 9.10·10⁻² | 1.11·10⁻² | 4.61·10⁻⁴ | 5.88·10⁻⁷ | 2.50·10⁻¹⁰ |
+| shift of level 1 (E_C) | −1.00 | −0.241 | −1.70·10⁻² | −3.91·10⁻⁵ | −2.49·10⁻⁸ |
+| formula | −2.30 | −0.399 | −2.33·10⁻² | −4.71·10⁻⁵ | −2.83·10⁻⁸ |
+
+**Holds as a limit.** The pendulum formulas are approached from one side: the unevenness is −1.15 E_C at the ratio 50 where such qubits are built, not −1, and reaches −1.04 only at 400. The charge shift follows the formula over nine orders of magnitude, within 3–16 % for level 0 and 12–40 % (above the ratio 10) for level 1, closing as the ratio grows. With E_J = 15 GHz and E_C = 0.3 GHz (typical values, from memory) the qubit sits at 5.68 GHz, is uneven by 345 MHz, and a stray charge moves it by 12 kHz: five parts in a million of what the same charge does at E_J/E_C = 1. Nothing here is specific to superconductors except that the angle is the common phase of all the pairs, which is the "in step" of H66 made permanent.
+
+## H68. A frequency fixes a voltage
+
+*Statement:* a junction with friction, fed a steady current i₀ and an alternating one, `φ' = i₀ + i₁·sin Ωt − sin φ` (currents in units of the largest the junction carries without turning). The mean rate of turning is the voltage, `2eV/ħ`. H64's locking says: over whole stretches of i₀ the phase turns exactly n times per beat of the drive, whatever the current; for a fast drive the n-th stretch is `2·|J_n(i₁/Ω)|` wide (Bessel; from memory). Then `V = n·h·f/2e` (`shapiro_spacing`), with nothing of the junction in it.
+*Test:* `python3 analyzer/hypotheses.py shapiro` (Runge–Kutta, 200 beats after 60; a current counts as on step n when the mean rate is within 2·10⁻⁴ of n).
+*Result:*
+
+| drive | step | width measured | 2·J_n | largest departure of the rate from n |
+|---|---|---|---|---|
+| Ω = 5, i₁ = 5 | 0, 1, 2 | 1.530, 0.865, 0.225 | 1.530, 0.880, 0.230 | 4·10⁻⁶, 9·10⁻⁶, 2·10⁻⁴ |
+| Ω = 5, i₁ = 10 | 0, 1, 2, 3 | 0.450, 1.145, 0.695, 0.255 | 0.448, 1.153, 0.706, 0.258 | 1·10⁻⁴ … 5·10⁻⁶ |
+| Ω = 1, i₁ = 1 | 0, 1, 2, 3 | 1.564, 0.652, 0.210, 0.038 | 1.530, 0.880, 0.230, 0.039 | 2·10⁻¹¹ … 1·10⁻⁴ |
+
+(Step 0 was scanned for positive currents only and its width doubled. Step 3 of the first drive, 0.039 wide, was not found: the rate there had not settled to within the tolerance in 200 beats.) **Holds.** The steps are flat to the accuracy of the run, and their widths follow Bessel to 2 % for the fast drive; for the slow drive they are 2–26 % off, as the formula's assumption fails. With `2e/h` = 483 597.8 GHz per volt (CODATA, from scipy) a drive of 1 GHz gives steps 2.0678 microvolts apart. This is the locking of H64 with the roles turned round: one swinger falling into step with a drive instead of with its neighbours. Because the step is exact whatever the junction, it is how the volt is kept.
+
+## H69. Bell: the best documented strange property
+
+*Statement:* two spins made together with total spin 0 are measured far apart, each along one of two directions chosen on the spot (a or a′ on one side, b or b′ on the other), results ±1. With E the mean product of the two results, `S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)`. (a) If each pair carries instructions made at the source, an answer for each direction on each side, then |S| ≤ 2 however the instructions are chosen (`chsh_instructions`: each of the 16 sets gives exactly 2). (b) The state itself gives `E = −cos(angle)` and `S = 2√2` at the best directions (`chsh_quantum`, `quantum_beats_instructions`).
+*Test:* `python3 analyzer/hypotheses.py bell` (4 × 4 matrices; no formula for E put in; then 400 000 sampled pairs per setting).
+*Result:* (a) all 16: |S| = 2. (b) E from the state equals −cos(angle) to six digits at six angles; S = −2.828427 at 0°, 90°, 45°, 135°, and 2.828427 is the largest over a grid of all directions. (c) Sampled with the state's probabilities: 2.829 ± 0.006. Sampled with the most natural instructions (a random direction shared by the pair, each side answering by the sign of its projection): 2.001 ± 0.006, with E = ∓0.500 where the state gives ∓0.707. Measured with every loophole closed: 2.42 ± 0.20 (Hensen and others 2015, arXiv:1508.05949, fetched), and by now far more precisely in other experiments we have not fetched. **Holds.** What this test does and does not show for the pictures in this repository: every model we have built in which each part carries its own state from place to place (pendulum chains, walkers that each have a position) is of the instruction kind when cut into two far parts, and is bound by 2. Our walkers escape only because one walker is a point in the configuration space of both particles at once (H2, H12): the pair is one thing, not two. So the movement picture survives Bell only in the form "one movement of the whole", never as "each particle with its own movement"; that limit should be kept in view when H47–H50 speak of "the particle's" turning.
+
+## H42, third round: the part left over is a wave effect that fades
+
+*Statement:* in "H42 again" a classical ensemble sorted by n explained 40 % of the fall of the freed energy through the passage (a fall of 1.2 times against the waves' 1.9). If the rest is a wave effect of a small packet, it should shrink as the packet is made more classical. Prediction: the ratio of the waves' fall to the ensemble's goes towards 1 for n = 60.
+*Test:* `python3 analyzer/hypotheses.py freed_scaling` (the same passage for three packets; energies in units of 1/n², free states up to the same scaled energy; the n = 60 wave run repeated on half the grid spacing: fall 1.430 against 1.431).
+*Result:*
+
+| packet | fall of the freed energy, waves | classical ensemble | waves / ensemble |
+|---|---|---|---|
+| n = 30, spread 2.5 | 1.873 | 1.216 | 1.54 |
+| n = 60, spread 5 (the same shape, twice as classical) | 1.431 | 1.315 | 1.09 |
+| n = 60, spread 2.5 | 1.152 | 1.096 | 1.05 |
+
+**Holds**: the excess goes from 54 % to 9 % and 5 %. The fall itself is the sorting; what the waves add on top is an effect of the packet being made of few levels, and it fades as the levels become many. Not closed: the levels of the two do not agree as well as the falls do (at n = 60, spread 5, the waves' freed energy runs from 0.76 to 0.53 in units of 1/n², the ensemble's from 0.84 to 0.64), and the freed share at the passage is 0.205 against 0.177. So there remains a difference of 10–20 % in the amounts, which we have not followed to larger n.
+
+## Queue: documented strange properties still to test
+
+Asked for on 29 November: properties that are well documented, strange, and bear on the hypotheses here. Tested so far: the qubit as a pendulum (H67), Shapiro steps (H68), Bell (H69), the jump as a swing (H71), spin echo and pulses in step (H72). Queued, with what each would test:
+
+| property | what it would test | size of the job |
+|---|---|---|
+| The gap of a superconductor, `2Δ/kT_c = 3.53`, against measured gaps | whether one pairing equation gives a number that is not put in | small |
+| Two junctions in a ring (SQUID): the current repeats with each flux quantum `h/2e` | the phase as a real angle that must close on itself (H67) | small |
+| Grover's search: √N steps instead of N | what a quantum computer gains, as a rotation | small |
+| Three spins (GHZ): instructions fail in a single run, not on average | Bell without statistics (H69) | small |
+| A spin turned once round comes back with the opposite sign (neutron interferometry) | H47's turning; the two-turn property | small |
+| Aharonov–Bohm: a field the particle never touches shifts the fringes | the phase against the force picture | small |
+| Casimir: two plates attract because fewer modes fit between them | the zero-point motion of H2 as something with weight | small |
+| Anderson localisation in one dimension, quantitatively | H44 against the formula for the localisation length | small |
+| Rabi and Ramsey fringes of the H67 qubit; loss of phase from charge noise | H67's charge shift turned into a lifetime | medium |
+| The isotope effect of superconductors, `T_c ∝ M^(−1/2)` | H54's "what forgets the mass" in a superconductor | needs measured data |
+| The quantum Hall plateaus, `e²/h` to nine digits | an exactness from topology, like H68's from locking | medium |
+| Hong–Ou–Mandel: two photons at a mirror always leave together | "one movement of the whole" for light (H69) | medium |
+| The electron's g − 2 = α/π to first order | the first number that needs the field's own fluctuations | large |
+| Bose–Einstein condensation and bunching of light | being in step for particles with mass | medium |
+
+## H64. Pendulums on a movable plate
+
+*Statement:* N = 10 pendulums, each kept going by its own escapement and each with its own frequency (spread 0.74 %), stand on one plate. Prediction: on a heavy plate each keeps its own time; on a light enough plate they fall into step (order = |mean of exp(i·phase)| → 1, spread of their frequencies → 0).
+*Test:* `python3 analyzer/hypotheses.py plate_sync`. (a) Small swings, plate on a weak spring with friction. (b) Real pendulums (sine of the angle), plate free to roll, for several plate masses and several sizes of swing. (c) The idealised case in which every swinger feels the mean of all (Kuramoto), where a threshold `K_c = 2g` and the order `√(1 − K_c/K)` are known (from memory; `kuramoto_order`).
+*Result:*
+
+| (a) small swings: plate mass | 10000 | 1000 | 100 | 30 |
+|---|---|---|---|---|
+| spread of their frequencies at the end | 0.0074 | 0.0071 | 0.0070 | 0.0069 |
+| order | 0.33 | 0.26 | 0.16 | 0.03 |
+
+| (b) real pendulums, swing 1.26 rad: plate mass | 100000 | 1000 | 300 | 100 | 30 | 30, no escapement |
+|---|---|---|---|---|---|---|
+| spread of their frequencies at the end | 0.0067 | 0.0064 | 0.0004 | 0.0000 | 0.0000 | 0.046 |
+| order | 0.39 | 0.52 | 0.91 | 0.998 | 1.000 | 0.48 |
+
+| (b) plate mass 30: largest swing (rad) | 0.10 | 0.32 | 0.42 | 0.52 | 0.63 | 1.26 |
+|---|---|---|---|---|---|---|
+| spread of their frequencies at the end | 0.0065 | 0.0065 | 0.0065 | 0.0066 | 0.0000 | 0.0000 |
+| order | 0.037 | 0.037 | 0.035 | 0.031 | 1.000 | 1.000 |
+
+| (c) coupling / threshold | 0.5 | 0.9 | 1.2 | 1.5 | 2.0 | 4.0 |
+|---|---|---|---|---|---|---|
+| order measured | 0.016 | 0.018 | 0.408 | 0.580 | 0.709 | 0.868 |
+| `√(1 − K_c/K)` | 0 | 0 | 0.408 | 0.577 | 0.707 | 0.866 |
+
+**Refuted as stated, holds in part.** The first model did the opposite of the prediction: the lighter the plate, the lower the order, down to 0.03, a tenth of the 0.28 that ten random phases give. The pendulums arrange themselves so that their pushes on the plate cancel, and keep their separate frequencies while doing so. That is what Huygens reported of his two clocks (opposite step), and it is the dark state of H66 with the plate as the common field. Real pendulums on a rolling plate do fall into step, with a threshold in the plate's mass between 1000 and 300 times one pendulum, but only if they swing widely: between a largest swing of 0.52 and 0.63 radians the outcome jumps from cancelling to in step. Without the escapement nothing locks (and the frequencies spread further). The idealised case follows the known curve to 0.003. Not explained: why the size of the swing decides. H70 (d) gives a rule for the cancelling state (the state that loses least to the common field wins), but our free plate has no loss, and the same jump appeared with friction on the plate in exploration; so that rule is not the whole of it. Three things are needed for swingers to come into step: something movable in common, a supply of energy to each, and a coupling above a threshold; and even then the step they find may be the cancelling one.
+
+## H70. When the push takes time to arrive
+
+*Statement:* in H64 and H66 the swingers shared one plate or one point of the field and felt each other at once. Put a distance d between them on the line of light, and each feels the other a time d/c late. From `x″ + ω₀²x = −(q²/2)·Σ v_i(t − distance)`, with G = q²/2 the rate at which one charge alone loses energy: (a) two charges in step lose energy at `G(1 + cos kd)`, in opposite step at `G(1 − cos kd)` (`pair_rates`); half a wavelength apart the roles of H66 are exchanged and in step is the dark state. (b) A quarter wavelength apart, the two rates are equal but the frequencies differ by `G·sin kd`, so energy given to one passes to the other: at most `exp(−π/2)/2 = 0.104` of it, at `t = π/(2G)`. A whole number of half wavelengths apart, one charge set swinging leaves the pair with the share `1/(2(1 + Gd/2)²)` for ever (`held_share`). (c) Four charges in step, evenly spaced: rate at first `G·|Σ exp(ikx_j)|²/4`. (d) Two charges each with its own drive settle in the state that sends out least: opposite step where cos kd > 0, in step where cos kd < 0.
+*Test:* `python3 analyzer/hypotheses.py far_apart` (the grid of H66 with 128 points to a wavelength; G = 0.01, and 0.001 in (c)).
+*Result:*
+
+| (a) kd/π | 0 | 0.5 | 1 | 1.5 | 2 |
+|---|---|---|---|---|---|
+| in step: rate / G | 2.0005 | 0.9975 | 0.0001 | 0.971 | 2.068 |
+| 1 + cos kd | 2 | 1 | 0 | 1 | 2 |
+| opposite step: rate / G | 0.0001 | 0.987 | 2.033 | 0.980 | 0.0000 |
+| 1 − cos kd | 0 | 1 | 2 | 1 | 0 |
+
+(b) A quarter wavelength apart the second charge reaches 0.1062 of the energy at t = 157.9 (predicted 0.1039 at 157.1).
+
+| half wavelengths apart | G·d | share the charges keep | `1/(2(1 + Gd/2)²)` | light standing between them |
+|---|---|---|---|---|
+| 1 | 0.031 | 0.4790 | 0.4847 | 0.0076 |
+| 11 | 0.346 | 0.3592 | 0.3635 | 0.0627 |
+| 41 | 1.288 | 0.1828 | 0.1850 | 0.1184 |
+
+| (c) spacing kd/π | 2 | 1 | 0.5 | 0.25 |
+|---|---|---|---|---|
+| rate at first / G | 4.07 | 0.008 | −0.007 | 1.68 |
+| formula | 4 | 0 | 0 | 1.707 |
+| energy kept at t = 3000 | 0.000 | 1.009 | 0.545 | 0.023 |
+
+(d) Self-driven pairs at kd/π = 0, ¼, ½, ¾, 1, 1¼, 1½, 1¾, 2: phase difference at the end 180°, 180°, 180°, 0°, 0°, 0°, 0°, 180°, 180°, each held to 1.000; power sent out, against that of two alone, 0.000, 0.293, 1.000, 0.293, 0.000, …, which is `1 − |cos kd|`; common frequency shifted by −0.0031, −0.0046, +0.0040, −0.0030, −0.0046, +0.0039 against `∓(G/2)·sin kd` = ∓0.0035, ∓0.0050.
+
+**Holds.** The rates in (a) are within 3 %, and the misfit grows with the distance as the delay itself should make it (the faster of two states is quickened by a further `G·d`: 2.068 against 2.063). The kept shares in (b) are 1.2 % below the formula throughout. In (d) every pair chose the state that sends out less; where the two states send out equally (kd = π/2, 3π/2) it chose the one with the lower frequency, which we had not predicted. Found, not predicted: the light standing between the two charges holds `G·d/2` times the energy the charges keep (0.0075, 0.062, 0.118 expected from the measured shares), so that the whole of what is held is `1/(2(1 + Gd/2))` (`held_in_all`); and a row that is dark at first need not stay dark (a quarter wavelength apart, 0.545 was left at t = 3000), because the delayed pushes turn it into states that shine. (A first version of (c) used five charges with the strong coupling and spacings that were not what the table said; the rates were 7.4 and 13.0 against 5, the delays across the row being far from small. The table above is the corrected run.)
+
+What this says of a material. Atoms in a solid are about a thousandth of a wavelength of visible light apart (kd ≈ 0.004 for 0.4 nm and 589 nm): for light they sit at one point, in-step motion shines N-fold (H66) and the cancelling states hold their energy. Distance starts to matter when the spacing is comparable to the wavelength, which for the spacing of atoms means X-rays; there the choice between in step and opposite step turns with the distance, which is the selectiveness of reflection from crystals. And two swingers far apart with the right spacing hold light between them: a cavity made of two atoms.
+
+## H71. A quantum jump is a swing of the orbit
+
+*Statement:* hydrogen in a pure level has a charge cloud at rest and sends out nothing, which is why the orbit does not radiate. In a mixture `a·|1s⟩ + b·|2p⟩` the centre of the cloud swings to and fro at the frequency `(E_2p − E_1s)/ħ` with the amplitude `2ab·d` (`swing_needs_both`): for as long as the jump lasts, the atom is one of the swinging charges of H66 and H70. (a) The swing, from the state on a grid. (b) The light that swing sends out by Larmor's formula, `(2/3)α³⟨z̈²⟩` (from memory), takes the upper share down at `A·a²b²` with `A = (4/3)α³ω³d²`; for a slightly excited atom that is the measured decay rate. (c) Where the picture must fail: an atom wholly in the upper level does not swing. (d) The jump's frequency lies between the two orbits' rates of going round, and becomes the rate of going round for large orbits (`jump_between_orbits`).
+*Test:* `python3 analyzer/hypotheses.py jump_is_a_swing` (radial grid of spacing 0.01 to 60; the cloud's centre by integrating z·|ψ|² over r and angle; the acceleration from the computed swing).
+*Result:* (a) levels −0.49999 and −0.12500; the centre of the equal mixture at 0, ¼ and ½ period: +0.7450, 0.0000, −0.7450 (128√2/243 = 0.7449); pure 1s and pure 2p: 10⁻¹⁶. (b) A = 1.5162·10⁻⁸ atomic units, 6.2648·10⁸ per second with the nucleus's recoil, against 6.2648·10⁸ measured (NIST ASD, both lines of Lyman α, fetched); the swing lasts 3.9 million turns. Photons per time from Larmor, over A, for a² = 0.999, 0.9, 0.5, 0.1: 0.00100, 0.09000, 0.25000, 0.09000, which is a²b². (c) Time for the upper share to halve, in units of 1/A:
+
+| upper share at the start | 0.01 | 0.5 | 0.99 | 0.999999 | 1 |
+|---|---|---|---|---|---|
+| swing picture | 0.698 | 1.099 | 4.62 | 13.8 | never |
+| exponential decay, as measured | 0.693 | 0.693 | 0.693 | 0.693 | 0.693 |
+
+(d) Jump n+1 → n, frequency × n³: 0.375, 0.556, 0.764, 0.868, 0.985, 0.9985 for n = 1, 2, 5, 10, 100, 1000, each between the upper orbit's 0.125, 0.296, 0.579, 0.751, 0.971, 0.997 and the lower orbit's 1.
+
+**Holds for a slightly excited atom, fails for a fully excited one.** The jump is no instant event in this picture: it is a swing of the cloud at the beat between two levels, lasting millions of turns, and its light, computed as for any swinging charge, gives the measured rate to five digits. The failure is exact and well known: with nothing in the lower level there is nothing to swing, and the picture gives no light, whereas real atoms decay exponentially from the first moment. What starts them is the field's own motion (the item "g − 2" in the queue is the same physics); nothing in this repository supplies it yet. For the question of being in step in a material: these swings are what couples atom to atom. Atoms within a wavelength whose swings are in step shine N-fold (H66); light coming in drives all the swings in step with itself, and that driven, in-step swing is the refractive index of H38 and the mirror of H58.
+
+## H72. Pulses that hit or miss a turning spin
+
+*Statement:* a spin turns about a field at the rate ω and forgets its direction in the time τ. Pulses arrive every T, each adding one unit of spin along the same direction. (a) The spin built up is `1/|1 − exp((−1/τ + iω)T)|`: pulses that arrive after a whole number of turns add up, pulses half a turn late cancel (`pulse_train_bounds`). (b) An ordinary current carries as many spins up as down: pulses of random sign build up `1/√(1 − exp(−2T/τ))` whatever the timing. (c) A memory in the timing: many spins turning at slightly different rates run out of step in a time about 1, and what two pulses at t = 0 and t = 3 wrote seems gone; flipping all the spins at t = 20 brings both back, in the opposite order, at t = 37 and t = 40.
+*Test:* `python3 analyzer/hypotheses.py pulses_in_step` (τ = 1, five turns per τ; in (c) 20 000 spins, spread of rates 1, T₂ = 200).
+*Result:*
+
+| turns between pulses | 2 | 2.125 | 2.25 | 2.5 | 2.75 | 3 |
+|---|---|---|---|---|---|---|
+| (a) spin built up | 3.033 | 1.410 | 0.843 | 0.623 | 0.866 | 2.216 |
+| formula | 3.033 | 1.410 | 0.843 | 0.623 | 0.866 | 2.216 |
+| (b) random signs (rms) | 1.351 | 1.318 | 1.296 | 1.268 | 1.221 | 1.195 |
+| formula | 1.348 | 1.322 | 1.298 | 1.258 | 1.224 | 1.196 |
+
+| (c) time | 0.5 | 2.9 | 3.0 | 10 | 19.9 | 30 | 37 | 38.5 | 40 | 45 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| signal | 0.882 | 0.013 | 0.508 | 0.005 | 0.006 | 0.005 | 0.429 | 0.404 | 0.822 | 0.003 |
+| expected | 0.880 | 0.015 | 0.511 | 0 | 0 | 0 | 0.431 | 0.404 | 0.823 | 0 |
+
+**Holds.** (In (c) the expected values were first written down as 0 between the echoes; at t = 38.5 the two echoes overlap and the signal is 0.404, as their widths give. The row above uses the full expression.) A train of pulses of one sign is five times stronger in step than out of step here; a train of mixed signs shows no trace of the timing, only the smooth fall with T. So timing matters where the spins carried in are sorted (a magnet as the source), and averages away in an ordinary wire. The echo shows that spins out of step have not forgotten: the order is hidden in their different rates, and a flip plays it back, last in, first out. How long anything is kept is set by τ, which for conduction electrons in metals is "typically less than 1 nanosecond" (Wikipedia, Spintronics, fetched).
