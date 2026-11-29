@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -37,6 +37,8 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H27 | The echo of diffusing spins falls as `exp(−(2/3)Dk²τ³)` | **holds**: D = 0.494 back from the slope (set 0.5); Lean `echo_cube` |
 | H28 | Checks stop tunnelling in a double well | **holds for checks of the well state** (0.996 with 1000); **reverses for sharp position checks** (0.87 at 30, 0.44 at 300) |
 | H29 | A ball between a fixed and a shaking wall: bounded if the shaking is regular, growing without limit if random | **holds**: largest speed 10.6 after 10⁵ hits; random mean v² 52 015 against 50 004 |
+| H30 | The index of refraction comes from electrons shaken sideways by the light: `n² = 1 + ωp²/(ω₀² − ω²)` | **holds** to 3–4 digits, n from 0.80 to 1.52; no wave in the stop band (decay 2.50 against 2.52); Lean |
+| H31 | Springs stiffer one way give two indices (birefringence); equal springs one | **holds**: 1.1249 / 1.0801 against 1.1255 / 1.0801; Lean `stiffer_smaller_index` |
 
 ## Tested earlier
 
@@ -371,3 +373,23 @@ The well-state check follows the two-level formula `cos(π/2(N+1))^(2(N+1))` to 
 *Statement:* a ball between a fixed wall and a shaking one (the simplified Fermi–Ulam map: each hit adds `U sin(phase)`, the phase moves on by `K/v`). With regular shaking the speed stays bounded; with the phase at random at each hit the mean square speed grows by `U²/2` per hit, without limit.
 *Test:* `python3 analyzer/hypotheses.py fermi_ulam` (5000 balls, U = 1, K = 100, 10⁵ hits).
 *Result:* regular wall: mean v² 8.3, 20.8, 26.6, 29.2, 29.7 after 10, 10², 10³, 10⁴, 10⁵ hits, largest speed 10.6 (stuck below about √K = 10); random phases: 9.2, 54.6, 495, 5122, 52 015 against 4 + hits/2 = 9, 54, 504, 5004, 50 004 (scatter of the same 5000 balls, ±2–4 %). **Holds.** Regular motion shares out no energy in the long run (H15's exact invariant survives as a barrier); randomness heats.
+
+## H30. Refraction from shaken electrons
+
+*Statement:* light passing through matter shakes its electrons sideways; each is held by a spring (frequency `ω₀`) and swings at the light's frequency with the amplitude `f/(ω₀² − ω²)` (`driven_swing`). The swinging electrons radiate a wave of their own that adds to the light with a shifted phase. The sum travels as one wave with `n² = 1 + ωp²/(ω₀² − ω²)`: slower than light in vacuum below the spring frequency (the electrons swing with the field, `index_above_one`), with a phase faster than light above it (against the field, `index_below_one`), and no wave at all in between (`index_stop_band`).
+*Test:* `python3 analyzer/hypotheses.py refraction` (the field on a 1D grid, c = 1; from x = 10 a medium of electrons on springs, `ω₀` = 2, `ωp` = 1, damping 0.02, each driven by the local field and feeding back its current; no index is put in; the wave number inside is read from the phase of the steady field between x = 14 and 30).
+*Result:*
+
+| ω | 0.5 | 1.0 | 1.5 | 1.8 | 2.1 | 2.6 | 3.0 | 4.0 |
+|---|---|---|---|---|---|---|---|---|
+| n measured | 1.1249 | 1.1547 | 1.2535 | 1.5209 | (no wave) | 0.7986 | 0.8945 | 0.9576 |
+| n from one driven electron | 1.1255 | 1.1547 | 1.2536 | 1.5218 | `n² < 0` | 0.7985 | 0.8944 | 0.9574 |
+| electrons behind the field | 0.2° | 0.4° | 1.0° | 2.7° | | 178.9° | 179.3° | 179.6° |
+
+At ω = 2.1 the field dies away just inside the surface by 2.50 per unit length against `ω√(−n²)` = 2.52: the light is turned back. **Holds.** The index is the collective answer of the shaken electrons, and the lag of 0° or 180° is what makes it above or below 1. The largest deviation, 0.0009 at ω = 1.8, is next to the resonance where the damping matters.
+
+## H31. The same in all directions?
+
+*Statement:* if the electrons are held equally stiffly in every direction, every polarisation sees the same index; if the springs are stiffer one way, the two polarisations get different indices, smaller for the stiffer one (`stiffer_smaller_index`). That is birefringence (calcite, quartz); cubic crystals and glass are the same all ways.
+*Test:* the run of H30 with `ω₀` = 2.0 for one polarisation and 2.5 for the other.
+*Result:* ω = 0.5, 1.0, 1.5: 1.1249 / 1.0801, 1.1547 / 1.0911, 1.2535 / 1.1181 against 1.1255 / 1.0801, 1.1547 / 1.0911, 1.2536 / 1.1180; the difference grows towards the softer spring's resonance (0.045 to 0.136). **Holds.**

@@ -26,6 +26,7 @@
     hypotheses.py echo_diffusion H27: the echo of diffusing spins falls as exp(-(2/3) D k^2 tau^3)
     hypotheses.py zeno_tunnel   H28: checks stop tunnelling in a double well
     hypotheses.py fermi_ulam    H29: a ball between a fixed and a shaking wall: bounded or not
+    hypotheses.py refraction    H30-H31: the index of refraction from electrons shaken by the light; birefringence
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -1179,6 +1180,67 @@ def fermi_ulam():
             print(f"{hit:6d}    {np.mean(v * v):10.2f}              {v.max():8.2f}       {np.mean(vr * vr):10.2f}               {4 + hit * U * U / 2:.1f}", flush=True)
 
 
+def light_in_matter(omega, w0=2.0, wp=1.0, gamma=0.02, dx=0.02, L=70.0, fit=(14, 30)):
+    """Light (E, H on a 1D grid, c = 1) enters a medium at x = 10 made of electrons on springs: each is
+    pushed sideways by E and pulled back with the spring frequency w0; the sheet of electrons carries the
+    current J = dP/dt, P'' = -w0^2 P - gamma P' + wp^2 E. No index is put in. The wave number inside is
+    read from the phase of the steady field. Returns (n = k / omega, absorption per unit length, phase of
+    the electrons' swing behind the field in degrees)."""
+    dt = 0.5 * dx
+    x = dx * np.arange(int(L / dx))
+    med = (x >= 10.0).astype(float)
+    sig = np.where(x > L - 15, 3.0 * ((x - (L - 15)) / 15) ** 3, 0.0)          # absorber at the far end
+    sig[x < 3] = 3.0 * ((3 - x[x < 3]) / 3) ** 3
+    E = np.zeros_like(x); H = np.zeros(len(x) - 1); P = np.zeros_like(x); J = np.zeros_like(x)
+    period = 2 * np.pi / omega
+    T = 150.0 + 40 * period
+    steps = int(T / dt)
+    lock_from = steps - int(20 * period / dt)
+    aE = np.zeros_like(x, complex); aP = np.zeros_like(x, complex)
+    src = int(6.0 / dx)
+    for s in range(steps):
+        t = s * dt
+        H -= dt / dx * (E[1:] - E[:-1]) + dt * 0.5 * (sig[1:] + sig[:-1]) * H
+        J += dt * med * (-w0 * w0 * P - gamma * J + wp * wp * E)
+        P += dt * J
+        E[1:-1] -= dt / dx * (H[1:] - H[:-1]) + dt * J[1:-1] + dt * sig[1:-1] * E[1:-1]
+        E[src] += dt * np.sin(omega * t) * min(t / (10 * period), 1.0)
+        if s >= lock_from:
+            ph = np.exp(-1j * omega * t)
+            aE += E * ph; aP += P * ph
+    sel = (x > fit[0]) & (x < fit[1])
+    phase = np.unwrap(np.angle(aE[sel]))
+    amp = np.log(np.abs(aE[sel]))
+    k = -np.polyfit(x[sel], phase, 1)[0]
+    alpha = -np.polyfit(x[sel], amp, 1)[0]
+    lag = np.degrees(np.angle(aE[sel] / aP[sel]).mean())
+    return k / omega, alpha, lag
+
+
+def refraction():
+    """H30: the index of refraction comes from electrons shaken sideways by the light. Electrons on springs
+    (frequency w0 = 2, strength wp = 1), driven by the field, re-radiate; their wave adds to the light with
+    a shifted phase. Prediction, from the swing of one driven electron: n^2 = 1 + wp^2 / (w0^2 - w^2):
+    above 1 below the spring frequency (the electrons swing with the field), below 1 above it (against
+    it), no wave between w0 and sqrt(w0^2 + wp^2). H31: if the springs are stiffer one way (w0 = 2 for one
+    polarisation, 2.5 for the other) the two polarisations get different indices (birefringence); with equal
+    springs the same."""
+    print("omega   n measured   n from one driven electron   electrons lag the field by   absorption per length")
+    for w in (0.5, 1.0, 1.5, 1.8, 2.1, 2.6, 3.0, 4.0):
+        n, a, lag = light_in_matter(w)
+        n2 = 1 + 1.0 / (4.0 - w * w)
+        pred = f"{np.sqrt(n2):.4f}" if n2 > 0 else "none (n^2 < 0)"
+        print(f"{w:4.1f}    {n:.4f}       {pred:15s}              {lag:6.1f} deg                  {a:.4f}", flush=True)
+    n, a, _ = light_in_matter(2.1, fit=(10.2, 12.0))
+    print(f"2.1 just inside the surface: field dies away by {a:.3f} per unit length; predicted "
+          f"omega sqrt(-n^2) = {2.1 * np.sqrt(1 / (4.41 - 4) - 1):.3f} (the light is turned back)")
+    print("H31: the same light with the springs stiffer for one polarisation")
+    print("omega   n (springs 2.0)   n (springs 2.5)   predicted          difference")
+    for w in (0.5, 1.0, 1.5):
+        a_, b_ = light_in_matter(w, 2.0)[0], light_in_matter(w, 2.5)[0]
+        print(f"{w:4.1f}    {a_:.4f}            {b_:.4f}            {np.sqrt(1 + 1 / (4 - w * w)):.4f} / {np.sqrt(1 + 1 / (6.25 - w * w)):.4f}    {a_ - b_:.4f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -1196,7 +1258,7 @@ def main():
     elif arg == "stop":
         stop()
     elif arg in ("timing", "kick", "spin_turn", "zeno", "echo", "zeno_atom", "landau_zener", "anti_zeno", "rydberg",
-                 "echo_diffusion", "zeno_tunnel", "fermi_ulam"):
+                 "echo_diffusion", "zeno_tunnel", "fermi_ulam", "refraction"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

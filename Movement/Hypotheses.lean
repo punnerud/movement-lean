@@ -347,4 +347,53 @@ theorem echo_cube (D k τ : ℝ) :
   rw [h, show 2 * τ - 2 * τ = 0 by ring, show 2 * τ - τ = τ by ring, integral_pow]
   ring
 
+/-! ### H30–H31: the index of refraction from shaken electrons -/
+
+/-- **A driven electron (H30).** In steady swing at the light's frequency `ω`,
+`−ω² x = −ω₀² x + f` (spring `ω₀`, push `f` per unit mass): the swing is
+`f/(ω₀² − ω²)`, with the field below the spring frequency and against it above. -/
+theorem driven_swing {ω ω₀ f x : ℝ} (hne : ω₀ ^ 2 - ω ^ 2 ≠ 0)
+    (h : -(ω ^ 2 * x) = -(ω₀ ^ 2 * x) + f) : x = f / (ω₀ ^ 2 - ω ^ 2) := by
+  rw [eq_div_iff hne]
+  linarith
+
+/-- **Light slowed below the spring frequency (H30).** `n² = 1 + ωp²/(ω₀² − ω²)`
+is above 1 when `ω < ω₀`. -/
+theorem index_above_one {ω ω₀ ωp : ℝ} (hp : ωp ≠ 0) (h : ω ^ 2 < ω₀ ^ 2) :
+    1 < 1 + ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) := by
+  have : 0 < ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) := div_pos (by positivity) (by linarith)
+  linarith
+
+/-- **Phase faster above it (H30).** For `ω₀² + ωp² < ω²`, `0 < n² < 1`. -/
+theorem index_below_one {ω ω₀ ωp : ℝ} (hp : ωp ≠ 0) (h : ω₀ ^ 2 + ωp ^ 2 < ω ^ 2) :
+    0 < 1 + ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) ∧ 1 + ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) < 1 := by
+  have hd : ω₀ ^ 2 - ω ^ 2 < 0 := by nlinarith [sq_nonneg ωp]
+  have hp2 : 0 < ωp ^ 2 := by positivity
+  constructor
+  · have : ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) > -1 := by
+      rw [gt_iff_lt, lt_div_iff_of_neg hd]
+      linarith
+    linarith
+  · have : ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) < 0 := div_neg_of_pos_of_neg hp2 hd
+    linarith
+
+/-- **No wave in between (H30).** For `ω₀² < ω² < ω₀² + ωp²`, `n² < 0`: the
+light dies away inside and is turned back. -/
+theorem index_stop_band {ω ω₀ ωp : ℝ} (h1 : ω₀ ^ 2 < ω ^ 2) (h2 : ω ^ 2 < ω₀ ^ 2 + ωp ^ 2) :
+    1 + ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) < 0 := by
+  have hd : ω₀ ^ 2 - ω ^ 2 < 0 := by linarith
+  have : ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) < -1 := by
+    rw [div_lt_iff_of_neg hd]
+    linarith
+  linarith
+
+/-- **Stiffer springs, smaller index (H31).** Below both spring frequencies, the
+polarisation whose electrons are held more stiffly is slowed less: equal
+springs in all directions give one index, unequal ones two. -/
+theorem stiffer_smaller_index {ω a b ωp : ℝ} (hp : ωp ≠ 0) (ha : ω ^ 2 < a ^ 2) (hab : a ^ 2 < b ^ 2) :
+    1 + ωp ^ 2 / (b ^ 2 - ω ^ 2) < 1 + ωp ^ 2 / (a ^ 2 - ω ^ 2) := by
+  have hp2 : 0 < ωp ^ 2 := by positivity
+  have := div_lt_div_of_pos_left hp2 (by linarith : 0 < a ^ 2 - ω ^ 2) (by linarith : a ^ 2 - ω ^ 2 < b ^ 2 - ω ^ 2)
+  linarith
+
 end Movement
