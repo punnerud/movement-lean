@@ -112,6 +112,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H102 | What is left sloshes like waves in a pool: an earthed edge keeps it for ever, matched drains along the length D empty it as `exp(−t/τ)`, `τ = πA/(c·a·D)` | **holds in kind, the formula only roughly**: all earthed, energy 1.0004 of the start after 12 crossings; with drains τ = 38.5, 13.8, 2.41, 1.09, 0.21 against 25.1, 8.4, 2.79, 1.40, 0.69 (small drains swallow less than the rule says, a whole matched edge three times more) |
 | H103 | A funnel into a cable: passes a wave that comes straight in if it narrows gently, nothing if the cable is under half a wavelength wide; does not squeeze sloshing waves into a narrow cable | **holds** (one number off): sent back 0.670 for a sudden narrowing to a fifth, 0.637 for a funnel 3 wavelengths long, 0.079 for 10 (predicted below 0.05), 0.000 for 20, and 0.987 into a cable too narrow; the pool empties with τ = 61 through a funnel of mouth 0.5 into a channel of 0.1, against 49 for a plain drain of 0.1 and 8.0 for one of 0.5 |
 | H104 | The whole chain with real waves: sixteen cells written by four timed pulses each, read back by the peak, the reading writing nothing | **holds**: charge 0.052–0.076 at the 7 cells aimed at and 0.000 elsewhere in the storing square; 16 of 16 bits read back; charge added by the readings 0.0000 (a first run, with storing material right up to the cables, failed: charge all round the cables) |
+| H105 | The plate of H104 pushed: cells closer together, and errors in the timing of every pulse | **holds better than predicted for the spacing, as predicted for the timing**: all 16 cells written and read right down to 0.02 apart (0.27 wavelengths; errors were predicted there), 12 written right at 0.01; timing errors of 0.05 to 0.3 pulse widths: 16 of 16, at 0.5: 15 of 16 |
 | H106 | The storing material as an actual two-state element pushed by the arriving pulse: a sharp least size, a usable range up to about twice that, the way back by an upside-down pulse; rattling with light friction; one way only when pushed by the field squared | **holds in the main, with one thing unforeseen**: a pulse much shorter than the element's own time never carries it over (up to 12 times the static push); for pulses as long as that time the range is 1.90 and 2.19 times the least size and the upside-down pulse carries it back; light friction narrows the range to 1.08 only for slow pulses; the squared push has one threshold and no way back |
 | H107 | Pulses that spread, sent stretched so that they are short only at the target: width `w√(1 + ((x − X)/L)²)`; on the plate three cables then suffice and the zone by the cables is spared | **holds**: widths to four digits; three cables write 117, 727, 737, 737, 737 cells alone for no spreading and L = 10, 3, 1, 0.3; the zone by the cables is written for 54 targets instead of 737 |
 
@@ -1694,6 +1695,29 @@ What it costs: the recording must be made first, with a sender at each target (o
 | row 3 | 0: 0.000 | 0: 0.000 | 0: 0.000 | 1: 0.076 |
 
 Charge in the storing square outside the sixteen cells: 0.000. A written spot is 0.017 across, under a quarter of a wavelength (only the top of the peak is above the threshold). Answers heard when each cell is aimed at (largest = 1): 0.47 to 1.00 from the seven written cells, 0.000 from the nine empty ones. **Holds: 16 of 16 bits read back, and the sixteen readings add no charge (0.0000).** This is a simulation of a principle and not a design: the material with two thresholds and a lasting state is assumed, the cells are 1.3 wavelengths apart where the spot would allow them closer (not tried), nothing is noisy, and each write and each read starts from a quiet plate.
+
+## H105. How far the plate of H104 can be pushed
+
+*Statement:* the same simulation with the sixteen cells closer together, and with errors in the timing of every pulse (writing and reading alike). Predictions, written before the run: the written spot is 0.017 across and the field round a target stays above the answering threshold out to a little more than that, so the cells can stand 0.05 and 0.03 apart and errors begin at about 0.02 (a quarter of a wavelength); timing errors of 0.2 pulse widths do no harm and errors begin between 0.3 and 0.5 (H95 (e)).
+*Test:* `python3 analyzer/hypotheses.py plate_memory_limits` (two ways of deciding a reading are given: the answer is above a quarter of the largest answer, or there is any answer at all).
+*Result:*
+
+| distance between cells | 0.100 | 0.050 | 0.030 | 0.020 | 0.015 | 0.010 |
+|---|---|---|---|---|---|---|
+| in wavelengths | 1.33 | 0.67 | 0.40 | 0.27 | 0.20 | 0.13 |
+| cells with the right charge, of 16 | 16 | 16 | 16 | 16 | 16 | 12 |
+| bits read right (above a quarter of the largest) | 16 | 16 | 16 | 16 | 16 | 11 |
+| bits read right (any answer at all) | 16 | 16 | 16 | 12 | 9 | 7 |
+| charge outside the cells | 0 | 0 | 0 | 0 | 0.25 | 0.25 |
+
+| timing error of each pulse (pulse widths) | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|---|
+| cells with the right charge, of 16 | 16 | 16 | 16 | 16 | 16 |
+| bits read right (above a quarter of the largest) | 16 | 16 | 16 | 16 | 15 |
+| bits read right (any answer at all) | 16 | 16 | 16 | 16 | 16 |
+| weakest answer from a written cell (largest = 1) | 0.52 | 0.52 | 0.70 | 0.65 | 0.22 |
+
+**Holds, and the spacing better than predicted.** The cells can stand 0.02 apart, 0.27 of a wavelength, with every cell written and read right (with the level at a quarter of the largest answer; an empty cell then gives a faint answer from its written neighbour, which is why "any answer at all" fails from 0.02 down). We had predicted errors at 0.02. At 0.4 wavelengths, where both ways of deciding agree, that is six cells to the square wavelength (`cells_per_square_wavelength`), against the four of H92's count; the spot is small because only the tip of the peak is above the threshold, which buys density at the price of a thinner margin against noise in the pulses' size. Timing errors up to 0.3 pulse widths do no harm, and at 0.5 one bit in sixteen is misread, as H95 (e) led us to expect. (The first run of the timing rows misread 6 to 9 bits at the smallest error. The fault was ours: the run with the stored charge and the run without it, whose difference is the answer, had been given different random timing errors. With the same pulses in both, the numbers are those above.)
 
 ## H106. The storing material as an actual two-state element
 

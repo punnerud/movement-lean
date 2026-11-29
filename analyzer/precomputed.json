@@ -4864,6 +4864,69 @@
     ]
    }
   },
+  "H105_plate_memory_limits": {
+   "status": "holds; spacing better than predicted",
+   "spacing": [
+    0.1,
+    0.05,
+    0.03,
+    0.02,
+    0.015,
+    0.01
+   ],
+   "cells_right_charge": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    12
+   ],
+   "read_right_quarter": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    11
+   ],
+   "read_right_any": [
+    16,
+    16,
+    16,
+    12,
+    9,
+    7
+   ],
+   "timing_error": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5
+   ],
+   "timing_cells_right_charge": [
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "timing_read_right_quarter": [
+    16,
+    16,
+    16,
+    16,
+    15
+   ],
+   "timing_read_right_any": [
+    16,
+    16,
+    16,
+    16,
+    16
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
