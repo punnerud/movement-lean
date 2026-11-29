@@ -51,6 +51,8 @@
     hypotheses.py yukawa        H48: the range of a force is 1 / mass of its carrier
     hypotheses.py parked_energy H49: the speed light lacks in matter is energy parked in the vibrating electrons
     hypotheses.py kink          H50: a twist in a chain of pendulums obeys relativity with the chain's wave speed
+    hypotheses.py pair_creation H51: a particle not turned by its mass = Landau-Zener = Schwinger's exponent; Zener breakdown in a chain
+    hypotheses.py wave_virial   H52: electric + springs = magnetic + motion in a travelling wave
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2120,7 +2122,7 @@ def yukawa():
         print(f"{wp:4.1f}      {a:.4f}                            {np.sqrt(wp * wp - 0.04):.4f}                 {1 / a:.3f}", flush=True)
 
 
-def energy_shares(omega, w0, wp=1.0, gamma=0.002, dx=0.02, L=70.0):
+def energy_shares(omega, w0, wp=1.0, gamma=0.002, dx=0.02, L=70.0, region=(14, 30)):
     """The steady wave of H30 / H38, with the time-averaged energy per length in its four places between
     x = 14 and 30: electric E^2/2, magnetic H^2/2, the electrons' motion J^2 / 2 wp^2 and the springs
     w0^2 P^2 / 2 wp^2 (their sum changes by J E, the work of the field), and the energy flow E H.
@@ -2134,7 +2136,7 @@ def energy_shares(omega, w0, wp=1.0, gamma=0.002, dx=0.02, L=70.0):
     period = 2 * np.pi / omega
     steps = int((150.0 + 40 * period) / dt)
     start = steps - int(round(20 * period / dt))
-    sel = (x > 14) & (x < 30)
+    sel = (x > region[0]) & (x < region[1])
     acc = np.zeros(5)
     src = int(6.0 / dx)
     for s in range(steps):
@@ -2218,6 +2220,85 @@ def kink():
                 print(f"{mk:4d}    {v:.4f}           {p / np.sqrt(p * p + 64):.4f}                {slope / 2:.4f}                       {np.sqrt(1 + (p / 8) ** 2):.4f}              {p / 8:.3f}", flush=True)
 
 
+def pair_creation():
+    """H51: three results are one formula. A Dirac particle in one dimension is a right-mover and a
+    left-mover joined by the mass (H47): H = sigma_z k + sigma_x m. A constant force F makes k = F t, so
+    the two levels +-k cross at the rate 2F with the coupling m: the Landau-Zener crossing of H24. A
+    particle thrown against the force is normally turned around by its mass (a ball thrown upward comes
+    down); it is NOT turned, and ends with negative energy, with probability exp(-2 pi m^2 / 2F) =
+    exp(-pi m^2 / F). With F = eE this is exp(-pi E_c / E), E_c = m^2 c^3 / (e hbar) the critical field of
+    H39: the rate at which a field tears pairs out of the vacuum (Schwinger). Only m^2 / F matters.
+    (b) The same in the crystal of H43 (Zener breakdown): a chain with alternating bonds t1, t2 has two
+    bands with the gap D = 2 |t1 - t2|; pushed by F through one Bloch period the electron crosses the gap
+    once and jumps it with exp(-pi D^2 / (4 sqrt(t1 t2) F))."""
+    from scipy.integrate import solve_ivp
+    from scipy.linalg import solve_banded
+    print("(a) mass   force   m^2 / F   not turned (ends with negative energy)   exp(-pi m^2 / F)")
+    for mm, F in ((1.0, 0.5), (1.0, 1.0), (1.0, 2.0), (1.0, 5.0), (2.0, 4.0), (0.5, 0.25), (0.5, 1.25)):
+        T = 150.0 * mm / F
+        def rhs(t, y):
+            return -1j * np.array([F * t * y[0] + mm * y[1], mm * y[0] - F * t * y[1]])
+        state = lambda k, sign: np.linalg.eigh(np.array([[k, mm], [mm, -k]]))[1][:, 1 if sign > 0 else 0]
+        sol = solve_ivp(rhs, (-T, T), state(-F * T, +1).astype(complex), method="DOP853", rtol=1e-10, atol=1e-12)
+        p = abs(state(F * T, -1) @ sol.y[:, -1]) ** 2              # started with positive energy, ends with negative
+        print(f"    {mm:.1f}    {F:5.2f}   {mm * mm / F:5.2f}     {p:.4f}                                    {np.exp(-np.pi * mm * mm / F):.4f}", flush=True)
+    t1, t2 = 1.0, 0.8
+    gap, vel = 2 * abs(t1 - t2), np.sqrt(t1 * t2)
+    cells = 800
+    n = 2 * cells
+    xs = 0.5 * np.arange(n) - cells / 2                           # A sites at whole numbers, B sites half a cell on
+    hop = -np.where(np.arange(n - 1) % 2 == 0, t1, t2)
+    H0 = np.diag(hop, 1) + np.diag(hop, -1)
+    H0[0, -1] = H0[-1, 0] = -t2
+    w, U = np.linalg.eigh(H0)
+    lower = U[:, w < 0]
+    print(f"(b) chain with bonds {t1}, {t2}: gap {gap:.2f}, bands {abs(t1 - t2):.1f} to {t1 + t2:.1f} either side of zero")
+    print("    force   share in the upper band before   after one Bloch period   exp(-pi D^2 / (4 sqrt(t1 t2) F))")
+    for F in (0.025, 0.05, 0.1, 0.2):
+        psi = np.exp(-0.5 * (xs / 30.0) ** 2).astype(complex)
+        psi /= np.linalg.norm(psi)
+        before = 1 - np.linalg.norm(lower.T @ psi) ** 2
+        dt = 0.01
+        V = -F * xs
+        ab = np.zeros((3, n), complex)
+        ab[0, 1:] = 0.5j * dt * hop; ab[1] = 1 + 0.5j * dt * V; ab[2, :-1] = 0.5j * dt * hop
+        steps = int(round(2 * np.pi / F / dt))
+        dt_last = 2 * np.pi / F - (steps - 1) * dt                # the final step lands on the period exactly
+        for s in range(steps):
+            if s == steps - 1:
+                d_ = dt_last
+                ab[0, 1:] = 0.5j * d_ * hop; ab[1] = 1 + 0.5j * d_ * V; ab[2, :-1] = 0.5j * d_ * hop
+            else:
+                d_ = dt
+            r = (1 - 0.5j * d_ * V) * psi
+            r[:-1] -= 0.5j * d_ * hop * psi[1:]
+            r[1:] -= 0.5j * d_ * hop * psi[:-1]
+            psi = solve_banded((1, 1), ab, r)
+        after = 1 - np.linalg.norm(lower.T @ psi) ** 2
+        print(f"    {F:5.3f}   {before:.5f}                          {after:.4f}                    {np.exp(-np.pi * gap ** 2 / (4 * vel * F)):.4f}", flush=True)
+
+
+def wave_virial():
+    """H52: the equal sharing of H49 for any steady wave of light in matter. Counting the electric field
+    and the springs as 'potential' and the magnetic field and the electrons' motion as 'kinetic', a
+    travelling wave has as much of the one as of the other: electric + springs = magnetic + motion. The
+    plasma of H49 (no springs, half the energy electric) is the special case. Where no wave travels (the
+    stop band) the field is in step everywhere and the rule changes: motion = electric + springs +
+    magnetic."""
+    print("medium      omega   electric   springs   magnetic   motion    electric + springs   magnetic + motion")
+    for label, w, w0, region in (("springs", 1.0, 2.0, (14, 30)), ("springs", 1.5, 2.0, (14, 30)), ("springs", 1.8, 2.0, (14, 30)),
+                                 ("springs", 2.5, 2.0, (14, 30)), ("plasma", 1.3, 0.0, (14, 30)), ("plasma", 3.0, 0.0, (14, 30))):
+        uE, uB, uK, uS, S = energy_shares(w, w0, region=region)
+        tot = uE + uB + uK + uS
+        print(f"{label:8s}    {w:.1f}     {uE / tot:.4f}     {uS / tot:.4f}    {uB / tot:.4f}     {uK / tot:.4f}    {(uE + uS) / tot:.4f}               {(uB + uK) / tot:.4f}", flush=True)
+    print("no wave travels (shares measured in the first 1.5 lengths inside the surface):")
+    print("medium      omega   electric   springs   magnetic   motion    electric + springs + magnetic   motion")
+    for label, w, w0 in (("springs", 2.1, 2.0), ("plasma", 0.6, 0.0)):
+        uE, uB, uK, uS, S = energy_shares(w, w0, region=(10.1, 11.5))
+        tot = uE + uB + uK + uS
+        print(f"{label:8s}    {w:.1f}     {uE / tot:.4f}     {uS / tot:.4f}    {uB / tot:.4f}     {uK / tot:.4f}    {(uE + uS + uB) / tot:.4f}                          {uK / tot:.4f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2240,7 +2321,7 @@ def main():
                  "orbit_timing", "zeno_leak", "ddmu_study", "anti_zeno_weak",
                  "massive_light", "vacuum_light", "resampling",
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
-                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink"):
+                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

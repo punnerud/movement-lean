@@ -558,4 +558,90 @@ theorem kink_below_wave_speed {p M : ℝ} (hM : M ≠ 0) : |p / Real.sqrt (p ^ 2
   calc |p| = Real.sqrt (p ^ 2) := (Real.sqrt_sq_eq_abs p).symm
     _ < Real.sqrt (p ^ 2 + M ^ 2) := Real.sqrt_lt_sqrt (sq_nonneg p) (by linarith)
 
+/-! ### H51–H52: one formula in three places; the wave's equal sharing -/
+
+/-- **Landau–Zener for a Dirac particle (H51).** Levels `±Ft` cross at the rate
+`v = 2F` with the coupling `g = m`: the exponent `2πg²/v` of H24 is `πm²/F`. -/
+theorem dirac_crossing_exponent (m F : ℝ) :
+    2 * Real.pi * m ^ 2 / (2 * F) = Real.pi * m ^ 2 / F := by
+  rw [mul_assoc, mul_div_mul_left _ _ (two_ne_zero)]
+
+/-- **Schwinger's exponent (H51).** With the force `F = eE` the exponent is
+`π E_c / E`, `E_c = m²/e` the critical field of H39 (`ħ = c = 1`). -/
+theorem schwinger_exponent (m e E : ℝ) :
+    Real.pi * m ^ 2 / (e * E) = Real.pi * (m ^ 2 / e) / E := by
+  rw [mul_div_assoc, mul_div_assoc, div_div]
+
+/-- **The wave's equal sharing (H52).** Per `E²/2` of electric energy a
+travelling wave in the spring medium (`n² = 1 + ωp²/(ω₀² − ω²)`) carries
+`n²` magnetic, `ω²ωp²/(ω₀² − ω²)²` in the electrons' motion and
+`ω₀²ωp²/(ω₀² − ω²)²` in the springs: electric + springs = magnetic + motion. -/
+theorem wave_virial {ω ω₀ ωp n : ℝ} (h : ω₀ ^ 2 - ω ^ 2 ≠ 0)
+    (hn : n ^ 2 = 1 + ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2)) :
+    1 + ω₀ ^ 2 * ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) ^ 2 = n ^ 2 + ω ^ 2 * ωp ^ 2 / (ω₀ ^ 2 - ω ^ 2) ^ 2 := by
+  rw [hn]
+  field_simp <;> ring
+
+/-! ### Koide's relation as geometry -/
+
+/-- **Koide's quantity lies between 1/3 and 1.** With `a, b, c` the square
+roots of three masses, `(a² + b² + c²)/(a + b + c)²` is at least 1/3 (all
+equal) and below 1 (one mass only). -/
+theorem koide_range {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    1 / 3 ≤ (a ^ 2 + b ^ 2 + c ^ 2) / (a + b + c) ^ 2 ∧
+      (a ^ 2 + b ^ 2 + c ^ 2) / (a + b + c) ^ 2 < 1 := by
+  have hs : 0 < (a + b + c) ^ 2 := by positivity
+  constructor
+  · rw [le_div_iff₀ hs]
+    nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (a - c)]
+  · rw [div_lt_one hs]
+    nlinarith [mul_pos ha hb, mul_pos hb hc, mul_pos ha hc]
+
+/-- **2/3 is 45 degrees.** The squared cosine of the angle between
+`(a, b, c)` and `(1, 1, 1)` is `(a + b + c)²/(3(a² + b² + c²))`; Koide's value
+2/3 makes it 1/2. -/
+theorem koide_is_45_degrees {a b c : ℝ} (hS : a + b + c ≠ 0)
+    (h : (a ^ 2 + b ^ 2 + c ^ 2) / (a + b + c) ^ 2 = 2 / 3) :
+    (a + b + c) ^ 2 / (3 * (a ^ 2 + b ^ 2 + c ^ 2)) = 1 / 2 := by
+  have hs : (a + b + c) ^ 2 ≠ 0 := pow_ne_zero 2 hS
+  rw [div_eq_iff hs] at h
+  have hq : 3 * (a ^ 2 + b ^ 2 + c ^ 2) ≠ 0 := by
+    rw [h]; exact mul_ne_zero (by norm_num) (mul_ne_zero (by norm_num) hs)
+  rw [div_eq_iff hq]
+  linear_combination (-3 / 2 : ℝ) * h
+
+/-- Three directions a third of a turn apart: the cosines add to 0 and their
+squares to 3/2. -/
+theorem three_cosines (θ : ℝ) :
+    Real.cos θ + Real.cos (θ + 2 * Real.pi / 3) + Real.cos (θ + 4 * Real.pi / 3) = 0 ∧
+      Real.cos θ ^ 2 + Real.cos (θ + 2 * Real.pi / 3) ^ 2 + Real.cos (θ + 4 * Real.pi / 3) ^ 2 = 3 / 2 := by
+  have c2 : Real.cos (2 * Real.pi / 3) = -(1 / 2) := by
+    rw [show (2 * Real.pi / 3 : ℝ) = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]
+  have s2 : Real.sin (2 * Real.pi / 3) = Real.sqrt 3 / 2 := by
+    rw [show (2 * Real.pi / 3 : ℝ) = Real.pi - Real.pi / 3 by ring, Real.sin_pi_sub, Real.sin_pi_div_three]
+  have c4 : Real.cos (4 * Real.pi / 3) = -(1 / 2) := by
+    rw [show (4 * Real.pi / 3 : ℝ) = Real.pi / 3 + Real.pi by ring, Real.cos_add_pi, Real.cos_pi_div_three]
+  have s4 : Real.sin (4 * Real.pi / 3) = -(Real.sqrt 3 / 2) := by
+    rw [show (4 * Real.pi / 3 : ℝ) = Real.pi / 3 + Real.pi by ring, Real.sin_add_pi, Real.sin_pi_div_three]
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hcs := Real.sin_sq_add_cos_sq θ
+  rw [Real.cos_add, Real.cos_add, c2, s2, c4, s4]
+  constructor
+  · ring
+  · linear_combination (3 / 2 : ℝ) * hcs + (1 / 2 : ℝ) * Real.sin θ ^ 2 * h3
+
+/-- **Koide from an angle.** If the square roots of three masses are
+`M(1 + s·cᵢ)` with `s² = 2` and the `cᵢ` three cosines a third of a turn
+apart (`three_cosines`), Koide's quantity is exactly 2/3 whatever the angle:
+the relation leaves one free angle, which the measured masses put at 0.2222. -/
+theorem koide_from_angle {s c₁ c₂ c₃ : ℝ} (hs : s ^ 2 = 2) (h0 : c₁ + c₂ + c₃ = 0)
+    (h2 : c₁ ^ 2 + c₂ ^ 2 + c₃ ^ 2 = 3 / 2) :
+    ((1 + s * c₁) ^ 2 + (1 + s * c₂) ^ 2 + (1 + s * c₃) ^ 2) /
+      ((1 + s * c₁) + (1 + s * c₂) + (1 + s * c₃)) ^ 2 = 2 / 3 := by
+  have hsum : (1 + s * c₁) + (1 + s * c₂) + (1 + s * c₃) = 3 := by linear_combination s * h0
+  have hsq : (1 + s * c₁) ^ 2 + (1 + s * c₂) ^ 2 + (1 + s * c₃) ^ 2 = 6 := by
+    linear_combination 2 * s * h0 + s ^ 2 * h2 + (3 / 2 : ℝ) * hs
+  rw [hsq, hsum]
+  norm_num
+
 end Movement
