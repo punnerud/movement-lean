@@ -1458,4 +1458,11 @@ theorem atom_limit_shortfall (x : ℝ) (hx : 0 < x) :
     linarith
   exact one_div_lt_one_div_of_lt h1 h2
 
+/-! ### H135: the whole second order -/
+
+/-- **The standing part far apart (H135).** There `W ψ₀ = ¼∇²ψ₀`, the sum
+over states of `|⟨n|∇²ψ₀⟩|²/(E_n − E₀)` is `4·(1/2)`, and `c2 = 1/8`. -/
+theorem standing_part_far_apart : ((1 : ℝ) / 4) ^ 2 * (4 * (1 / 2)) = 1 / 8 := by
+  norm_num
+
 end Movement
