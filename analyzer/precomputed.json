@@ -1670,6 +1670,43 @@
      1.4
     ]
    ]
+  },
+  "H2+_study_20000_walkers": {
+   "_source": "three_body.py study on M3, step 0.02, 250 time units",
+   "milli_units_from_published": {
+    "width 0.4": [
+     2.342,
+     0.834
+    ],
+    "width 0.7": [
+     0.281,
+     0.176
+    ],
+    "width 1.0": [
+     -0.072,
+     0.089
+    ],
+    "width 1.4": [
+     0.312,
+     0.197
+    ],
+    "width 2.0": [
+     0.266,
+     0.277
+    ],
+    "width 0.7 old limit": [
+     0.259,
+     0.253
+    ],
+    "width 0.7 triple warm-up": [
+     -0.124,
+     0.32
+    ],
+    "bare exponentials width 1.0": [
+     0.281,
+     0.252
+    ]
+   }
   }
  },
  "hypotheses": {

@@ -619,7 +619,7 @@ Every species is now within one error bar, the three that were three error bars 
 | ddμ | 17.8 | 4.7 | −0.554829 (−24) | −0.53115(95) | −0.531111 |
 | ppμ | 8.9 | 3.3 | −0.538866 (−44) | −0.49466(111) | −0.494387 |
 
-The picture with nuclei at rest is good to 0.2 % of the binding energy in H₂⁺ and wrong by the whole binding energy in ppμ; its error grows as the ratio of the two motions shrinks. Most of that error is the recoil of the nucleus under the light particle, which the picture leaves out. The walkers make no such separation, and for the three muonic ions they agree with the published energies within their errors: binding energies 254.7 ± 6.2, 325.3 ± 5.3 and 366.6 ± 6.1 eV against 253.2, 325.1 and 362.9. That is a 2 % statement, not more. H₂⁺ comes out 0.58 milli-units too high, 2.2 errors, and above the energy of its own guess (−0.5970 in a short scan), which a correct run cannot be; the narrow nuclear part of that guess probably keeps the nuclei from moving enough in the time given. That is not resolved.
+The picture with nuclei at rest is good to 0.2 % of the binding energy in H₂⁺ and wrong by the whole binding energy in ppμ; its error grows as the ratio of the two motions shrinks. Most of that error is the recoil of the nucleus under the light particle, which the picture leaves out. The walkers make no such separation, and for the three muonic ions they agree with the published energies within their errors: binding energies 254.7 ± 6.2, 325.3 ± 5.3 and 366.6 ± 6.1 eV against 253.2, 325.1 and 362.9. That is a 2 % statement, not more. H₂⁺ came out 0.58 milli-units too high in that run, 2.2 errors, with a nuclear part 0.7 times as wide as calculated; with the width as calculated it agrees, −0.07 ± 0.09 milli-units (the study below).
 
 **A too narrow guess raises the energy, the more so the fewer the walkers.** The cleanest test is positronium, where the answer is exactly −1/4 (`three_body.py population`): the guess keeps the right slope at contact and gets a slope far away that is too steep (too narrow), exact (−0.5) or too gentle (too wide). Difference from −1/4 in milli-hartree:
 
@@ -632,7 +632,20 @@ The picture with nuclei at rest is good to 0.2 % of the binding energy in H₂�
 | −0.35 | +1.0(1.1) | +2.4(0.4) |
 | −0.25 (too wide) | +1.7(1.1) | +5.9(1.4) |
 
-The shift is always upward and grows as the walkers get fewer: it is the bias of holding the population at a fixed size. Where the guess is too narrow, the few walkers that reach its tails should multiply strongly, and a finite population cuts that short. This is a second source of error beside the limit on the rate, and it is the likely cause for H₂⁺: there the search had picked a nuclear part 0.7 times as wide as our vibration calculation gave, on the strength of the energy of the guess alone, which for heavy nuclei is measured before they have settled (the same guess gave −0.5973, below the exact energy, and −0.5929 with a longer warm-up). The width is now kept as calculated. A small study of H₂⁺ itself (`three_body.py study quick`, 3000 walkers) was too noisy to decide: widths 0.4, 0.7, 1.0, 1.4, 2.0 gave +2.6(1.1), +0.6(0.8), +0.1(0.2), +3.6(0.8), +0.1(0.7) milli-units, which scatter by more than their own errors. The full study with 20 000 walkers has not been run.
+The shift is always upward and grows as the walkers get fewer: it is the bias of holding the population at a fixed size. Where the guess is too narrow, the few walkers that reach its tails should multiply strongly, and a finite population cuts that short. This is a second source of error beside the limit on the rate, and it is the likely cause for H₂⁺: there the search had picked a nuclear part 0.7 times as wide as our vibration calculation gave, on the strength of the energy of the guess alone, which for heavy nuclei is measured before they have settled (the same guess gave −0.5973, below the exact energy, and −0.5929 with a longer warm-up). The width is now kept as calculated. A small study of H₂⁺ itself (`three_body.py study quick`, 3000 walkers) was too noisy to decide. The full study (`three_body.py study`, 20 000 walkers, step 0.02, 250 time units, one change at a time) gives, in milli-units from the published energy:
+
+| change | difference |
+|---|---|
+| nuclear width 0.4 of calculated | +2.34(83) |
+| width 0.7 (as in the long run) | +0.28(18) |
+| **width 1.0 (as calculated)** | **−0.07(9)** |
+| width 1.4 | +0.31(20) |
+| width 2.0 | +0.27(28) |
+| width 0.7, the old limit on the rate | +0.26(25) |
+| width 0.7, three times the warm-up | −0.12(32) |
+| bare exponentials, width 1.0 | +0.28(25) |
+
+With the width as calculated H₂⁺ agrees with the published energy to 0.07 ± 0.09 milli-units, the best of the variants and the smallest error; a very narrow nuclear part is clearly too high, the others are within one to two errors of zero. The old limit on the rate makes no difference at this step. So the 0.58 milli-units of the long run came from the narrow guess together with a run too short for the nuclei, as suspected, and the H₂⁺ result is now in agreement.
 
 Three shapes of the guess were tried, judged by the energy of the guess alone (ppμ, H₂⁺; published −0.4944, −0.5971):
 
