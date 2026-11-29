@@ -15,6 +15,8 @@ statements under them.
 * H13: one link of a whip doubles the speed at most and never gains energy;
 * H15: squeezing light or a ball between walls keeps frequency × gap or
   speed × gap, exactly;
+* H16: a sudden pull on a pendulum does not keep energy over frequency;
+  de Broglie's clock keeps step with its wave, which gives `λ = h/p`;
 * H10: the spreading of a walk is a double sum of the velocity correlation
   (Green–Kubo, discrete), so each new step adds `C 0 + 2 Σ C (k+1)`.
 -/
@@ -200,6 +202,44 @@ gap is `L`; the wall coming in at `U` adds `2U`, and when the ball is back the g
 is `L v / (v + 2U)`. Speed × gap is kept, exactly. -/
 theorem squeeze_ball_cycle {v U L : ℝ} (h : v + 2 * U ≠ 0) :
     (v + 2 * U) * (L * v / (v + 2 * U)) = v * L := by
+  field_simp <;> ring
+
+/-! ### H16: the pendulum pulled in, and de Broglie's clock -/
+
+/-- **A sudden pull, at the bottom of the swing.** Pulling the string in fast
+keeps the angular momentum `L² θ'`, so pulling from `L₀ = r² L₁` multiplies `θ'`
+by `r⁴`, and the frequency `√(g/L)` by `r`. The swing's energy over its
+frequency then grows by `r³` (8 for a string pulled to a quarter). -/
+theorem sudden_pull_kinetic {L₁ ω₀ θ' r : ℝ} (hL : L₁ ≠ 0) (hω : ω₀ ≠ 0) (hθ : θ' ≠ 0)
+    (hr : r ≠ 0) :
+    (L₁ ^ 2 * (θ' * r ^ 4) ^ 2 / 2 / (r * ω₀)) / ((r ^ 2 * L₁) ^ 2 * θ' ^ 2 / 2 / ω₀)
+      = r ^ 3 := by
+  field_simp <;> ring
+
+/-- **... and at the end of the swing**, where only the height counts
+(`g L θ²/2`), it falls by `r³`. Which of the two, or what in between, depends on
+when the pull comes: a fast pull does not keep energy over frequency, as the
+run showed (from 1/8 to 8). -/
+theorem sudden_pull_potential {g L₁ ω₀ θ r : ℝ} (hg : g ≠ 0) (hL : L₁ ≠ 0) (hω : ω₀ ≠ 0)
+    (hθ : θ ≠ 0) (hr : r ≠ 0) :
+    (g * L₁ * θ ^ 2 / 2 / (r * ω₀)) / (g * (r ^ 2 * L₁) * θ ^ 2 / 2 / ω₀) = 1 / r ^ 3 := by
+  field_simp <;> ring
+
+/-- **De Broglie's clock.** A clock moving at `v` with rest frequency `ν₀` ticks
+at `ν₀/γ` (time dilation); a wave of frequency `γν₀` and phase velocity `c²/v`
+has, at the clock's place `x = v t`, the phase `γν₀ (t − v x / c²)`. The two keep
+in step because `1/γ = γ (1 − v²/c²)`. -/
+theorem de_broglie_clock {γ v c : ℝ} (hγ0 : γ ≠ 0) (hγ : γ ^ 2 * (1 - v ^ 2 / c ^ 2) = 1) :
+    1 / γ = γ * (1 - v ^ 2 / c ^ 2) := by
+  symm
+  rw [eq_div_iff hγ0]
+  linear_combination hγ
+
+/-- **... and the wavelength is `h/p`.** With `ν₀ = m c²/h`, phase velocity over
+frequency is `(c²/v)/(γ m c²/h) = h/(γ m v)`. -/
+theorem de_broglie_wavelength {h m v c γ : ℝ} (hh : h ≠ 0) (hm : m ≠ 0) (hv : v ≠ 0)
+    (hc : c ≠ 0) (hγ : γ ≠ 0) :
+    (c ^ 2 / v) / (γ * (m * c ^ 2 / h)) = h / (γ * m * v) := by
   field_simp <;> ring
 
 end Movement

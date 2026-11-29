@@ -12,6 +12,7 @@
     hypotheses.py whip          H13: a whip as a row of ever lighter balls
     hypotheses.py lightwhip     H14: the whip for waves: a tapered string, and light in a narrowing guide
     hypotheses.py squeeze       H15: light and a ball squeezed between two walls: frequency x length kept
+    hypotheses.py shorten       H16: a pendulum whose string is pulled in: energy over frequency kept if slow
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -793,6 +794,37 @@ def squeeze():
         print(f"{b:8.4f}                                      {wl:8.4f}               {nl:7d}     {wb:8.4f}            {nb:7d}", flush=True)
 
 
+def pendulum(t_pull, phase, L0=1.0, L1=0.25, theta0=0.05, g=1.0):
+    """H16: a pendulum whose string is pulled in from L0 to L1 at a steady rate over the time t_pull,
+    starting at a given phase of its swing. Equation of motion (no mass): d/dt(L^2 theta') = -g L sin(theta).
+    Returns the swing's energy over its frequency, after over before, and the amplitude after over before."""
+    w0 = np.sqrt(g / L0)
+    th, om = theta0 * np.cos(phase), -theta0 * w0 * np.sin(phase)
+    rate = (L1 - L0) / t_pull
+    L = lambda t: L0 + rate * min(t, t_pull)
+    Ld = lambda t: rate if t < t_pull else 0.0
+    rhs = lambda t, y: [y[1], -(g / L(t)) * np.sin(y[0]) - 2 * Ld(t) / L(t) * y[1]]
+    sol = solve_ivp(rhs, (0, t_pull), [th, om], method="DOP853", rtol=1e-10, atol=1e-13, max_step=min(0.05, t_pull / 20))
+    th1, om1 = sol.y[:, -1]
+    energy = lambda Lx, a, b: 0.5 * Lx ** 2 * b * b + g * Lx * (1 - np.cos(a))   # the swing's energy
+    J0 = energy(L0, th, om) / w0
+    J1 = energy(L1, th1, om1) / np.sqrt(g / L1)
+    amp1 = np.sqrt(th1 ** 2 + (om1 / np.sqrt(g / L1)) ** 2)      # small swings: the amplitude from angle and speed
+    return J1 / J0, amp1 / theta0
+
+
+def shorten():
+    """H16: slowly the swing's energy over its frequency is kept (Einstein's answer to Lorentz in 1911, the
+    root of E = n h nu), and the amplitude grows as (L0/L1)^(3/4) = 2.83; a fast pull breaks it, by an amount
+    that depends on where in the swing the pull comes (unlike H15, which was exact at any speed)."""
+    period = 2 * np.pi
+    print("time of the pull (periods of the long pendulum)   E/omega after/before: mean, smallest, largest over 12 phases   amplitude after/before (mean)   predicted slowly: 1 and 2.83")
+    for k in (0.01, 0.1, 0.5, 2.0, 10.0, 50.0):
+        res = np.array([pendulum(k * period, ph) for ph in np.linspace(0, 2 * np.pi, 12, endpoint=False)])
+        print(f"{k:8.2f}                                          {res[:, 0].mean():7.4f}  {res[:, 0].min():7.4f}  {res[:, 0].max():7.4f}"
+              f"                              {res[:, 1].mean():6.3f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -809,6 +841,8 @@ def main():
         lamb()
     elif arg == "stop":
         stop()
+    elif arg == "shorten":
+        shorten()
     elif arg == "squeeze":
         squeeze()
     elif arg == "lightwhip":

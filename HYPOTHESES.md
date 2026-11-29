@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -23,6 +23,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H13 | A whip: a row of ever lighter balls; the tip's speed is `(2/(1+r))^K`, up to `√(m_first/m_tip)` | **holds** exactly; Lean for each link |
 | H14 | The whip for waves: a tapered string gains as `ρ^(−1/4)`; light in a narrowing guide gains field as `1/(w v_g)` until half a wavelength, then nothing passes | **holds**: string 5.9 against 5.6; light to 0.7 % |
 | H15 | Squeezing light (or a ball) between walls keeps frequency × length (speed × length) if done slowly, and gives more if done fast | **holds, and more strongly**: kept exactly at any speed; Lean |
+| H16 | A pendulum whose string is pulled in keeps energy/frequency if pulled slowly, not if fast; de Broglie's clock gives `λ = h/p` | **holds**: 1.000 ± 0.003 slowly, 0.14 to 8.0 fast; Lean |
 
 ## Tested earlier
 
@@ -224,3 +225,17 @@ The runs agree with `(2/(1+r))^K` to every digit printed, with exactly `K` colli
 *Statement:* light between a fixed mirror and one coming in gains energy at every bounce (the Doppler shift `(1 + β)/(1 − β)` there and back), as a ball gains `2U` from a moving wall. For a slow squeeze frequency × length should be kept (an adiabatic invariant), as speed × length is for the ball: squeezed tenfold, the light has ten times the frequency, the ball ten times the speed and a hundred times the temperature. A fast squeeze was expected to give more.
 *Test:* `python3 analyzer/hypotheses.py squeeze` (bounce by bounce, squeezed to a tenth, mirror speeds from 10⁻⁴ to 0.6 of the light's or ball's speed).
 *Result:* frequency × gap and speed × gap are 1.0000 at every mirror speed, from 23 026 bounces down to 4. Lean shows why: one round trip shrinks the gap by `(1 − β)/(1 + β)` (`squeeze_light_gap`) while the frequency rises by the inverse (`squeeze_light_cycle`), and for the ball the gap becomes `L v/(v + 2U)` while the speed becomes `v + 2U` (`squeeze_ball_cycle`). **Holds**, and exactly, not only for a slow squeeze (measured each time the light is back at the fixed mirror; in between, the product swings within one bounce). The expected extra gain from a fast squeeze is **refuted** for one particle or one wave train; in a gas of many balls a fast squeeze makes a shock (H11) and heats more than a slow one. The energy of the light rises as 1/length, paid for by the work against its pressure; the limit is the mirror: it must survive the pressure and the rising frequency, which is why the experiments use mirrors made of plasma.
+
+## H16. The pendulum pulled in
+
+*Statement:* a pendulum whose string is pulled in slowly keeps its swing's energy over its frequency, and its amplitude grows as `(L₀/L₁)^(3/4)`. This was Einstein's answer when Lorentz asked about such a pendulum at the Solvay conference of 1911, and the root of Ehrenfest's rule that quantum numbers stay put under slow changes (`E = nhν` keeps `n`). Unlike H15 a fast pull breaks it, by an amount that depends on when in the swing it comes. In an atom the slow change (raising the nuclear charge slowly) is the pendulum; an excitation is a jump in `n` and makes the orbit longer and slower, and an electron in motion is time dilation, not a shorter string: de Broglie's clock ticks at `ν₀/γ` and keeps step with a wave of frequency `γν₀` and phase velocity `c²/v`, which gives `λ = h/p`.
+*Test:* `python3 analyzer/hypotheses.py shorten` (the equation `d/dt(L²θ') = −gL sin θ`, string pulled from 1 to 1/4 at a steady rate, swing 0.05 rad, 12 starting phases).
+*Result:*
+
+| time of the pull (periods) | 0.01 | 0.1 | 0.5 | 2 | 10 | 50 |
+|---|---|---|---|---|---|---|
+| E/ω after/before, mean | 4.06 | 3.45 | 1.105 | 1.006 | 0.9997 | 0.9995 |
+| smallest – largest over phases | 0.14 – 7.98 | 0.31 – 6.60 | 0.65 – 1.56 | 0.89 – 1.12 | 0.976 – 1.024 | 0.996 – 1.003 |
+| amplitude after/before | 5.18 | 4.83 | 2.94 | 2.836 | 2.829 | 2.828 |
+
+Slowly, energy over frequency is kept to 0.3 % and the amplitude grows by 2.828 against `4^(3/4)` = 2.828. Pulled fast, it ends between 1/8 and 8 depending on the phase, exactly the `r⁻³` and `r³` (`r` = 2) of the Lean theorems for a pull at the end and at the bottom of the swing; the mean 4.06 is their average, `(8 + 1/8)/2`. **Holds.** A fast change of an atom can likewise leave it in another state: that is a quantum jump, where H15 had no room for one.
