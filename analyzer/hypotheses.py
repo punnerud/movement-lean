@@ -115,6 +115,7 @@
     hypotheses.py plate_memory_limits H105: the plate of H104 with the cells closer together and with timing errors
     hypotheses.py two_state_element H106: the storing material as an actual two-state element pushed by the arriving pulse: thresholds, the way back, rattling
     hypotheses.py stretched_pulses H107: pulses that spread, sent stretched so that they are short only at the target: three cables then suffice
+    hypotheses.py critical_field H108: the critical field from the gap's entropy, B_c^2 / (mu_0 gamma T_c^2) = 0.473, against eight metals
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5609,6 +5610,51 @@ def stretched_pulses():
     print(f"    the shortcut for the largest value in time against a full scan of times (3 cables, L = 1, 4 targets): largest difference {worst:.3f}")
 
 
+def critical_field():
+    """H108: the field that ends superconduction, from the gap alone, against eight metals. The gap of
+    H73 changes how the electrons' states are filled, and so their entropy; below T_c the superconductor
+    has less entropy than the normal metal would have, and the free energy it has gained by T = 0 is the
+    sum of that difference from 0 to T_c. A magnetic field kept out costs B^2 / (2 mu_0), so
+    superconduction ends at B_c^2 / (2 mu_0) = that gain. The normal metal's entropy is gamma T (gamma
+    measured from the heat capacity), so the model gives a pure number,
+    C = B_c^2 / (mu_0 gamma T_c^2), with nothing to fit. Predictions: C = (3 / (2 pi^2)) (gap / k T_c)^2
+    = 0.473 (the gain as half the density of states times the gap squared is from memory; the entropy
+    sum below does not use it); metals with weak attraction lie within some 10-15 % of that; lead and
+    mercury, known for strong attraction, lie well above.
+    Measured: T_c and critical field from the table on the HyperPhysics page (from Kittel), gamma from
+    the table in Wikipedia's article on the electronic specific heat, both fetched; atomic weights and
+    densities (to turn gamma per mole into gamma per volume) from memory."""
+    from scipy import constants as C
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+    lam = 0.2
+    def rhs(D, T):
+        f = lambda x: np.tanh(np.sqrt(x * x + D * D) / (2 * T)) / np.sqrt(x * x + D * D) if T > 0 else 1 / np.sqrt(x * x + D * D)
+        pts = sorted(p for p in (D, 2 * T, 10 * T, 10 * D) if 0 < p < 1.0)
+        return quad(f, 0, 1.0, points=pts or None, limit=400)[0]
+    D0 = brentq(lambda D: rhs(D, 0.0) - 1 / lam, 1e-12, 1.0)
+    Tc = brentq(lambda T: rhs(1e-12, T) - 1 / lam, 1e-9, 1.0)
+    h = lambda E: np.log1p(np.exp(-E)) + E * np.exp(-E) / (1 + np.exp(-E))   # entropy of one state at the energy E (in units of k T)
+    print(f"entropy of the normal metal: integral of h = {quad(h, 0, 60)[0]:.6f}; pi^2 / 6 = {np.pi ** 2 / 6:.6f}")
+    tn, tw = np.polynomial.legendre.leggauss(40)
+    tn, tw = (tn + 1) / 2, tw / 2
+    gain = 0.0
+    for t, wt in zip(tn, tw):
+        T = t * Tc
+        D = brentq(lambda D_: rhs(D_, T) - 1 / lam, 1e-14, 2 * D0) if rhs(1e-14, T) > 1 / lam else 0.0
+        ss = 6 / np.pi ** 2 * t * quad(lambda x: h(np.sqrt(x * x + (D / T) ** 2)), 0, 60)[0]
+        gain += wt * (t - ss)
+    Cm = 2 * gain
+    print(f"gap / k T_c = {D0 / Tc:.4f}; C from the entropy = {Cm:.4f}; (3 / (2 pi^2)) (gap / k T_c)^2 = {3 / (2 * np.pi ** 2) * (D0 / Tc) ** 2:.4f}")
+    data = (("Al", 1.140, 105, 1.35, 26.98, 2.70), ("Zn", 0.875, 53, 0.64, 65.38, 7.14), ("Ga", 1.091, 51, 0.596, 69.72, 5.91), ("Cd", 0.56, 30, 0.688, 112.41, 8.65),
+            ("In", 3.4035, 293, 1.69, 114.82, 7.31), ("Sn", 3.722, 309, 1.78, 118.71, 7.29), ("Hg", 4.153, 412, 1.79, 200.59, 14.2), ("Pb", 7.193, 803, 2.98, 207.2, 11.34))
+    print("metal   T_c (K)   B_c (gauss)   gamma (mJ / mol K^2)   C measured   over the model's   2 gap / k T_c that this C would mean (model: 3.528)")
+    for name, tc, bc, gm, aw, rho in data:
+        gv = gm * 1e-3 / (aw / rho * 1e-6)
+        cm = (bc * 1e-4) ** 2 / (C.mu_0 * gv * tc * tc)
+        print(f"{name:5s}   {tc:6.3f}    {bc:5.0f}         {gm:5.3f}                  {cm:.3f}        {cm / Cm:.2f}                {2 * np.sqrt(cm * 2 * np.pi ** 2 / 3):.2f}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5644,7 +5690,7 @@ def main():
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
                  "matched_walls", "drain_the_pool", "funnel",
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
-                 "stretched_pulses"):
+                 "stretched_pulses", "critical_field"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

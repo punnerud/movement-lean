@@ -1237,4 +1237,14 @@ the pulse is longer, and (its energy being the same) lower. -/
 theorem longer_elsewhere (y : ℝ) : 1 ≤ 1 + y ^ 2 := by
   nlinarith [sq_nonneg y]
 
+/-! ### H108: the critical field -/
+
+/-- **The gain in terms of γ (H108).** With the density of states
+`N = 3γ/(2π²k²)` (from `γ = (2π²/3)·N·k²`), the gain `½·N·Δ²` is
+`3γΔ²/(4π²k²)`. -/
+theorem gain_from_gamma {γ k Δ : ℝ} (hk : k ≠ 0) :
+    1 / 2 * (3 * γ / (2 * Real.pi ^ 2 * k ^ 2)) * Δ ^ 2 = 3 * γ * Δ ^ 2 / (4 * Real.pi ^ 2 * k ^ 2) := by
+  have hp := Real.pi_ne_zero
+  field_simp <;> ring
+
 end Movement
