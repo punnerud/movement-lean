@@ -7404,7 +7404,39 @@
      "H122_remainder": -1.11
     }
    },
-   "seen_afterwards": "remainder about 0.054 (m/M)^1.5; implies 0.69 and 0.24 micro-units for H2+ and D2+, leaving 0.76 and 0.84 for the curve's error"
+   "seen_afterwards": "remainder about 0.054 (m/M)^1.5; implies 0.69 and 0.24 micro-units for H2+ and D2+, leaving 0.76 and 0.84 for the curve's error",
+   "first_excited_vibration_test": {
+    "published_v1": {
+     "H2+": -0.5871556792136,
+     "D2+": -0.5916031219032,
+     "source": "Taylor, Yan, Dalgarno and Babb, arXiv:physics/9811043, tables II and III"
+    },
+    "computed_v0": {
+     "H2+": -0.5971376156,
+     "D2+": -0.5987876996
+    },
+    "computed_v1": {
+     "H2+": -0.5871531681,
+     "D2+": -0.5916015919
+    },
+    "remainder_v0_micro": {
+     "H2+": -1.45,
+     "D2+": -1.08
+    },
+    "remainder_v1_micro": {
+     "H2+": -2.51,
+     "D2+": -1.53
+    },
+    "v1_less_v0": {
+     "H2+": -1.06,
+     "D2+": -0.45
+    },
+    "predicted": {
+     "H2+": -1.37,
+     "D2+": -0.49
+    },
+    "status": "both inside the stated ranges"
+   }
   },
   "coincidences": {
    "koide_Q": [

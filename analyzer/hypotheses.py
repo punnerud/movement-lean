@@ -6460,6 +6460,23 @@ def adiabatic_coefficient(third=False):
             e0, r, wgt = vib(U, M)
             old = published - e0 - float(np.sum(wgt * B(r))) / M
             print(f"{name:6s}  {M:9.3f}   {sc:.6f}             {published:+.9f}     {ea:+.9f}         {eb:+.9f}            {1e6 * (published - eb):+9.2f}                       {1e6 * old:+9.2f}                             {(published - eb) * M * M:+.3f}", flush=True)
+        # A test of what was seen after the run above (the remainder is 0.054 (m/M)^1.5, the cloud's lag, which should go as
+        # the nuclei's kinetic energy): the first excited vibration of H2+ and D2+, published in the same paper (Taylor, Yan,
+        # Dalgarno and Babb, arXiv:physics/9811043, tables II and III; fetched 30 Nov 2026) and not used so far. In a
+        # vibration with one quantum the kinetic energy is three times that of the lowest state, so the lag term is three
+        # times as large, and the remainder of v = 1 less that of v = 0 (in which the curve's error drops out, if it is the
+        # same over the curve) is predicted, before the run, as -2 x 0.69 = -1.4 micro-units for H2+ (between -1.0 and
+        # -1.8) and -2 x 0.24 = -0.5 for D2+ (between -0.2 and -0.8). With no lag term both would be near zero.
+        print("H133, the first excited vibration (published v = 1, N = 0: H2+ -0.5871556792136, D2+ -0.5916031219032):")
+        print("system   grid points   computed v = 0   v = 1   published - computed: v = 0, v = 1 (micro-units)   v = 1 less v = 0   predicted from 0.054 (m/M)^1.5")
+        for name, M, p0, p1 in (("H2+", tb.M_P, tb.SYSTEMS["H2+"][2], -0.5871556792136), ("D2+", tb.M_D, D2_PUBLISHED, -0.5916031219032)):
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            for points in (14000, 28000):
+                hh = 14.0 / (points + 1)
+                rr = hh * np.arange(1, points + 1)
+                ev = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, 1))[0]
+                r0_, r1_ = 1e6 * (p0 - sc * ev[0]), 1e6 * (p1 - sc * ev[1])
+                print(f"{name:6s}   {points}         {sc * ev[0]:+.10f}   {sc * ev[1]:+.10f}   {r0_:+.2f}, {r1_:+.2f}                                  {r1_ - r0_:+.2f}              {-2 * 0.054 * M ** -1.5 * 1e6:+.2f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
