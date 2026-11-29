@@ -722,4 +722,18 @@ theorem traveller_younger {v : ℝ} (h0 : v ≠ 0) : Real.sqrt (1 - v ^ 2) < 1 :
   rw [Real.sqrt_lt' one_pos]
   nlinarith [hv]
 
+/-! ### H61: the line of a bound atom -/
+
+/-- **A bound atom's coherence has a floor (H61).** With the swing's memory
+`ρ` between −1 and 1 and `a = k²σ² ≥ 0`, the coherence `exp(−a(1 − ρ))` stays
+between `exp(−2a)` and 1: it cannot die away, as a free atom's does. -/
+theorem bound_line_floor {a ρ : ℝ} (ha : 0 ≤ a) (h1 : -1 ≤ ρ) (h2 : ρ ≤ 1) :
+    Real.exp (-(2 * a)) ≤ Real.exp (-(a * (1 - ρ))) ∧ Real.exp (-(a * (1 - ρ))) ≤ 1 := by
+  constructor
+  · apply Real.exp_le_exp.mpr
+    nlinarith [mul_nonneg ha (by linarith : (0 : ℝ) ≤ 1 + ρ)]
+  · calc Real.exp (-(a * (1 - ρ))) ≤ Real.exp 0 :=
+          Real.exp_le_exp.mpr (by nlinarith [mul_nonneg ha (by linarith : (0 : ℝ) ≤ 1 - ρ)])
+      _ = 1 := Real.exp_zero
+
 end Movement

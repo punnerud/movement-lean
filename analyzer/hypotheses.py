@@ -67,6 +67,7 @@
     hypotheses.py freed_ensemble H42 again: a classical ensemble for the freed part's energy
     hypotheses.py critical_charge H59: the charge at which the Dirac ground state reaches -mc^2
     hypotheses.py twin_clocks   H60: the twin paradox with two clocks in the pendulum chain
+    hypotheses.py bound_line    H61: an atom on a spring keeps the share exp(-k^2 sigma^2) of its line sharp
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2989,6 +2990,46 @@ def twin_clocks():
               f"sqrt(1 - v^2) = {np.sqrt(1 - v * v):.4f}", flush=True)
 
 
+def bound_line():
+    """H61: an atom held by a spring keeps part of its line perfectly sharp. As in H56 the atom sends light
+    of wave number k and the receiver sees the phase k x(t), but now the atom swings on a spring
+    (frequency W, thermal spread sigma in position) while collisions knock it at the rate g. For any
+    Gaussian motion the coherence is exp(-k^2 <(x(t) - x(0))^2> / 2); here that is
+    exp(-k^2 sigma^2 (1 - rho(t))), rho(t) = exp(-g t / 2)(cos w1 t + (g / 2 w1) sin w1 t) the swing's own
+    memory, w1 = sqrt(W^2 - g^2 / 4). Prediction: however long one waits and however hard the atom is
+    knocked, the coherence settles at exp(-k^2 sigma^2) (and never dips below exp(-2 k^2 sigma^2) on the
+    way): that share of the light comes out unshifted and sharp (the recoil-free share of the Moessbauer effect, the Debye-Waller factor of
+    X-rays from a warm crystal). A free atom keeps nothing (H56). The share depends only on how far the
+    atom strays compared with the wavelength."""
+    rng = np.random.default_rng(13)
+    N, W, s = 40000, 1.0, 1.0
+    sigma = s / W
+    print("k sigma   knocks g   coherence late (t = 60 to 80): measured   exp(-k^2 sigma^2)   largest gap to the formula over the whole run   lowest value measured / formula")
+    for g in (0.2, 1.0):
+        dt = 0.01
+        a = np.exp(-g * dt)
+        x = rng.normal(0, sigma, N); v = rng.normal(0, s, N)
+        x0 = x.copy()
+        ks = np.array([0.5, 1.0, 1.5, 2.0])
+        rec, ts = [], []
+        for step in range(int(80 / dt) + 1):
+            if step % 20 == 0:
+                rec.append(np.cos(np.outer(ks, x - x0)).mean(1)); ts.append(step * dt)
+            v -= 0.5 * dt * W * W * x
+            x += 0.5 * dt * v
+            v = a * v + np.sqrt(1 - a * a) * s * rng.normal(size=N)
+            x += 0.5 * dt * v
+            v -= 0.5 * dt * W * W * x
+        rec, ts = np.array(rec), np.array(ts)
+        w1 = np.sqrt(W * W - g * g / 4)
+        rho = np.exp(-g * ts / 2) * (np.cos(w1 * ts) + g / (2 * w1) * np.sin(w1 * ts))
+        for j, k in enumerate(ks):
+            F = np.exp(-(k * sigma) ** 2 * (1 - rho))
+            late = ts >= 60
+            print(f"{k * sigma:4.1f}      {g:.1f}        {rec[late, j].mean():.4f}                                   {np.exp(-(k * sigma) ** 2):.4f}              "
+                  f"{np.max(np.abs(rec[:, j] - F)):.4f}                                            {rec[:, j].min():.4f} / {F.min():.4f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -3013,7 +3054,7 @@ def main():
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
-                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks"):
+                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
