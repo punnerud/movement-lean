@@ -1247,4 +1247,12 @@ theorem gain_from_gamma {γ k Δ : ℝ} (hk : k ≠ 0) :
   have hp := Real.pi_ne_zero
   field_simp <;> ring
 
+/-! ### H109: writes in a stream -/
+
+/-- **Mixed ways of taking one pulse from each of four cables (H109)** when
+`n` quartets are in the plate at once: `n⁴ − n`. Fourteen for two quartets,
+2394 for seven. -/
+theorem mixed_ways : (2 : ℕ) ^ 4 - 2 = 14 ∧ (7 : ℕ) ^ 4 - 7 = 2394 := by
+  norm_num
+
 end Movement

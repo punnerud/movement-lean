@@ -116,6 +116,7 @@
     hypotheses.py two_state_element H106: the storing material as an actual two-state element pushed by the arriving pulse: thresholds, the way back, rattling
     hypotheses.py stretched_pulses H107: pulses that spread, sent stretched so that they are short only at the target: three cables then suffice
     hypotheses.py critical_field H108: the critical field from the gap's entropy, B_c^2 / (mu_0 gamma T_c^2) = 0.473, against eight metals
+    hypotheses.py writes_in_a_stream H109: the writes of H104 sent as a stream, the quartets following each other in the plate
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5359,7 +5360,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo(pitch=20, jitter=0.0, quiet=False):
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5426,14 +5427,24 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False):
     rng = np.random.default_rng(107)
     jr = np.random.default_rng(109)
     bits = rng.integers(0, 2, 16)
+    if limit is not None:                                            # H109: keep only the first few ones
+        bits[np.where(bits == 1)[0][limit:]] = 0
     def aim(c, strength):
         d = [np.hypot((c[0] - s_[0]) * dx, (c[1] - s_[1]) * dx) for s_ in src]
         tarr = max(TP(x_) for x_ in d) + 0.02
         return [(j, tarr - TP(d[j]) + jitter * w * jr.normal(), strength / P(d[j])) for j in range(4)]
     q = np.zeros((n, n))
-    for c, b in zip(cells, bits):
-        if b:
-            run(aim(c, 1.0), 2.4, thr2=3.5 ** 2, q=q)
+    if stream is None:
+        for c, b in zip(cells, bits):
+            if b:
+                run(aim(c, 1.0), 2.4, thr2=3.5 ** 2, q=q)
+    else:                                                            # H109: all the writes in one run, the quartets following each other
+        fire, k_ = [], 0
+        for c, b in zip(cells, bits):
+            if b:
+                fire += [(j_, t0 + k_ * stream, a_) for (j_, t0, a_) in aim(c, 1.0)]
+                k_ += 1
+        run(fire, 2.4 + k_ * stream, thr2=3.5 ** 2, q=q)
     box = min(0.03, (pitch // 2) * dx - dx / 2)
     near = lambda c: (np.abs(X - c[0] * dx) < box) & (np.abs(Y - c[1] * dx) < box)
     say("written (1 = a pulse quartet was aimed at the cell) and the charge found within 0.03 of each cell:")
@@ -5655,6 +5666,30 @@ def critical_field():
         print(f"{name:5s}   {tc:6.3f}    {bc:5.0f}         {gm:5.3f}                  {cm:.3f}        {cm / Cm:.2f}                {2 * np.sqrt(cm * 2 * np.pi ** 2 / 3):.2f}")
 
 
+def writes_in_a_stream():
+    """H109: must the plate be quiet between two writes? In H104 every write started from a quiet
+    plate, so the rate of writing was one cell for each crossing time. Here the seven quartets of
+    pulses follow each other at the spacing dt, all in the plate at once. Predictions, written before
+    the run: four pulses from different quartets do not meet anywhere (three pulses of one quartet
+    meet only at that quartet's own target, and a pulse of another quartet passes there at another
+    time), so the writes do not disturb each other as long as the quartets are a few pulse lengths
+    apart: the same seven cells and no others are charged for dt = 1.0 down to about 0.05, and it
+    fails when dt is about the pulse's own length (0.02 to 0.03). The rate of writing is then set by
+    the pulse's length, not by the plate's size.
+    (Refuted: see the result. The argument overlooked that two pulses of one quartet and two of
+    another can meet, and that at a spacing equal to the cells' own spacing two quartets' pulses
+    from one cable are sent at the same moment and travel as one pulse of double size.)"""
+    print("spacing between the quartets (the plate's crossing time is 1.5; the pulse lasts about 0.03)   cells with the right charge   charge outside the cells   bits read right afterwards")
+    for dt_ in (1.0, 0.37, 0.3, 0.13, 0.1, 0.071, 0.05, 0.03, 0.02):
+        wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=dt_)
+        print(f"    {dt_:5.2f}                                                                                      {wr:2d} of 16                    {out:.3f}                      {rd:2d} of 16", flush=True)
+    # added after the run: is it the number of quartets in the plate at once that does it?
+    print("quartets in the stream, 0.1 apart   cells with the right charge   charge outside the cells   mixed ways of taking one pulse from each cable (n^4 - n)")
+    for k_ in (2, 3, 4, 5):
+        wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=0.1, limit=k_)
+        print(f"    {k_}                                 {wr:2d} of 16                    {out:8.3f}                   {k_ ** 4 - k_}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5690,7 +5725,7 @@ def main():
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
                  "matched_walls", "drain_the_pool", "funnel",
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
-                 "stretched_pulses", "critical_field"):
+                 "stretched_pulses", "critical_field", "writes_in_a_stream"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

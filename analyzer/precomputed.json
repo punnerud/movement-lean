@@ -4967,6 +4967,65 @@
    },
    "sources": "T_c, B_c: HyperPhysics table (Kittel); gamma: Wikipedia Electronic specific heat; atomic weights and densities from memory"
   },
+  "H109_writes_in_a_stream": {
+   "status": "refuted",
+   "spacing": [
+    1.0,
+    0.37,
+    0.3,
+    0.13,
+    0.1,
+    0.071,
+    0.05,
+    0.03,
+    0.02
+   ],
+   "cells_right_charge_of_16": [
+    16,
+    16,
+    13,
+    13,
+    7,
+    8,
+    8,
+    7,
+    9
+   ],
+   "charge_outside": [
+    0.0,
+    0.278,
+    6.305,
+    5.397,
+    147.977,
+    61.973,
+    35.543,
+    206.576,
+    12.572
+   ],
+   "quartets_at_spacing_0.1": {
+    "n": [
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "cells_right": [
+     12,
+     9,
+     7,
+     7,
+     7
+    ],
+    "charge_outside": [
+     1.843,
+     5.544,
+     36.5,
+     62.946,
+     147.977
+    ]
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
