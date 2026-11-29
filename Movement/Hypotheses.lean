@@ -1387,4 +1387,16 @@ theorem strays_as_root : Real.sqrt (40 / 10) = 2 := by
   rw [show (40 / 10 : ℝ) = 2 ^ 2 by norm_num]
   exact Real.sqrt_sq (by norm_num)
 
+/-! ### H128: the stray field's two parts -/
+
+/-- **A floor under the strays (H128).** With `(typical)² = a/N + b`, no
+number `N` of senders brings the square under `b`. -/
+theorem floor_under_strays (a b N : ℝ) (ha : 0 ≤ a) (hN : 0 < N) : b ≤ a / N + b := by
+  have h := div_nonneg ha hN.le
+  linarith
+
+/-- **The floor goes as the cube (H128).** Pulses half as long: an eighth. -/
+theorem floor_goes_as_cube : ((1 : ℝ) / 2) ^ 3 = 1 / 8 := by
+  norm_num
+
 end Movement

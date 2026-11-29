@@ -135,6 +135,8 @@
     hypotheses.py grains_and_heat H125: heat against the grains: the hump in the steady field, crossing rates, grain size for keeping, reading and writing
     hypotheses.py cells_of_many_grains H126: cells of many grains with a spread of holds, in the writing stream
     hypotheses.py whole_chain_with_grains H127: write, read, erase and read again with magnetic grains in one block
+    hypotheses.py strays_by_senders_and_places H128: the worst stray with ten times the places, and with 218 senders
+    hypotheses.py reading_again H129: misreads cured by reading in three orders, or by reads further apart
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6851,6 +6853,211 @@ def whole_chain_with_grains(seeds=(127, 6)):
         print(f"    (4) read again: {int(r4.sum())} of 40 read as empty; grains changed {int((down(m4) != down(m3)).sum())}", flush=True)
 
 
+def strays_by_senders_and_places(part=None):
+    """H128: how many writes at once, honestly. H126 found the worst stray among 2000 places past
+    the threshold with forty writes in flight and at 0.8 of it with twenty (98 senders), and did
+    not carry the tail further. Two questions. (a) Does twenty at once stand with ten times as many
+    places? 98 senders, twenty writes, 20 000 other places, two sets. (b) Does the number of writes
+    at once go as the number of senders? The typical field at a place is the root of the pulses in
+    flight over the number of senders, so as the root of writes / senders: 218 senders (a 7 x 7 x 7
+    lattice on the faces) with forty writes should be as 98 senders with eighteen.
+    Predictions, written before the run. (a) The worst of 20 000 places is between 0.32 and 0.37
+    and none is past 0.4 (the worst of 2000 was 0.32 and 0.30; a bell curve would add 8 % for ten
+    times the places, and the tail has been heavier than that). (b) With 218 senders and forty
+    writes the typical field is 0.046 (0.069 root(98 / 218)), the worst of 2000 places is between
+    0.27 and 0.36 with none past 0.4, and the weakest target is over 0.5."""
+    w, full = 0.01, 0.4 / 0.6
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    def run(edge, nw, places, seed):
+        g_ = np.linspace(0, 1, edge)
+        S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+        N = len(S)
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((nw, 3))
+        pts = 0.25 + 0.5 * rng.random((int(places * 1.15) + 50, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w][:places]
+        P = np.concatenate([T, pts])
+        dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+        tk = 2.0 + 0.01 * np.arange(nw)
+        base = (tk[:, None] - dT).reshape(-1)
+        dTf = dT.reshape(-1)
+        top, sq = np.zeros(len(P)), []
+        for p in range(len(P)):
+            dp = np.tile(np.linalg.norm(P[p][None] - S, axis=1), nw)
+            arr, amp = base + dp, dTf / dp
+            t_ = np.arange(arr.min() - 3 * w, arr.max() + 3 * w, w / 5)
+            for i0 in range(0, len(t_), 400):
+                v = np.sum(amp[None] * shape((t_[i0:i0 + 400, None] - arr[None]) / w), axis=1)
+                top[p] = max(top[p], v.max())
+                if nw <= p < nw + 50:
+                    sq.append(v)
+        top *= full / N
+        a, b = top[:nw], top[nw:]
+        q = np.quantile(b, [0.5, 0.9, 0.99, 0.999])
+        print(f"   {N:3d}       {nw:2d}       {len(b):5d}    {seed:3d}   {a.min():.3f}                 {b.max():.3f}    {int((b >= 0.4).sum()):3d}        {int((b >= 0.36).sum()):3d}         {q[0]:.3f}, {q[1]:.3f}, {q[2]:.3f}, {q[3]:.3f}                                  {full / N * np.sqrt(np.mean(np.concatenate(sq) ** 2)):.4f}", flush=True)
+    print("senders   writes   places   set   weakest target   worst place   past 0.4   past 0.36   largest lowering: half the places below, 9 in 10, 99 in 100, 999 in 1000   typical field")
+    if part in (None, "a"):
+        for seed in (128, 7):
+            run(5, 20, 20000, seed)
+    if part in (None, "b"):
+        for seed in (128, 7):
+            run(7, 40, 2000, seed)
+    if part in (None, "c"):
+        # Added after (b): the typical field with 218 senders was 0.054 and 0.055, not the 0.046 predicted. The law is
+        # measured directly: the typical field at 300 places for 26, 98, 218, 386 and 602 senders, forty writes, and
+        # fitted with (typical)^2 = a / senders + b: a part that falls with the senders and a part that does not.
+        print("senders   typical field at 300 places (two sets)   its square times the senders")
+        rows = []
+        for edge in (3, 5, 7, 9, 11):
+            g_ = np.linspace(0, 1, edge)
+            S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+            N, vals = len(S), []
+            for seed in (128, 7):
+                rng = np.random.default_rng(seed)
+                T = 0.25 + 0.5 * rng.random((40, 3))
+                pts = 0.25 + 0.5 * rng.random((300, 3))
+                dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+                base, dTf = (2.0 + 0.01 * np.arange(40)[:, None] - dT).reshape(-1), dT.reshape(-1)
+                acc, cnt = 0.0, 0
+                for p in range(300):
+                    dp = np.tile(np.linalg.norm(pts[p][None] - S, axis=1), 40)
+                    arr, amp = base + dp, dTf / dp
+                    t_ = np.arange(arr.min() - 3 * w, arr.max() + 3 * w, w)       # one sample a pulse length is enough for the mean square
+                    for i0 in range(0, len(t_), 100):
+                        v = np.sum(amp[None] * shape((t_[i0:i0 + 100, None] - arr[None]) / w), axis=1)
+                        acc += np.sum(v * v); cnt += len(v)
+                vals.append(full / N * np.sqrt(acc / cnt))
+            rows.append((N, np.mean(vals)))
+            print(f"   {N:3d}       {vals[0]:.4f}, {vals[1]:.4f}                          {np.mean(vals) ** 2 * N:.4f}", flush=True)
+        n_, v_ = np.array([r[0] for r in rows], float), np.array([r[1] for r in rows])
+        a_, b_ = np.polyfit(1 / n_, v_ ** 2, 1)
+        print(f"fit (typical)^2 = a / senders + b: a = {a_:.4f}, b = {b_:.6f} (the part that does not fall: typical {np.sqrt(max(b_, 0)):.4f}); the fit gives " + ", ".join(f"{np.sqrt(a_ / x + b_):.4f}" for x in n_))
+    if part in (None, "d"):
+        # Added after (c), which gave (typical)^2 = 0.359 / senders + 0.00148. Explanation offered for the part that does
+        # not fall: it is the field of a whole sending surface, the shells that run in toward each target and out again
+        # and pass every place; a shell's height at the distance r from its target is about (pulse length / r) of the
+        # top, and the number of shells over a place at one time goes as writes x pulse length, so b goes as writes x
+        # (pulse length)^3. The falling part is the pulses in flight, a as writes x pulse length. Predicted before this
+        # run, for pulses half as long (and the writes half as far apart in time), forty writes: a = 0.18, b = 0.000185;
+        # typical field 0.045 with 98 senders, 0.032 with 218 and 0.022 with 602.
+        w2 = w / 2
+        print("pulses half as long: senders   typical field at 300 places (two sets)")
+        rows = []
+        for edge in (5, 7, 11):
+            g_ = np.linspace(0, 1, edge)
+            S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+            N, vals = len(S), []
+            for seed in (128, 7):
+                rng = np.random.default_rng(seed)
+                T = 0.25 + 0.5 * rng.random((40, 3))
+                pts = 0.25 + 0.5 * rng.random((300, 3))
+                dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+                base, dTf = (2.0 + w2 * np.arange(40)[:, None] - dT).reshape(-1), dT.reshape(-1)
+                acc, cnt = 0.0, 0
+                for p in range(300):
+                    dp = np.tile(np.linalg.norm(pts[p][None] - S, axis=1), 40)
+                    arr, amp = base + dp, dTf / dp
+                    t_ = np.arange(arr.min() - 3 * w2, arr.max() + 3 * w2, w2)
+                    for i0 in range(0, len(t_), 100):
+                        v = np.sum(amp[None] * shape((t_[i0:i0 + 100, None] - arr[None]) / w2), axis=1)
+                        acc += np.sum(v * v); cnt += len(v)
+                vals.append(full / N * np.sqrt(acc / cnt))
+            rows.append((N, np.mean(vals)))
+            print(f"                        {N:3d}       {vals[0]:.4f}, {vals[1]:.4f}", flush=True)
+        n_, v_ = np.array([r[0] for r in rows], float), np.array([r[1] for r in rows])
+        a_, b_ = np.polyfit(1 / n_, v_ ** 2, 1)
+        print(f"fit: a = {a_:.4f}, b = {b_:.6f}")
+
+
+def reading_again(seeds=(129, 8)):
+    """H129: the cure for misreads. H123 and H127 read 37 to 40 of 40 cells right in a stream; the
+    grains were never disturbed, so the faults are in the hearing: other grains' answers arriving
+    on top of a cell's own. Which answers coincide depends on the order of the reads. Claim: a
+    misread does not belong to the cell but to the order, so reading the block three times in
+    three different orders and taking the majority cures it; so does spacing the reads further
+    apart. Forty cells and some 86 other points, magnetic grains, strength 0.2, shape listener, as
+    in H127; two patterns in each set: random bits, and the empty block (the hardest in H127).
+    Predictions, written before the run. Single streams one pulse length apart read 37 to 40 of 40.
+    The majority of three orders reads 40 of 40 in all four cases. Reads four pulse lengths apart
+    read 40 of 40; two apart at least 39."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, width = len(S), 0.01, 10.0
+    scale, dt, rec = width / w, 0.05, 10
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    off = np.linspace(-3 * w, 4 * w, 71)
+    def follow(E, up, tt):
+        m = np.where(up[:, None], 1.0, -1.0) * np.tile([1e-3, 0.0, 1.0], (len(up), 1)) / np.sqrt(1 + 1e-6)
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / (w / 5)
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out, rest = [], None
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 100.0) / dt)):
+            tau = k * dt
+            if tau >= 60.0 and rest is None:
+                rest = m[:, 2] ** 2
+            if rest is not None and k % rec == 0:
+                out.append(m[:, 2] ** 2 - rest)
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        s = np.array(out).T
+        return m[:, 2], s, tt[0] + dt * rec * np.arange(s.shape[1]) / scale
+    tt0 = np.arange(0.9, 3.6, w / 5)
+    _, s, ts = follow(np.tile(0.2 * shape((tt0 - 2.0) / w), (2, 1)), np.array([True, False]), tt0)
+    tmpl, tdn = np.interp(2.0 + off, ts, s[0]), np.interp(2.0 + off, ts, s[1])
+    X = np.stack([tmpl, np.ones(len(off)), off / w], axis=1)
+    line = 0.5 * (1 + float(np.linalg.lstsq(X, tdn, rcond=None)[0][0]))
+    print("set   pattern      three orders, one pulse length apart: right in each; by the majority; by the mean share; cells misread in more than one order   two pulse lengths apart   four apart   grains changed by any reading")
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((40, 3))
+        pts = 0.25 + 0.5 * rng.random((100, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
+        P = np.concatenate([T, pts])
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        rnd = rng.integers(0, 2, 40).astype(bool)
+        orders = [np.arange(40), rng.permutation(40), rng.permutation(40)]
+        def read(up, order, spacing):
+            tk = np.zeros(40)
+            tk[order] = 2.0 + spacing * w * np.arange(40)             # the moment of each cell
+            tt = np.arange(0.9, 3.2 + spacing * w * 40, w / 5)
+            arr = ((tk[:, None] - dP[:40])[None] + dP[:, None, :]).reshape(len(P), -1)
+            amp = (dP[:40][None] / dP[:, None, :]).reshape(len(P), -1)
+            E = np.zeros((len(P), len(tt)))
+            for p in range(len(P)):
+                for i0 in range(0, len(tt), 300):
+                    E[p, i0:i0 + 300] = np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+            mz, s, ts = follow(E * 0.2 / N, up, tt)
+            share = np.zeros(40)
+            for k in range(40):
+                taus = tk[k] + off
+                tot = np.zeros(len(off))
+                for p in range(len(P)):
+                    tot += np.sum(np.interp(taus[:, None] + dP[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1)
+                share[k] = np.linalg.lstsq(X, tot / np.sum(1 / dP[k]), rcond=None)[0][0]
+            return share, int(((mz > 0) != up).sum())
+        for name, bits in (("random bits", rnd), ("empty block", np.zeros(40, bool))):
+            up = np.concatenate([~bits, np.ones(len(pts), bool)])
+            sh, changed = [], 0
+            for o in orders:
+                a, c = read(up, o, 1.0)
+                sh.append(a); changed += c
+            sh = np.array(sh)
+            ok = (sh > line) == ~bits[None]
+            maj = (np.sum(sh > line, axis=0) >= 2) == ~bits
+            mean = (sh.mean(axis=0) > line) == ~bits
+            a2, c2 = read(up, orders[0], 2.0)
+            a4, c4 = read(up, orders[0], 4.0)
+            print(f"{seed:3d}   {name}   {int(ok[0].sum())}, {int(ok[1].sum())}, {int(ok[2].sum())};  {int(maj.sum())} of 40;  {int(mean.sum())} of 40;  {int((np.sum(~ok, axis=0) >= 2).sum())}                 {int(((a2 > line) == ~bits).sum())} of 40      {int(((a4 > line) == ~bits).sum())} of 40      {changed + c2 + c4}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6893,7 +7100,8 @@ def main():
                  "magnet_as_the_element", "sound_and_a_bias_field", "grains_in_the_stream",
                  "adiabatic_coefficient", "reading_the_grains",
                  "push_without_pull", "grains_and_heat", "cells_of_many_grains",
-                 "whole_chain_with_grains"):
+                 "whole_chain_with_grains", "strays_by_senders_and_places",
+                 "reading_again"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
