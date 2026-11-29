@@ -8,6 +8,9 @@
     hypotheses.py scaling       H6: the m/M coefficient as c_inf - b sqrt(m/M), from the muonic ions alone
     hypotheses.py lamb          H7: the anomalous moment's part of the Lamb shift from the Pauli term
     hypotheses.py shock         H11: a push faster than sound: the front speed against the strength of the push
+    hypotheses.py stop          H12: the push stops: the front slows toward the speed of sound
+    hypotheses.py whip          H13: a whip as a row of ever lighter balls
+    hypotheses.py lightwhip     H14: the whip for waves: a tapered string, and light in a narrowing guide
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -99,15 +102,16 @@ def spread_of_guess(far):
 
 
 def population():
-    """Positronium (exact -1/4), three guesses, four sizes of population, the same number of
-    walker-steps in every run. If bias = c sigma^2 / N, the last column is the same everywhere."""
+    """Positronium (exact -1/4), four guesses, four sizes of population, the same duration (2000 units
+    of 4, 400 000 steps) for every run; a first version gave every run the same number of walker-steps,
+    which left the large populations too short. If bias = c sigma^2 / N, the last column is the same everywhere."""
     print("slope far   spread   walkers   energy - exact (milli)    bias * walkers / spread^2", flush=True)
-    for far in (-1.0, -0.7, -0.35):
+    for far in (-1.0, -0.7, -0.35, -0.25):
         s = spread_of_guess(far)
         for walkers in (300, 1000, 3000, 10000):
             t0 = time.time()
             e, err, _ = diffusion_mc.particles_energy((1, 1), (-1, 1), {(0, 1): (-0.5, 1.0, far)}, 0.02, 2.0, 4.0, walkers=walkers,
-                                                      duration=1.2e6 / walkers / 4.0, seed=11)
+                                                      duration=2000.0, seed=11)
             bias = e + 0.25
             print(f"{far:+.2f}     {s:.4f}   {walkers:6d}    {1e3 * bias:+7.3f} ± {1e3 * err:.3f}          "
                   f"{bias * walkers / s ** 2:+.3f} ± {err * walkers / s ** 2:.3f}   ({time.time() - t0:.0f} s)", flush=True)
@@ -514,6 +518,235 @@ def shock():
               f"(fronts {', '.join(f'{z:.0f}' for z in f)}; {time.time() - t0:.0f} s)", flush=True)
 
 
+def piston_stop(U=2.0, t_stop=6.0, N=800, R=50, seed=61, snapshots=12):
+    """H12: the wall of `piston` moves at U until the time t_stop and then stands still; the run lasts
+    until a front at the pushed speed would be at 0.8 of the gas. The front is where the mean gas velocity, smoothed, still exceeds 0.15."""
+    rng = np.random.default_rng(seed)
+    m = np.where(np.arange(N) % 2 == 0, 1.0, 2.0)
+    L = N + 1.0
+    x = np.sort(rng.uniform(0.5, L - 0.5, (R, N)), axis=1)
+    v = rng.normal(size=(R, N)) / np.sqrt(m)
+    c_s = np.sqrt(3 / m.mean())
+    t_end = 0.8 * N / (U + np.sqrt(U * U + c_s * c_s))
+    S = t_end * np.arange(1, snapshots + 1) / snapshots
+    xs, vs = np.zeros((R, snapshots, N)), np.zeros((R, snapshots, N))
+    si = np.zeros(R, int)
+    t = np.zeros(R)
+    rows = np.arange(R)
+    while (si < snapshots).any():
+        moving = t < t_stop
+        Uw = np.where(moving, U, 0.0)
+        xw = U * np.minimum(t, t_stop)
+        dt_all = np.full((R, N + 2), np.inf)
+        close0 = Uw - v[:, 0]
+        dt_all[:, 0] = np.where(close0 > 0, np.maximum(x[:, 0] - xw, 0) / np.where(close0 > 0, close0, 1), np.inf)
+        close = v[:, :-1] - v[:, 1:]
+        dt_all[:, 1:N] = np.where(close > 0, np.maximum(x[:, 1:] - x[:, :-1], 0) / np.where(close > 0, close, 1), np.inf)
+        dt_all[:, N] = np.where(v[:, -1] > 0, (L - x[:, -1]) / np.where(v[:, -1] > 0, v[:, -1], 1), np.inf)
+        dt_all[:, N + 1] = np.where(moving, t_stop - t, np.inf)  # the wall stops: an event with no collision
+        idx = dt_all.argmin(1)
+        dt = dt_all[rows, idx]
+        while True:
+            hit = (si < snapshots) & (t + dt >= S[np.minimum(si, snapshots - 1)])
+            if not hit.any():
+                break
+            r = np.nonzero(hit)[0]
+            ts = S[si[r]]
+            xs[r, si[r]] = x[r] + v[r] * (ts - t[r])[:, None]
+            vs[r, si[r]] = v[r]
+            si[r] += 1
+        x += v * dt[:, None]
+        t += dt
+        a = rows[idx == 0]
+        v[a, 0] = 2 * Uw[a] - v[a, 0]
+        b = rows[idx == N]
+        v[b, -1] = -v[b, -1]
+        p = rows[(idx > 0) & (idx < N)]
+        i, j = idx[p] - 1, idx[p]
+        m1, m2, u1, u2 = m[i], m[j], v[p, i], v[p, j]
+        v[p, i] = ((m1 - m2) * u1 + 2 * m2 * u2) / (m1 + m2)
+        v[p, j] = ((m2 - m1) * u2 + 2 * m1 * u1) / (m1 + m2)
+    edges = np.arange(0, L + 4, 4.0)
+    fronts = []
+    for k in range(snapshots):
+        pos, vel = xs[:, k].ravel(), vs[:, k].ravel()
+        count = np.histogram(pos, edges)[0]
+        mean_v = np.histogram(pos, edges, weights=vel)[0] / np.maximum(count, 1)
+        smooth = np.convolve(mean_v, np.ones(3) / 3, mode="same")
+        above = np.nonzero(smooth > 0.15)[0]
+        fronts.append(edges[above.max() + 1] if len(above) else np.nan)
+    return S, np.array(fronts), c_s, t_stop
+
+
+def stop():
+    """H12: once the push stops, the front slows down toward the speed of sound and not below it."""
+    U = 2.0
+    S, f, c_s, t_stop = piston_stop(U)
+    print(f"wall at U = {U} until t = {t_stop:.0f}, then still; speed of sound {c_s:.3f}; front while pushed {U + np.sqrt(U * U + c_s * c_s):.3f}")
+    print("time    front    speed since the last time")
+    for k in range(len(S)):
+        sp = (f[k] - f[k - 1]) / (S[k] - S[k - 1]) if k else f[0] / S[0]
+        print(f"{S[k]:6.1f}  {f[k]:6.0f}   {sp:6.2f}{'   (wall moving)' if S[k] <= t_stop else ''}", flush=True)
+
+
+def whip_chain(masses, v0=1.0):
+    """H13: a row of balls at rest, spacing 1, the first hit to speed v0; every collision computed
+    exactly in time order (later collisions included, if any). Returns the final speeds."""
+    m = np.asarray(masses, float)
+    n = len(m)
+    x = np.arange(n, dtype=float)
+    v = np.zeros(n)
+    v[0] = v0
+    events = 0
+    while True:
+        close = v[:-1] - v[1:]
+        dt = np.where(close > 1e-15, (x[1:] - x[:-1]) / np.where(close > 1e-15, close, 1), np.inf)
+        i = int(np.argmin(dt))
+        if not np.isfinite(dt[i]):
+            return v, events
+        x += v * dt[i]
+        x[i + 1] = max(x[i + 1], x[i])
+        m1, m2, u1, u2 = m[i], m[i + 1], v[i], v[i + 1]
+        v[i] = ((m1 - m2) * u1 + 2 * m2 * u2) / (m1 + m2)
+        v[i + 1] = ((m2 - m1) * u2 + 2 * m1 * u1) / (m1 + m2)
+        events += 1
+
+
+def whip():
+    """H13: from a ball of mass 1 to a tip of mass 1/1000 in K equal steps (ratio r = 1000^(-1/K) per link).
+    Prediction: tip speed (2/(1+r))^K, which for a gradual taper (many links) tends to sqrt(1000) = 31.6
+    (all the energy ends in the tip); one abrupt step gives at most 2."""
+    R = 1000.0
+    print("links K   ratio r   tip speed (exact run)   (2/(1+r))^K   share of the energy in the tip   collisions")
+    for K in (1, 3, 10, 30, 100, 300, 1000):
+        r = R ** (-1.0 / K)
+        masses = r ** np.arange(K + 1)
+        v, ev = whip_chain(masses)
+        share = masses[-1] * v[-1] ** 2 / masses[0]
+        print(f"{K:5d}     {r:.4f}    {v[-1]:8.3f}                {(2 / (1 + r)) ** K:8.3f}       {share:.4f}                     {ev}", flush=True)
+    print(f"limit for a gradual taper: sqrt(1000) = {np.sqrt(R):.3f}")
+
+
+def string_whip(taper, ratio=1e-3, h=5e-4, width=0.01):
+    """H14a: a pulse on a string (tension 1) whose mass per length falls from 1 to `ratio` over the length
+    `taper` (exponentially; 0 is a sudden step). Returns the largest sideways speed of the string well past
+    the taper, divided by that of the incoming pulse."""
+    a, rest = 0.5, 4.0
+    L = a + taper + rest
+    x = np.arange(0, L, h)
+    s = np.clip((x - a) / taper, 0, 1) if taper > 0 else (x >= a).astype(float)
+    rho = ratio ** s
+    dt = 0.9 * h * np.sqrt(ratio)
+    g = lambda z: np.exp(-0.5 * (z / width) ** 2)
+    x0 = 0.2
+    u_prev = g(x - x0 + dt)                                      # moving right at speed 1 in the first part
+    u = g(x - x0)
+    v0 = np.max(np.abs(np.gradient(u, h)))                       # incoming sideways speed (speed 1 times slope)
+    probe = np.searchsorted(x, a + taper + 0.5)
+    best = 0.0
+    t_end = (a - x0) + (taper * 2 / np.log(1 / ratio) * (1 - np.sqrt(ratio)) if taper > 0 else 0) + 2.0 * np.sqrt(ratio) + 0.08
+    for _ in range(int(t_end / dt)):
+        lap = np.zeros_like(u)
+        lap[1:-1] = (u[2:] - 2 * u[1:-1] + u[:-2]) / h ** 2
+        u_next = 2 * u - u_prev + dt * dt * lap / rho
+        u_next[0] = u_next[-1] = 0.0
+        best = max(best, abs(u_next[probe] - u_prev[probe]) / (2 * dt))
+        u_prev, u = u, u_next
+    return best / v0
+
+
+def light_guide(w_min, taper, h=1 / 30, periods=140, straight=False):
+    """H14b: light (a scalar wave, c = 1, wavelength 1) in a guide with metal walls (field zero on them),
+    width 3 wavelengths, narrowing linearly over `taper` wavelengths to `w_min` (0: a sudden step), then a
+    straight narrow part that ends in a gentle absorber. A source near the left end sends in the lowest mode.
+    Returns, in the narrow part, the mean square amplitude on the axis, the power carried along the guide,
+    and the width the grid really has there (the walls fall on grid points)."""
+    w0 = 3.0
+    x_src, x_t, absorb = 4.0, 9.0, 12.0
+    L = x_t + taper + 6.0 + absorb
+    x = np.arange(0, L, h)
+    M = int(round(w0 / 2 / h)) + 1
+    y = h * np.arange(-M, M + 1)                                 # symmetric, with the walls of the wide part on grid points
+    X, Y = np.meshgrid(x, y, indexing="ij")
+    if straight:
+        w = np.full_like(x, w0)
+    elif taper == 0:
+        w = np.where(x < x_t, w0, w_min)
+    else:
+        w = np.where(x < x_t, w0, np.where(x < x_t + taper, w0 + (w_min - w0) * (x - x_t) / taper, w_min))
+    inside = np.abs(Y) < w[:, None] / 2 - h / 4                  # a point on a wall belongs to the wall
+    # absorbers that rise slowly (cubic over 3 and 8 wavelengths), so that they reflect little
+    sig = np.where(x < 3.0, 2.0 * ((3.0 - x) / 3.0) ** 3, 0.0) + np.where(x > L - absorb, 0.6 * ((x - (L - absorb)) / absorb) ** 3, 0.0)
+    dt = 0.5 * h
+    damp = np.exp(-sig * dt)[:, None]
+    i_s = np.searchsorted(x, x_src)
+    mode = np.where(np.abs(y) < w0 / 2 - h / 4, np.cos(np.pi * y / w0), 0.0)
+    u = np.zeros_like(X)
+    u_prev = np.zeros_like(X)
+    omega = 2 * np.pi
+    steps = int(periods / dt)
+    start = x_t if straight else x_t + taper
+    probe = (x > start + 0.5) & (x < start + 4.5)
+    j0 = np.argmin(np.abs(y))
+    wide = (x > x_src + 1.0) & (x < x_t - 0.5)                   # between the source and the narrowing
+    acc, acc_w, count = np.zeros((probe.sum(), len(y)), complex), np.zeros(wide.sum(), complex), 0
+    for n in range(steps):
+        lap = np.zeros_like(u)
+        lap[1:-1, 1:-1] = (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1]) / h ** 2
+        u_next = (2 * u - u_prev + dt * dt * lap) * damp
+        t = n * dt
+        ramp = np.sin(0.5 * np.pi * min(t / 20.0, 1.0)) ** 2           # a smooth start: little light near the cutoff frequency
+        u_next[i_s] += dt * dt * 50.0 * mode * np.sin(omega * t) * ramp / h
+        u_next[~inside] = 0.0
+        u_prev, u = u, u_next
+        if t > periods - 30:                                     # the part at the source's frequency only (lock-in):
+            acc += u[probe] * np.exp(-1j * omega * t)            # slow ringing near the cutoff frequency is left out
+            acc_w += u[wide, j0] * np.exp(-1j * omega * t)
+            count += 1
+    U = 2 * acc / count
+    Ux = np.gradient(U, h, axis=0)
+    flux = -0.5 * np.real(1j * omega * U * np.conj(Ux)).sum(1) * h  # time-averaged power through each cross-section
+    w_grid = h * (inside[probe].sum(1).mean() + 1)
+    # each part holds a wave going on (e^{-ikx} in this lock-in) and a weaker one coming back (e^{+ikx})
+    def split(xs, axis, width):
+        if width <= 0.5:                                         # no wave goes on below half a wavelength
+            return float("nan"), 0.0
+        kx = np.sqrt(omega ** 2 - (np.pi / width) ** 2)
+        basis = np.vstack([np.exp(-1j * kx * xs), np.exp(1j * kx * xs)]).T
+        (a, b), *_ = np.linalg.lstsq(basis, axis, rcond=None)
+        return abs(a) ** 2, abs(b / a) ** 2
+    fwd, back = split(x[probe], U[:, j0], w_grid)
+    _, R_wide = split(x[wide], 2 * acc_w / count, w0)
+    P_forward = np.mean(flux) / (1 - back)                       # net power = forward - backward
+    return float(fwd), float(P_forward), float(w_grid), float(R_wide), float(back)
+
+
+def light_whip():
+    """H14: the whip for waves. (a) A string: with a gradual taper the energy flux is kept and the sideways
+    speed grows only as (mass per length)^(-1/4), 1000^(1/4) = 5.62, because the pulse stretches as the wave
+    speeds up; a sudden step gives at most 2Z1/(Z1+Z2) = 1.94 (the balls of H13 gave 31.6 and 2).
+    (b) Light in a narrowing metal guide: the energy flux A^2 w v_g / 2 is kept, so the field grows as the
+    guide narrows and the light slows (v_g = sqrt(1 - (1/2w)^2)), until the width reaches half a wavelength:
+    below that no light passes. A sudden narrowing reflects much of it."""
+    print("(a) string, mass per length 1 -> 1/1000")
+    print("taper length   tip speed / incoming   gradual limit 5.62, sudden step 1.94")
+    for taper in (0.0, 0.05, 0.2, 1.0, 3.0):
+        print(f"{taper:6.2f}         {string_whip(taper):.3f}", flush=True)
+    print("\n(b) light, guide 3 wavelengths wide narrowing to w; field squared on the axis and power, relative to a guide that stays wide")
+    a0, p0, w0g, _, _ = light_guide(3.0, 0.0, straight=True)
+    k = lambda w: np.sqrt(1 - (1 / (2 * w)) ** 2) if w > 0.5 else 0.0   # k/omega = v_g/c of the lowest mode
+    print("w (grid)   taper   reflected at the narrowing   (from the absorber)   field^2 per power, wave going on: measured   predicted 3 v_g(3) / (w v_g(w))")
+    for w_min, taper in ((1.5, 10.0), (1.0, 10.0), (0.7, 10.0), (0.6, 10.0), (0.6, 0.0), (0.45, 10.0)):
+        if w_min <= 0.5:                                         # no mode passes: only the reflection is meaningful
+            _, p1, wg, R, _ = light_guide(w_min, taper)
+            print(f"{w_min:4.2f} ({wg:.3f})  {taper:4.0f}    {R:8.3f}                                  no light passes (power beyond the narrowing {p1 / p0:.1e} of the incoming)", flush=True)
+            continue
+        a1, p1, wg, R, back = light_guide(w_min, taper)
+        per_power = (a1 / p1) / (a0 / p0)
+        pred = w0g * k(w0g) / (wg * k(wg))
+        print(f"{w_min:4.2f} ({wg:.3f})  {taper:4.0f}    {R:8.3f}                     ({back:.3f})            {per_power:8.3f}                     {pred:8.3f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -528,6 +761,12 @@ def main():
         scaling()
     elif arg == "lamb":
         lamb()
+    elif arg == "stop":
+        stop()
+    elif arg == "lightwhip":
+        light_whip()
+    elif arg == "whip":
+        whip()
     elif arg == "shock":
         shock()
     elif arg == "transport":

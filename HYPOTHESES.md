@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -19,6 +19,9 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H9 | The cage is a spring of gas pressure: the dip of the velocity correlation comes later as `√M` | **refuted as a local cage**: the dip moves with the ring's length; `√M` only on the long ring |
 | H10 | Green–Kubo holds on the ring even where the `ρ` model fails | **holds** to 0.2 % (and in Lean) |
 | H11 | A strong push travels faster than sound, at `U + √(U² + c_s²)` | **holds** to 1–4 % (7 % for the weakest push) |
+| H12 | When the push stops, the front slows toward the speed of sound, not below | **holds** (within the noise of the front) |
+| H13 | A whip: a row of ever lighter balls; the tip's speed is `(2/(1+r))^K`, up to `√(m_first/m_tip)` | **holds** exactly; Lean for each link |
+| H14 | The whip for waves: a tapered string gains as `ρ^(−1/4)`; light in a narrowing guide gains field as `1/(w v_g)` until half a wavelength, then nothing passes | **holds**: string 5.9 against 5.6; light to 0.7 % |
 
 ## Tested earlier
 
@@ -163,3 +166,43 @@ The dip moves out when the ring gets longer, so it is not a local cage of neighb
 | `U + √(U² + c_s²)` | 1.69 | 2.00 | 2.73 | 4.45 | 8.24 |
 
 All fronts go faster than sound, more so the harder the push, and follow the formula to 1–4 % (bins of 4 spacings limit the front to about 2 %; the weakest push has a broad, noisy front). **Holds.** The push is faster than sound because the gas is not linear: the wave changes the medium it travels in. Vacuum is linear for light to a very good approximation, which is why light has no such front in empty space.
+
+## H12. The push stops
+
+*Statement:* a front is faster than sound only while something drives it; once the wall stops, the gas behind the front expands, and the front slows toward the speed of sound and stays above it.
+*Test:* `python3 analyzer/hypotheses.py stop` (the gas of H11, 800 balls, 50 runs, wall at `U = 2` for 6 time units, then still).
+*Result:* front speed between snapshots 12 time units apart: 5.0, 4.3, 3.7, 3.0, 3.0, 2.7, 2.7, 2.3, 2.0, 2.3, 3.3, 1.3 (sound 1.41, the pushed front 4.45). The front slows steadily toward the speed of sound; the last points scatter because the weakened pulse comes close to the threshold used to find it. **Holds**; how fast it slows (theory for a weak pulse in one dimension says the excess falls as `t^(−1/2)`) is not resolved by these data. This is a thunderclap or an explosion: faster than sound near the source, ordinary sound far away.
+
+## H13. The whip
+
+*Statement:* a whip carries a wave into ever less mass. As a row of balls from mass 1 down to 1/1000 in `K` equal steps (ratio `r` per link), each collision gives the lighter ball `2/(1+r)` times the speed (`whip_link`) and never more than all the energy (`whip_energy_share`), so the tip moves at `(2/(1+r))^K`; for a gradual taper all the energy reaches the tip and the speed tends to `√1000 = 31.6`. One abrupt step gives at most 2.
+*Test:* `python3 analyzer/hypotheses.py whip` (every collision in time order).
+*Result:*
+
+| links `K` | 1 | 3 | 10 | 30 | 100 | 300 | 1000 |
+|---|---|---|---|---|---|---|---|
+| tip speed | 1.998 | 6.011 | 17.62 | 25.93 | 29.79 | 31.00 | 31.44 |
+| share of the energy in the tip | 0.004 | 0.036 | 0.31 | 0.67 | 0.89 | 0.96 | 0.99 |
+
+The runs agree with `(2/(1+r))^K` to every digit printed, with exactly `K` collisions (no ball is hit twice). **Holds.** The tip is fast because the energy ends in little mass, not because any wave goes faster: with a gradual taper the whip hands on almost all of its energy, with an abrupt one almost none. For light the same concentration raises the field (tapered waveguides, sharp tips), never the speed beyond `c`.
+
+## H14. The whip for light
+
+*Statement:* a wave carries its energy onward instead of handing it to one ball, so a gradual taper keeps the energy flux, not the energy in one place. (a) On a string whose mass per length falls from 1 to 1/1000 the sideways speed then grows only as `ρ^(−1/4)` (`1000^(1/4)` = 5.62), because the pulse stretches as the wave speeds up; a sudden step gives `2Z₁/(Z₁ + Z₂)` = 1.94 (`Z = √(Tρ)`). (b) Light in a guide with metal walls narrowing from 3 wavelengths to `w` keeps its power `A² ω k w / 4`, so the square of the field grows as `w₀ v_g(w₀) / (w v_g(w))`, with `v_g = c√(1 − (λ/2w)²)`: the field grows both because the light is squeezed and because it slows down. At `w = λ/2` the guide stops carrying light, so the whip for light has an end that the whip for balls does not.
+*Test:* `python3 analyzer/hypotheses.py lightwhip`. (a) The wave equation on the string, a pulse sent onto tapers of different lengths. (b) The wave equation in two dimensions (a scalar field, zero on the walls, which is light polarised along the walls or a radio wave in a metal guide; lengths in wavelengths, so the same numbers hold for both), a source sending in the lowest mode, a gentle absorber at the far end; the field at the source frequency taken out by lock-in, and the waves going on and coming back separated by a fit, since what an absorber or a narrowing sends back otherwise spoils the comparison (a first version that skipped this was off by up to a factor 1.8 near the cutoff).
+*Result:*
+
+(a) tip speed / incoming, for taper lengths 0, 0.05, 0.2, 1, 3 (pulse width 0.01): 1.951, 3.214, 5.231, 5.932, 5.865, against 1.94 for a step and 5.62 for a gradual taper (the 5 % above it is where the stretched pulse becomes longer than the taper's scale and the simple rule stops holding).
+
+(b)
+
+| narrowing to `w` (wavelengths) | taper (wavelengths) | reflected | field² per power, measured | predicted |
+|---|---|---|---|---|
+| 1.53 | 10 | 0.002 | 2.049 | 2.041 |
+| 1.00 | 10 | 0.012 | 3.411 | 3.416 |
+| 0.73 | 10 | 0.001 | 5.498 | 5.514 |
+| 0.60 | 10 | 0.021 | 8.862 | 8.919 |
+| 0.60 | 0 (sudden) | 0.481 | 8.871 | 8.919 |
+| 0.47 | 10 | 0.83 (the fit's estimate; everything) | — | no mode: power beyond 1·10⁻⁵ |
+
+**Holds.** A gradual narrowing passes almost all the light and raises the square of the field nine times at 0.6 wavelengths; a sudden one sends half the power back (the light's version of the abrupt whip); below half a wavelength the guide reflects everything. The light does not get faster: it gets slower and stronger. Going further needs fields bound to electrons in a metal (plasmons), which the scalar model here does not contain.
