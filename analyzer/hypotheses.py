@@ -5883,7 +5883,7 @@ def wake_in_a_block():
     print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
 
 
-def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None, only=None, share=0.875):
+def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None, only=None, share=0.875, jitter=0.0):
     """H113: a stream of writes in the block. In three dimensions a pulse from a point is the push
     itself, delayed and weakened as 1 / distance, with no wake (H112), so the field of any number of
     pulses is a plain sum and no grid is needed. A cube of side 1 with eight senders at its corners,
@@ -5923,11 +5923,12 @@ def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None,
     pts = 0.25 + 0.5 * rng.random((100 if writes > 12 else 300 if edge else 1000 if many else 3000, 3))
     pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
     dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)             # write, sender
+    late = jitter * w * np.random.default_rng(seed + 1000).normal(size=dT.shape)   # each pulse sent a little early or late
     shapes = (("push only", lambda x: np.exp(-x * x / 2)), ("push and pull", lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)))
     def top(P, tk, which, shape, own=None):
         """Largest field at each point of P over the candidate times, from the writes in `which` sent to arrive at the times tk."""
         dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)         # point, sender
-        arr = (tk[which, None] - dT[which])[None] + dP[:, None, :]    # point, write, sender
+        arr = (tk[which, None] - dT[which] + late[which])[None] + dP[:, None, :]    # point, write, sender
         amp = dT[which][None] / dP[:, None, :]
         arr, amp = arr.reshape(len(P), -1), amp.reshape(len(P), -1)
         out = np.zeros(len(P))
@@ -5988,6 +5989,10 @@ def senders_like_an_array():
         for share in (0.875, 0.6):
             print(f"40 writes at the spacing 0.01, another set of targets (seed {seed}), the threshold at {share} of the sum:")
             stream_in_a_block(edge=5, writes=40, spacings=(0.01,), only="push and pull", share=share, seed=seed)
+    # added afterwards: errors in timing
+    for jit in (0.2, 0.5, 1.0):
+        print(f"40 writes at the spacing 0.01, the threshold at 0.6 of the sum, every pulse early or late by {jit} pulse lengths (rms):")
+        stream_in_a_block(edge=5, writes=40, spacings=(0.01,), only="push and pull", share=0.6, jitter=jit)
 
 
 def main():

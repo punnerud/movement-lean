@@ -5935,6 +5935,26 @@
       50.62
      ]
     }
+   },
+   "timing_errors_forty_writes_share_0.6": {
+    "rms_in_pulse_lengths": [
+     0,
+     0.2,
+     0.5,
+     1.0
+    ],
+    "targets_written_of_40": [
+     40,
+     39,
+     36,
+     12
+    ],
+    "stray_percent": [
+     0,
+     0,
+     0,
+     0
+    ]
    }
   },
   "coincidences": {
