@@ -3192,6 +3192,217 @@
     0.0183
    ]
   },
+  "H62_gap_threshold": {
+   "status": "holds roughly",
+   "threshold_over_predicted": {
+    "0.9": [
+     0.984,
+     0.987
+    ],
+    "0.6": [
+     1.064,
+     1.066
+    ]
+   },
+   "leak_exponent_below": [
+    5.5,
+    6.2
+   ]
+  },
+  "H63_kink_diffusion": {
+   "status": "holds within errors",
+   "D_over_formula": [
+    0.961,
+    0.925,
+    0.974,
+    0.976
+   ]
+  },
+  "H64_plate_sync": {
+   "status": "refuted as stated, holds in part",
+   "order_small_swings": [
+    0.329,
+    0.264,
+    0.157,
+    0.03
+   ],
+   "order_real_by_plate_mass": {
+    "100000": 0.388,
+    "1000": 0.516,
+    "300": 0.906,
+    "100": 0.998,
+    "30": 1.0
+   },
+   "order_by_swing": {
+    "0.105": 0.037,
+    "0.315": 0.037,
+    "0.422": 0.035,
+    "0.524": 0.031,
+    "0.629": 1.0,
+    "1.263": 1.0
+   },
+   "kuramoto_order": [
+    0.016,
+    0.018,
+    0.408,
+    0.58,
+    0.709,
+    0.868
+   ]
+  },
+  "H65_spins_in_step": {
+   "status": "holds",
+   "magnetisation": {
+    "1.0": 0.9993,
+    "1.5": 0.9866,
+    "2.0": 0.912,
+    "2.2": 0.7891,
+    "2.27": 0.598,
+    "2.35": 0.2253,
+    "2.5": 0.0928,
+    "3.0": 0.0431,
+    "4.0": 0.0262
+   }
+  },
+  "H66_in_step_shines": {
+   "status": "holds",
+   "rate_over_one": [
+    1.0,
+    2.0,
+    5.0,
+    9.996
+   ],
+   "energy_kept": [
+    0.2453,
+    0.9557,
+    0.8948,
+    0.8902,
+    0.9817
+   ]
+  },
+  "H67_transmon": {
+   "status": "holds as a limit",
+   "anharmonicity_EC": {
+    "10": -1.6124,
+    "20": -1.3084,
+    "50": -1.1486,
+    "100": -1.0955,
+    "400": -1.0433
+   },
+   "charge_shift_level0_EC": {
+    "5": 0.076747,
+    "10": 0.0099654,
+    "20": 0.00042748,
+    "50": 5.6188e-07,
+    "100": 2.4352e-10
+   }
+  },
+  "H68_shapiro": {
+   "status": "holds",
+   "widths_fast_drive": [
+    1.53,
+    0.865,
+    0.225,
+    0.45,
+    1.145,
+    0.695,
+    0.255
+   ],
+   "bessel": [
+    1.53,
+    0.88,
+    0.23,
+    0.448,
+    1.153,
+    0.706,
+    0.258
+   ]
+  },
+  "H69_bell": {
+   "status": "holds",
+   "S_state": 2.828427,
+   "S_sampled_quantum": 2.8287,
+   "S_sampled_shared_direction": 2.0012,
+   "S_measured_Hensen_2015": [
+    2.42,
+    0.2
+   ]
+  },
+  "H70_far_apart": {
+   "status": "holds",
+   "rate_in_step_over_G": [
+    2.0005,
+    0.9975,
+    0.0001,
+    0.9709,
+    2.0676
+   ],
+   "rate_opposite_over_G": [
+    0.0001,
+    0.9873,
+    2.0329,
+    0.9804,
+    0.0
+   ],
+   "share_kept": [
+    0.479,
+    0.3592,
+    0.1828
+   ],
+   "share_formula": [
+    0.4847,
+    0.3635,
+    0.185
+   ],
+   "light_between": [
+    0.0076,
+    0.0627,
+    0.1184
+   ]
+  },
+  "H71_jump_is_a_swing": {
+   "status": "holds for a slightly excited atom, fails for a fully excited one",
+   "dipole": 0.745,
+   "A_per_second": 626480000.0,
+   "A_measured_NIST": 626480000.0,
+   "turns": 3940000.0
+  },
+  "H72_pulses_in_step": {
+   "status": "holds",
+   "built_up": [
+    3.0332,
+    1.4102,
+    0.8432,
+    0.6225,
+    0.8662,
+    2.2164
+   ],
+   "random_sign_rms": [
+    1.3513,
+    1.3184,
+    1.2961,
+    1.2677,
+    1.2209,
+    1.1953
+   ],
+   "echoes": {
+    "37": 0.4289,
+    "40": 0.8223
+   }
+  },
+  "H42_freed_scaling": {
+   "status": "holds",
+   "fall_waves": [
+    1.873,
+    1.431,
+    1.152
+   ],
+   "fall_ensemble": [
+    1.216,
+    1.315,
+    1.096
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
