@@ -1399,4 +1399,13 @@ theorem floor_under_strays (a b N : ℝ) (ha : 0 ≤ a) (hN : 0 < N) : b ≤ a /
 theorem floor_goes_as_cube : ((1 : ℝ) / 2) ^ 3 = 1 / 8 := by
   norm_num
 
+/-! ### H129: reading again -/
+
+/-- **The majority errs less (H129).** If each read errs one time in twenty,
+independently, the majority of three errs `3p² − 2p³`, under one in a
+hundred. -/
+theorem majority_errs_less :
+    3 * (1 / 20 : ℝ) ^ 2 - 2 * (1 / 20 : ℝ) ^ 3 < 1 / 100 := by
+  norm_num
+
 end Movement

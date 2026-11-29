@@ -6966,6 +6966,68 @@
     }
    }
   },
+  "H129_reading_again": {
+   "status": "holds for the majority of three orders; wider spacing helps but left one misread in one case",
+   "cases": [
+    "set 1 random",
+    "set 1 empty",
+    "set 2 random",
+    "set 2 empty"
+   ],
+   "single_orders_right": [
+    [
+     39,
+     40,
+     38
+    ],
+    [
+     38,
+     40,
+     38
+    ],
+    [
+     37,
+     39,
+     39
+    ],
+    [
+     40,
+     39,
+     37
+    ]
+   ],
+   "majority_right": [
+    40,
+    40,
+    40,
+    40
+   ],
+   "mean_share_right": [
+    40,
+    40,
+    40,
+    40
+   ],
+   "misread_in_more_than_one_order": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "two_apart_right": [
+    39,
+    40,
+    40,
+    40
+   ],
+   "four_apart_right": [
+    39,
+    40,
+    40,
+    40
+   ],
+   "grains_changed": 0
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
