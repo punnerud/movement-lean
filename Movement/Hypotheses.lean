@@ -1101,4 +1101,17 @@ safe once `N` is large. -/
 theorem out_of_step_share {N a : ℝ} (hN : N ≠ 0) (ha : a ≠ 0) : N * a ^ 2 / (N * a) ^ 2 = 1 / N := by
   field_simp <;> ring
 
+/-! ### H93: reading the plate -/
+
+/-- **What the table of paths holds (H93).** Sending from each of `N` cables
+and listening on all gives `N(N+1)/2` different complex numbers, that is
+`N(N+1)` real ones: more than `N²`, so of the order `N × N` cells can be
+solved for. -/
+theorem table_exceeds_square (N : ℕ) : N ^ 2 ≤ N * (N + 1) := by
+  nlinarith
+
+/-- **Twenty-seven cables for 737 cells (H93).** -/
+theorem cables_for_cells : 26 * (26 + 1) < 737 ∧ 737 ≤ 27 * (27 + 1) := by
+  norm_num
+
 end Movement

@@ -100,6 +100,7 @@
     hypotheses.py two_junctions H90: two junctions in a ring: the largest current is 2 |cos(pi F)|, a ruler for flux in units of h / 2e
     hypotheses.py coincidence_memory H91: charge stored where two pulses meet (a threshold): written and read by timing; N + N lines, N x N cells
     hypotheses.py focus_by_timing H92: N cables round a plate timed to meet at a point: a spot 0.36 wavelengths across anywhere; about N^2 / (4 pi) cells one at a time
+    hypotheses.py read_by_focus H93: reading the plate of H92 cell by cell with the same timing; stray signals from the other written cells
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4484,6 +4485,65 @@ def focus_by_timing():
     print(f"J_0^2 falls to half at the width {2 * 1.1263 / k:.3f} wavelengths; its strongest ring is 0.162 of the centre")
 
 
+def read_by_focus():
+    """H93: reading the plate of H92. Some of the 737 cells have been written (each written cell
+    scatters a little of what reaches it). To read one cell, the cables send so that their waves meet
+    in step at it, and what comes back is collected with the same timing; the answer is 1 from a
+    written cell. Every other written cell adds a little, by the size of the rings of H92 squared and
+    with a phase of its own. Predictions: with few cells written, every cell is read right; as more
+    are written the stray contributions add up as the square root of their number and readings start
+    to fail; more cables do not cure that once the rings are those of J_0 (from 60 cables on).
+    Each wave is scattered once only (weak scatterers), and one frequency is used.
+    (b) Written after (a) had failed: read all cells at once instead. Send from each cable in turn and
+    listen on all: the table of N x N paths of H88, of which N (N + 1) / 2 are different numbers, each
+    the sum over the written cells of (path from cable j to the cell) x (path from the cell to cable
+    l). Solve those equations for the cells. Prediction: this works when N (N + 1) / 2 is at least the
+    number of cells (N >= 38 for 737) and fails below, with 1 % noise on the table. (The count was
+    wrong by a factor 2: each number in the table has a size and a phase, so there are N (N + 1) real
+    equations, and N >= 27 should do.)"""
+    from scipy.special import hankel1
+    lam = 1.0
+    k = 2 * np.pi / lam
+    R = 60.0 / k
+    cx = np.arange(-R, R, lam / 2)
+    CX, CY = np.meshgrid(cx, cx, indexing="ij")
+    cm = CX ** 2 + CY ** 2 < (0.8 * R) ** 2
+    cells = np.stack([CX[cm], CY[cm]], 1)
+    M = len(cells)
+    rng = np.random.default_rng(79)
+    print(f"{M} cells half a wavelength apart; a cell is read as written when the collected signal exceeds one half")
+    print("cables N   share written:  1 %          5 %          20 %         50 %         (wrong readings of 737; largest stray signal at an empty cell)")
+    for N in (20, 30, 60, 120, 240):
+        ang = np.linspace(0, 2 * np.pi, N, endpoint=False)
+        src = R * np.stack([np.cos(ang), np.sin(ang)], 1)
+        Gc = hankel1(0, k * np.linalg.norm(cells[:, None, :] - src[None, :, :], axis=2))
+        Wt = np.conj(Gc) / np.sum(np.abs(Gc) ** 2, axis=1, keepdims=True)
+        F = Gc @ Wt.T                                               # F[c', c]: the field at cell c' when the cables aim at cell c (1 at c' = c)
+        row = []
+        for share in (0.01, 0.05, 0.2, 0.5):
+            wrong, stray = 0, 0.0
+            for trial in range(5):
+                written = rng.random(M) < share
+                sig = np.abs((F[written, :] ** 2).sum(0))           # out to the written cells and back by the same way
+                wrong += np.sum((sig > 0.5) != written)
+                stray = max(stray, sig[~written].max())
+            row.append(f"{wrong / 5:6.1f} ({stray:.2f})")
+        print(f"{N:4d}                       " + "  ".join(row), flush=True)
+    print("(b) the whole table at once (half the cells written, 1 % noise):")
+    print("    cables N   real equations N (N + 1)   wrong readings of 737   largest error in a cell's value")
+    for N in (20, 24, 26, 27, 28, 30, 40, 60, 120):
+        ang = np.linspace(0, 2 * np.pi, N, endpoint=False)
+        src = R * np.stack([np.cos(ang), np.sin(ang)], 1)
+        Gc = hankel1(0, k * np.linalg.norm(cells[:, None, :] - src[None, :, :], axis=2))
+        ju, lu = np.triu_indices(N)
+        A = (Gc[:, ju] * Gc[:, lu]).T                               # one row for each pair of cables, one column for each cell
+        written = (rng.random(M) < 0.5).astype(float)
+        S = A @ written
+        S = S + 0.01 * np.sqrt(np.mean(np.abs(S) ** 2) / 2) * (rng.normal(size=len(S)) + 1j * rng.normal(size=len(S)))
+        est = np.linalg.lstsq(np.vstack([A.real, A.imag]), np.concatenate([S.real, S.imag]), rcond=None)[0]
+        print(f"    {N:4d}       {N * (N + 1):6d}                     {int(np.sum((est > 0.5) != (written > 0.5))):4d}                    {np.max(np.abs(est - written)):.3f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4514,7 +4574,7 @@ def main():
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
                  "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through", "two_junctions",
-                 "coincidence_memory", "focus_by_timing"):
+                 "coincidence_memory", "focus_by_timing", "read_by_focus"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
