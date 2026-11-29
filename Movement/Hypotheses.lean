@@ -12,6 +12,7 @@ statements under them.
   factor `g − 1`; with `g − 2 = α/π` this is the anomalous moment's part of
   the Lamb shift, `α³/12π` hartree for 2S½ − 2P½;
 * H5: equal sharing when the total momentum is held at zero, `(1 − mᵢ/M) T`;
+* H13: one link of a whip doubles the speed at most and never gains energy;
 * H10: the spreading of a walk is a double sum of the velocity correlation
   (Green–Kubo, discrete), so each new step adds `C 0 + 2 Σ C (k+1)`.
 -/
@@ -153,5 +154,25 @@ theorem green_kubo_sum (C : ℕ → ℝ) (n : ℕ) :
   | succ n ih =>
     rw [green_kubo_step, ih, Finset.sum_range_succ]
     ring
+
+/-! ### H13: the whip -/
+
+/-- **One link of the whip.** A ball of mass `m` and speed `v` hits a ball of
+mass `r m` at rest: the elastic formula `2 m₁ u₁ / (m₁ + m₂)` gives the lighter
+ball the speed `2 v / (1 + r)`, up to twice as fast. -/
+theorem whip_link {m r v : ℝ} (hm : 0 < m) (hr : 0 < r) :
+    2 * m * v / (m + r * m) = 2 / (1 + r) * v := by
+  have h1 : m + r * m ≠ 0 := by positivity
+  have h2 : 1 + r ≠ 0 := by positivity
+  field_simp
+
+/-- **A link never gains energy.** The share of the energy the lighter ball
+takes is `r (2/(1+r))² = 4r/(1+r)² ≤ 1`, with equality only for `r = 1`. So a
+whip of `K` links has the tip speed `(2/(1+r))^K` and at most all the energy:
+the speed grows without limit only because the mass at the tip shrinks. -/
+theorem whip_energy_share {r : ℝ} (hr : 0 < r) : r * (2 / (1 + r)) ^ 2 ≤ 1 := by
+  have h : 0 < (1 + r) ^ 2 := by positivity
+  rw [div_pow, mul_div_assoc', div_le_one h]
+  nlinarith [sq_nonneg (1 - r)]
 
 end Movement

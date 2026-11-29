@@ -9,7 +9,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | C | The 0.3 to 0.7 mEh bias of the walkers comes from the extrapolation in the time step | **refuted**: it came from the limit on the reaction rate |
 | D | A narrow guess for the nuclei made H₂⁺ come out too high | **supported** (study of the width) |
 | H1 | The error of the nuclei-at-rest picture grows as `m/M` | **holds**: coefficient 0.40 to 0.47 over a factor 400 |
-| H2 | The walkers' bias is the spread of the local energy squared, over the number of walkers | **not decided**: the bias falls with the number of walkers, but the runs were too short |
+| H2 | The walkers' bias is the spread of the local energy squared, over the number of walkers | **half holds**: `1/N` for a narrow guess, but wide guesses carry 2–5 times more bias than their spread says |
 | H3 | The energies of heavy nuclei stay correlated for a time that grows with their mass | **refuted** for the muonic ions (3 to 6 time units for all); H₂⁺ not settled |
 | H4 | The Darwin term is proportional to `g − 1` (no term for spin 0) | **holds** in our own Klein–Gordon and Dirac solutions |
 | H5 | Deterministic collisions forget like fresh ones: the velocity memory per collision is `(M − m)/(M + m)` | **refuted**: equal sharing holds, the memory does not |
@@ -64,7 +64,18 @@ For H₂⁺ and D₂⁺ the correction (125 and 103 micro-units) is as small as 
 | −0.7 (0.162) | +2.3(1.9) | +3.0(1.3) | −2.1(2.9) | +0.4(1.5) |
 | −0.35 (0.081) | +2.4(1.0) | +0.3(1.8) | +2.1(1.4) | −0.1(1.3) |
 
-Only the narrowest guess shows a clear trend, and it falls with the number of walkers. At 300 walkers bias/`σ²` is 99, 88 and 360 (±160) for the three guesses: the first two agree with `σ²`, the wide guess may carry more bias than its spread says (as the earlier table in the README also hinted, +5.9 milli for the widest guess). With a fixed number of walker-steps the large populations ran only 30 time units, too short for their errors to be small, so `1/N` is not tested beyond the first two columns. **Not decided**; a fair test needs the same duration for every population, not the same work.
+Only the narrowest guess showed a clear trend in this first run, whose large populations ran only 30 time units.
+
+*Rerun* with the same duration for every population (2000 units of 4 time units, 400 000 steps), and a fourth, wider guess:
+
+| slope far away (`σ`) | 300 walkers | 1000 | 3000 | 10 000 |
+|---|---|---|---|---|
+| −1.0 (0.480) | +23.0(3.6) | +12.3(1.6) | +4.3(1.1) | +1.1(0.7) |
+| −0.7 (0.162) | +3.2(1.0) | +2.7(0.5) | +0.6(0.5) | +0.0(0.2) |
+| −0.35 (0.081) | +2.3(0.7) | +0.7(0.8) | +0.5(0.3) | +0.3(0.2) |
+| −0.25 (0.106) | +4.9(1.3) | +3.3(1.1) | +0.5(0.6) | +0.3(0.5) |
+
+bias × walkers for the narrow guess: 6.9(1.1), 12.3(1.6), 12.8(3.3), 11.1(7.1) hartree: constant from 1000 walkers on, so `1/N` holds there; at 300 walkers the bias is smaller than `1/N` would give. Divided by `σ²`, at 300 walkers: 30(5), 36(11), 107(34), 131(34) for the four guesses from narrow to wide. The two wide guesses carry three to four times more bias per `σ²` than the narrow ones, so `σ²` is not what sets it. **Half holds**: the `1/N` part holds (as is known); the `σ²` part does not. What the spread misses is probably where the local energy is wrong: a too wide guess is wrong far out, where few walkers go and a fixed population cuts their growth short, the same mechanism as for the too narrow nuclear part of H₂⁺ (D).
 
 ## H3. Heavy nuclei stay correlated longer
 
