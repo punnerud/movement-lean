@@ -106,6 +106,8 @@
     hypotheses.py isotope_effect H96: T_c ~ M^(-1/2), and less when the electrons' own repulsion counts: a = (1/2)(1 - (mu*/(lam - mu*))^2)
     hypotheses.py anomalous_moment H97: the electron's extra magnetism alpha / 2 pi from the one-quantum loop, the matrix algebra done numerically
     hypotheses.py block_3d      H98: timed pulses of sound in a block: four shells meet in a point; cells = volume / width^3; echoes from the faces
+    hypotheses.py waves_in_metal H99: electric pulses inside a conductor seep in and die near the surface; skin depths of real metals
+    hypotheses.py one_cable_echoes H100: one cable and a closed plate's own echoes: the recording played backwards piles up at the target
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4915,7 +4917,11 @@ def block_3d():
     between N - 1 pulses and N; the number of cells is the volume over the pulse's width cubed; the
     block's own faces send the shells back, and those echoes spoil some of the writing unless they are
     absorbed or counted in.
-    Senders on the block's surface; each one's size set so that all arrive equal at the target."""
+    Senders on the block's surface; each one's size set so that all arrive equal at the target.
+    (A first run, with targets and the search over the inner 0.8 of the block, wrote no target alone
+    for 3, 4 or 5 senders: with 1 / distance the nearest sender's pulse alone passes the threshold in
+    a zone round it. The run below therefore uses the middle half of the block and reports that zone
+    separately.)"""
     L, w = 10.0, 0.2
     h = L / 2
     corners = np.array([[sx, sy, sz] for sx in (-h, h) for sy in (-h, h) for sz in (-h, h)])
@@ -4923,7 +4929,7 @@ def block_3d():
     sets = {"3 (corners)": corners[[0, 3, 5]], "4 (every other corner)": corners[[0, 3, 5, 6]], "5 (those and one face)": np.vstack([corners[[0, 3, 5, 6]], faces[:1]]),
             "6 (the faces' middles)": faces, "8 (all corners)": corners}
     rng = np.random.default_rng(97)
-    targets = rng.uniform(-0.35 * L, 0.35 * L, size=(40, 3))
+    targets = rng.uniform(-0.23 * L, 0.23 * L, size=(40, 3))
     def peak(P, src, tgt, w, mirror=False):
         dt_ = np.linalg.norm(tgt[None, :] - src, axis=1)
         S, A0, T0 = [src], [dt_], [dt_]
@@ -4950,10 +4956,13 @@ def block_3d():
             best = np.maximum(best, (a * np.exp(-(t[:, None] - tau) ** 2 / (2 * w * w))).sum(1))
         return best
     def scan(src, step, w, mirror):
-        g1 = np.arange(-0.4 * L, 0.4 * L + 1e-9, step)
+        g1 = np.arange(-0.25 * L, 0.25 * L + 1e-9, step)
         P = np.stack(np.meshgrid(g1, g1, g1, indexing="ij"), -1).reshape(-1, 3)
-        ok, size = 0, []
+        ok, size, lone, pair = 0, [], 0, 0
         for tgt in targets:
+            dd = np.linalg.norm(P[:, None, :] - src[None, :, :], axis=2)
+            aa = np.linalg.norm(tgt[None, :] - src, axis=1)[None, :] / dd
+            lone += np.any(aa.max(1) > len(src) - 0.5)
             Pt = np.vstack([P, tgt[None, :] + step / 4 * np.stack(np.meshgrid(*[np.arange(-8, 9)] * 3, indexing="ij"), -1).reshape(-1, 3)])
             b = np.concatenate([peak(Pt[q:q + 60000], src, tgt, w, mirror) for q in range(0, len(Pt), 60000)])
             wr = Pt[b > len(src) - 0.5]
@@ -4962,17 +4971,135 @@ def block_3d():
             if al:
                 fine = wr[np.linalg.norm(wr - tgt, axis=1) < 0.45]
                 size.append(2 * np.max(np.linalg.norm(fine - tgt, axis=1)))
-        return ok, (np.mean(size) if size else float("nan"))
+        return ok, (np.mean(size) if size else float("nan")), lone
     print(f"block of side {L}, pulse width {w}; 40 targets at random in the inner part; threshold between N - 1 pulses and N")
-    print("senders                  targets written alone, faces that swallow   width of the spot   with each face sending the shells back once")
+    print("senders                  targets written alone (middle half, faces that swallow)   width of the spot   targets for which one pulse alone passes the threshold there   with each face sending the shells back once")
     for name, src in sets.items():
-        ok, sz = scan(src, 0.1, w, False)
-        okm, _ = scan(src, 0.2, 0.3, True) if len(src) >= 4 else (float("nan"), 0)
-        print(f"{name:24s} {ok:3d} of 40                                   {sz:.2f}                {okm} of 40 (pulse width 0.3, coarser grid)", flush=True)
-    print(f"cells of two pulse widths in the inner part: {(0.8 * L / (2 * w)) ** 3:.0f}; a block of 1000 such cells on each side holds 10^9")
+        ok, sz, lone = scan(src, 0.1, w, False)
+        okm = scan(src, 0.2, 0.3, True)[0] if len(src) >= 4 else float("nan")
+        print(f"{name:24s} {ok:3d} of 40                                                 {sz:.2f}                {lone:3d}                                                            {okm} of 40 (pulse width 0.3, coarser grid)", flush=True)
+    far = np.linalg.norm(corners[0] - np.array([-0.23 * L] * 3)), np.linalg.norm(corners[0] - np.array([0.23 * L] * 3))
+    print(f"    from a corner the targets are between {far[0]:.1f} and {far[1]:.1f} away, the middle half between {np.sqrt(3) * 0.25 * L:.1f} and {np.sqrt(3) * 0.75 * L:.1f}")
+    print(f"cells of two pulse widths in the middle half: {(0.5 * L / (2 * w)) ** 3:.0f}; a block whose middle half has 1000 such cells on each side holds 10^9")
     for name, c, pulse in (("steel", 5900.0, None), ("aluminium", 6300.0, None)):
         p = 0.1 / 1000                                               # cells of 0.1 mm in a block of 10 cm
         print(f"    {name}: sound at {c:.0f} m/s (from memory); cells of 0.1 mm need pulses of {p / 2 / c * 1e9:.0f} ns and timing to about {p / 2 / c * 1e9 * 0.3:.0f} ns; one crossing of 10 cm takes {0.1 / c * 1e6:.0f} microseconds")
+
+
+def waves_in_metal():
+    """H99: electric pulses inside a conductor. Asked after H98: the block conducts, and the thought
+    was waves in the metal itself colliding to set the data. In a conductor the field obeys
+    u_tt + g u_t = c^2 u_xx with g = conductivity / epsilon_0: the charges move to cancel the field.
+    Predictions: (a) two pulses sent in from the two ends of a line of length L meet in the middle
+    with the height 2 when g = 0; as g L / c grows they arrive weaker and broader, and beyond
+    g L / c of a few the largest field anywhere inside is next to the ends and the middle is the
+    weakest place: a threshold is then reached at the surface first and never at the meeting place;
+    (b) for a real metal g L / c is about 10^9 for 10 cm; a field swinging at the frequency f reaches
+    in only the depth sqrt(2 / (mu_0 conductivity 2 pi f)), micrometres at a gigahertz, and to reach 5 cm
+    the swing must be slower than about a hertz, by which time it is a slow seeping (H82's eddy
+    currents) with nothing sharp to meet."""
+    from scipy import constants as C
+    n = 2000
+    dx = 1.0 / n
+    dt = 0.5 * dx
+    x = np.linspace(0, 1, n + 1)
+    w = 0.02
+    print("(a) two pulses (width 0.02 L) driven in at the two ends; the largest field reached at each place, in units of the drive:")
+    print("    g L / c    at 0.1 L    0.2 L      0.3 L      0.4 L      0.5 L (meeting)   middle / (0.4 L)   width of the pulse on arrival / at the start")
+    for g in (0.0, 1.0, 3.0, 10.0, 30.0, 100.0, 1000.0):
+        u, uo = np.zeros(n + 1), np.zeros(n + 1)
+        best = np.zeros(n + 1)
+        mid = []
+        T = 1.2 if g <= 10 else min(1.2 + 0.05 * g, 30.0)
+        for step in range(int(T / dt)):
+            t = (step + 1) * dt
+            un = np.zeros(n + 1)
+            un[1:-1] = (2 * u[1:-1] - (1 - g * dt / 2) * uo[1:-1] + dt * dt * (u[2:] - 2 * u[1:-1] + u[:-2]) / dx ** 2) / (1 + g * dt / 2)
+            un[0] = un[-1] = np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+            uo, u = u, un
+            best = np.maximum(best, np.abs(u))
+            if step % 4 == 0:
+                mid.append(u[n // 2])
+        mid = np.array(mid)
+        wid = np.sum(mid > 0.5 * mid.max()) * 4 * dt / (2 * np.sqrt(2 * np.log(2)) * w) if mid.max() > 0 else float("nan")
+        v = [best[int(f * n)] for f in (0.1, 0.2, 0.3, 0.4, 0.5)]
+        print(f"    {g:7.1f}    " + "   ".join(f"{q:.2e}" for q in v) + f"          {v[4] / v[3] if v[3] > 0 else float('nan'):.3f}              {wid:.1f}", flush=True)
+    print("(b) real metals (conductivity of copper fetched earlier, 5.96e7 S/m; aluminium 3.5e7 and steel 6e6 with a magnetic factor 100 from memory):")
+    print("    metal       g = conductivity / epsilon_0 (1/s)   g L / c for L = 10 cm   depth reached at 1 kHz   1 MHz        1 GHz        frequency that reaches 5 cm")
+    for name, sig, mur in (("copper", 5.96e7, 1.0), ("aluminium", 3.5e7, 1.0), ("steel", 6.0e6, 100.0)):
+        d = lambda f: np.sqrt(2 / (C.mu_0 * mur * sig * 2 * np.pi * f))
+        f5 = 2 / (C.mu_0 * mur * sig * 2 * np.pi * 0.05 ** 2)
+        print(f"    {name:10s}  {sig / C.epsilon_0:.2e}                             {sig / C.epsilon_0 * 0.1 / C.c:.1e}                 {d(1e3) * 1e3:.2f} mm                  {d(1e6) * 1e6:.1f} um      {d(1e9) * 1e6:.2f} um      {f5:.3f} Hz")
+
+
+def one_cable_echoes(quick=False):
+    """H100: one cable and the plate's own echoes. H95 needed four cables because each sends one pulse.
+    If the plate's edges send everything back (a closed plate, nothing swallowed), one cable's signal
+    reaches every point by thousands of paths. Send a pulse from the target, record at the cable what
+    arrives over a time T, and play that recording backwards from the cable: every path is then
+    retraced and all arrive at the target together (the idea is from memory: time reversal, done with
+    sound in a silicon wafer by Fink and others; nothing fetched). Predictions: the played-back signal
+    piles up at the target at one moment, in a spot half a wavelength across; the height of that peak
+    over the field elsewhere grows as the square root of the recording time (more paths, each adding
+    in step at the target and out of step elsewhere), so a long enough recording writes one cell
+    alone with ONE cable; an irregular plate does better than a regular one.
+    The wave equation on a grid, a plate 1 by 0.83 with a round hole (so that paths scatter), edges
+    that send everything back."""
+    dx = 0.005
+    dt = 0.5 * dx
+    nx, ny = 200, 166
+    X, Y = np.meshgrid(np.arange(nx) * dx, np.arange(ny) * dx, indexing="ij")
+    wall = np.zeros((nx, ny), bool)
+    wall[0, :] = wall[-1, :] = wall[:, 0] = wall[:, -1] = True
+    hole = (X - 0.62) ** 2 + (Y - 0.33) ** 2 < 0.15 ** 2
+    w = 0.012
+    src_fn = lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+    S = (30, 120)
+    rng = np.random.default_rng(101)
+    def run(closed, emit_at, signal, steps, listen=None, track=False):
+        blocked = wall | hole if closed else wall
+        u, uo = np.zeros((nx, ny)), np.zeros((nx, ny))
+        rec = np.zeros(steps); best = np.zeros((nx, ny)); snap = None; top = 0.0
+        for k in range(steps):
+            un = 2 * u - uo
+            un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+            if k < len(signal):
+                un[emit_at] += signal[k]
+            un[blocked] = 0.0
+            uo, u = u, un
+            if listen is not None:
+                rec[k] = u[listen]
+            if track:
+                a = np.abs(u)
+                np.maximum(best, a, out=best)
+                if a[track] > top:
+                    top, snap = a[track], u.copy()
+        return rec, best, snap
+    print(f"plate {nx * dx:.2f} by {ny * dx:.2f}, wavelength about {2 * np.pi * w:.3f}; one cable at ({S[0] * dx:.2f}, {S[1] * dx:.2f}); 4 targets")
+    print("plate                 recording time (crossings)   peak at the target / largest field elsewhere at any time   / root mean square elsewhere at that moment   width of the spot (wavelengths)   targets written alone (threshold at 0.75 of the peak)")
+    targets = []
+    while len(targets) < 4:
+        t_ = (int(rng.integers(20, nx - 20)), int(rng.integers(20, ny - 20)))
+        if not hole[t_] and np.hypot(X[t_] - 0.62, Y[t_] - 0.33) > 0.2 and np.hypot((t_[0] - S[0]) * dx, (t_[1] - S[1]) * dx) > 0.25:
+            targets.append(t_)
+    for closed, name in ((True, "with the round hole "), (False, "plain rectangle     ")):
+        for Trec in ((2, 8) if quick else (2, 8, 32, 96)):
+            steps = int(Trec / dt)
+            r1, r2, wid, ok = [], [], [], 0
+            for T_ in targets:
+                rec, _, _ = run(closed, T_, src_fn(np.arange(400) * dt), steps, listen=S)
+                back = rec[::-1] / np.abs(rec).max()
+                _, best, snap = run(closed, S, back, steps + 200, track=T_)
+                peak = best[T_]
+                away = (np.hypot(X - X[T_], Y - Y[T_]) > 0.05) & (np.hypot(X - X[S], Y - Y[S]) > 0.1)
+                r1.append(peak / best[away].max())
+                r2.append(peak / np.sqrt(np.mean(snap[away & ~(hole if closed else wall)] ** 2)))
+                line = np.abs(snap[:, T_[1]])
+                i0 = T_[0]
+                lo = i0 - np.argmax(line[i0::-1] < 0.5 * line[i0]); hi = i0 + np.argmax(line[i0:] < 0.5 * line[i0])
+                wid.append((hi - lo) * dx / (2 * np.pi * w))
+                ok += best[away].max() < 0.75 * peak
+            print(f"{name}  {Trec:4d}                         {np.mean(r1):.2f}                                                        {np.mean(r2):5.1f}                                         {np.mean(wid):.2f}                              {ok} of 4", flush=True)
 
 
 def main():
@@ -5007,7 +5134,7 @@ def main():
                  "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through", "two_junctions",
                  "coincidence_memory", "focus_by_timing", "read_by_focus",
                  "read_by_peak", "few_cables", "isotope_effect",
-                 "anomalous_moment", "block_3d"):
+                 "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

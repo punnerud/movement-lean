@@ -1166,4 +1166,16 @@ theorem schwinger_value (α : ℝ) : α / (4 * Real.pi) * 2 = α / (2 * Real.pi)
   have hp := Real.pi_ne_zero
   field_simp <;> ring
 
+/-! ### H98–H99: a block; pulses inside a conductor -/
+
+/-- **A billion cells in a block (H98).** A thousand cells on each side. -/
+theorem cube_cells : (1000 : ℕ) ^ 3 = 10 ^ 9 := by norm_num
+
+/-- **The depth reached falls with the frequency (H99).** The square of the
+depth is `2/(k·f)` (`k = μ₀·conductivity·2π`): four times the frequency, a
+quarter of it, so half the depth. -/
+theorem depth_falls {k f : ℝ} (hk : k ≠ 0) (hf : f ≠ 0) :
+    2 / (k * (4 * f)) = 2 / (k * f) / 4 := by
+  field_simp <;> ring
+
 end Movement
