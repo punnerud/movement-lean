@@ -1417,4 +1417,12 @@ theorem stress_needed (e K lam sig : ℝ) (hl : lam ≠ 0)
   field_simp
   linarith
 
+/-! ### H131: the lasting stream -/
+
+/-- **Writes in flight (H131).** A write's pulses spend 120 pulse lengths in
+the block; with a write every 6 pulse lengths twenty are in flight, with one
+every 3, forty. -/
+theorem writes_in_flight : (120 : ℝ) / 6 = 20 ∧ (120 : ℝ) / 3 = 40 := by
+  constructor <;> norm_num
+
 end Movement

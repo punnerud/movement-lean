@@ -7149,6 +7149,85 @@
     ]
    }
   },
+  "H131_lasting_stream_many_places": {
+   "status": "safer than predicted for the places; one target of 320 lost at a write every 3 pulse lengths",
+   "senders": 98,
+   "writes": 160,
+   "places": 5000,
+   "every_6": {
+    "weakest_target": [
+     0.542,
+     0.568
+    ],
+    "worst_place": [
+     0.273,
+     0.298
+    ],
+    "past_0.4": [
+     0,
+     0
+    ],
+    "past_0.36": [
+     0,
+     0
+    ],
+    "quantiles_0.5_0.9_0.99_0.999": [
+     [
+      0.165,
+      0.2,
+      0.237,
+      0.263
+     ],
+     [
+      0.166,
+      0.197,
+      0.239,
+      0.278
+     ]
+    ],
+    "typical": [
+     0.046,
+     0.0465
+    ]
+   },
+   "every_3": {
+    "weakest_target": [
+     0.5,
+     0.293
+    ],
+    "worst_place": [
+     0.395,
+     0.355
+    ],
+    "past_0.4": [
+     0,
+     0
+    ],
+    "past_0.36": [
+     3,
+     0
+    ],
+    "quantiles_0.5_0.9_0.99_0.999": [
+     [
+      0.21,
+      0.255,
+      0.306,
+      0.344
+     ],
+     [
+      0.209,
+      0.249,
+      0.29,
+      0.336
+     ]
+    ],
+    "typical": [
+     0.0625,
+     0.0623
+    ]
+   },
+   "laid_on_against_plain_sum_max": 4.8e-05
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

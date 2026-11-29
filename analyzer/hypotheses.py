@@ -138,6 +138,8 @@
     hypotheses.py strays_by_senders_and_places H128: the worst stray with ten times the places, and with 218 senders
     hypotheses.py reading_again H129: misreads cured by reading in three orders, or by reads further apart
     hypotheses.py sound_needed  H130 (estimate): stress, energy and speed for two magnetostrictive alloys
+    hypotheses.py lasting_stream_many_places H131: the lasting stream (a write every 6 or 3 pulse lengths) against 5000 places
+    hypotheses.py listener_who_knows H132: a listener who works out each cell's expected answer from what was sent
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7059,6 +7061,102 @@ def reading_again(seeds=(129, 8)):
             print(f"{seed:3d}   {name}   {int(ok[0].sum())}, {int(ok[1].sum())}, {int(ok[2].sum())};  {int(maj.sum())} of 40;  {int(mean.sum())} of 40;  {int((np.sum(~ok, axis=0) >= 2).sum())}                 {int(((a2 > line) == ~bits).sum())} of 40      {int(((a4 > line) == ~bits).sum())} of 40      {changed + c2 + c4}", flush=True)
 
 
+def listener_who_knows(seeds=(129, 8)):
+    """H132: a listener who knows what was sent. In H123 a cell's answer in the stream came out 0.2 to
+    2.2 times its quiet answer, because the passing pulses change the strain at the cell's moment
+    and the grain's answer is not proportional to the strain; the line halfway between quiet answers
+    then misreads one to three cells in forty (H127, H129). But the reader sent the stream and
+    knows the block, so it can work out the strain's whole course at each cell, and from the
+    grain's equation of motion what an up grain and what a down grain at that cell would answer.
+    The heard signal less the down answer is then fitted with the difference of the two (plus a
+    level and a slope): 1 means up, 0 means down, the line at one half. Same sets, patterns and
+    orders as H129, single streams one pulse length apart.
+    Predictions, written before the run. The plain shape listener reads as in H129 (39, 40, 38;
+    38, 40, 38; 37, 39, 39; 40, 39, 37). The listener who knows reads 40 of 40 in at least eleven
+    of the twelve streams and never under 39, and its shares lie within 0.3 of 0 and of 1."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, width = len(S), 0.01, 10.0
+    scale, dt, rec = width / w, 0.05, 10
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    off = np.linspace(-3 * w, 4 * w, 71)
+    def follow(E, up, tt):
+        m = np.where(up[:, None], 1.0, -1.0) * np.tile([1e-3, 0.0, 1.0], (len(up), 1)) / np.sqrt(1 + 1e-6)
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / (w / 5)
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out, rest = [], None
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 100.0) / dt)):
+            tau = k * dt
+            if tau >= 60.0 and rest is None:
+                rest = m[:, 2] ** 2
+            if rest is not None and k % rec == 0:
+                out.append(m[:, 2] ** 2 - rest)
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        s = np.array(out).T
+        return m[:, 2], s, tt[0] + dt * rec * np.arange(s.shape[1]) / scale
+    tt0 = np.arange(0.9, 3.6, w / 5)
+    _, s, ts = follow(np.tile(0.2 * shape((tt0 - 2.0) / w), (2, 1)), np.array([True, False]), tt0)
+    tmpl, tdn = np.interp(2.0 + off, ts, s[0]), np.interp(2.0 + off, ts, s[1])
+    X = np.stack([tmpl, np.ones(len(off)), off / w], axis=1)
+    line = 0.5 * (1 + float(np.linalg.lstsq(X, tdn, rcond=None)[0][0]))
+    print("set   pattern      three orders, one pulse length apart: right by the plain shape listener; right by the listener who knows; its shares for down cells (lowest, highest); for up cells (lowest, highest)")
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((40, 3))
+        pts = 0.25 + 0.5 * rng.random((100, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
+        P = np.concatenate([T, pts])
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        rnd = rng.integers(0, 2, 40).astype(bool)
+        orders = [np.arange(40), rng.permutation(40), rng.permutation(40)]
+        def read(up, order, spacing):
+            tk = np.zeros(40)
+            tk[order] = 2.0 + spacing * w * np.arange(40)             # the moment of each cell
+            tt = np.arange(0.9, 3.2 + spacing * w * 40, w / 5)
+            arr = ((tk[:, None] - dP[:40])[None] + dP[:, None, :]).reshape(len(P), -1)
+            amp = (dP[:40][None] / dP[:, None, :]).reshape(len(P), -1)
+            E = np.zeros((len(P), len(tt)))
+            for p in range(len(P)):
+                for i0 in range(0, len(tt), 300):
+                    E[p, i0:i0 + 300] = np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+            mz, s, ts = follow(E * 0.2 / N, up, tt)
+            ones = np.ones(len(up), bool)
+            _, s_u, _ = follow(E * 0.2 / N, ones, tt)                 # what each cell's grain would answer if up
+            dn = ones.copy(); dn[:40] = False
+            _, s_d, _ = follow(E * 0.2 / N, dn, tt)                   # and if down
+            share, know = np.zeros(40), np.zeros(40)
+            for k in range(40):
+                taus = tk[k] + off
+                tot = np.zeros(len(off))
+                for p in range(len(P)):
+                    tot += np.sum(np.interp(taus[:, None] + dP[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1)
+                heard = tot / np.sum(1 / dP[k])
+                share[k] = np.linalg.lstsq(X, heard, rcond=None)[0][0]
+                u_k, d_k = np.interp(taus, ts, s_u[k]), np.interp(taus, ts, s_d[k])
+                Xk = np.stack([u_k - d_k, np.ones(len(off)), off / w], axis=1)
+                know[k] = np.linalg.lstsq(Xk, heard - d_k, rcond=None)[0][0]
+            return share, know
+        for name, bits in (("random bits", rnd), ("empty block", np.zeros(40, bool))):
+            up = np.concatenate([~bits, np.ones(len(pts), bool)])
+            txt, lo_d, hi_d, lo_u, hi_u = [], 9.0, -9.0, 9.0, -9.0
+            for o in orders:
+                a, kn = read(up, o, 1.0)
+                txt.append(f"{int(((a > line) == ~bits).sum())} / {int(((kn > 0.5) == ~bits).sum())}")
+                if bits.any():
+                    lo_d, hi_d = min(lo_d, kn[bits].min()), max(hi_d, kn[bits].max())
+                lo_u, hi_u = min(lo_u, kn[~bits].min()), max(hi_u, kn[~bits].max())
+            print(f"{seed:3d}   {name}   plain / knowing: " + ",  ".join(txt) + (f";   down cells {lo_d:+.2f} to {hi_d:+.2f}" if bits.any() else ";   no down cells") + f";   up cells {lo_u:+.2f} to {hi_u:+.2f}", flush=True)
+
+
 def sound_needed():
     """H130 (an estimate, not a test): how strong the sound must be. H120 named this the weak point
     and guessed 100 MPa. The strain's effect on a grain's hold is (3/2) lambda sigma against the
@@ -7090,6 +7188,59 @@ def sound_needed():
             cross = 120 * tau                                         # the time a write's pulses are in the block (1.2 block sides)
             side = (40.4 * C.k * 300.0 * 553 / 40.4 / (0.1331 * 2 * K)) ** (1 / 3)   # the grain with hump / kT = 553, the safe grain of H125
             print(f"{name}   {Bk:5.2f}     {K:8.0f}         {sig / 1e6:7.2f}                              {sig / (rho * c * c):.1e}   {sig / N / 1e6:.3f}                        {tau * 1e9:6.2f}       {Lp * 1e6:6.2f}              {Lp / 2 * 1e6:5.2f}       {100 * Lp * 1e6:6.0f}       {energy * 1e12:8.2f}              {in_flight / cross:.1e}           {0.3 * Bk:.3f}             {side * 1e9:.0f}", flush=True)
+
+
+def lasting_stream_many_places(seeds=(131, 9), places=5000):
+    """H131: the lasting stream against many places. H130's 290 million writes a second took
+    "twenty in flight" from bursts of twenty (H128); in a lasting stream the number in flight is
+    the time a write's pulses spend in the block (about 1.2 block sides, 120 pulse lengths) over
+    the time between writes, so twenty in flight is a write every 6 pulse lengths and forty a write
+    every 3 (the lasting stream of H115). A lasting stream keeps every place under the field for
+    longer than a burst does, so its worst place should be worse. 98 senders, 160 writes, 5000
+    other places, two sets; the field is built by laying each pulse onto the time grid, checked
+    against the plain sum at the first places.
+    Predictions, written before the run. A write every 6 pulse lengths: typical field 0.050 to
+    0.054 (as a burst of twenty), the worst of 5000 places between 0.34 and 0.39 with none past
+    0.4, the weakest target at least 0.5. A write every 3: 1 to 6 places in a thousand past 0.4
+    (a burst of forty gave 0 and 1.5; the stream lasts longer), the weakest target under 0.45."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, full, nw = len(S), 0.01, 0.4 / 0.6, 160
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    dtg = w / 5
+    k_ = np.arange(48)                                               # a pulse is laid on 48 grid points, from 6 widths before its moment to 3.6 after
+    print("a write every (pulse lengths)   set   weakest target   worst of the places   past 0.4 (of 5000)   past 0.36   largest lowering: half below, 9 in 10, 99 in 100, 999 in 1000   typical field   laid-on field against the plain sum (largest difference)")
+    for spacing in (6.0, 3.0):
+        for seed in seeds:
+            rng = np.random.default_rng(seed)
+            T = 0.25 + 0.5 * rng.random((nw, 3))
+            pts = 0.25 + 0.5 * rng.random((int(places * 1.5) + 50, 3))
+            pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w][:places]
+            P = np.concatenate([T, pts])
+            dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+            base, dTf = (2.0 + spacing * w * np.arange(nw)[:, None] - dT).reshape(-1), dT.reshape(-1)
+            t0 = base.min() - 1.0
+            n_t = int((base.max() + 3.0 - t0) / dtg)
+            top, acc, cnt, worst_diff = np.zeros(len(P)), 0.0, 0, 0.0
+            for p in range(len(P)):
+                dp = np.tile(np.linalg.norm(P[p][None] - S, axis=1), nw)
+                arr, amp = base + dp, dTf / dp
+                i0 = np.floor((arr - 6 * w - t0) / dtg).astype(int)
+                idx = i0[:, None] + k_[None]
+                v = amp[:, None] * shape((t0 + idx * dtg - arr[:, None]) / w)
+                f = np.bincount(idx.ravel(), weights=v.ravel(), minlength=n_t)
+                top[p] = f.max()
+                if nw <= p < nw + 300:
+                    lo, hi = int((arr.min() - t0) / dtg), int((arr.max() - t0) / dtg)
+                    acc += np.sum(f[lo:hi] ** 2); cnt += hi - lo
+                if nw <= p < nw + 3:
+                    j = np.argsort(f)[-200:]
+                    plain = np.array([np.sum(amp * shape((t0 + jj * dtg - arr) / w)) for jj in j])
+                    worst_diff = max(worst_diff, float(np.max(np.abs(plain - f[j]))))
+            top *= full / N
+            a, b = top[:nw], top[nw:]
+            q = np.quantile(b, [0.5, 0.9, 0.99, 0.999])
+            print(f"   {spacing:.0f}                            {seed:3d}   {a.min():.3f}            {b.max():.3f}                 {int((b >= 0.4).sum()):3d}                  {int((b >= 0.36).sum()):3d}         {q[0]:.3f}, {q[1]:.3f}, {q[2]:.3f}, {q[3]:.3f}                         {full / N * np.sqrt(acc / cnt):.4f}          {worst_diff * full / N:.1e}", flush=True)
 
 
 def main():
@@ -7135,7 +7286,8 @@ def main():
                  "adiabatic_coefficient", "reading_the_grains",
                  "push_without_pull", "grains_and_heat", "cells_of_many_grains",
                  "whole_chain_with_grains", "strays_by_senders_and_places",
-                 "reading_again", "sound_needed"):
+                 "reading_again", "sound_needed", "lasting_stream_many_places",
+                 "listener_who_knows"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
