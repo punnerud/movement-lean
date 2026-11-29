@@ -1000,4 +1000,25 @@ theorem localisation_longest_mid_band (E W : ℝ) : 24 * (4 - E ^ 2) / W ^ 2 ≤
   have h : 24 * (4 - E ^ 2) ≤ 96 := by nlinarith [sq_nonneg E]
   gcongr
 
+/-! ### H85–H86 -/
+
+/-- **The Hall number is fixed up to steps of `q` (H85).** If `r` filled bands
+satisfy `r = q·s + p·t` in two ways and `p`, `q` have no common factor, the
+two `t` differ by a multiple of `q`; with `|t| ≤ q/2` that leaves one. -/
+theorem hall_step {p q s t s' t' : ℤ} (h : q * s + p * t = q * s' + p * t') (hc : IsCoprime p q) :
+    q ∣ (t - t') := by
+  have h2 : q ∣ (t - t') * p := ⟨s' - s, by linear_combination h⟩
+  exact hc.symm.dvd_of_dvd_mul_right h2
+
+/-- **The share in the lowest state (H86).** `1 − (T/T_c)³` runs from 1 at
+`T = 0` to 0 at `T_c`. -/
+theorem condensate_share {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) : 0 ≤ 1 - t ^ 3 ∧ 1 - t ^ 3 ≤ 1 := by
+  have h2 : t ^ 2 ≤ 1 := by nlinarith
+  have h3 : t ^ 3 ≤ 1 := by
+    calc t ^ 3 = t * t ^ 2 := by ring
+      _ ≤ 1 * 1 := mul_le_mul h1 h2 (sq_nonneg t) zero_le_one
+      _ = 1 := one_mul 1
+  have h4 : 0 ≤ t ^ 3 := pow_nonneg h0 3
+  constructor <;> linarith
+
 end Movement

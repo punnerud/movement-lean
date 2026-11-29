@@ -92,6 +92,8 @@
     hypotheses.py plate_memory  H82: a magnetic plate keeps a bit written by a pulse above a threshold; a copper plate keeps its currents for milliseconds
     hypotheses.py atom_and_field H83: atom and field as one thing: a fully excited atom decays exponentially without ever swinging
     hypotheses.py localisation_length H84: the localisation length in a disordered chain against W^2 / (24 (4 - E^2))
+    hypotheses.py hall_plateau  H85: the Hall conductance of a filled band is a whole number (a winding), also on a spoiled lattice
+    hypotheses.py condensation  H86: bosons in a bowl: the share 1 - (T / T_c)^3 in the lowest state
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -3145,7 +3147,7 @@ def gap_threshold():
         print(f"    below the threshold the energy passed grows as amplitude^{np.log(e2 / e1) / np.log(1.6):.1f} (a third harmonic, at {3 * w:.1f} above the gap, would give 6)", flush=True)
 
 
-def kink_diffusion(chains=400):
+def kink_diffusion(chains=400, cases=((0.05, 0.2), (0.1, 0.2), (0.05, 0.4), (0.02, 0.1))):
     """H63: a particle made of vibration, knocked about by vibration, diffuses by Einstein's formula with
     its own mass. The twist of H50 in a chain kept warm (every pendulum gets friction g and random kicks
     of temperature T, far below the twist's rest energy 8). Prediction: its place wanders as a Brownian
@@ -3157,7 +3159,7 @@ def kink_diffusion(chains=400):
     dt = 0.5 * dx
     x = np.arange(-L / 2, L / 2 + dx / 2, dx)
     print("temperature   friction   D measured (slope of <dX^2> / 2 between t = 100 and 400)   T / (8 g)   ratio   <dX^2> at t = 400")
-    for T, g in ((0.05, 0.2), (0.1, 0.2), (0.05, 0.4), (0.02, 0.1)):
+    for T, g in cases:
         phi = np.tile(4 * np.arctan(np.exp(x)), (chains, 1))
         vel = np.zeros_like(phi)
         a_ = np.exp(-g * dt)
@@ -3185,6 +3187,11 @@ def kink_diffusion(chains=400):
         m = ts >= 100
         D = np.polyfit(ts[m], msd[m], 1)[0] / 2
         print(f"{T:.2f}          {g:.1f}        {D:.5f} +- {D * np.sqrt(2 / chains):.5f}                                        {T / (8 * g):.5f}     {D / (T / (8 * g)):.3f}   {msd[-1]:.2f}", flush=True)
+
+
+def kink_diffusion_fine():
+    """H63 again: is the small deficit real? Four times as many chains, at three temperatures."""
+    kink_diffusion(1600, ((0.05, 0.2), (0.1, 0.2), (0.2, 0.2)))
 
 
 def plate_sync(N=10):
@@ -4008,6 +4015,82 @@ def localisation_length():
             print(f"{W:4.1f}         {E:3.1f}        {xi:8.2f} +- {err:.2f}   {pred:8.2f}             {xi / pred:.3f}", flush=True)
 
 
+def hall_plateau():
+    """H85: an exactness from winding. Electrons hopping on a square lattice with the flux p / q of a
+    quantum through each square; the band splits into q bands. The Hall conductance of a filled band,
+    in units of e^2 / h, is the number of times the band's state winds as the wave vector goes over all
+    its values (computed here from the eigenvectors on a grid, with no formula for the answer).
+    Predictions: it is a whole number to the accuracy of the arithmetic; the numbers for r filled bands
+    are the t that solves r = q s + p t with |t| <= q / 2 (from memory); and they do not move when the
+    lattice is spoiled by an uneven potential, as long as the bands stay apart. (Measured plateaus agree
+    with h / e^2 to parts in a thousand million; from memory.)"""
+    from scipy import constants as C
+    def cherns(p, q, pot=None, nk=24):
+        pot = np.zeros(q) if pot is None else pot
+        def vecs(kx, ky):
+            H = np.zeros((q, q), complex)
+            for m in range(q):
+                H[m, m] = -2 * np.cos(ky + 2 * np.pi * p * m / q) + pot[m]
+                H[m, (m + 1) % q] += -1.0 if m < q - 1 else -np.exp(1j * kx * q)
+                H[(m + 1) % q, m] += -1.0 if m < q - 1 else -np.exp(-1j * kx * q)
+            return np.linalg.eigh(H)
+        kxs, kys = np.arange(nk) * 2 * np.pi / (q * nk), np.arange(nk) * 2 * np.pi / nk
+        V = np.array([[vecs(kx, ky)[1] for ky in kys] for kx in kxs])        # [ix, iy, component, band]
+        gap = min(np.min(np.diff(vecs(kx, ky)[0])) for kx in kxs[::4] for ky in kys[::4])
+        out = []
+        for b in range(q):
+            u = V[:, :, :, b]
+            ux = np.einsum("xyc,xyc->xy", u.conj(), np.roll(u, -1, 0))
+            uy = np.einsum("xyc,xyc->xy", u.conj(), np.roll(u, -1, 1))
+            F = np.angle(ux * np.roll(uy, -1, 0) * np.conj(np.roll(ux, -1, 1)) * np.conj(uy))
+            out.append(F.sum() / (2 * np.pi))
+        return np.array(out), gap
+    def dioph(p, q, r):
+        return [t for t in range(-(q // 2), q // 2 + 1) if (r - p * t) % q == 0][0]
+    rng = np.random.default_rng(67)
+    print("flux p/q   winding of each band                          sum over r filled bands               t from r = q s + p t (up to one overall sign)   smallest gap")
+    for p, q in ((1, 3), (1, 5), (2, 5), (1, 7)):
+        for pot, label in ((None, ""), (0.2 * rng.normal(size=q), " with an uneven potential")):
+            c, gap = cherns(p, q, pot)
+            cum = np.cumsum(c)[:-1]
+            print(f"{p}/{q}{label:26s} " + " ".join(f"{v:+.6f}" for v in c) + "   " + " ".join(f"{v:+.4f}" for v in cum)
+                  + "   " + " ".join(f"{dioph(p, q, r):+d}" for r in range(1, q)) + f"   {gap:.3f}", flush=True)
+    print(f"h / e^2 = {C.h / C.e ** 2:.3f} ohm")
+
+
+def condensation():
+    """H86: being in step for particles with mass. N bosons that do not push on each other, in a bowl
+    (levels n = 0, 1, 2, ... with (n + 1)(n + 2) / 2 states each, in units of the bowl's quantum), at
+    the temperature T. Prediction: below T_c = (N / zeta(3))^(1/3) a share 1 - (T / T_c)^3 of all the
+    particles sits in the one lowest state, although T_c is many quanta (the levels are far closer than
+    T): they are there because they are alike, not because they are cold enough to fall there (the
+    formula from memory). For a finite N the share is a little lower: the levels' count
+    n^2 / 2 + 3 n / 2 + 1 has a second term, which holds (3/2) zeta(2) T^2 more particles above the
+    lowest state, that is 3 zeta(2) / (2 zeta(3)^(2/3)) (T / T_c)^2 N^(-1/3) = 2.18 (T / T_c)^2 N^(-1/3).
+    (A first version used 0.73 here from memory; that number is the shift of T_c, not this.)"""
+    from scipy.special import zeta
+    from scipy.optimize import brentq
+    n = np.arange(0, 6000)
+    deg = (n + 1) * (n + 2) / 2
+    print("particles N   T_c (quanta)   T / T_c:    0.2      0.5      0.8      0.95     1.0      1.2")
+    for N in (1e3, 1e5, 1e7):
+        Tc = (N / zeta(3)) ** (1 / 3)
+        row, row2 = [], []
+        for tt in (0.2, 0.5, 0.8, 0.95, 1.0, 1.2):
+            T = tt * Tc
+            lvl = n[n < 60 * T + 50]; dg = deg[: len(lvl)]
+            total = lambda mu: np.sum(dg / np.expm1((lvl - mu) / T)) - N
+            mu = brentq(total, -50 * T, -1e-13)
+            row.append(1 / np.expm1(-mu / T) / N)
+            row2.append(max(1 - tt ** 3 - 3 * zeta(2) / (2 * zeta(3) ** (2 / 3)) * tt ** 2 * N ** (-1 / 3), 0))
+        print(f"{N:8.0e}      {Tc:7.2f}        share in the lowest state:  " + "   ".join(f"{v:.4f}" for v in row))
+        print(f"                             with the correction for finite N: " + "   ".join(f"{v:.4f}" for v in row2))
+    print("                             1 - (T / T_c)^3:                   " + "   ".join(f"{max(1 - tt ** 3, 0):.4f}" for tt in (0.2, 0.5, 0.8, 0.95, 1.0, 1.2)))
+    N, Tc = 1e5, (1e5 / zeta(3)) ** (1 / 3)
+    T = 0.5 * Tc
+    print(f"if the particles could be told apart (N = 1e5, T = T_c / 2 = {T:.1f} quanta): share in the lowest state {(1 - np.exp(-1 / T)) ** 3:.2e}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4033,10 +4116,11 @@ def main():
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
                  "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line", "gap_threshold",
-                 "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines", "freed_scaling", "transmon",
+                 "kink_diffusion", "kink_diffusion_fine", "plate_sync", "spins_in_step", "in_step_shines", "freed_scaling", "transmon",
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
-                 "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length"):
+                 "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
+                 "hall_plateau", "condensation"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
