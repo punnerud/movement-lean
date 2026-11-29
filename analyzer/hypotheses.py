@@ -68,6 +68,11 @@
     hypotheses.py critical_charge H59: the charge at which the Dirac ground state reaches -mc^2
     hypotheses.py twin_clocks   H60: the twin paradox with two clocks in the pendulum chain
     hypotheses.py bound_line    H61: an atom on a spring keeps the share exp(-k^2 sigma^2) of its line sharp
+    hypotheses.py gap_threshold H62: a chain shaken below its mass gap lets energy in only above a threshold, as particles
+    hypotheses.py kink_diffusion H63: a twist in a warm chain diffuses with D = T / (M g)
+    hypotheses.py plate_sync    H64: self-driven pendulums on a movable plate fall into step below a plate mass
+    hypotheses.py spins_in_step H65: spins on a lattice agree below T_c = 2.269 (Onsager, Yang)
+    hypotheses.py in_step_shines H66: N charges in step lose energy N times faster; out of step they keep it (dark state)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -3030,6 +3035,235 @@ def bound_line():
                   f"{np.max(np.abs(rec[:, j] - F)):.4f}                                            {rec[:, j].min():.4f} / {F.min():.4f}", flush=True)
 
 
+def gap_threshold():
+    """H62: below the mass, energy gets in only as particles, and only above a threshold. The pendulum
+    chain's small waves have a mass (omega^2 = 1 + k^2, the plasma of H38): shaken at its end at a
+    frequency below 1, the chain lets nothing through; the swing dies away as exp(-x sqrt(1 - omega^2)).
+    That is the linear story. Prediction for the real chain: the dying-away profile is the tail of a
+    clock of H53 sitting at the end, whose largest possible swing is 4 arctan(sqrt(1 - omega^2) / omega)
+    (formula from memory); shaken harder than that, no such profile exists, and the end sheds clocks
+    (and twists), which carry energy in. So the energy passed is zero up to that amplitude and jumps
+    there, in lumps."""
+    dx = 0.05
+    dt = 0.5 * dx
+    x = np.arange(0.0, 320.0 + dx / 2, dx)
+    far = x > 20.0
+    damp = np.where(x > 280.0, 0.05 * ((x - 280.0) / 40.0) ** 2, 0.0)
+    def passed(A, w, T=260.0, ramp=60.0):
+        phi = np.zeros_like(x); vel = np.zeros_like(x)
+        def acc(p, v):
+            a = np.zeros_like(p)
+            a[1:-1] = (p[2:] - 2 * p[1:-1] + p[:-2]) / dx ** 2 - np.sin(p[1:-1])
+            return a - damp * v
+        a = acc(phi, vel)
+        for step in range(int(T / dt)):
+            t = (step + 1) * dt
+            vel += 0.5 * dt * a
+            phi += dt * vel
+            phi[0] = A * min(t / ramp, 1.0) * np.sin(w * t)
+            a = acc(phi, vel)
+            vel += 0.5 * dt * a
+        e = 0.5 * vel ** 2 + 0.5 * np.gradient(phi, dx) ** 2 + 1 - np.cos(phi)
+        return np.sum(e[far]) * dx, np.max(np.abs(phi[far]))
+    for w in (0.9, 0.6):
+        As = 4 * np.arctan(np.sqrt(1 - w * w) / w)
+        print(f"shaking frequency {w}: predicted threshold {As:.4f}; one clock of this frequency weighs {16 * np.sqrt(1 - w * w):.2f}, a twist 8")
+        print("    amplitude / threshold   energy beyond x = 20   largest swing there")
+        for f in (0.5, 0.8, 0.9, 0.95, 1.05, 1.1, 1.2, 1.5):
+            E, m = passed(f * As, w)
+            print(f"    {f:.2f}                    {E:9.4f}              {m:.3f}", flush=True)
+        lo, hi = 0.9 * As, 1.2 * As
+        for _ in range(7):
+            mid = 0.5 * (lo + hi)
+            if passed(mid, w)[1] > 2.0:                             # a lump (swing of more than 2) has come through
+                hi = mid
+            else:
+                lo = mid
+        print(f"    threshold found by halving: between {lo:.4f} and {hi:.4f} ({lo / As:.4f} to {hi / As:.4f} of the predicted)", flush=True)
+        e1, e2 = passed(0.5 * As, w)[0], passed(0.8 * As, w)[0]
+        print(f"    below the threshold the energy passed grows as amplitude^{np.log(e2 / e1) / np.log(1.6):.1f} (a third harmonic, at {3 * w:.1f} above the gap, would give 6)", flush=True)
+
+
+def kink_diffusion(chains=400):
+    """H63: a particle made of vibration, knocked about by vibration, diffuses by Einstein's formula with
+    its own mass. The twist of H50 in a chain kept warm (every pendulum gets friction g and random kicks
+    of temperature T, far below the twist's rest energy 8). Prediction: its place wanders as a Brownian
+    particle's, <dX^2> = 2 D t with D = T / (M g), M = 8 the twist's mass: the mass that set its inertia
+    in H50 sets its diffusion here. Its place is read from the mean angle of the whole chain (each twist
+    passing a pendulum turns it once round), which needs no fitting."""
+    rng = np.random.default_rng(17)
+    dx, L = 0.1, 60.0
+    dt = 0.5 * dx
+    x = np.arange(-L / 2, L / 2 + dx / 2, dx)
+    print("temperature   friction   D measured (slope of <dX^2> / 2 between t = 100 and 400)   T / (8 g)   ratio   <dX^2> at t = 400")
+    for T, g in ((0.05, 0.2), (0.1, 0.2), (0.05, 0.4), (0.02, 0.1)):
+        phi = np.tile(4 * np.arctan(np.exp(x)), (chains, 1))
+        vel = np.zeros_like(phi)
+        a_ = np.exp(-g * dt)
+        kick = np.sqrt((1 - a_ * a_) * T / dx)
+        def acc(p):
+            a = np.zeros_like(p)
+            a[:, 1:-1] = (p[:, 2:] - 2 * p[:, 1:-1] + p[:, :-2]) / dx ** 2 - np.sin(p[:, 1:-1])
+            return a
+        place = lambda p: L / 2 - (np.sum(p, axis=1) - 0.5 * (p[:, 0] + p[:, -1])) * dx / (2 * np.pi)
+        X0_ = place(phi)
+        a = acc(phi)
+        ts, msd = [], []
+        for step in range(int(400 / dt) + 1):
+            if step % 200 == 0:
+                d = place(phi) - X0_
+                ts.append(step * dt); msd.append(np.mean(d * d))
+            vel += 0.5 * dt * a
+            phi[:, 1:-1] += 0.5 * dt * vel[:, 1:-1]
+            vel[:, 1:-1] = a_ * vel[:, 1:-1] + kick * rng.normal(size=(chains, len(x) - 2))
+            phi[:, 1:-1] += 0.5 * dt * vel[:, 1:-1]
+            a = acc(phi)
+            vel += 0.5 * dt * a
+            vel[:, 0] = vel[:, -1] = 0.0
+        ts, msd = np.array(ts), np.array(msd)
+        m = ts >= 100
+        D = np.polyfit(ts[m], msd[m], 1)[0] / 2
+        print(f"{T:.2f}          {g:.1f}        {D:.5f} +- {D * np.sqrt(2 / chains):.5f}                                        {T / (8 * g):.5f}     {D / (T / (8 * g)):.3f}   {msd[-1]:.2f}", flush=True)
+
+
+def plate_sync(N=10):
+    """H64: pendulums on a movable plate. N self-driven pendulums (clocks with an escapement), each with
+    its own frequency (spread 1 %), stand on one plate; each alone keeps its own time. Prediction: on a
+    heavy plate they drift apart for ever; on a light enough one they fall into step (the order
+    |mean of exp(i phase)| goes to 1 and the spread of their frequencies to 0). (a) The first model:
+    small swings (x'' + mu (x^2 - 1) x' + w_i^2 x = -X''), the plate on a weak spring with friction.
+    (b) Real pendulums (sin of the angle; the plate pushes through cos, the pendulums push back through
+    the acceleration of sin), plate free to roll. (c) The idealised case where every swinger feels the
+    mean of all (Kuramoto), frequencies spread as a Lorentz curve of width g: in step only above the
+    coupling K_c = 2 g, with the order sqrt(1 - K_c / K) (both formulas from memory)."""
+    rng = np.random.default_rng(19)
+    ws = 1 + 0.01 * rng.normal(size=N)
+    a0, b0 = rng.uniform(0, 2 * np.pi, N), rng.uniform(0, 2 * np.pi, N)
+    def run(M, mu, real, c=0.0, K=0.0, T=3000.0):
+        m, th0 = 1.0, 0.6
+        def rhs(t, y):
+            x, v, X, V = y[:N], y[N:2 * N], y[-2], y[-1]
+            if real:
+                g = -mu * ((x / th0) ** 2 - 1) * v - ws ** 2 * np.sin(x)
+                A = (-c * V - K * X - m * np.sum(np.cos(x) * g - np.sin(x) * v * v)) / (M + N * m - m * np.sum(np.cos(x) ** 2))
+                return np.concatenate([v, g - np.cos(x) * A, [V, A]])
+            f = -mu * (x * x - 1) * v - ws ** 2 * x
+            A = (-c * V - K * X - m * f.sum()) / M
+            return np.concatenate([v, f - A, [V, A]])
+        amp = 0.6 if real else 2.0
+        sol = solve_ivp(rhs, (0, T), np.concatenate([amp * np.cos(a0), amp * np.sin(b0), [0, 0]]), method="DOP853", rtol=1e-8, atol=1e-10,
+                        t_eval=np.linspace(0, T, int(T * 4) + 1))
+        x, v = sol.y[:N], sol.y[N:2 * N]
+        ph = np.unwrap(np.arctan2(-v, x), axis=1)
+        late = sol.t > 0.75 * T
+        freq = np.array([np.polyfit(sol.t[late], ph[i, late], 1)[0] for i in range(N)])
+        order = np.abs(np.exp(1j * ph).mean(0))
+        return freq.std(), order[late].mean(), np.sqrt(np.mean(sol.y[-2, late] ** 2))
+    print(f"own frequencies of the {N} pendulums: spread {ws.std():.4f} around {ws.mean():.4f}")
+    print("(a) small swings, plate on a spring with friction:")
+    print("    plate mass   escapement   spread of their frequencies at the end   order (1 = all in step)   the plate's swing (rms)")
+    for M, mu in ((10000.0, 0.3), (1000.0, 0.3), (100.0, 0.3), (30.0, 0.3)):
+        f, o, px = run(M, mu, False, c=0.02 * M, K=0.04 * M)
+        print(f"    {M:8.0f}     {mu:.1f}          {f:.5f}                                  {o:.3f}                     {px:.4f}", flush=True)
+    print("(b) real pendulums, plate free to roll:")
+    print("    plate mass   escapement   spread of their frequencies at the end   order (1 = all in step)   the plate's swing (rms)")
+    for M, mu in ((100000.0, 0.1), (10000.0, 0.1), (3000.0, 0.1), (1000.0, 0.1), (300.0, 0.1), (100.0, 0.1), (30.0, 0.1), (30.0, 0.0)):
+        f, o, px = run(M, mu, True)
+        print(f"    {M:8.0f}     {mu:.1f}          {f:.5f}                                  {o:.3f}                     {px:.4f}", flush=True)
+    n, g = 4000, 0.05
+    om = g * np.tan(np.pi * (np.linspace(0.001, 0.999, n) - 0.5))
+    print("(c) every swinger feels the mean of all:  K / K_c   order measured   sqrt(1 - K_c / K)")
+    for ratio in (0.5, 0.9, 1.2, 1.5, 2.0, 4.0):
+        K = ratio * 2 * g
+        th = np.random.default_rng(23).uniform(0, 2 * np.pi, n)
+        d = lambda th_: om + K * np.imag(np.mean(np.exp(1j * th_)) * np.exp(-1j * th_))
+        dt, rs = 0.02, []
+        for step in range(int(600 / dt)):
+            k1 = d(th); k2 = d(th + 0.5 * dt * k1); k3 = d(th + 0.5 * dt * k2); k4 = d(th + dt * k3)
+            th = th + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            if step * dt > 400 and step % 25 == 0:
+                rs.append(abs(np.mean(np.exp(1j * th))))
+        print(f"                                           {ratio:.1f}       {np.mean(rs):.3f}            {np.sqrt(max(1 - 1 / ratio, 0)):.3f}", flush=True)
+
+
+def spins_in_step(L=64, sweeps=3000):
+    """H65: spins fall into step below a temperature. Spins on a square lattice, each up or down, each
+    preferring to agree with its four neighbours (energy -1 per agreeing pair), shaken by a temperature T
+    (Metropolis, chessboard updates). Prediction: above T_c = 2 / ln(1 + sqrt 2) = 2.269 they point every
+    way and the net magnetisation is nothing; below, they agree, with the magnetisation
+    (1 - sinh(2/T)^-4)^(1/8) (Onsager's and Yang's exact results, which we had from memory). The same
+    structure as the pendulums of H64: a pull towards agreement against a disorder, with a threshold."""
+    rng = np.random.default_rng(29)
+    Tc = 2 / np.log(1 + np.sqrt(2))
+    ii, jj = np.indices((L, L))
+    masks = [(ii + jj) % 2 == 0, (ii + jj) % 2 == 1]
+    print(f"T_c = {Tc:.4f}; lattice {L} x {L}")
+    print("temperature   |magnetisation| measured   exact for an endless lattice   energy per spin")
+    for T in (1.0, 1.5, 2.0, 2.2, 2.27, 2.35, 2.5, 3.0, 4.0):
+        sp = np.ones((L, L))
+        ms, es = [], []
+        for sweep in range(sweeps + 1000):
+            for mk in masks:
+                nb = np.roll(sp, 1, 0) + np.roll(sp, -1, 0) + np.roll(sp, 1, 1) + np.roll(sp, -1, 1)
+                flip = mk & (rng.random((L, L)) < np.exp(-2 * sp * nb / T))
+                sp[flip] *= -1
+            if sweep >= 1000:
+                ms.append(abs(sp.mean()))
+                if sweep % 50 == 0:
+                    es.append(-np.mean(sp * (np.roll(sp, 1, 0) + np.roll(sp, 1, 1))))
+        exact = (1 - np.sinh(2 / T) ** -4) ** 0.125 if T < Tc else 0.0
+        print(f"{T:5.2f}         {np.mean(ms):.4f}                     {exact:.4f}                         {np.mean(es):+.4f}", flush=True)
+
+
+def in_step_shines():
+    """H66: what being in step does. N identical swinging charges at one place in a line of field (light
+    in one dimension, solved on a grid; each charge feels the field where it sits and the field is made
+    by all of them). One charge alone loses its energy to light at the rate G = q^2 / 2. Predictions:
+    (a) N charges in step lose it N times faster (the light is N^2 times stronger: superradiance, and
+    the reason a laser's atoms in step are bright); (b) N charges out of step keep most of their energy
+    for ever: only the part of their motion that is in step, |sum of amplitudes|^2 / (N x sum of
+    squares), is sent out; the rest pushes on the field with zero sum and stays (a dark state). This is
+    the arrangement the pendulums of H64 (a) fall into on a plate with friction: the plate is their
+    common field."""
+    q2, w0, dx = 0.02, 1.0, 0.05
+    dt = 0.5 * dx
+    n = 400
+    mur = (dt - dx) / (dt + dx)                                    # the ends swallow what reaches them
+    j0 = n // 2
+    def run(amps, T=700.0):
+        N = len(amps)
+        x = np.real(amps).astype(float); v = -w0 * np.imag(amps).astype(float)
+        E = np.zeros(n); H = np.zeros(n - 1)
+        en = []
+        for step in range(int(T / dt)):
+            if step % 40 == 0:
+                en.append((step * dt, 0.5 * np.sum(v * v + w0 * w0 * x * x)))
+            H -= dt / dx * (E[1:] - E[:-1])
+            e0, e1, a0, a1 = E[1], E[-2], E[0], E[-1]
+            v += dt * (-w0 * w0 * x + np.sqrt(q2) * E[j0])
+            x += dt * v
+            E[1:-1] -= dt / dx * (H[1:] - H[:-1])
+            E[j0] -= dt / dx * np.sqrt(q2) * v.sum()
+            E[0] = e0 + mur * (E[1] - a0)
+            E[-1] = e1 + mur * (E[-2] - a1)
+        return np.array(en)
+    print(f"(a) in step: one charge alone should lose energy at the rate q^2 / 2 = {q2 / 2:.4f}")
+    print("    charges   rate measured   N q^2 / 2   ratio to one charge")
+    base = None
+    for N in (1, 2, 5, 10):
+        en = run(np.ones(N, complex), T=min(700.0, 6 / (N * q2 / 2)))
+        m = en[:, 1] > 0.02 * en[0, 1]
+        rate = -np.polyfit(en[m, 0], np.log(en[m, 1]), 1)[0]
+        base = base or rate
+        print(f"    {N:3d}       {rate:.5f}         {N * q2 / 2:.5f}     {rate / base:.3f}", flush=True)
+    rng = np.random.default_rng(31)
+    print("(b) out of step (random phases):  charges   energy kept at the end   1 - |sum|^2 / (N sum of squares)")
+    for N in (2, 5, 10, 10, 30):
+        amps = np.exp(1j * rng.uniform(0, 2 * np.pi, N))
+        en = run(amps, T=max(300.0, 14 / (N * q2 / 2)))
+        print(f"                                    {N:3d}       {en[-1, 1] / en[0, 1]:.4f}                   {1 - abs(amps.sum()) ** 2 / (N * N):.4f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -3054,7 +3288,8 @@ def main():
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
-                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line"):
+                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line", "gap_threshold",
+                 "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

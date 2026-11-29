@@ -736,4 +736,59 @@ theorem bound_line_floor {a ρ : ℝ} (ha : 0 ≤ a) (h1 : -1 ≤ ρ) (h2 : ρ �
           Real.exp_le_exp.mpr (by nlinarith [mul_nonneg ha (by linarith : (0 : ℝ) ≤ 1 - ρ)])
       _ = 1 := Real.exp_zero
 
+/-! ### H62–H65: thresholds -/
+
+/-- **The largest swing the end can hold (H62).** The threshold amplitude
+`4·arctan(√(1 − ω²)/ω)` lies below a full turn's `2π`: shaken harder than
+this (less than half a turn each way is always enough), the chain's end sheds
+particles. -/
+theorem gap_threshold_below_turn (r : ℝ) : 4 * Real.arctan r < 2 * Real.pi := by
+  have := Real.arctan_lt_pi_div_two r
+  linarith
+
+/-- **Einstein's relation for a twist (H63).** With `D = T/(M g)`, a heavier
+twist diffuses less: the mass that sets the inertia sets the wandering. -/
+theorem heavier_diffuses_less {T g M₁ M₂ : ℝ} (hT : 0 < T) (hg : 0 < g) (h1 : 0 < M₁) (h : M₁ < M₂) :
+    T / (M₂ * g) < T / (M₁ * g) := by
+  apply div_lt_div_of_pos_left hT (by positivity)
+  nlinarith
+
+/-- **The order above the threshold (H64).** With `r² = 1 − K_c/K`, the order
+is 0 at the threshold and below 1 for any finite coupling. -/
+theorem kuramoto_order {K Kc : ℝ} (hc : 0 < Kc) (h : Kc ≤ K) :
+    0 ≤ 1 - Kc / K ∧ 1 - Kc / K < 1 := by
+  have hK : 0 < K := hc.trans_le h
+  constructor
+  · have : Kc / K ≤ 1 := (div_le_one hK).mpr h
+    linarith
+  · have : 0 < Kc / K := div_pos hc hK
+    linarith
+
+/-- **Onsager's temperature (H65).** At `T_c = 2/ln(1 + √2)` the exact
+magnetisation `(1 − sinh(2/T)⁻⁴)^(1/8)` vanishes, because
+`sinh(ln(1 + √2)) = 1`. -/
+theorem onsager_point : Real.sinh (Real.log (1 + Real.sqrt 2)) = 1 := by
+  have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hp : (0 : ℝ) < 1 + Real.sqrt 2 := by positivity
+  rw [Real.sinh_eq, Real.exp_neg, Real.exp_log hp]
+  field_simp
+  nlinarith [h2]
+
+/-! ### H66: in step and out of step -/
+
+/-- **Only the part in step is sent out (H66).** For `n` swinging charges with
+amplitudes `a i`, the energy of the common motion, `(∑ a)²/n`, never exceeds
+the whole, `∑ a²`; what is left over pushes on the field with zero sum and
+stays. Equality is all in step. -/
+theorem in_step_part_le {n : ℕ} (a : Fin n → ℝ) :
+    (∑ i, a i) ^ 2 ≤ (n : ℝ) * ∑ i, a i ^ 2 := by
+  have h := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin n))) (f := a)
+  simpa using h
+
+/-- **In step, N times the rate (H66).** `n` equal amplitudes in step carry
+`(n·a)²/n = n·a²` in the common motion: all of their energy, sent out `n`
+times as fast as one alone. -/
+theorem in_step_all {n a : ℝ} (hn : n ≠ 0) : (n * a) ^ 2 / n = n * a ^ 2 := by
+  field_simp
+
 end Movement
