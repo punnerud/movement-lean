@@ -123,6 +123,9 @@
     hypotheses.py stream_in_a_block H113: a stream of writes in the block, one-signed against two-signed pulses
     hypotheses.py stream_with_many_senders H114: the stream in the block with 26 senders
     hypotheses.py senders_like_an_array H115: the stream in the block with 98 senders
+    hypotheses.py echoes_in_the_stream H116: the stream of H115 with echoes from the block's faces
+    hypotheses.py plate_threshold_share H117: the plate's stream with the threshold at 0.6 of the sum
+    hypotheses.py reading_in_a_stream H118: reading in a stream, the array listening the way it sends
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5366,7 +5369,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False, one_sign=False, seed=107):
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False, one_sign=False, seed=107, share=0.875, read=0.8):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5451,8 +5454,8 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     if cables != 4:                                                  # H110: cables / 4 on each side, evenly spaced
         pos = [int(round((i_ + 0.5) / (cables // 4) * 300)) for i_ in range(cables // 4)]
         src = [(10, p_) for p_ in pos] + [(289, p_) for p_ in pos] + [(p_, 10) for p_ in pos] + [(p_, 289) for p_ in pos]
-    thr_w = 0.875 * cables                                           # 3.5 for four cables
-    thr_a = 2.6 if cables == 4 else 0.8 * (cables - 0.75)
+    thr_w = share * cables                                           # 3.5 for four cables
+    thr_a = 2.6 if (cables == 4 and read == 0.8) else read * (cables - 0.75)
     cells = [(150 - (3 * pitch) // 2 + pitch * a, 150 - (3 * pitch) // 2 + pitch * b) for a in range(4) for b in range(4)]
     rng = np.random.default_rng(seed)
     jr = np.random.default_rng(109)
@@ -5494,7 +5497,7 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     q2 = q.copy()
     sig = []
     for c in cells:
-        fire = aim(c, 0.8)                                           # the same pulses for the run with the stored charge and the run without
+        fire = aim(c, read)                                          # the same pulses for the run with the stored charge and the run without
         base, _, _ = run(fire, 2.6, listen=True)
         ans, _, _ = run(fire, 2.6, thr2=thr_w ** 2, q=q2, emit=emit, thr_r=thr_a, kappa=kappa, listen=True)
         sig.append(np.sum((ans - base) ** 2))
@@ -5883,7 +5886,7 @@ def wake_in_a_block():
     print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
 
 
-def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None, only=None, share=0.875, jitter=0.0):
+def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None, only=None, share=0.875, jitter=0.0, echo=0.0):
     """H113: a stream of writes in the block. In three dimensions a pulse from a point is the push
     itself, delayed and weakened as 1 / distance, with no wake (H112), so the field of any number of
     pulses is a plain sum and no grid is needed. A cube of side 1 with eight senders at its corners,
@@ -5908,7 +5911,11 @@ def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None,
     faces), threshold at the same share, a burst of twelve writes. Predictions, written before the
     run: one-signed pulses leave no strays at 0.05 (2 to 7 % with 26 senders) and a few per cent at
     most at 0.02 (30 to 38 %); two-signed pulses write all twelve at 0.13 and lose at most one at
-    0.05."""
+    0.05.
+    H116 (echo=r): the block's faces send a share r of every pulse back. To first order the echo of
+    a sender in a face is the wave of the sender's mirror image in that face, r times as strong
+    (a sender lying in a face has no separate echo from it: that is part of the sender). Echoes of
+    echoes, r squared and beyond, are left out."""
     rng = np.random.default_rng(seed)
     S = np.array([[x_, y_, z_] for x_ in (0, 1) for y_ in (0, 1) for z_ in (0, 1)], float)
     w, nw, thr = 0.01, writes, 7.0
@@ -5924,12 +5931,22 @@ def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None,
     pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
     dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)             # write, sender
     late = jitter * w * np.random.default_rng(seed + 1000).normal(size=dT.shape)   # each pulse sent a little early or late
+    own_, fac_, Sx = list(range(len(S))), [1.0] * len(S), [tuple(p_) for p_ in S]
+    if echo:
+        for i_, p_ in enumerate(S):
+            for ax in range(3):
+                for face in (0.0, 1.0):
+                    if p_[ax] != face:
+                        q_ = list(p_)
+                        q_[ax] = 2 * face - p_[ax]
+                        Sx.append(tuple(q_)); own_.append(i_); fac_.append(echo)
+    Sx, own_, fac_ = np.array(Sx, float), np.array(own_), np.array(fac_)
     shapes = (("push only", lambda x: np.exp(-x * x / 2)), ("push and pull", lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)))
     def top(P, tk, which, shape, own=None):
         """Largest field at each point of P over the candidate times, from the writes in `which` sent to arrive at the times tk."""
-        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)         # point, sender
-        arr = (tk[which, None] - dT[which] + late[which])[None] + dP[:, None, :]    # point, write, sender
-        amp = dT[which][None] / dP[:, None, :]
+        dP = np.linalg.norm(P[:, None, :] - Sx[None], axis=2)        # point, sender or mirror image
+        arr = (tk[which, None] - dT[which] + late[which])[:, own_][None] + dP[:, None, :]    # point, write, sender or image
+        amp = (fac_[None] * dT[which][:, own_])[None] / dP[:, None, :]
         arr, amp = arr.reshape(len(P), -1), amp.reshape(len(P), -1)
         out = np.zeros(len(P))
         ch = 1 if writes > 12 else 6 if edge else 20 if many else 200
@@ -5937,7 +5954,8 @@ def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None,
         for i0 in range(0, len(P), ch):
             a_, m_ = arr[i0:i0 + ch], amp[i0:i0 + ch]
             cand = (a_[:, ::stride] if edge else np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1)) if own is None else np.stack([own[i0:i0 + ch] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
-            f = np.sum(m_[:, None, :] * shape((cand[:, :, None] - a_[:, None, :]) / w), axis=2)
+            step = max(1, int(8e6 // a_.shape[1]))                    # a piece of the candidate times at a time, to bound the memory
+            f = np.concatenate([np.sum(m_[:, None, :] * shape((cand[:, c0:c0 + step, None] - a_[:, None, :]) / w), axis=2) for c0 in range(0, cand.shape[1], step)], axis=1)
             out[i0:i0 + ch] = f.max(axis=1)
         return out
     print(f"points tried away from the targets: {len(pts)}")
@@ -6001,6 +6019,105 @@ def senders_like_an_array():
     stream_in_a_block(edge=5, writes=160, spacings=(0.03,), only="push and pull", share=0.6)
 
 
+def echoes_in_the_stream():
+    """H116: the stream of H115 (98 senders, forty writes one pulse length apart, two-signed pulses,
+    the threshold at 0.6 of the sum) with echoes from the block's faces, to first order.
+    Predictions, written before the run: the echoes are more passers-by, four to five for each
+    pulse, each r times as strong and from farther off. With r = 0.1 and 0.3 nothing changes (40 of
+    40, or 39, and no strays); with r = 1, faces that send everything back, a few targets of the
+    forty are lost and some points are written by mistake."""
+    for r_ in (0.0, 0.1, 0.3, 1.0):
+        print(f"faces sending back {r_} of a pulse:")
+        stream_in_a_block(edge=5, writes=40, spacings=(0.01,), only="push and pull", share=0.6, echo=r_)
+    # The forty writes are a burst 0.4 long, and most echoes reach a place after it has passed. The fair trial is a lasting
+    # stream (160 writes at the spacing 0.03, 4.8 long). Predicted before the run: with r = 0.3 at most 2 of 160 targets lost
+    # and no strays; with r = 1 between 2 and 10 lost and a few points written by mistake.
+    for r_ in (0.3, 1.0):
+        print(f"a lasting stream, 160 writes at the spacing 0.03, faces sending back {r_} of a pulse:")
+        stream_in_a_block(edge=5, writes=160, spacings=(0.03,), only="push and pull", share=0.6, echo=r_)
+
+
+def plate_threshold_share():
+    """H117: the threshold's share in the plate. In the block a threshold at 0.6 of the sum in place
+    of 0.875 kept passing pulses from emptying a write (H114, H115). The plate of H110 with 8 and 12
+    cables, the stream at the spacing 0.13 where one written cell in seven was emptied, now with the
+    writing threshold at 0.6 of the sum (reading at 0.5 of the strength, on a quiet plate).
+    Predictions, written before the run: on a quiet plate every cell is right with either share; in
+    the stream at 0.13 no written cell is emptied at the share 0.6, but stray charge appears outside
+    the cells, more with 8 cables than with 12, because in a plate a pulse is larger nearer its
+    cable and a threshold of 4.8 is within reach of three or four strong pulses."""
+    print("cables   share   bit pattern   spacing   cells with the right charge   least and greatest charge in a written cell (quiet plate = 1)   charge outside the cells, in cells' charges   bits read right")
+    for nc in (8, 12):
+        for share in (0.875, 0.6):
+            for seed in (107, 1, 2):
+                cell = None
+                for dt_ in (None, 0.13):
+                    wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=dt_, cables=nc, exact=True, seed=seed, share=share, read=0.8 if share == 0.875 else 0.5)
+                    if dt_ is None:
+                        cell = plate_memory_demo.cell
+                    lo, hi = plate_memory_demo.span
+                    print(f"  {nc:2d}     {share:.3f}   {seed:3d}           {'quiet' if dt_ is None else format(dt_, '.2f')}     {wr:2d} of 16      {lo / cell:.2f} to {hi / cell:.2f}      {out / cell:8.2f}      {rd:2d} of 16", flush=True)
+
+
+def reading_in_a_stream():
+    """H118: reading in a stream, listening with the same array. The block of H115 (98 senders on the
+    faces, two-signed pulses). Of n cells in the middle half a random half hold charge. The cells are
+    read one pulse length apart (0.01): for each cell in turn all senders send a pulse of 0.4 of the
+    writing strength, timed to meet at it (sum there 39.2; the writing threshold is 58.8). A cell
+    that holds charge answers whenever the field at it is beyond the answering threshold 23.5 (0.6 of
+    the reading sum), by sending out the part of the field that is beyond it. Every sender records
+    what reaches it (1 / distance, delayed). The answer of cell k is looked for in the recordings as
+    the senders would have heard it: sender j's recording at the time the reading met at k plus the
+    travel time from k to j, times that distance, summed over the senders (the array listening the
+    way it sends). A full answer is 98 x (39.2 - 23.5); the bit is read as 1 above half of that.
+    Left out: the answering waves' own effect on other cells, and the storing material's inner time.
+    Predictions, written before the run: with 12 cells read in a burst all are read right and the
+    reading writes nothing (the field stays under 58.8 at every cell); with 40 cells at most two
+    are misread and nothing is written; the answers of other cells, which reach the senders out of
+    step, add to the sum as the square root of the number of senders and stay well under half a
+    full answer."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, rho = len(S), 0.01, 0.4
+    thr_w, thr_a = 0.6 * N, 0.6 * rho * N
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    full = N * (rho * N - thr_a)
+    print(f"senders {N}; reading sum at a cell {rho * N:.1f}; answering threshold {thr_a:.1f}; writing threshold {thr_w:.1f}; a full answer {full:.0f}")
+    print("cells read in the stream   set   bits read right   least answer from a cell with charge   greatest from one without (full answer = 1)   greatest field at any cell (writing threshold 58.8)   cells answering at a wrong moment")
+    for n in (12, 40, 80):
+        for seed in (118, 1, 2):
+            rng = np.random.default_rng(seed)
+            T = 0.25 + 0.5 * rng.random((n, 3))
+            bit = rng.permutation(n) < n // 2
+            d = np.linalg.norm(T[:, None, :] - S[None], axis=2)      # cell, sender
+            tk = 2.0 + 0.01 * np.arange(n)
+            launch = tk[:, None] - d                                 # the pulse for cell k leaves sender j then
+            tt = np.arange(0.5, tk[-1] + 2.0, w / 5)
+            # the field at each cell through the whole stream
+            u = np.zeros((n, len(tt)))
+            for c in range(n):
+                arr = (launch + d[c][None]).ravel()                  # every pulse's arrival at the cell c
+                amp = (rho * d / d[c][None]).ravel()
+                for i0 in range(0, len(tt), 400):
+                    u[c, i0:i0 + 400] = np.sum(amp[None] * shape((tt[i0:i0 + 400, None] - arr[None]) / w), axis=1)
+            emit = np.where(bit[:, None], np.sign(u) * np.maximum(np.abs(u) - thr_a, 0.0), 0.0)
+            # cells with charge that answer at a moment that is not their own reading
+            own = np.abs(tt[None] - tk[:, None]) < 3 * w
+            wrong = int(np.sum(np.any((emit != 0) & ~own, axis=1)))
+            ans = np.zeros(n)
+            for k in range(n):
+                best = 0.0
+                for tau in np.arange(-w, w + 1e-12, w / 5):
+                    v = 0.0
+                    for b in np.where(bit)[0]:
+                        # what cell b's answer adds to sender j's recording at the time tk[k] + d[k, j] + tau
+                        v += np.sum(d[k] / d[b] * np.interp(tk[k] + d[k] + tau - d[b], tt, emit[b]))
+                    best = max(best, abs(v))
+                ans[k] = best
+            got = ans > 0.5 * full
+            print(f"    {n:3d}                    {seed:3d}   {int(np.sum(got == bit)):3d} of {n:3d}        {ans[bit].min() / full:.3f}                               {ans[~bit].max() / full:.3f}                                       {np.abs(u).max():.1f}                                        {wrong}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6038,7 +6155,8 @@ def main():
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
                  "stretched_pulses", "critical_field", "writes_in_a_stream",
                  "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block",
-                 "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array"):
+                 "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array",
+                 "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

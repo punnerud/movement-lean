@@ -1299,4 +1299,12 @@ theorem swings_shrink {n : ℝ} (hn : 0 < n) : Real.sqrt n / n = 1 / Real.sqrt n
 theorem mirror_twice (f x : ℝ) : 2 * f - (2 * f - x) = x := by
   ring
 
+/-! ### H118: reading in a stream -/
+
+/-- **The three levels are in order (H118).** With `n` senders: the answering
+threshold `0.6·(0.4 n)` is below the reading sum `0.4 n`, which is below the
+writing threshold `0.6 n`. -/
+theorem levels_in_order {n : ℝ} (hn : 0 < n) : 0.6 * (0.4 * n) < 0.4 * n ∧ 0.4 * n < 0.6 * n := by
+  constructor <;> linarith
+
 end Movement

@@ -6049,6 +6049,197 @@
     ]
    }
   },
+  "H117_plate_threshold_share": {
+   "status": "holds",
+   "stream_spacing": 0.13,
+   "three_bit_patterns": {
+    "8_cables_share_0.875": {
+     "cells_right": [
+      15,
+      15,
+      15
+     ],
+     "least_charge": [
+      0,
+      0,
+      0
+     ],
+     "stray": [
+      0,
+      0.86,
+      0.06
+     ],
+     "bits_read": [
+      15,
+      14,
+      14
+     ]
+    },
+    "8_cables_share_0.6": {
+     "cells_right": [
+      11,
+      10,
+      8
+     ],
+     "least_charge": [
+      0.62,
+      0.58,
+      0.31
+     ],
+     "stray": [
+      6.05,
+      5.56,
+      2.35
+     ],
+     "bits_read": [
+      16,
+      15,
+      15
+     ]
+    },
+    "12_cables_share_0.875": {
+     "cells_right": [
+      15,
+      13,
+      14
+     ],
+     "least_charge": [
+      0,
+      0,
+      0
+     ],
+     "stray": [
+      0,
+      0,
+      0
+     ],
+     "bits_read": [
+      15,
+      13,
+      14
+     ]
+    },
+    "12_cables_share_0.6": {
+     "cells_right": [
+      15,
+      16,
+      16
+     ],
+     "least_charge": [
+      0.43,
+      0.2,
+      0.18
+     ],
+     "stray": [
+      0.47,
+      0.03,
+      0.1
+     ],
+     "bits_read": [
+      16,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "H118_reading_in_a_stream": {
+   "status": "holds",
+   "senders": 98,
+   "reading_sum": 39.2,
+   "answering_threshold": 23.5,
+   "writing_threshold": 58.8,
+   "cells": [
+    12,
+    40,
+    80
+   ],
+   "bits_read_right": [
+    [
+     12,
+     12,
+     12
+    ],
+    [
+     40,
+     40,
+     39
+    ],
+    [
+     80,
+     77,
+     74
+    ]
+   ],
+   "least_answer_with_charge": [
+    [
+     0.993,
+     1.04,
+     0.697
+    ],
+    [
+     0.826,
+     0.503,
+     0.472
+    ],
+    [
+     0.606,
+     0.172,
+     0.269
+    ]
+   ],
+   "greatest_answer_without": [
+    [
+     0.168,
+     0.081,
+     0.106
+    ],
+    [
+     0.233,
+     0.236,
+     0.253
+    ],
+    [
+     0.438,
+     0.441,
+     0.366
+    ]
+   ],
+   "greatest_field_at_a_cell": [
+    [
+     48.7,
+     43.0,
+     44.5
+    ],
+    [
+     50.0,
+     53.1,
+     54.7
+    ],
+    [
+     53.6,
+     53.8,
+     57.4
+    ]
+   ],
+   "answering_at_wrong_moment": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     3,
+     2,
+     8
+    ]
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
