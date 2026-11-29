@@ -128,6 +128,8 @@
     hypotheses.py reading_in_a_stream H118: reading in a stream, the array listening the way it sends
     hypotheses.py magnet_as_the_element H119: a magnetic grain as the storing element; a free spin for comparison
     hypotheses.py sound_and_a_bias_field H120: strain pulses lower a magnetic grain's threshold, a weak steady field chooses the direction
+    hypotheses.py grains_in_the_stream H121: magnetic grains following their equation of motion in the stream of H115
+    hypotheses.py adiabatic_coefficient H122: what sets 0.4842: the cloud following the nuclei, from the electron's wave function in H2+
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6253,6 +6255,169 @@ def sound_and_a_bias_field():
     print("    the same with the stretch first:                             " + "   ".join(f"{L:g}: {run(up, bias(1), lambda t, L=L: -0.5 * two(t - 100 - 6 * L, L), 0.1, 250 + 12 * L, dt=min(0.02, L / 20)):+.2f}" for L in (0.3, 1.0, 3.0, 10.0, 30.0)), flush=True)
 
 
+def grains_in_the_stream(seeds=(121, 1)):
+    """H121: real grains in the stream. The block of H115 (98 senders on the faces, sound pulses that
+    swing both ways, writes one pulse length apart) with the storing material of H120 at every
+    place: a magnetic grain whose hold on its easy axis is lowered by the strain, in a steady field
+    of 0.3 at 45 degrees. The strain's effect is scaled so that the full sum at a target lowers the
+    hold by 0.4 / 0.6 = 0.667: the grain's threshold (0.4, H120) is then at 0.6 of the sum, the
+    share of H115. Grains at the targets and at random other points follow the equation of motion
+    through the whole stream. The pulse's width is 10 or 30 of the grain's time units.
+    Predictions, written before the run. A single write on a quiet block turns its target at both
+    widths. In the stream of forty: with the width 30 the grains do what the ideal threshold of H115
+    did (40 of 40 turned, none of the other points); with the width 10 a grain is above its
+    threshold for only a few of its own time units, so some targets are not turned (at least 30
+    of 40 are), and no other point is: a grain's slowness can only make stray turning rarer."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, full = len(S), 0.01, 0.4 / 0.6
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    print("pulse width in the grain's time units   writes   set   targets turned   (by an ideal threshold)   other points turned   (by an ideal threshold)   of")
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T_all = 0.25 + 0.5 * rng.random((40, 3))
+        pts = 0.25 + 0.5 * rng.random((100, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T_all[None], axis=2), axis=1) > 5 * w]
+        for nw in (1, 40):
+            T = T_all[:nw]
+            P = np.concatenate([T, pts])
+            dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+            dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+            tk = 2.0 + 0.01 * np.arange(nw)
+            arr = ((tk[:, None] - dT)[None] + dP[:, None, :]).reshape(len(P), -1)
+            amp = (dT[None] / dP[:, None, :]).reshape(len(P), -1)
+            tt = np.arange(0.9, 3.6, w / 5)
+            E = np.zeros((len(P), len(tt)))
+            for p in range(len(P)):
+                for i0 in range(0, len(tt), 300):
+                    E[p, i0:i0 + 300] = np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+            E *= full / N                                            # the lowering of the hold; 0.667 at a target's moment
+            ideal = E.max(axis=1) >= 0.4
+            for width in (10.0, 30.0):
+                scale = width / w                                    # grain time units for one unit of the block's time
+                dt = 0.05
+                m = np.tile([1e-3, 0.0, 1.0], (len(P), 1)) / np.sqrt(1 + 1e-6)
+                def rhs(m_, tau):
+                    x = (tau - 60.0) / scale / (w / 5)               # the stream begins after the steady field has been raised
+                    i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+                    f = min(max(x - i, 0.0), 1.0)
+                    e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+                    h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+                    mxh = np.cross(m_, h)
+                    return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+                for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 150.0) / dt)):
+                    tau = k * dt
+                    k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+                    m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+                    m /= np.linalg.norm(m, axis=1)[:, None]
+                turned = m[:, 2] < 0
+                print(f"    {width:4.0f}                                   {nw:2d}      {seed:3d}   {int(turned[:nw].sum()):2d} of {nw:2d}         {int(ideal[:nw].sum()):2d}                       {int(turned[nw:].sum()):2d}                     {int(ideal[nw:].sum()):2d}                      {len(pts)}", flush=True)
+
+
+def adiabatic_coefficient():
+    """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
+    molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
+    c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
+    light particle) but below it, and what sets it was not worked out. Claim: it is the energy of
+    the nuclei's motion that the light particle's cloud must follow, taken at the bond length. With
+    the light particle's place counted from the midpoint of the nuclei, the terms of the kinetic
+    energy left out by "nuclei at rest" are, to first order in m/M,
+        (m/M) [ <-grad_R^2> + (1/4) <-grad_r^2> ],
+    the first the change of the cloud as the nuclei move apart and as their axis turns, the second
+    the midpoint's own motion. For two far-apart nuclei the cloud sits on one of them and both
+    brackets are 1/4, together the 1/2 of an atom. At the bond length the cloud is shared and need
+    not be dragged all the way. Prediction, written before the run: at R = 2.0 the bracket is
+    between 0.479 and 0.489 (0.4842 within 1 %), and it tends to 0.5 at large R.
+    Method: the cloud as a sum of round Gaussians on the axis (on the nuclei, and at fixed
+    fractions of the distance), all integrals in closed form; <-grad_R^2> from how little the
+    cloud at R - d overlaps the cloud at R + d, and at one axis the cloud turned a small angle.
+    Checked by the energy against the known -0.6026342 at R = 2 (from memory) and by the limit."""
+    from scipy.special import erf
+    from scipy.linalg import eigh
+    F0 = lambda x: np.where(x < 1e-12, 1.0, 0.5 * np.sqrt(np.pi / np.maximum(x, 1e-300)) * erf(np.sqrt(np.maximum(x, 0.0))))
+    expo_n = 0.06 * 2.3 ** np.arange(14)                             # on each nucleus
+    expo_x = np.array([0.08, 0.2, 0.5, 1.2, 3.0])                    # at the other places on the axis
+    fr = [(-1.0, expo_n), (1.0, expo_n)] + [(f_, expo_x) for f_ in (0.0, -0.5, 0.5, -1.6, 1.6, -0.8, 0.8)]
+    big_n = 0.04 * 1.9 ** np.arange(20)
+    big_x = np.array([0.06, 0.15, 0.4, 1.0, 2.5, 6.0])
+    fr_big = [(-1.0, big_n), (1.0, big_n)] + [(f_, big_x) for f_ in (0.0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1.3, 1.3, -1.6, 1.6)]
+    def basis(R, theta=0.0):
+        a = np.concatenate([e_ for f_, e_ in fr])
+        z = np.concatenate([np.full(len(e_), f_ * R / 2) for f_, e_ in fr])
+        return a, np.stack([z * np.sin(theta), 0 * z, z * np.cos(theta)], axis=1)
+    def overlap(a, A, b, B):
+        p = a[:, None] + b[None]
+        d2 = np.sum((A[:, None, :] - B[None]) ** 2, axis=2)
+        return (np.pi / p) ** 1.5 * np.exp(-a[:, None] * b[None] / p * d2)
+    def solve(R):
+        a, A = basis(R)
+        p = a[:, None] + a[None]
+        mu = a[:, None] * a[None] / p
+        d2 = np.sum((A[:, None, :] - A[None]) ** 2, axis=2)
+        S = (np.pi / p) ** 1.5 * np.exp(-mu * d2)
+        T = mu * (3 - 2 * mu * d2) * S
+        P = (a[:, None, None] * A[:, None, :] + a[None, :, None] * A[None]) / p[:, :, None]
+        V = 0.0
+        for zc in (-R / 2, R / 2):
+            V = V - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * np.sum((P - np.array([0.0, 0.0, zc])) ** 2, axis=2))
+        s, U = np.linalg.eigh(S)
+        keep = s > 1e-10 * s.max()
+        X = U[:, keep] / np.sqrt(s[keep])
+        e, C = np.linalg.eigh(X.T @ (T + V) @ X)
+        c = X @ C[:, 0]
+        c = c / np.sqrt(c @ S @ c) * np.sign(c.sum())
+        return e[0] + 1 / R, c @ T @ c, c, int(keep.sum())
+    def bracket(R, d=0.01, th=0.01):
+        E, Tk, c, nk = solve(R)
+        _, _, cm, _ = solve(R - d)
+        _, _, cp, _ = solve(R + d)
+        am, Am = basis(R - d); ap, Ap = basis(R + d)
+        radial = (1 - cm @ overlap(am, Am, ap, Ap) @ cp) / (2 * d * d)
+        a0, A0 = basis(R); at, At = basis(R, th)
+        turn = 2 * (1 - c @ overlap(a0, A0, at, At) @ c) / th ** 2   # <L_y^2>
+        return E, Tk, radial, 2 * turn / R ** 2, nk
+    print("R      energy (with 1 / R)   kinetic energy T   cloud changing with R   cloud turning with the axis   <-grad_R^2>   (1/4) <-grad_r^2> = T / 2   the bracket   functions kept")
+    for R in (1.0, 1.5, 1.9, 1.997, 2.0, 2.1, 2.5, 3.0, 4.0, 6.0, 10.0, 20.0):
+        E, Tk, rad, rot, nk = bracket(R)
+        print(f"{R:6.3f}   {E:+.7f}          {Tk:.5f}            {rad:.5f}                 {rot:.5f}                       {rad + rot:.5f}        {Tk / 2:.5f}                    {rad + rot + Tk / 2:.4f}        {nk}", flush=True)
+    for d, th in ((0.02, 0.01), (0.005, 0.01), (0.01, 0.02)):
+        E, Tk, rad, rot, nk = bracket(2.0, d, th)
+        print(f"at R = 2.0 with the step {d} in R and the angle {th}: the bracket {rad + rot + Tk / 2:.5f}")
+    # Second part, added after the first: the bracket at the bond length came to 0.476, below the 0.484 of H6's fit and outside
+    # the prediction. The fit was a line in sqrt(m/M) through three muonic ions, carried a long way to m/M = 0. The direct
+    # statement has no fit in it: to first order the energy is "nuclei at rest, then vibration" plus (m/M) times the bracket
+    # averaged over the vibration. Predicted before this run: with a larger set of Gaussians (curve good to a micro-unit),
+    # the published energies of H2+ and D2+ are met within 2 micro-units, and the ratios (published - at rest) M/m equal the
+    # averaged bracket within 0.005 for H2+ and D2+ and within 0.02 for the muonic ions.
+    from scipy.interpolate import CubicSpline
+    from scipy.linalg import eigh_tridiagonal
+    fr[:] = fr_big
+    E2, T2, r2, t2, n2 = bracket(2.0)
+    print(f"larger set of Gaussians: energy at R = 2.0 {E2:+.7f} (the smaller set gave -0.6026305; from memory the exact value is -0.6026342), the bracket {r2 + t2 + T2 / 2:.5f}, functions kept {n2}")
+    grid = np.concatenate([np.arange(0.3, 4.0, 0.1), np.arange(4.0, 12.01, 0.5)])
+    vals = np.array([bracket(R) for R in grid])
+    U_s = CubicSpline(grid, vals[:, 0])
+    B_s = CubicSpline(grid, vals[:, 2] + vals[:, 3] + vals[:, 1] / 2)
+    tail = (U_s(12.0) + 0.5) * 12.0 ** 4
+    U = lambda r: np.where(r < 0.3, 1 / r - 2.0, np.where(r > 12.0, -0.5 + tail / r ** 4, U_s(np.clip(r, 0.3, 12.0))))
+    B = lambda r: np.where(r > 12.0, 0.5, B_s(np.clip(r, 0.3, 12.0)))
+    r_min = float(min(U_s.derivative().roots(), key=lambda x_: abs(x_ - 2.0)))
+    print(f"the curve's lowest point: R = {r_min:.4f}, U = {float(U_s(r_min)):.7f}; the bracket there {float(B_s(r_min)):.4f}")
+    def vib(pot, M, r_max=14.0, points=14000):
+        h = r_max / (points + 1)
+        r = h * np.arange(1, points + 1)
+        e, v = eigh_tridiagonal(1 / (M / 2 * h * h) + pot(r), np.full(points - 1, -0.5 / (M / 2 * h * h)), select="i", select_range=(0, 0))
+        return float(e[0]), r, v[:, 0] ** 2
+    print("system   M/m        published          nuclei at rest, then vibration   (published - that) M/m   the bracket averaged over the vibration   published - (that + average m/M), micro-units   the same with the bracket added to the curve before the vibration")
+    for name, M, published in (("ppμ", tb.M_P / tb.M_MU, tb.SYSTEMS["ppμ"][2]), ("ddμ", tb.M_D / tb.M_MU, tb.SYSTEMS["ddμ"][2]), ("ttμ", tb.M_T / tb.M_MU, tb.SYSTEMS["ttμ"][2]),
+                               ("H2+", tb.M_P, tb.SYSTEMS["H2+"][2]), ("D2+", tb.M_D, D2_PUBLISHED)):
+        e0, r, wgt = vib(U, M)
+        avg = float(np.sum(wgt * B(r)))
+        e1 = vib(lambda r_: U(r_) + B(r_) / M, M)[0]
+        print(f"{name:6s}  {M:9.3f}   {published:+.9f}     {e0:+.9f}                     {(published - e0) * M:.4f}                    {avg:.4f}                                     {1e6 * (published - e0 - avg / M):+9.2f}                                        {1e6 * (published - e1):+9.2f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6292,7 +6457,8 @@ def main():
                  "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block",
                  "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array",
                  "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream",
-                 "magnet_as_the_element", "sound_and_a_bias_field"):
+                 "magnet_as_the_element", "sound_and_a_bias_field", "grains_in_the_stream",
+                 "adiabatic_coefficient"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

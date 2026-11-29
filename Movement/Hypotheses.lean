@@ -1328,4 +1328,18 @@ it is still over it. -/
 theorem barrier_lowered : (0.5 : ℝ) * (1 - 0.5) < 0.3 ∧ (0.3 : ℝ) < 0.5 * (1 - 0.25) := by
   constructor <;> norm_num
 
+/-! ### H121, H122 -/
+
+/-- **The grain's threshold at the share 0.6 (H121).** With the full sum
+lowering the hold by `0.4/0.6`, the share 0.6 of it is the threshold 0.4. -/
+theorem threshold_at_share : (0.4 / 0.6 : ℝ) * 0.6 = 0.4 := by
+  norm_num
+
+/-- **A cloud dragged all the way (H122).** A cloud that sits on one nucleus
+moves half as far as the distance between the nuclei changes, so
+`⟨−∇_R²⟩ = (1/2)²·k` with `k = ⟨−∇_r²⟩`; with the midpoint's `¼·k` that is
+`½·k`, the recoil of an atom. -/
+theorem cloud_dragged_all_the_way (k : ℝ) : (1 / 2 : ℝ) ^ 2 * k + 1 / 4 * k = 1 / 2 * k := by
+  ring
+
 end Movement

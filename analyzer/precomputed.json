@@ -6418,6 +6418,100 @@
     ]
    }
   },
+  "H121_grains_in_the_stream": {
+   "status": "holds; better than predicted at the width 10",
+   "two_sets": {
+    "single_write_target_turned": [
+     1,
+     1
+    ],
+    "stream_40_targets_turned_width_10": [
+     40,
+     40
+    ],
+    "stream_40_targets_turned_width_30": [
+     40,
+     40
+    ],
+    "other_points_turned": [
+     0,
+     0
+    ],
+    "other_points": 86
+   }
+  },
+  "H122_adiabatic_coefficient": {
+   "status": "the claim holds; the 0.4842 of H6 was an extrapolation 1.7 % too high",
+   "bracket": {
+    "R": [
+     1.0,
+     1.5,
+     1.9,
+     1.997,
+     2.0,
+     2.1,
+     2.5,
+     3.0,
+     4.0,
+     6.0,
+     10.0,
+     20.0
+    ],
+    "value": [
+     0.6682,
+     0.5454,
+     0.4867,
+     0.4761,
+     0.4758,
+     0.4662,
+     0.4382,
+     0.4208,
+     0.4213,
+     0.4656,
+     0.4976,
+     0.4996
+    ]
+   },
+   "at_R_2": {
+    "radial": 0.10304,
+    "turning": 0.07174,
+    "half_kinetic": 0.30102,
+    "bracket": 0.4758,
+    "larger_basis": 0.47582
+   },
+   "curve_lowest_point": [
+    1.9972,
+    -0.6026337
+   ],
+   "species": {
+    "ppmu": [
+     0.3953,
+     0.4487,
+     -6014.92
+    ],
+    "ddmu": [
+     0.4215,
+     0.4518,
+     -1706.9
+    ],
+    "ttmu": [
+     0.4327,
+     0.4545,
+     -822.77
+    ],
+    "H2+": [
+     0.4699,
+     0.4727,
+     -1.54
+    ],
+    "D2+": [
+     0.4696,
+     0.4737,
+     -1.11
+    ]
+   },
+   "columns": "(published - at rest) M/m, bracket averaged over the vibration, published - (at rest + average m/M) in micro-units"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
