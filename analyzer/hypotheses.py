@@ -49,6 +49,8 @@
     hypotheses.py mass_numerology  mass ratios against chance: 3/(2 alpha), Nambu's half-units, Koide; hbar/mc for several particles
     hypotheses.py chirality     H47: always at c, turned around at the rate of the mass
     hypotheses.py yukawa        H48: the range of a force is 1 / mass of its carrier
+    hypotheses.py parked_energy H49: the speed light lacks in matter is energy parked in the vibrating electrons
+    hypotheses.py kink          H50: a twist in a chain of pendulums obeys relativity with the chain's wave speed
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2118,6 +2120,104 @@ def yukawa():
         print(f"{wp:4.1f}      {a:.4f}                            {np.sqrt(wp * wp - 0.04):.4f}                 {1 / a:.3f}", flush=True)
 
 
+def energy_shares(omega, w0, wp=1.0, gamma=0.002, dx=0.02, L=70.0):
+    """The steady wave of H30 / H38, with the time-averaged energy per length in its four places between
+    x = 14 and 30: electric E^2/2, magnetic H^2/2, the electrons' motion J^2 / 2 wp^2 and the springs
+    w0^2 P^2 / 2 wp^2 (their sum changes by J E, the work of the field), and the energy flow E H.
+    Returns (u_E, u_B, u_kin, u_spring, flow)."""
+    dt = 0.5 * dx
+    x = dx * np.arange(int(L / dx))
+    med = (x >= 10.0).astype(float)
+    sig = np.where(x > L - 15, 3.0 * ((x - (L - 15)) / 15) ** 3, 0.0)
+    sig[x < 3] = 3.0 * ((3 - x[x < 3]) / 3) ** 3
+    E = np.zeros_like(x); H = np.zeros(len(x) - 1); P = np.zeros_like(x); J = np.zeros_like(x)
+    period = 2 * np.pi / omega
+    steps = int((150.0 + 40 * period) / dt)
+    start = steps - int(round(20 * period / dt))
+    sel = (x > 14) & (x < 30)
+    acc = np.zeros(5)
+    src = int(6.0 / dx)
+    for s in range(steps):
+        t = s * dt
+        H_old = H.copy()
+        H -= dt / dx * (E[1:] - E[:-1]) + dt * 0.5 * (sig[1:] + sig[:-1]) * H
+        J_old = J.copy()
+        J += dt * med * (-w0 * w0 * P - gamma * J + wp * wp * E)
+        P += dt * J
+        if s >= start:                                              # E at t; H and J centred on t
+            Hc = 0.25 * (H[1:] + H[:-1] + H_old[1:] + H_old[:-1])
+            Jc = 0.5 * (J + J_old)
+            Pc = P - 0.5 * dt * J
+            Ei = E[1:-1]
+            m = sel[1:-1]
+            acc += [np.mean(Ei[m] ** 2) / 2, np.mean(Hc[m] ** 2) / 2, np.mean(Jc[1:-1][m] ** 2) / (2 * wp * wp),
+                    w0 * w0 * np.mean(Pc[1:-1][m] ** 2) / (2 * wp * wp), np.mean(Ei[m] * Hc[m])]
+        E[1:-1] -= dt / dx * (H[1:] - H[:-1]) + dt * J[1:-1] + dt * sig[1:-1] * E[1:-1]
+        E[src] += dt * np.sin(omega * t) * min(t / (10 * period), 1.0)
+    return acc / (steps - start)
+
+
+def parked_energy():
+    """H49: where the missing speed is. (a) Light with mass (the plasma of H38, mass wp = 1): half the
+    energy is electric; the other half is shared between the magnetic field, v^2 / 2, and the electrons'
+    motion, 1 / (2 gamma^2), with v = k / omega and 1 / gamma = wp / omega: the triangle v^2 + 1/gamma^2 = 1
+    is the split of the energy between what travels and what vibrates on the spot. (b) Light in the
+    medium of springs (H30): the pulse speed of H33 is the energy flow divided by all the energy,
+    the part in the vibrating electrons included: the light is slow because its energy is parked there."""
+    print("(a) plasma:  omega   electric   magnetic   v^2/2     electrons   1/(2 gamma^2)   flow / energy   v = k/omega")
+    for w in (1.1, 1.3, 2.0, 3.0):
+        uE, uB, uK, uS, S = energy_shares(w, 0.0)
+        tot = uE + uB + uK
+        v2 = 1 - 1 / (w * w)
+        print(f"             {w:.1f}     {uE / tot:.4f}     {uB / tot:.4f}     {v2 / 2:.4f}    {uK / tot:.4f}      {1 / (2 * w * w):.4f}          {S / tot:.4f}          {np.sqrt(v2):.4f}", flush=True)
+    print("(b) springs: omega   in the field   in the electrons (motion + springs)   flow / energy   pulse speed 1/n_g (H33)   c/n")
+    for w in (1.0, 1.5, 1.8):
+        uE, uB, uK, uS, S = energy_shares(w, 2.0)
+        tot = uE + uB + uK + uS
+        f = lambda z: z * np.sqrt(1 + 1 / (4 - z * z - 0.002j * z) + 0j)
+        ng = ((f(w + 1e-5) - f(w - 1e-5)) / 2e-5).real
+        print(f"             {w:.1f}     {(uE + uB) / tot:.4f}         {(uK + uS) / tot:.4f}                                {S / tot:.4f}          {1 / ng:.4f}                    {1 / _n_lorentz(w):.4f}", flush=True)
+
+
+def kink():
+    """H50: a particle made of nothing but vibration. A chain of pendulums coupled by springs
+    (phi_tt = phi_xx - sin phi; waves on the chain move at 1) carries a twist of one full turn, the kink.
+    It is pushed by a constant torque F on every pendulum. Newton's mechanics throughout; prediction: the
+    kink behaves as a relativistic particle with the chain's wave speed for c: momentum 2 pi F t, rest
+    energy M = 8, speed p / sqrt(p^2 + M^2), never reaching 1, and it contracts by 1 / gamma (its steepest
+    slope, 2 at rest, becomes 2 gamma)."""
+    F, dx = 0.01, 0.04
+    x = np.arange(-400, 40, dx)                                  # the torque drives this kink towards -x
+    dt = 0.5 * dx
+    phi0 = np.arcsin(F)
+    phi = 4 * np.arctan(np.exp(x)) + phi0
+    vel = np.zeros_like(x)
+    def acc(p):
+        a = np.zeros_like(p)
+        a[1:-1] = (p[2:] - 2 * p[1:-1] + p[:-2]) / dx ** 2
+        return a - np.sin(p) + F
+    a = acc(phi)
+    pos = lambda p: np.interp(np.pi + phi0, p, x)
+    print("time    speed measured   p / sqrt(p^2 + M^2)   steepest slope / 2 (gamma)   sqrt(1 + (p/M)^2)   Newton would give")
+    t, last_t, last_x = 0.0, 0.0, pos(phi)
+    marks = [25, 50, 100, 150, 200, 300, 400]
+    for step in range(1, int(marks[-1] / dt) + 2):
+        vel += 0.5 * dt * a
+        phi += dt * vel
+        a = acc(phi)
+        vel += 0.5 * dt * a
+        t = step * dt
+        for mk in marks:
+            if abs(t - (mk - 2)) < dt / 2:
+                last_t, last_x = t, pos(phi)
+            if abs(t - (mk + 2)) < dt / 2:
+                v = (pos(phi) - last_x) / (t - last_t)
+                p = 2 * np.pi * F * mk
+                slope = np.max(np.gradient(phi, dx))
+                v = abs(v)
+                print(f"{mk:4d}    {v:.4f}           {p / np.sqrt(p * p + 64):.4f}                {slope / 2:.4f}                       {np.sqrt(1 + (p / 8) ** 2):.4f}              {p / 8:.3f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2140,7 +2240,7 @@ def main():
                  "orbit_timing", "zeno_leak", "ddmu_study", "anti_zeno_weak",
                  "massive_light", "vacuum_light", "resampling",
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
-                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa"):
+                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

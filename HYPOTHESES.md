@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -56,6 +56,8 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H46 | A Dirac particle's drift and trembling share c like the sides of a right triangle, `v² + (1/γ)² = 1`; the Dirac 1s energy is `mc²/γ` at the Bohr speed `Zαc` | **holds**: drift to 4 digits, trembling to 0.4–1.2 %, frequency 2E; our solver's 1s energy equals `√(1 − (Zα)²)` to 10⁻⁶ (to 2·10⁻⁵ near Zα = 1 as the nucleus shrinks); Lean |
 | H47 | Every spin-½ particle moves at c and its mass is the rate at which it is turned around: speed = right-movers minus left-movers; turned as `sin²(mt)` | **holds**: right minus left = drift = p/E to 4 digits; turned at π/2m to 0.1 %; massless never; Lean |
 | H48 | The range of a force is `ħ/mc` of its carrier | **holds**: decay 0.4582, 0.9797, 1.9898 against 0.4583, 0.9798, 1.9900 for masses 0.5, 1, 2 |
+| H49 | The speed light lacks in matter is energy parked in the vibrating electrons: for light with mass, half the energy is electric, `v²/2` magnetic and `1/(2γ²)` in the electrons | **holds** to 3–4 digits; in the spring medium flow / energy = the pulse speed of H33 (0.7994, 0.5436, 0.1918 against 0.7994, 0.5436, 0.1920) |
+| H50 | A twist in a chain of pendulums (nothing but Newton's mechanics) is a relativistic particle with the chain's wave speed for c | **holds**: speed 0.1926 … 0.9202 against `p/√(p² + M²)` = 0.1927 … 0.9205; contraction within 0.7 % of γ; Newton's p/M would give 2.36 |
 
 ## Tested earlier
 
@@ -642,3 +644,40 @@ The trembling is 1–2 % short where the drift is moderate and the periods long,
 | W | 0.00246 | 3.89·10²⁵ | 3.27·10²⁸ |
 
 The proton's measured charge radius, 0.84075(64) fm, is 3.9977 ± 0.0030 times its own `ħ/mc`: equal to 4 within 0.8 errors. A particle without parts is smaller than its `ħ/mc` (the electron shows no size); the proton is four times larger, so it has parts. Three massless particles shut in a sphere of the proton's radius (lowest state of a massless Dirac particle in a sphere with the bag boundary condition `j₀(x) = j₁(x)`, x = 2.0428, a condition we had from memory) carry 1438 MeV against the proton's 938: the right size, not the right number (a radius of 1.29 fm would give it). That the proton's radius is 4 of its lengths to a part in a thousand is, as far as we know, another coincidence.
+
+## H49. Where the missing speed is
+
+*Statement:* (a) for light with mass (the plasma of H38) the time-averaged energy sits in three places: electric, magnetic, and the motion of the electrons. Half is electric; the other half is split as `v²/2` magnetic and `1/(2γ²)` in the electrons (`plasma_energy_split`), with `v = k/ω` and `1/γ = ωp/ω`: the triangle `v² + 1/γ² = 1` of H46 is the split between what travels and what vibrates on the spot. (b) In the medium of springs (H30) the pulse speed is the energy flow divided by all the energy, the part in the vibrating electrons included: the light is slow because its energy is parked there part of the time.
+*Test:* `python3 analyzer/hypotheses.py parked_energy` (the grid of H30; `E²/2`, `H²/2`, `J²/2ωp²`, `ω₀²P²/2ωp²` and the flow `EH` averaged over 20 periods between x = 14 and 30).
+*Result:*
+
+| plasma, ω | electric | magnetic | `v²/2` | electrons | `1/(2γ²)` | flow / energy | `k/ω` |
+|---|---|---|---|---|---|---|---|
+| 1.1 | 0.5008 | 0.0850 | 0.0868 | 0.4142 | 0.4132 | 0.4066 | 0.4166 |
+| 1.3 | 0.5001 | 0.2040 | 0.2041 | 0.2959 | 0.2959 | 0.6388 | 0.6390 |
+| 2.0 | 0.5001 | 0.3749 | 0.3750 | 0.1250 | 0.1250 | 0.8660 | 0.8660 |
+| 3.0 | 0.5002 | 0.4442 | 0.4444 | 0.0556 | 0.0556 | 0.9428 | 0.9428 |
+
+| springs, ω | in the field | in the electrons | flow / energy | pulse speed `1/n_g` | `c/n` |
+|---|---|---|---|---|---|
+| 1.0 | 0.808 | 0.192 | 0.7994 | 0.7994 | 0.866 |
+| 1.5 | 0.558 | 0.443 | 0.5436 | 0.5436 | 0.798 |
+| 1.8 | 0.209 | 0.791 | 0.1918 | 0.1920 | 0.657 |
+
+**Holds.** (At ω = 1.1, close to the mass, a little of the wave is sent back by the far end and the numbers are 1–2 % off.) Near the spring frequency 79 % of the light's energy is in the electrons and the pulse crawls at 0.19c.
+
+## H50. A particle made of vibration
+
+*Statement:* a chain of pendulums coupled by springs (`φ_tt = φ_xx − sin φ`; waves on the chain move at 1) can carry a twist of one full turn, a kink. Everything in it obeys Newton's mechanics, and nothing in it knows about relativity; yet the kink should behave as a relativistic particle with the chain's wave speed in the place of c: pushed by a constant torque F on every pendulum its momentum grows as `2πFt`, its speed is `p/√(p² + M²)` with rest energy M = 8, never reaching 1 (`kink_below_wave_speed`), and it contracts by `1/γ` (its steepest slope, 2 at rest, becomes 2γ).
+*Test:* `python3 analyzer/hypotheses.py kink` (F = 0.01, spacing 0.04, velocity-Verlet; the kink's place from where φ passes half a turn).
+*Result:*
+
+| time | 25 | 50 | 100 | 150 | 200 | 300 |
+|---|---|---|---|---|---|---|
+| speed measured | 0.1926 | 0.3655 | 0.6176 | 0.7623 | 0.8434 | 0.9202 |
+| `p/√(p² + M²)` | 0.1927 | 0.3655 | 0.6177 | 0.7624 | 0.8436 | 0.9205 |
+| steepest slope / 2 | 1.022 | 1.080 | 1.281 | 1.557 | 1.875 | 2.575 |
+| `γ = √(1 + (p/M)²)` | 1.019 | 1.074 | 1.272 | 1.545 | 1.862 | 2.560 |
+| Newton's `p/M` | 0.196 | 0.393 | 0.785 | 1.178 | 1.571 | 2.356 |
+
+**Holds.** (A first run had the room on the wrong side and the kink hit the wall at t ≈ 110.) The slope is 0.3–0.7 % above γ throughout, the torque's own tilt of the chain. A thing made only of vibration has a speed limit equal to the speed of its own waves, gets heavier as it is pushed, and contracts: what a particle would look like if it were a knot in a field. This is also the answer to the early question whether light is like sound with a barrier: for anything built from the waves of a medium, that medium's wave speed is the barrier.

@@ -536,4 +536,26 @@ theorem critical_field_work {e m c ħ : ℝ} (he : e ≠ 0) (hm : m ≠ 0) (hc :
     e * (m ^ 2 * c ^ 3 / (e * ħ)) * (ħ / (m * c)) = m * c ^ 2 := by
   field_simp
 
+/-! ### H49–H50: the triangle as a split of energy; a particle made of vibration -/
+
+/-- **The triangle as energy (H49).** For light in a plasma (`n² = 1 − ωp²/ω²`)
+the energies per field amplitude squared are: electric 1, magnetic `n²`,
+electrons' motion `ωp²/ω²`. The last two add up to the first: half the energy
+is electric, and `v² + 1/γ² = 1` is how the other half is split between what
+travels and what vibrates on the spot. -/
+theorem plasma_energy_split {ω ωp n : ℝ} (hn : n ^ 2 = 1 - ωp ^ 2 / ω ^ 2) :
+    n ^ 2 + ωp ^ 2 / ω ^ 2 = 1 := by
+  rw [hn]; ring
+
+/-- **Never at the wave speed (H50).** A kink of rest energy `M ≠ 0` with
+momentum `p` moves at `p/√(p² + M²)`, below the chain's wave speed 1 however
+long it is pushed. -/
+theorem kink_below_wave_speed {p M : ℝ} (hM : M ≠ 0) : |p / Real.sqrt (p ^ 2 + M ^ 2)| < 1 := by
+  have hM2 : 0 < M ^ 2 := by positivity
+  have hpos : 0 < p ^ 2 + M ^ 2 := by positivity
+  have hs : 0 < Real.sqrt (p ^ 2 + M ^ 2) := Real.sqrt_pos.mpr hpos
+  rw [abs_div, abs_of_pos hs, div_lt_one hs]
+  calc |p| = Real.sqrt (p ^ 2) := (Real.sqrt_sq_eq_abs p).symm
+    _ < Real.sqrt (p ^ 2 + M ^ 2) := Real.sqrt_lt_sqrt (sq_nonneg p) (by linarith)
+
 end Movement
