@@ -140,6 +140,7 @@
     hypotheses.py sound_needed  H130 (estimate): stress, energy and speed for two magnetostrictive alloys
     hypotheses.py lasting_stream_many_places H131: the lasting stream (a write every 6 or 3 pulse lengths) against 5000 places
     hypotheses.py listener_who_knows H132: a listener who works out each cell's expected answer from what was sent
+    hypotheses.py reduced_mass_first H133: the light particle's reduced mass first (prints H122's tables, then its own)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6325,7 +6326,27 @@ def grains_in_the_stream(seeds=(121, 1)):
                 print(f"    {width:4.0f}                                   {nw:2d}      {seed:3d}   {int(turned[:nw].sum()):2d} of {nw:2d}         {int(ideal[:nw].sum()):2d}                       {int(turned[nw:].sum()):2d}                     {int(ideal[nw:].sum()):2d}                      {len(pts)}", flush=True)
 
 
-def adiabatic_coefficient():
+def reduced_mass_first():
+    """H133: the reduced mass first. H122 left the muonic ions 0.02 to 0.05 short in the coefficient
+    (6015, 1707, 823 micro-units for pp-mu, dd-mu, tt-mu) and called it the next order. Part of the
+    next order can be had exactly. With the light particle's place counted from the midpoint of
+    the two equal nuclei the kinetic energy has no cross term: it is the nuclei's -grad_R^2 / M
+    plus the light particle's with the reduced mass m_r = m / (1 + m / 2M). So "nuclei at rest"
+    should be solved with m_r, not m: every energy of the curve is then s = 1 / (1 + m / 2M) times
+    as large and every length 1 / s, U_s(R) = s U(s R), and the vibration on it is s times the
+    vibration on the old curve with nuclei of mass M / s = M + m / 2: each nucleus carries half the
+    cloud. The midpoint term (1/4) <-grad_r^2> of H122 is then counted to all orders and only the
+    cloud's change with the nuclei, <-grad_R^2>, is added:
+        E = s Evib[ U + <-grad_R^2> / (M + m/2) ;  nuclei of mass M + m/2 ].
+    Predictions, written before the run (from a rough reckoning by hand for pp-mu): the remainders
+    published - computed shrink from -6015, -1707, -823 micro-units to between -1200 and -2400
+    for pp-mu, -300 and -700 for dd-mu, -150 and -350 for tt-mu; they stay negative (what is
+    left, the cloud's lagging behind the nuclei, can only lower the energy); H2+ and D2+ stay
+    within 2 micro-units."""
+    adiabatic_coefficient(third=True)
+
+
+def adiabatic_coefficient(third=False):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
     c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
@@ -6426,6 +6447,19 @@ def adiabatic_coefficient():
         avg = float(np.sum(wgt * B(r)))
         e1 = vib(lambda r_: U(r_) + B(r_) / M, M)[0]
         print(f"{name:6s}  {M:9.3f}   {published:+.9f}     {e0:+.9f}                     {(published - e0) * M:.4f}                    {avg:.4f}                                     {1e6 * (published - e0 - avg / M):+9.2f}                                        {1e6 * (published - e1):+9.2f}", flush=True)
+    if third:
+        BR_s = CubicSpline(grid, vals[:, 2] + vals[:, 3])
+        BR = lambda r: np.where(r > 12.0, 0.25, BR_s(np.clip(r, 0.3, 12.0)))
+        print("H133, the reduced mass first:")
+        print("system   M/m        s = 1 / (1 + m/2M)   published          s Evib[U; M + m/2]   with <-grad_R^2> added   published - that, micro-units   (H122, first order: the remainder was)   what is left as a share of (m/M)^2")
+        for name, M, published in (("ppμ", tb.M_P / tb.M_MU, tb.SYSTEMS["ppμ"][2]), ("ddμ", tb.M_D / tb.M_MU, tb.SYSTEMS["ddμ"][2]), ("ttμ", tb.M_T / tb.M_MU, tb.SYSTEMS["ttμ"][2]),
+                                   ("H2+", tb.M_P, tb.SYSTEMS["H2+"][2]), ("D2+", tb.M_D, D2_PUBLISHED)):
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            ea = sc * vib(U, Me)[0]
+            eb = sc * vib(lambda r_: U(r_) + BR(r_) / Me, Me)[0]
+            e0, r, wgt = vib(U, M)
+            old = published - e0 - float(np.sum(wgt * B(r))) / M
+            print(f"{name:6s}  {M:9.3f}   {sc:.6f}             {published:+.9f}     {ea:+.9f}         {eb:+.9f}            {1e6 * (published - eb):+9.2f}                       {1e6 * old:+9.2f}                             {(published - eb) * M * M:+.3f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7290,7 +7324,7 @@ def main():
                  "push_without_pull", "grains_and_heat", "cells_of_many_grains",
                  "whole_chain_with_grains", "strays_by_senders_and_places",
                  "reading_again", "sound_needed", "lasting_stream_many_places",
-                 "listener_who_knows"):
+                 "listener_who_knows", "reduced_mass_first"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

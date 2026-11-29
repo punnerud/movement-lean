@@ -1431,4 +1431,16 @@ theorem writes_in_flight : (120 : ℝ) / 6 = 20 ∧ (120 : ℝ) / 3 = 40 := by
 theorem knowing_reads_better : (464 : ℝ) / 480 < 475 / 480 := by
   norm_num
 
+/-! ### H133: the reduced mass first -/
+
+/-- **Each nucleus carries half the cloud (H133).** With the curve scaled by
+`s = 1/(1 + m/(2M))`, the nuclei vibrate as if their mass were
+`M/s = M + m/2`. -/
+theorem carries_half_the_cloud (M m : ℝ) (hM : 0 < M) :
+    M / (1 / (1 + m / (2 * M))) = M + m / 2 := by
+  have hM' : M ≠ 0 := ne_of_gt hM
+  rw [div_div_eq_mul_div, div_one, mul_add, mul_one]
+  congr 1
+  field_simp
+
 end Movement

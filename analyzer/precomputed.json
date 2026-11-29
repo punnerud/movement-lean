@@ -7364,6 +7364,48 @@
     ]
    ]
   },
+  "H133_reduced_mass_first": {
+   "status": "holds in the main; two of three stated ranges missed by a little",
+   "species": {
+    "ppmu": {
+     "M": 8.88,
+     "s": 0.946696,
+     "computed": -0.492237477,
+     "remainder_micro": -2149.34,
+     "H122_remainder": -6014.92,
+     "times_M_1.5": 0.0569
+    },
+    "ddmu": {
+     "M": 17.752,
+     "s": 0.972605,
+     "computed": -0.530386717,
+     "remainder_micro": -724.42,
+     "H122_remainder": -1706.9,
+     "times_M_1.5": 0.0542
+    },
+    "ttmu": {
+     "M": 26.585,
+     "s": 0.98154,
+     "computed": -0.545992888,
+     "remainder_micro": -381.34,
+     "H122_remainder": -822.77,
+     "times_M_1.5": 0.0523
+    },
+    "H2+": {
+     "M": 1836.153,
+     "computed": -0.597137618,
+     "remainder_micro": -1.45,
+     "H122_remainder": -1.54
+    },
+    "D2+": {
+     "M": 3670.483,
+     "computed": -0.598787702,
+     "remainder_micro": -1.08,
+     "H122_remainder": -1.11
+    }
+   },
+   "seen_afterwards": "remainder about 0.054 (m/M)^1.5; implies 0.69 and 0.24 micro-units for H2+ and D2+, leaving 0.76 and 0.84 for the curve's error"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
