@@ -1,0 +1,156 @@
+import Mathlib
+
+/-!
+# What Lean says about the hypotheses (HYPOTHESES.md)
+
+The numerical tests are in `analyzer/hypotheses.py`; these are the exact
+statements under them.
+
+* H1: the recoil of a single nucleus, the `1/2` that the coefficient of the
+  nuclei-at-rest error tends to;
+* H4, H7: the contact (Darwin) term and the spin-orbit term both carry the
+  factor `g − 1`; with `g − 2 = α/π` this is the anomalous moment's part of
+  the Lamb shift, `α³/12π` hartree for 2S½ − 2P½;
+* H5: equal sharing when the total momentum is held at zero, `(1 − mᵢ/M) T`;
+* H10: the spreading of a walk is a double sum of the velocity correlation
+  (Green–Kubo, discrete), so each new step adds `C 0 + 2 Σ C (k+1)`.
+-/
+
+namespace Movement
+
+open Finset Filter Topology
+
+/-! ### H1: the recoil of the nucleus -/
+
+/-- **The recoil coefficient.** A light particle (mass 1) bound to a nucleus of
+mass `M` has the energy of reduced mass `M/(1+M)`, `−(M/(1+M))/2` instead of
+`−1/2`. The difference times `M` is `1/2 − 1/(2(1+M))`. -/
+theorem recoil_coefficient {M : ℝ} (hM : 0 < M) :
+    M * (-(M / (1 + M)) / 2 - (-1 / 2)) = 1 / 2 - 1 / (2 * (1 + M)) := by
+  have h : (1 + M) ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- ... and it tends to `1/2` as the nucleus gets heavy. -/
+theorem recoil_limit :
+    Tendsto (fun M : ℝ => 1 / 2 - 1 / (2 * (1 + M))) atTop (𝓝 (1 / 2)) := by
+  have h : Tendsto (fun M : ℝ => 2 * (1 + M)) atTop atTop :=
+    Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2)
+      (tendsto_atTop_add_const_left _ 1 tendsto_id)
+  have h2 : Tendsto (fun M : ℝ => 1 / (2 * (1 + M))) atTop (𝓝 0) := by
+    simpa [one_div] using tendsto_inv_atTop_zero.comp h
+  simpa using (tendsto_const_nhds (x := (1 / 2 : ℝ))).sub h2
+
+/-! ### H4 and H7: the factor `g − 1` -/
+
+/-- **Darwin plus Pauli.** The contact term of the Dirac electron has the
+coefficient `1/8` (times `ħ²∇²V/m²c²`); an anomalous moment `a` (`g = 2 + 2a`)
+adds `a/4` through the Pauli term. Together: `(g − 1)/8`. A circulating point
+charge has `g = 1`, and then nothing is left. -/
+theorem contact_term_factor (a : ℝ) : (1 : ℝ) / 8 + a / 4 = ((2 + 2 * a) - 1) / 8 := by
+  ring
+
+/-- **Spin-orbit plus Thomas.** The spin-orbit coupling is `g/2` from the moment
+minus `1/2` from Thomas precession (times `(1/r) dV/dr L·S / m²c²`):
+`(g − 1)/2`, the same factor. -/
+theorem spin_orbit_factor (g : ℝ) : g / 2 - 1 / 2 = (g - 1) / 2 := by
+  ring
+
+/-- The two vanish together, and only at `g = 1`. -/
+theorem contact_and_spin_orbit_vanish_together (g : ℝ) :
+    (g - 1) / 8 = 0 ↔ (g - 1) / 2 = 0 := by
+  constructor <;> intro h <;> linarith
+
+/-- **The anomalous moment's part of the Lamb shift (H7).** In hartree, with
+`|ψ₂ₛ(0)|² = 1/8π` and for 2p½ `⟨1/r³⟩ = 1/24`, `⟨L·S⟩ = −1`: the contact term
+`(g − 1)(π/2)α²|ψ(0)|²` and the spin-orbit term `(g − 1)(α²/2)⟨1/r³⟩⟨L·S⟩`.
+The part beyond `g = 2` in 2S½ − 2P½ is `(g − 2) α²/12`, and with
+`g − 2 = α/π` it is `α³/12π` (67.8 MHz). -/
+theorem lamb_anomalous_part {α g : ℝ} (hπ : Real.pi ≠ 0) (hg : g - 2 = α / Real.pi) :
+    ((g - 2) * (Real.pi / 2) * α ^ 2 * (1 / (8 * Real.pi)))
+      - ((g - 2) * (α ^ 2 / 2) * (1 / 24) * (-1)) = α ^ 3 / (12 * Real.pi) := by
+  rw [hg]
+  field_simp
+  ring
+
+/-! ### H5: equal sharing at fixed total momentum -/
+
+/-- **Equal sharing with the total momentum held at zero.** Velocities `vᵢ`
+independent with `⟨vᵢvⱼ⟩ = δᵢⱼ T/mᵢ` (equal sharing), then the motion of the
+centre of mass taken out, `wᵢ = vᵢ − P/M` with `P = Σ mⱼvⱼ`, `M = Σ mⱼ`.
+Expanding `⟨mᵢwᵢ²⟩` gives `(1 − mᵢ/M) T`: a heavy ball gets less than a light
+one, as the ring simulation measured (0.3218 against 0.3223 predicted). -/
+theorem fixed_momentum_share {n : ℕ} (m : Fin n → ℝ) (T : ℝ) (hm : ∀ i, 0 < m i)
+    (i : Fin n) :
+    m i * (T / m i - 2 / (∑ j, m j) * (∑ j, m j * (if i = j then T / m i else 0))
+      + 1 / (∑ j, m j) ^ 2 * ∑ j, ∑ k, m j * m k * (if j = k then T / m j else 0))
+      = (1 - m i / ∑ j, m j) * T := by
+  have hpos : 0 < ∑ j, m j := Finset.sum_pos (fun j _ => hm j) ⟨i, Finset.mem_univ _⟩
+  have hi : m i ≠ 0 := (hm i).ne'
+  have h1 : ∑ j, m j * (if i = j then T / m i else 0) = T := by
+    rw [Finset.sum_eq_single i]
+    · rw [if_pos rfl]
+      field_simp
+    · intro j _ hj
+      rw [if_neg (Ne.symm hj), mul_zero]
+    · intro h
+      exact absurd (Finset.mem_univ i) h
+  have h2 : ∑ j, ∑ k, m j * m k * (if j = k then T / m j else 0) = T * ∑ j, m j := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    have hj : m j ≠ 0 := (hm j).ne'
+    rw [Finset.sum_eq_single j]
+    · rw [if_pos rfl]
+      field_simp
+    · intro k _ hk
+      rw [if_neg (Ne.symm hk), mul_zero]
+    · intro h
+      exact absurd (Finset.mem_univ j) h
+  rw [h1, h2]
+  have hM : (∑ j, m j) ≠ 0 := hpos.ne'
+  field_simp
+  ring
+
+/-! ### H10: Green–Kubo, discrete -/
+
+/-- **One more step of the walk.** If the steps have the correlation
+`⟨vᵢvⱼ⟩ = C |i − j|`, the mean square of their sum is the double sum of `C`.
+Adding step `n` adds `C 0 + 2 Σ_{k<n} C (k+1)`. -/
+theorem green_kubo_step (C : ℕ → ℝ) (n : ℕ) :
+    ∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1), C (Nat.dist i j)
+      = ∑ i ∈ range n, ∑ j ∈ range n, C (Nat.dist i j)
+        + C 0 + 2 * ∑ k ∈ range n, C (k + 1) := by
+  have hrow : ∑ i ∈ range n, C (Nat.dist i n) = ∑ k ∈ range n, C (k + 1) := by
+    have h := Finset.sum_range_reflect (fun k => C (k + 1)) n
+    simp only at h
+    rw [← h]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [Finset.mem_range] at hi
+    congr 1
+    rw [Nat.dist_eq_sub_of_le hi.le]
+    omega
+  have hcol : ∑ j ∈ range n, C (Nat.dist n j) = ∑ k ∈ range n, C (k + 1) := by
+    rw [← hrow]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [Nat.dist_comm]
+  simp_rw [Finset.sum_range_succ]
+  rw [Finset.sum_add_distrib, hrow, hcol, Nat.dist_self]
+  ring
+
+/-- **Green–Kubo for the walk.** The mean square displacement after `n` steps
+is the sum over steps of `C 0 + 2 Σ_{k<m} C (k+1)`; once `C` has died out,
+each step adds the same amount, `2D = C 0 + 2 Σ_k C (k+1)`. Any correlation is
+allowed, negative ones (the cage of the ring) included. -/
+theorem green_kubo_sum (C : ℕ → ℝ) (n : ℕ) :
+    ∑ i ∈ range n, ∑ j ∈ range n, C (Nat.dist i j)
+      = ∑ m ∈ range n, (C 0 + 2 * ∑ k ∈ range m, C (k + 1)) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [green_kubo_step, ih, Finset.sum_range_succ]
+    ring
+
+end Movement

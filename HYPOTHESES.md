@@ -13,6 +13,12 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H3 | The energies of heavy nuclei stay correlated for a time that grows with their mass | running on M3 |
 | H4 | The Darwin term is proportional to `g − 1` (no term for spin 0) | **holds** in our own Klein–Gordon and Dirac solutions |
 | H5 | Deterministic collisions forget like fresh ones: the velocity memory per collision is `(M − m)/(M + m)` | **refuted**: equal sharing holds, the memory does not |
+| H6 | The `m/M` coefficient of H1 goes as `c∞ − b·√(m/M)` | **holds**: three muonic ions on one line, the heavy pair agrees up to one curve offset |
+| H7 | The Pauli term with `g − 2 = α/π` gives the anomalous moment's part of the Lamb shift | **holds**: +67.7 MHz against +68 MHz |
+| H8 | Without passing, the heavy ball spreads as `√t` (single file), with passing as `t` | **refuted**: no difference between the two; on a ring the spreading stops |
+| H9 | The cage is a spring of gas pressure: the dip of the velocity correlation comes later as `√M` | **refuted as a local cage**: the dip moves with the ring's length; `√M` only on the long ring |
+| H10 | Green–Kubo holds on the ring even where the `ρ` model fails | **holds** to 0.2 % (and in Lean) |
+| H11 | A strong push travels faster than sound, at `U + √(U² + c_s²)` | **holds** to 1–4 % (7 % for the weakest push) |
 
 ## Tested earlier
 
@@ -86,3 +92,56 @@ Spin 0 has nothing beyond the mass-velocity term (at this order that is one line
 | fresh partners met at the rate `|V − v|` | 0.819 | 0.670 | 0.367 | 0.135 | 0.019 | −0.001 |
 
 Equal sharing holds exactly once the fixed total momentum is counted, `⟨mv²/2⟩ = (1 − m/M_total)·T/2`: the heavy ball has 0.3218 against a predicted 0.3223, and 0.3605 against 0.3603. The memory does not: `ρ = (M − m)/(M + m)` is the memory per collision only if partners are independent of the heavy ball. In a gas a partner coming towards the heavy ball is met more often, which already lowers the memory per collision from 0.905 to 0.819; on the ring the heavy ball also meets the same neighbours again and bounces back between them, so its velocity turns negative after about ten collisions (a cage). Diffusion is then slower than `velocity_memory` and `persistent_walk_msd` with `ρ` would say. **Refuted** as stated; the energy half of the collision picture holds, the memory half needs the rate of meeting and the recollisions.
+
+## H6. The coefficient of H1 goes as c∞ − b·√(m/M)
+
+*Statement:* the next correction after the recoil of the nuclei is of the order of the zero-point vibration, `√(m/M)` relative, so the ratio of H1 is `c∞ − b·√(m/M)`.
+*Prediction:* the three muonic ions alone fix `c∞` and `b`; H₂⁺ and D₂⁺ then agree with them up to a single offset of our curve, the same for both.
+*Test:* `python3 analyzer/hypotheses.py scaling`.
+*Result:* ppμ, ddμ, ttμ give `c = 0.4842 − 0.2650·√(m/M)` with residuals of 0.0001 to 0.0002. For H₂⁺ and D₂⁺ that line implies our curve is 28.9 and 27.4 micro-units too high: the same offset to 1.5 micro-units, as the prediction requires (with no √ term, H1 had found 24.9). The curve's lowest point would then be about −0.602637. **Holds.** The limit 0.484 is close to but below ½; what sets it was not worked out.
+
+## H7. The anomalous moment's part of the Lamb shift
+
+*Statement:* since the contact term and the spin-orbit term both go as `g − 1` (H4), the Pauli term with the measured `g − 2 ≈ α/π` gives the anomalous moment's contribution to the 2S½–2P½ splitting.
+*Prediction:* about +68 MHz (the value in textbook tables of the Lamb shift: +1017 MHz self-energy, −27 MHz vacuum polarisation, +68 MHz anomalous moment, 1058 MHz in all; e.g. LibreTexts, *The Lamb Shift*, and arXiv:2005.10241).
+*Test:* `python3 analyzer/hypotheses.py lamb` (the solver of H4, `a = −α/2π` in its sign convention, CODATA α and hartree).
+*Result:* 2S½ up 50.76 MHz, 2P½ down 16.96 MHz, splitting **+67.72 MHz**. The same numbers come from scaling the run with `a = −½` down, so the shift is linear in `g − 2`. **Holds.** In units of `α(Zα)⁴m/πn³` these are the coefficients 1/2 and −1/6 (our numbers divided out); the published coefficients were not looked up.
+
+## H8. Single file
+
+*Statement:* when the light balls cannot pass each other (masses 1 and 2 alternating), the heavy ball's mean square displacement grows as `√t`; when they effectively pass (equal masses swap velocities), as `t`.
+*Test:* `python3 analyzer/hypotheses.py transport` (rings of 42 and 402 balls, the heavy ball followed in time).
+*Result:* on a ring the order of the balls is kept and the centre of mass stays put, so no ball gets further than about one ring length from where it started: the spreading exponent falls to 0.02–0.04 after `t ≈ 30` on the short ring, whatever the masses. On the ring ten times longer, with `M = 20`, the exponent between `t = 30` and 125 is 0.80 with equal light masses and 0.79 with masses 1 and 2. Equal masses only pass velocities on, never the heavy ball, so both cases are single file, and neither shows `√t` before the ring's bound sets in. **Refuted** as stated.
+
+## H9. The cage as a spring
+
+*Statement:* the negative velocity correlation of H5 is the heavy ball swinging on the pressure of the gas around it.
+*Prediction:* the time of the dip grows as `√M` (M = 5, 20, 80).
+*Test:* as H8.
+*Result:* lowest point of the velocity correlation at `t` =
+
+| | M = 5 | M = 20 | M = 80 |
+|---|---|---|---|
+| ring of 42 | 9.4 (−0.12) | 14.6 (−0.30) | 19.1 (−0.36) |
+| ring of 402 | | 49.0 (−0.05) | 99.9 (−0.19) |
+
+The dip moves out when the ring gets longer, so it is not a local cage of neighbours. On the long ring, M = 20 to 80 moves it by a factor 2.04, as `√M` would; on the short ring by 1.3. What fits is a spring made of the whole gas on either side of the heavy ball, stiffer on a short ring. **Refuted** as a local cage.
+
+## H10. Green–Kubo on the ring
+
+*Statement:* `D` from the spreading equals the integral of the velocity correlation, cage and recollisions included. This is exact theory, so a failure would mean an error in the simulation.
+*Test:* as H8; mean square displacement at time `t` against `2∫₀ᵗ (t − s) C(s) ds`.
+*Result:* ring of 42, `M = 20`, 300 rings: at `t` = 2, 5, 20, 50 the spreading is 0.1169, 0.5785, 2.5105, 3.2459 and the integral 0.1169, 0.5786, 2.5119, 3.2518. (A first version summed the integral crudely and cut the lag short, and came out 5–15 % off; with the trapezoid rule the two agree.) The integral up to long times goes to zero on the short ring, as it must when the spreading stops. **Holds**; Lean: `green_kubo_step`, `green_kubo_sum`.
+
+## H11. Faster than sound
+
+*Statement:* a push that is strong enough compresses and heats the gas in front of it, so its front travels faster than small sound waves. In a gas with one degree of freedom per ball (`γ = 3`) the jump conditions of an ideal gas give the front speed `U + √(U² + c_s²)` for a wall moving at `U`, with `c_s = √(3T/m̄)`.
+*Test:* `python3 analyzer/hypotheses.py shock`: a wall starts moving at speed `U` into 400 balls of masses 1 and 2 at temperature 1, every collision exact, 50 runs; the front is where the mean velocity of the gas falls below `U/2`, followed over five times.
+*Result:* (`c_s` = 1.414)
+
+| wall speed `U` | 0.25 | 0.5 | 1 | 2 | 4 |
+|---|---|---|---|---|---|
+| front measured | 1.80 | 2.05 | 2.77 | 4.54 | 8.41 |
+| `U + √(U² + c_s²)` | 1.69 | 2.00 | 2.73 | 4.45 | 8.24 |
+
+All fronts go faster than sound, more so the harder the push, and follow the formula to 1–4 % (bins of 4 spacings limit the front to about 2 %; the weakest push has a broad, noisy front). **Holds.** The push is faster than sound because the gas is not linear: the wave changes the medium it travels in. Vacuum is linear for light to a very good approximation, which is why light has no such front in empty space.

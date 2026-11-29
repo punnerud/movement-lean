@@ -5,6 +5,10 @@
     hypotheses.py correlation   H3: how long the energy stays correlated, against nuclear mass (M3)
     hypotheses.py darwin        H4: the contact term of Klein-Gordon and Dirac hydrogen, and with g != 2
     hypotheses.py ring          H5: deterministic collisions of a heavy ball among light ones on a ring
+    hypotheses.py scaling       H6: the m/M coefficient as c_inf - b sqrt(m/M), from the muonic ions alone
+    hypotheses.py lamb          H7: the anomalous moment's part of the Lamb shift from the Pauli term
+    hypotheses.py shock         H11: a push faster than sound: the front speed against the strength of the push
+    hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
 """
@@ -23,7 +27,8 @@ D2_PUBLISHED = -0.5987887843308   # D2+ (v = 0, N = 0), Taylor, Yan, Dalgarno an
 
 # ---------------------------------------------------------------- H1 -------------------------------------------------------------
 
-def masses():
+def masses(quiet=False):
+    say = (lambda *a, **k: None) if quiet else print
     """Our own curve (two basis sizes, to see how much of the small H2+ / D2+ corrections is the
     curve's error) and vibration; published energies from the references in three_body.SYSTEMS."""
     rows = [("ppμ", tb.M_P / tb.M_MU, tb.SYSTEMS["ppμ"][2]), ("ddμ", tb.M_D / tb.M_MU, tb.SYSTEMS["ddμ"][2]),
@@ -36,25 +41,41 @@ def masses():
         tail = (spline(12.0) + 0.5) * 12.0 ** 4
         curves[label] = lambda r, s=spline, t=tail: np.where(r < 0.2, 1 / r - 2.0, np.where(r > 12.0, -0.5 + t / r ** 4, s(np.clip(r, 0.2, 12.0))))
         r_min = float(spline.derivative().roots()[0])
-        print(f"{label}: lowest at R = {r_min:.4f}, U = {float(spline(r_min)):.7f}", flush=True)
-    print("\nsystem   M/m        nuclei at rest   published        (published - at rest) / (m/M)   [larger basis]")
+        say(f"{label}: lowest at R = {r_min:.4f}, U = {float(spline(r_min)):.7f}", flush=True)
+    say("\nsystem   M/m        nuclei at rest   published        (published - at rest) / (m/M)   [larger basis]")
     out = {}
     for name, M, published in rows:
         e = {k: tb.vibration(U, M)[0] for k, U in curves.items()}
         ratio = {k: (published - v) * M for k, v in e.items()}
         out[name] = ratio["basis 13 x 15"]
-        print(f"{name:6s}  {M:9.3f}   {e['basis 10 x 9']:.7f}       {published:.7f}       {ratio['basis 10 x 9']:.3f}   [{ratio['basis 13 x 15']:.3f}]", flush=True)
+        say(f"{name:6s}  {M:9.3f}   {e['basis 10 x 9']:.7f}       {published:.7f}       {ratio['basis 10 x 9']:.3f}   [{ratio['basis 13 x 15']:.3f}]", flush=True)
     c = out["H2+"]
     e_d = tb.vibration(curves["basis 13 x 15"], tb.M_D)[0] + c / tb.M_D
-    print(f"\nD2+ predicted from the H2+ coefficient {c:.3f}: {e_d:.7f}, published {D2_PUBLISHED:.7f}, "
+    say(f"\nD2+ predicted from the H2+ coefficient {c:.3f}: {e_d:.7f}, published {D2_PUBLISHED:.7f}, "
           f"difference {1e6 * (e_d - D2_PUBLISHED):+.2f} micro-units of a correction of {1e6 * c / tb.M_D:.1f}")
     # the curve is not converged at the level of these corrections: an offset d of the curve shifts every ratio by d M.
     # H2+ and D2+ together give both the coefficient and the offset, with no outside number
     y1, y2 = out["H2+"] / tb.M_P, out["D2+"] / tb.M_D
     coef = (y1 - y2) / (1 / tb.M_P - 1 / tb.M_D)
     offset = y1 - coef / tb.M_P
-    print(f"H2+ and D2+ together: coefficient {coef:.3f}, our curve {-1e6 * offset:+.1f} micro-units too high "
+    say(f"H2+ and D2+ together: coefficient {coef:.3f}, our curve {-1e6 * offset:+.1f} micro-units too high "
           f"(so its lowest point would be {-0.6026088 + offset:.7f}); the muonic ratios move by less than {abs(offset) * 27:.4f}")
+    return out, coef, offset
+
+
+def scaling():
+    """H6: fit c = c_inf - b sqrt(m/M) to the three muonic ions only, then predict the heavy pair."""
+    out, coef, offset = masses(quiet=True)
+    names = ("ppμ", "ddμ", "ttμ")
+    Ms = {"ppμ": tb.M_P / tb.M_MU, "ddμ": tb.M_D / tb.M_MU, "ttμ": tb.M_T / tb.M_MU, "H2+": tb.M_P, "D2+": tb.M_D}
+    x = np.array([1 / np.sqrt(Ms[n]) for n in names])
+    y = np.array([out[n] - offset * Ms[n] for n in names])      # the curve's offset taken out (it barely matters here)
+    slope, c_inf = np.polyfit(x, y, 1)
+    res = y - (c_inf + slope * x)
+    print(f"fit to ppμ, ddμ, ttμ: c = {c_inf:.4f} - {-slope:.4f} sqrt(m/M); residuals " + ", ".join(f"{r:+.4f}" for r in res))
+    for n in ("H2+", "D2+"):
+        print(f"{n}: predicted coefficient {c_inf + slope / np.sqrt(Ms[n]):.4f}; from our curve with its offset taken out {out[n] - offset * Ms[n]:.4f}")
+    print(f"(H2+ and D2+ fitted together, assuming no sqrt term between them: {coef:.4f})")
 
 
 # ---------------------------------------------------------------- H2 -------------------------------------------------------------
@@ -316,6 +337,183 @@ def fresh(M, collisions, seed, walkers=20000):
     return out - out.mean()
 
 
+def lamb():
+    """H7: the Pauli term with g - 2 = alpha / pi. In our sign convention a = +1/2 gave g = 1, so
+    g = 2 (1 - a) and a = -alpha / (2 pi). The shift of 2s minus that of 2p1/2, in MHz."""
+    from electron_picture import ALPHA, HARTREE_HZ
+    a = -ALPHA / (2 * np.pi)
+    c = {}
+    for name, n, kappa in (("2s", 2, -1), ("2p1/2", 2, 1)):
+        c[name] = [coefficient(lambda n_, k, al, aa=aa: dirac(n_, k, al, aa), n, kappa)[0] for aa in (0.0, a, -0.5)]
+    to_mhz = ALPHA ** 2 * HARTREE_HZ / 1e6
+    for name in c:
+        d, scaled = c[name][1] - c[name][0], (c[name][2] - c[name][0]) * a / -0.5
+        print(f"{name}: shift {d * to_mhz:+.2f} MHz (from a = -1/2 scaled down: {scaled * to_mhz:+.2f} MHz)")
+    total = ((c["2s"][1] - c["2s"][0]) - (c["2p1/2"][1] - c["2p1/2"][0])) * to_mhz
+    print(f"2S1/2 - 2P1/2 from the anomalous moment: {total:+.2f} MHz (textbook tables: +68 MHz of the 1058 MHz Lamb shift)")
+
+
+def heavy_in_time(M=20.0, lights=41, rings=1000, events=40000, seed=41, two_masses=False):
+    """The ring of `ring`, but the heavy ball is followed in time: its velocity changes only when it is
+    hit, so a record of (time, position, velocity) at each hit gives position and velocity at any time.
+    Starts in equilibrium (all at temperature 1); returns a common time grid with X and V (rings x times)."""
+    rng = np.random.default_rng(seed)
+    N = lights + 1
+    m = np.ones(N)
+    m[0] = M
+    if two_masses:
+        m[2:N - 1:2] = 2.0
+    L = float(N)
+    x = np.sort(rng.uniform(0, L, (rings, N)), axis=1)
+    v = rng.normal(size=(rings, N)) / np.sqrt(m)
+    v -= (v * m).sum(1, keepdims=True) / m.sum()
+    rows = np.arange(rings)
+    t = np.zeros(rings)
+    rec = [[(0.0, x[r, 0], v[r, 0])] for r in range(rings)]
+    t_start = np.zeros(rings)
+    for step in range(events):
+        gap = np.empty_like(x)
+        gap[:, :-1] = x[:, 1:] - x[:, :-1]
+        gap[:, -1] = x[:, 0] + L - x[:, -1]
+        close = np.empty_like(v)
+        close[:, :-1] = v[:, :-1] - v[:, 1:]
+        close[:, -1] = v[:, -1] - v[:, 0]
+        dt_all = np.where(close > 0, np.maximum(gap, 0) / np.where(close > 0, close, 1), np.inf)
+        i = dt_all.argmin(1)
+        dt = dt_all[rows, i]
+        x += v * dt[:, None]
+        t += dt
+        j = (i + 1) % N
+        m1, m2, u1, u2 = m[i], m[j], v[rows, i], v[rows, j]
+        v[rows, i] = ((m1 - m2) * u1 + 2 * m2 * u2) / (m1 + m2)
+        v[rows, j] = ((m2 - m1) * u2 + 2 * m1 * u1) / (m1 + m2)
+        for r in np.nonzero((i == 0) | (j == 0))[0]:
+            rec[r].append((t[r], x[r, 0], v[r, 0]))
+        if step == events // 5:                                  # a short settling first
+            t_start = t.copy()
+    grid = np.arange(t_start.max(), t.min(), 0.1)
+    X, V = np.empty((rings, len(grid))), np.empty((rings, len(grid)))
+    for r in range(rings):
+        a = np.array(rec[r])
+        k = np.searchsorted(a[:, 0], grid, side="right") - 1
+        V[r] = a[k, 2]
+        X[r] = a[k, 1] + a[k, 2] * (grid - a[k, 0])
+    return grid - grid[0], X, V
+
+
+def transport():
+    """H8: spreading as t (normal) or sqrt(t) (single file); H9: the time of the negative dip of the
+    velocity correlation grows as sqrt(M); H10: D from the spreading equals the integral of the
+    velocity correlation (Green-Kubo)."""
+    # on a ring the order of the balls is kept and the centre of mass is fixed, so every ball stays within one ring
+    # length of where it started: the spreading must stop. A ring ten times longer shows what happens before that,
+    # and whether the dip of the correlation is a local cage (same time) or an echo around the ring (time grows with it)
+    big = "quick" not in sys.argv
+    for M, two, lights, rings, events in ((20.0, False, 41, 1000, 40000), (5.0, False, 41, 1000, 40000), (80.0, False, 41, 1000, 40000),
+                                          (20.0, False, 401, 150 if big else 20, 120000 if big else 20000),
+                                          (20.0, True, 401, 150 if big else 20, 120000 if big else 20000),
+                                          (80.0, False, 401, 150 if big else 20, 120000 if big else 20000)):
+        t0 = time.time()
+        tg, X, V = heavy_in_time(M=M, lights=lights, rings=rings, events=events, two_masses=two)
+        dt = tg[1] - tg[0]
+        lags = np.unique(np.geomspace(1, len(tg) // 3, 40).astype(int))
+        msd = np.array([((X[:, l:] - X[:, :-l]) ** 2).mean() for l in lags])
+        V0 = V - V.mean()
+        nc = min(len(tg) // 3, 3000)
+        C = np.array([(V0[:, l:] * V0[:, :len(tg) - l]).mean() for l in range(nc)])
+        dip = int(np.argmin(C[:1000]))
+        gk = np.cumsum(C) * dt - 0.5 * C[0] * dt                 # running Green-Kubo integral
+        tl = lags * dt
+        def slope(lo, hi):
+            k = (tl >= lo) & (tl <= hi)
+            return np.polyfit(np.log(tl[k]), np.log(msd[k]), 1)[0] if k.sum() >= 2 else float("nan")
+        far = tl > tl[-1] / 4
+        D_msd = np.polyfit(tl[far], msd[far], 1)[0] / 2
+        steps = lambda T: int(round(T / dt))
+        gk_msd = lambda T: 2 * np.trapezoid((T - dt * np.arange(steps(T) + 1)) * C[:steps(T) + 1], dx=dt)
+        msd_at = lambda T: ((X[:, steps(T):] - X[:, :-steps(T)]) ** 2).mean()
+        print(f"M = {M}, {lights} light balls, light masses {'1 and 2' if two else 'equal'}: {len(tg) * dt:.0f} time units per ring, {X.shape[0]} rings ({time.time() - t0:.0f} s)", flush=True)
+        print(f"  spreading exponent (2 ballistic, 1 normal, 0.5 single file): t 1-5: {slope(1, 5):.2f}, 5-30: {slope(5, 30):.2f}, "
+              f"30-{tl[-1]:.0f}: {slope(30, tl[-1]):.2f}", flush=True)
+        print(f"  velocity correlation: first zero at t = {dt * np.argmax(C < 0):.1f}, lowest at t = {dip * dt:.1f} ({C[dip] / C[0]:+.3f})", flush=True)
+        print(f"  D from the spreading {D_msd:.4f}; Green-Kubo integral up to t = 5, 20, 50, {nc * dt:.0f}: " +
+              ", ".join(f"{gk[min(int(T / dt), nc - 1)]:.4f}" for T in (5, 20, 50, nc * dt)), flush=True)
+        Ts = [T for T in (2, 5, 20, 50) if T / dt < nc]
+        print(f"  spreading at t = {Ts}: measured " + ", ".join(f"{msd_at(T):.4f}" for T in Ts) +
+              "; from the velocity correlation, 2 int (t - s) C(s) ds: " + ", ".join(f"{gk_msd(T):.4f}" for T in Ts), flush=True)
+
+
+def piston(U, N=400, R=50, seed=51, snapshots=5):
+    """H11: a wall starts moving at speed U into a gas at rest (light balls of masses 1 and 2 alternating,
+    temperature 1, spacing 1), every collision exact. Returns the front positions (from the start of the
+    wall) at evenly spaced times, found where the mean gas velocity falls below U/2."""
+    rng = np.random.default_rng(seed)
+    m = np.where(np.arange(N) % 2 == 0, 1.0, 2.0)
+    L = N + 1.0
+    x = np.sort(rng.uniform(0.5, L - 0.5, (R, N)), axis=1)
+    v = rng.normal(size=(R, N)) / np.sqrt(m)
+    c_s = np.sqrt(3 / m.mean())
+    t_end = 0.75 * N / (U + np.sqrt(U * U + c_s * c_s))         # the front stays well inside the gas
+    S = t_end * np.arange(1, snapshots + 1) / snapshots
+    xs, vs = np.zeros((R, snapshots, N)), np.zeros((R, snapshots, N))
+    si = np.zeros(R, int)
+    t = np.zeros(R)
+    rows = np.arange(R)
+    while (si < snapshots).any():
+        dt_all = np.full((R, N + 1), np.inf)
+        close0 = U - v[:, 0]
+        dt_all[:, 0] = np.where(close0 > 0, np.maximum(x[:, 0] - U * t, 0) / np.where(close0 > 0, close0, 1), np.inf)
+        close = v[:, :-1] - v[:, 1:]
+        dt_all[:, 1:N] = np.where(close > 0, np.maximum(x[:, 1:] - x[:, :-1], 0) / np.where(close > 0, close, 1), np.inf)
+        dt_all[:, N] = np.where(v[:, -1] > 0, (L - x[:, -1]) / np.where(v[:, -1] > 0, v[:, -1], 1), np.inf)
+        idx = dt_all.argmin(1)
+        dt = dt_all[rows, idx]
+        while True:                                              # snapshots passed during this step
+            hit = (si < snapshots) & (t + dt >= S[np.minimum(si, snapshots - 1)])
+            if not hit.any():
+                break
+            r = np.nonzero(hit)[0]
+            ts = S[si[r]]
+            xs[r, si[r]] = x[r] + v[r] * (ts - t[r])[:, None]
+            vs[r, si[r]] = v[r]
+            si[r] += 1
+        x += v * dt[:, None]
+        t += dt
+        a = rows[idx == 0]
+        v[a, 0] = 2 * U - v[a, 0]
+        b = rows[idx == N]
+        v[b, -1] = -v[b, -1]
+        p = rows[(idx > 0) & (idx < N)]
+        i, j = idx[p] - 1, idx[p]
+        m1, m2, u1, u2 = m[i], m[j], v[p, i], v[p, j]
+        v[p, i] = ((m1 - m2) * u1 + 2 * m2 * u2) / (m1 + m2)
+        v[p, j] = ((m2 - m1) * u2 + 2 * m1 * u1) / (m1 + m2)
+    edges = np.arange(0, L + 4, 4.0)
+    fronts = []
+    for k in range(snapshots):
+        pos, vel = xs[:, k].ravel(), vs[:, k].ravel()
+        count = np.histogram(pos, edges)[0]
+        mean_v = np.histogram(pos, edges, weights=vel)[0] / np.maximum(count, 1)
+        smooth = np.convolve(mean_v, np.ones(3) / 3, mode="same")
+        above = np.nonzero(smooth > U / 2)[0]
+        fronts.append(edges[above.max() + 1] if len(above) else np.nan)
+    return S, np.array(fronts), c_s
+
+
+def shock():
+    """H11: the front of a push moves at the speed of sound for a gentle push and faster for a strong one.
+    Prediction for a gas with one degree of freedom per ball (gamma = 3), from the jump conditions of an ideal
+    gas: front speed U + sqrt(U^2 + c_s^2), with c_s = sqrt(3 T / mean mass)."""
+    print("wall speed U   front speed measured   U + sqrt(U^2 + c_s^2)   speed of sound c_s")
+    for U in (0.25, 0.5, 1.0, 2.0, 4.0):
+        t0 = time.time()
+        S, f, c_s = piston(U)
+        ok = np.isfinite(f)
+        speed = np.polyfit(S[ok], f[ok], 1)[0]
+        print(f"{U:5.2f}          {speed:6.3f}                 {U + np.sqrt(U * U + c_s * c_s):6.3f}                  {c_s:.3f}   "
+              f"(fronts {', '.join(f'{z:.0f}' for z in f)}; {time.time() - t0:.0f} s)", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -326,6 +524,14 @@ def main():
         correlation()
     elif arg == "darwin":
         darwin()
+    elif arg == "scaling":
+        scaling()
+    elif arg == "lamb":
+        lamb()
+    elif arg == "shock":
+        shock()
+    elif arg == "transport":
+        transport()
     elif arg == "ring":
         small = "quick" in sys.argv
         for two in (False, True):
