@@ -122,6 +122,7 @@
     hypotheses.py wake_in_a_block H112: what a one-signed pulse leaves behind it in a plate and in a block
     hypotheses.py stream_in_a_block H113: a stream of writes in the block, one-signed against two-signed pulses
     hypotheses.py stream_with_many_senders H114: the stream in the block with 26 senders
+    hypotheses.py senders_like_an_array H115: the stream in the block with 98 senders
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5365,7 +5366,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False, one_sign=False):
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False, one_sign=False, seed=107):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5453,7 +5454,7 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     thr_w = 0.875 * cables                                           # 3.5 for four cables
     thr_a = 2.6 if cables == 4 else 0.8 * (cables - 0.75)
     cells = [(150 - (3 * pitch) // 2 + pitch * a, 150 - (3 * pitch) // 2 + pitch * b) for a in range(4) for b in range(4)]
-    rng = np.random.default_rng(107)
+    rng = np.random.default_rng(seed)
     jr = np.random.default_rng(109)
     bits = rng.integers(0, 2, 16)
     if limit is not None:                                            # H109: keep only the first few ones
@@ -5882,7 +5883,7 @@ def wake_in_a_block():
     print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
 
 
-def stream_in_a_block(many=False, seed=113):
+def stream_in_a_block(many=False, seed=113, edge=None):
     """H113: a stream of writes in the block. In three dimensions a pulse from a point is the push
     itself, delayed and weakened as 1 / distance, with no wake (H112), so the field of any number of
     pulses is a plain sum and no grid is needed. A cube of side 1 with eight senders at its corners,
@@ -5901,15 +5902,25 @@ def stream_in_a_block(many=False, seed=113):
     sum grows as the number of senders and its swings only as the square root, so both failures
     shrink: one-signed pulses leave no strays at 0.13 (3 % with eight senders) and under 5 % at 0.05
     (45 %); two-signed pulses write all twelve targets at 0.13 with no strays, and lose fewer than
-    with eight senders at 0.05 and 0.02."""
+    with eight senders at 0.05 and 0.02.
+    H115 (edge=5): the user's question, whether many more senders, as in an array of aerials, can
+    take the place of a quiet block. 98 senders (the points of a 5 x 5 x 5 lattice that lie on the
+    faces), threshold at the same share, a burst of twelve writes. Predictions, written before the
+    run: one-signed pulses leave no strays at 0.05 (2 to 7 % with 26 senders) and a few per cent at
+    most at 0.02 (30 to 38 %); two-signed pulses write all twelve at 0.13 and lose at most one at
+    0.05."""
     rng = np.random.default_rng(seed)
     S = np.array([[x_, y_, z_] for x_ in (0, 1) for y_ in (0, 1) for z_ in (0, 1)], float)
     w, nw, thr = 0.01, 12, 7.0
     if many:
         S = np.array([[x_, y_, z_] for x_ in (0, 0.5, 1) for y_ in (0, 0.5, 1) for z_ in (0, 0.5, 1) if (x_, y_, z_) != (0.5, 0.5, 0.5)], float)
         thr = 0.875 * len(S)
+    if edge:
+        g_ = np.linspace(0, 1, edge)
+        S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+        thr = 0.875 * len(S)
     T = 0.25 + 0.5 * rng.random((nw, 3))
-    pts = 0.25 + 0.5 * rng.random((1000 if many else 3000, 3))
+    pts = 0.25 + 0.5 * rng.random((300 if edge else 1000 if many else 3000, 3))
     pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
     dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)             # write, sender
     shapes = (("push only", lambda x: np.exp(-x * x / 2)), ("push and pull", lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)))
@@ -5920,17 +5931,17 @@ def stream_in_a_block(many=False, seed=113):
         amp = dT[which][None] / dP[:, None, :]
         arr, amp = arr.reshape(len(P), -1), amp.reshape(len(P), -1)
         out = np.zeros(len(P))
-        ch = 20 if many else 200
+        ch = 6 if edge else 20 if many else 200
         for i0 in range(0, len(P), ch):
             a_, m_ = arr[i0:i0 + ch], amp[i0:i0 + ch]
-            cand = np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1) if own is None else np.stack([own[i0:i0 + ch] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
+            cand = (a_ if edge else np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1)) if own is None else np.stack([own[i0:i0 + ch] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
             f = np.sum(m_[:, None, :] * shape((cand[:, :, None] - a_[:, None, :]) / w), axis=2)
             out[i0:i0 + ch] = f.max(axis=1)
         return out
     print(f"points tried away from the targets: {len(pts)}")
     print("pulse           spacing between the writes   targets written, of 12   share of the points written by mistake   largest field at such a point (threshold " + f"{thr:g}, a target {len(S)})")
     for name, shape in shapes:
-        for dt_ in (None, 0.37, 0.13, 0.05, 0.02):
+        for dt_ in ((0.13, 0.05, 0.02, 0.01) if edge else (None, 0.37, 0.13, 0.05, 0.02)):
             if dt_ is None:
                 tk = np.full(nw, 2.0)
                 hit = np.array([top(T[k:k + 1], tk, [k], shape, own=tk[k:k + 1])[0] for k in range(nw)])
@@ -5952,6 +5963,13 @@ def stream_with_many_senders():
     for seed in (1, 2, 3):
         print(f"eight senders, another set of targets and points (seed {seed}):")
         stream_in_a_block(seed=seed)
+
+
+def senders_like_an_array():
+    """H115: see stream_in_a_block."""
+    for seed in (113, 1):
+        print(f"set of targets and points (seed {seed}):")
+        stream_in_a_block(edge=5, seed=seed)
 
 
 def main():
@@ -5991,7 +6009,7 @@ def main():
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
                  "stretched_pulses", "critical_field", "writes_in_a_stream",
                  "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block",
-                 "stream_in_a_block", "stream_with_many_senders"):
+                 "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

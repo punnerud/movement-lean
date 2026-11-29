@@ -5204,6 +5204,60 @@
    "quiet_plate_rate": {
     "glass_10cm_writes_per_s": 3000000000.0,
     "aluminium_20cm_writes_per_s": 47200.0
+   },
+   "three_other_bit_patterns": {
+    "spacing": [
+     0.37,
+     0.13
+    ],
+    "4_cables_cells_right": [
+     [
+      15,
+      16,
+      15
+     ],
+     [
+      13,
+      10,
+      10
+     ]
+    ],
+    "4_cables_stray_in_cell_charges": [
+     [
+      8.41,
+      7.79,
+      7.57
+     ],
+     [
+      27.34,
+      28.7,
+      18.28
+     ]
+    ],
+    "8_cables_cells_right": [
+     [
+      16,
+      16,
+      16
+     ],
+     [
+      15,
+      15,
+      14
+     ]
+    ],
+    "8_cables_stray_in_cell_charges": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.86,
+      0.06,
+      0.0
+     ]
+    ]
    }
   },
   "H111_one_signed_pulses": {
@@ -5651,6 +5705,128 @@
       0,
       0,
       0
+     ]
+    ]
+   }
+  },
+  "H115_senders_like_an_array": {
+   "status": "holds for two-signed pulses, better than predicted; one-signed worse than predicted at 0.02",
+   "senders": 98,
+   "threshold": 85.75,
+   "writes": 12,
+   "spacing": [
+    0.13,
+    0.05,
+    0.02,
+    0.01
+   ],
+   "two_sets": {
+    "push_only_targets": [
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      12
+     ]
+    ],
+    "push_only_stray_percent": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0.35
+     ],
+     [
+      13.0,
+      9.4
+     ],
+     [
+      16.6,
+      13.2
+     ]
+    ],
+    "push_only_largest_stray_field": [
+     [
+      58.2,
+      49.7
+     ],
+     [
+      75.6,
+      86.8
+     ],
+     [
+      102.7,
+      104.8
+     ],
+     [
+      106.6,
+      103.2
+     ]
+    ],
+    "push_and_pull_targets": [
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      12
+     ]
+    ],
+    "push_and_pull_stray_percent": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "push_and_pull_largest_stray_field": [
+     [
+      27.1,
+      24.6
+     ],
+     [
+      34.2,
+      41.9
+     ],
+     [
+      33.0,
+      34.8
+     ],
+     [
+      39.9,
+      34.9
      ]
     ]
    }
