@@ -1495,4 +1495,16 @@ hundred thousand. -/
 theorem ladder_within : (1.417 : ℝ) / 72630 < 2 / 100000 := by
   norm_num
 
+/-! ### H138: unequal nuclei -/
+
+/-- **Unlike nuclei as like ones (H138).** Two nuclei of masses `a` and `b`
+move apart as two like nuclei of mass `2ab/(a+b)` would: `1/a + 1/b = 2/M`. -/
+theorem unlike_nuclei_mass (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    1 / a + 1 / b = 2 / (2 * a * b / (a + b)) := by
+  have hab : a + b ≠ 0 := (add_pos ha hb).ne'
+  have ha' : a ≠ 0 := ha.ne'
+  have hb' : b ≠ 0 := hb.ne'
+  field_simp
+  <;> ring
+
 end Movement

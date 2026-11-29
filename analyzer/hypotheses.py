@@ -146,6 +146,7 @@
     hypotheses.py lag_denominators H136: the nuclei's energy in the lag's denominators, first correction (prints H122, H133 to H135 first)
     hypotheses.py tritium_ion_foretold H137: the T2+ levels foretold from the whole chain (prints H122, H133 to H136 first)
     hypotheses.py tritium_ladder_finer_curve H137, third part: the T2+ ladder with the curve computed every 0.1 out to R = 7
+    hypotheses.py unequal_nuclei H138: DT+ by the chain with the reduced nuclear mass and one term in closed form for the nuclei being unlike
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6427,6 +6428,23 @@ def lag_denominators():
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
+def unequal_nuclei():
+    """H138: unequal nuclei. The chain so far was for two like nuclei of mass M. For a deuteron and
+    a triton the nuclei's kinetic energy, with the electron measured from the midpoint, is
+        -(1/2mu) grad_R^2 - (1/8mu) grad_r^2 - (1/2)(1/M_d - 1/M_t) grad_R . grad_r,   1/mu = 1/M_d + 1/M_t:
+    the first two are those of like nuclei of mass 2 mu, and the third is new. It turns an even
+    cloud into an odd one, so it gives nothing in first order; in second order its leading part is
+        -(1/4)(1/M_d - 1/M_t)^2 * sum_n |<n| d/dz psi_0>|^2 / (E_n - E_0) * integral of u'^2,
+    and the sum over states is exactly 1/2 (the sum rule for one electron's momentum along the
+    axis), so the term is -(1/8)(1/M_d - 1/M_t)^2 <P_R^2> with nothing to compute but the
+    vibration's own momentum. Predictions, written before the run: the term is -0.007 micro-units
+    at v = 0, about -0.02 at v = 1 and -0.08 at v = 5; and with M -> 2 mu in the whole chain plus
+    this term, published less computed for DT+ (arXiv:2507.12243, tables I and II; curve computed
+    finely out to R = 7) lies on the T2+ line (the T2+ remainder taken against the level's energy)
+    within 0.03 micro-units for v = 0 to 6 and within 0.06 for v = 7 to 12."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0)
+
+
 def tritium_ladder_finer_curve():
     """H137, third part: the cause of the hops. Up the T2+ ladder the remainder (published less
     computed) runs smoothly to v = 10 and then hops by up to 0.2 micro-units between neighbours
@@ -6697,13 +6715,48 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0):
                         mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
                         nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
                         parts.append((lag_e, stand + mixed + nc, float(np.sum(rr * v_ * v_)), float(rr[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])))
+            t2_line = []
             print("the T2+ ladder, L = 0 (published: arXiv:2507.12243, tables I and III)")
             print("v   published   computed by the whole chain   published less computed (micro-units)   foretold   the lag   the other second-order parts   the grid's share taken out   mean R   reaches to R")
             for lev in range(len(ladder)):
                 e_inf = (4 * lev_e[28000][lev] - lev_e[14000][lev]) / 3
                 total = sc * e_inf + parts[lev][0] + parts[lev][1]
                 fore = f"{-0.891 - 0.095 * lev:+.2f}" if lev <= 6 else "     "
+                t2_line.append((ladder[lev], 1e6 * (ladder[lev] - total)))
                 print(f"{lev:2d}   {ladder[lev]:+.12f}   {total:+.10f}   {1e6 * (ladder[lev] - total):+.3f}   {fore}   {1e6 * parts[lev][0]:+.3f}   {1e6 * parts[lev][1]:+.3f}   {1e6 * sc * (e_inf - lev_e[28000][lev]):+.4f}   {parts[lev][2]:.3f}   {parts[lev][3]:.2f}", flush=True)
+            ladder_dt = (-0.599130662836, -0.592545017185, -0.586206019863, -0.580107895403, -0.574245408532, -0.568613850020, -0.563209025756, -0.558027249031, -0.553065336032,
+                         -0.548320604633, -0.543790876563, -0.539474483152, -0.535370274852)
+            M = 2 * tb.M_D * tb.M_T / (tb.M_D + tb.M_T)
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            lev_e = {}
+            for points in (28000, 14000):
+                hh = 14.0 / (points + 1)
+                rr = hh * np.arange(1, points + 1)
+                ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, len(ladder_dt) - 1))
+                lev_e[points] = ev
+                if points == 28000:
+                    parts = []
+                    rm = rr[:-1] + hh / 2
+                    for lev in range(len(ladder_dt)):
+                        v_ = vv[:, lev]
+                        d1 = np.diff(v_) / hh
+                        d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh * hh)
+                        lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1))
+                        stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
+                        mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
+                        nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
+                        unlike = -sc / 8 * (1 / tb.M_D - 1 / tb.M_T) ** 2 * float(np.sum(d1 * d1))
+                        parts.append((lag_e, stand + mixed + nc, unlike))
+            xs = np.array([x_ for x_, _ in t2_line])
+            ys = np.array([y_ for _, y_ in t2_line])
+            print(f"H138, unequal nuclei: DT+ (deuteron {tb.M_D}, triton {tb.M_T}; like nuclei of mass 2 mu = {M:.4f}), L = 0 (published: arXiv:2507.12243, tables I and II)")
+            print("v   published   computed (chain with 2 mu, and the unlike term)   the unlike term (micro-units)   published less computed   the T2+ line at this energy   off the line   off the line without the unlike term")
+            for lev in range(len(ladder_dt)):
+                e_inf = (4 * lev_e[28000][lev] - lev_e[14000][lev]) / 3
+                total = sc * e_inf + parts[lev][0] + parts[lev][1] + parts[lev][2]
+                rem = 1e6 * (ladder_dt[lev] - total)
+                line = float(np.interp(ladder_dt[lev], xs, ys))
+                print(f"{lev:2d}   {ladder_dt[lev]:+.12f}   {total:+.10f}   {1e6 * parts[lev][2]:+.4f}   {rem:+.3f}   {line:+.3f}   {rem - line:+.3f}   {rem + 1e6 * parts[lev][2] - line:+.3f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7570,7 +7623,7 @@ def main():
                  "reading_again", "sound_needed", "lasting_stream_many_places",
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
                  "second_order_whole", "lag_denominators", "tritium_ion_foretold",
-                 "tritium_ladder_finer_curve"):
+                 "tritium_ladder_finer_curve", "unequal_nuclei"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

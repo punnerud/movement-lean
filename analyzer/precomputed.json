@@ -7816,6 +7816,86 @@
     "status": "even growth foretold fails from v = 5 (flattens); hops from v = 11 were the curve's coarse grid past R = 4 and go with a finer one, as foretold; all 17 levels within 1.42 micro-units over a span of 72630"
    }
   },
+  "H138_unequal_nuclei": {
+   "status": "holds: all 13 DT+ levels within 0.007 micro-units of the T2+ line with the unlike term; off by 0.010 to 0.118 without it",
+   "two_mu": 4401.76,
+   "published": [
+    -0.599130662836,
+    -0.592545017185,
+    -0.586206019863,
+    -0.580107895403,
+    -0.574245408532,
+    -0.56861385002,
+    -0.563209025756,
+    -0.558027249031,
+    -0.553065336032,
+    -0.548320604633,
+    -0.543790876563,
+    -0.539474483152,
+    -0.535370274852
+   ],
+   "unlike_term_micro": [
+    -0.0076,
+    -0.0219,
+    -0.0351,
+    -0.0472,
+    -0.0583,
+    -0.0685,
+    -0.0776,
+    -0.0858,
+    -0.093,
+    -0.0993,
+    -0.1047,
+    -0.1092,
+    -0.1127
+   ],
+   "published_minus_computed_micro": [
+    -0.901,
+    -1.008,
+    -1.101,
+    -1.169,
+    -1.207,
+    -1.25,
+    -1.304,
+    -1.339,
+    -1.376,
+    -1.399,
+    -1.416,
+    -1.423,
+    -1.419
+   ],
+   "off_the_T2_line": [
+    -0.002,
+    -0.002,
+    -0.004,
+    -0.006,
+    -0.002,
+    0.0,
+    -0.007,
+    -0.002,
+    -0.006,
+    -0.003,
+    -0.006,
+    -0.006,
+    -0.005
+   ],
+   "off_without_term": [
+    -0.01,
+    -0.024,
+    -0.039,
+    -0.053,
+    -0.061,
+    -0.068,
+    -0.084,
+    -0.088,
+    -0.099,
+    -0.102,
+    -0.11,
+    -0.115,
+    -0.118
+   ],
+   "source": "Aznabayev, Zhomartova, Bekbaev, Korobov, arXiv:2507.12243, tables I and II"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
