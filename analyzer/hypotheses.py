@@ -117,6 +117,7 @@
     hypotheses.py stretched_pulses H107: pulses that spread, sent stretched so that they are short only at the target: three cables then suffice
     hypotheses.py critical_field H108: the critical field from the gap's entropy, B_c^2 / (mu_0 gamma T_c^2) = 0.473, against eight metals
     hypotheses.py writes_in_a_stream H109: the writes of H104 sent as a stream, the quartets following each other in the plate
+    hypotheses.py stream_with_more_cables H110: what spoils the stream (three strong pulses), and eight or twelve cables with the threshold at the same share
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5360,7 +5361,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None):
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5423,6 +5424,11 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     P = lambda d: np.interp(d, dist[ok], pk[ok])
     TP = lambda d: np.interp(d, dist[ok], tp[ok])
     say(f"trial run: the pulse's top at the distances 0.2, 0.4, 0.8: {P(0.2):.4f}, {P(0.4):.4f}, {P(0.8):.4f} (times sqrt(distance): {P(0.2) * np.sqrt(0.2):.4f}, {P(0.4) * np.sqrt(0.4):.4f}, {P(0.8) * np.sqrt(0.8):.4f})")
+    if cables != 4:                                                  # H110: cables / 4 on each side, evenly spaced
+        pos = [int(round((i_ + 0.5) / (cables // 4) * 300)) for i_ in range(cables // 4)]
+        src = [(10, p_) for p_ in pos] + [(289, p_) for p_ in pos] + [(p_, 10) for p_ in pos] + [(p_, 289) for p_ in pos]
+    thr_w = 0.875 * cables                                           # 3.5 for four cables
+    thr_a = 2.6 if cables == 4 else 0.8 * (cables - 0.75)
     cells = [(150 - (3 * pitch) // 2 + pitch * a, 150 - (3 * pitch) // 2 + pitch * b) for a in range(4) for b in range(4)]
     rng = np.random.default_rng(107)
     jr = np.random.default_rng(109)
@@ -5432,19 +5438,19 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     def aim(c, strength):
         d = [np.hypot((c[0] - s_[0]) * dx, (c[1] - s_[1]) * dx) for s_ in src]
         tarr = max(TP(x_) for x_ in d) + 0.02
-        return [(j, tarr - TP(d[j]) + jitter * w * jr.normal(), strength / P(d[j])) for j in range(4)]
+        return [(j, tarr - TP(d[j]) + jitter * w * jr.normal(), strength / P(d[j])) for j in range(len(src))]
     q = np.zeros((n, n))
     if stream is None:
         for c, b in zip(cells, bits):
             if b:
-                run(aim(c, 1.0), 2.4, thr2=3.5 ** 2, q=q)
+                run(aim(c, 1.0), 2.4, thr2=thr_w ** 2, q=q)
     else:                                                            # H109: all the writes in one run, the quartets following each other
         fire, k_ = [], 0
         for c, b in zip(cells, bits):
             if b:
-                fire += [(j_, t0 + k_ * stream, a_) for (j_, t0, a_) in aim(c, 1.0)]
+                fire += [(j_, t0 + k_ * stream, a_) for (j_, t0, a_) in aim(c, 1.0) if j_ != drop]
                 k_ += 1
-        run(fire, 2.4 + k_ * stream, thr2=3.5 ** 2, q=q)
+        run(fire, 2.4 + k_ * stream, thr2=thr_w ** 2, q=q)
     box = min(0.03, (pitch // 2) * dx - dx / 2)
     near = lambda c: (np.abs(X - c[0] * dx) < box) & (np.abs(Y - c[1] * dx) < box)
     say("written (1 = a pulse quartet was aimed at the cell) and the charge found within 0.03 of each cell:")
@@ -5462,7 +5468,7 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     for c in cells:
         fire = aim(c, 0.8)                                           # the same pulses for the run with the stored charge and the run without
         base, _, _ = run(fire, 2.6, listen=True)
-        ans, _, _ = run(fire, 2.6, thr2=3.5 ** 2, q=q2, emit=emit, thr_r=2.6, kappa=0.02, listen=True)
+        ans, _, _ = run(fire, 2.6, thr2=thr_w ** 2, q=q2, emit=emit, thr_r=thr_a, kappa=0.02, listen=True)
         sig.append(np.sum((ans - base) ** 2))
     sig = np.array(sig)
     ref = sig.max() if sig.max() > 0 else 1.0
@@ -5664,6 +5670,12 @@ def critical_field():
         gv = gm * 1e-3 / (aw / rho * 1e-6)
         cm = (bc * 1e-4) ** 2 / (C.mu_0 * gv * tc * tc)
         print(f"{name:5s}   {tc:6.3f}    {bc:5.0f}         {gm:5.3f}                  {cm:.3f}        {cm / Cm:.2f}                {2 * np.sqrt(cm * 2 * np.pi ** 2 / 3):.2f}")
+    # added after the run: gallium lay 27 % below. A second table (Wikipedia's list of superconductors, fetched) gives other values for two of the metals
+    print("second source for T_c and B_c (Wikipedia, List of superconductors; the other metals have one digit there):")
+    for name, tc, bc, gm, aw, rho in (("Ga", 1.083, 58, 0.596, 69.72, 5.91), ("Cd", 0.52, 28, 0.688, 112.41, 8.65)):
+        gv = gm * 1e-3 / (aw / rho * 1e-6)
+        cm = (bc * 1e-4) ** 2 / (C.mu_0 * gv * tc * tc)
+        print(f"{name:5s}   {tc:6.3f}    {bc:5.0f}         {gm:5.3f}                  {cm:.3f}        {cm / Cm:.2f}")
 
 
 def writes_in_a_stream():
@@ -5688,6 +5700,36 @@ def writes_in_a_stream():
     for k_ in (2, 3, 4, 5):
         wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=0.1, limit=k_)
         print(f"    {k_}                                 {wr:2d} of 16                    {out:8.3f}                   {k_ ** 4 - k_}", flush=True)
+
+
+def stream_with_more_cables():
+    """H110: what spoiled the stream of H109, and whether more cables mend it. Any three pulses from
+    three different cables meet at one point at one moment (three conditions, and place and time are
+    three unknowns); within one quartet that point is the target, but three pulses taken from
+    different quartets meet somewhere else, and there their sizes are not 1 each: a pulse is larger
+    nearer its own cable. Three pulses of mean size 7/6 pass the threshold 3.5 without any fourth.
+    Predictions, written before the run. (a) With one of the four cables silent no quartet can write
+    its own cell, but strays of three strong pulses remain: more than a third of the stray charge of
+    H109 is still there at the spacings 0.3 and 0.13. (b) With N cables and the threshold at the same
+    share, 0.875 N, a stray needs N - 1 pulses of ordinary size together, or fewer but stronger; all
+    but three of them must be there by chance. So at the spacings 0.37 and 0.13: eight cables leave at
+    least ten times less stray charge than four and all 16 cells right; twelve cables leave none.
+    At 0.05 every number of cables does worse than at 0.37."""
+    print("(a) four cables, the stream of H109 with one cable silent")
+    print("spacing   charge outside the cells, all four cables   with cable 0 silent")
+    for dt_ in (0.3, 0.13):
+        full = plate_memory_demo(quiet=True, stream=dt_)[2]
+        three = plate_memory_demo(quiet=True, stream=dt_, drop=0)[2]
+        print(f"    {dt_:.2f}    {full:8.3f}                                    {three:8.3f}", flush=True)
+    print("(b) cables   spacing between the writes (none = a quiet plate for each)   cells with the right charge   charge outside the cells   bits read right afterwards")
+    for nc in (4, 8, 12):
+        for dt_ in (None, 0.37, 0.13, 0.05):
+            wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=dt_, cables=nc)
+            print(f"    {nc:2d}       {'none' if dt_ is None else format(dt_, '.2f')}                                                              {wr:2d} of 16                    {out:8.3f}                   {rd:2d} of 16", flush=True)
+    # what a quiet plate between the writes costs (H109: clean at one write for each 2/3 of the crossing time); speeds from memory
+    for name, side, speed in (("glass plate, 10 cm, light at c / 1.5", 0.10, 299792458.0 / 1.5), ("aluminium block, 20 cm, sound at 6300 m/s", 0.20, 6300.0)):
+        per = 2.0 / 3.0 * side / speed
+        print(f"{name}: one write each {per:.3g} s, {1 / per:.3g} writes a second, a billion cells in {1e9 * per:.3g} s")
 
 
 def main():
@@ -5725,7 +5767,8 @@ def main():
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
                  "matched_walls", "drain_the_pool", "funnel",
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
-                 "stretched_pulses", "critical_field", "writes_in_a_stream"):
+                 "stretched_pulses", "critical_field", "writes_in_a_stream",
+                 "stream_with_more_cables"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

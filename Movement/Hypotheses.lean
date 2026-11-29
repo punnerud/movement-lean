@@ -1255,4 +1255,18 @@ theorem gain_from_gamma {γ k Δ : ℝ} (hk : k ≠ 0) :
 theorem mixed_ways : (2 : ℕ) ^ 4 - 2 = 14 ∧ (7 : ℕ) ^ 4 - 7 = 2394 := by
   norm_num
 
+/-! ### H110: three strong pulses -/
+
+/-- **Three strong pulses pass the threshold (H110).** Three pulses, each at
+least 7/6 of the size a pulse has at its own target, together reach the
+threshold 3.5 that was set between three ordinary pulses and four. -/
+theorem three_strong_pulses {a b c : ℝ} (ha : 7 / 6 ≤ a) (hb : 7 / 6 ≤ b) (hc : 7 / 6 ≤ c) :
+    7 / 2 ≤ a + b + c := by
+  linarith
+
+/-- **Three ordinary pulses do not (H110).** -/
+theorem three_ordinary_pulses {a b c : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) (hc : c ≤ 1) :
+    a + b + c < 7 / 2 := by
+  linarith
+
 end Movement

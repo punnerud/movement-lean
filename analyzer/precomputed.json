@@ -4928,7 +4928,7 @@
    ]
   },
   "H108_critical_field": {
-   "status": "holds in the model; measured within 6-16 % for Al, Zn, Cd, Sn, In; Pb, Hg above as predicted; Ga 27 % below, unexplained",
+   "status": "holds in the model; measured within 6-16 % for Al, Zn, Cd, Sn, In; Pb, Hg above as predicted; Ga 27 % below with one table's field (51 gauss), 4 % below with another's (58 gauss)",
    "C_model_entropy": 0.4729,
    "C_formula": 0.4729,
    "metals": {
@@ -4965,7 +4965,18 @@
      1.29
     ]
    },
-   "sources": "T_c, B_c: HyperPhysics table (Kittel); gamma: Wikipedia Electronic specific heat; atomic weights and densities from memory"
+   "sources": "T_c, B_c: HyperPhysics table (Kittel); gamma: Wikipedia Electronic specific heat; atomic weights and densities from memory",
+   "second_source": {
+    "Ga": [
+     0.452,
+     0.96
+    ],
+    "Cd": [
+     0.436,
+     0.92
+    ],
+    "source": "Wikipedia, List of superconductors"
+   }
   },
   "H109_writes_in_a_stream": {
    "status": "refuted",
@@ -5024,6 +5035,103 @@
      62.946,
      147.977
     ]
+   }
+  },
+  "H110_stream_with_more_cables": {
+   "status": "(a) half holds; (b) holds except 12 cables not quite clean at 0.13",
+   "one_cable_silent": {
+    "spacing": [
+     0.3,
+     0.13
+    ],
+    "stray_all_four": [
+     6.305,
+     5.397
+    ],
+    "stray_three": [
+     2.871,
+     0.056
+    ]
+   },
+   "spacing": [
+    "quiet",
+    0.37,
+    0.13,
+    0.05
+   ],
+   "cells_right_of_16": {
+    "4": [
+     16,
+     16,
+     13,
+     8
+    ],
+    "8": [
+     16,
+     16,
+     16,
+     11
+    ],
+    "12": [
+     16,
+     16,
+     16,
+     14
+    ]
+   },
+   "stray_charge_raw": {
+    "4": [
+     0.0,
+     0.278,
+     5.397,
+     35.543
+    ],
+    "8": [
+     0.0,
+     0.0,
+     0.369,
+     21.862
+    ],
+    "12": [
+     0.0,
+     0.0,
+     0.081,
+     27.26
+    ]
+   },
+   "one_cell_charge": {
+    "4": 0.06,
+    "8": 0.81,
+    "12": 1.72
+   },
+   "bits_read_right": {
+    "4": [
+     16,
+     16,
+     12,
+     11
+    ],
+    "8": [
+     16,
+     16,
+     15,
+     16
+    ],
+    "12": [
+     16,
+     16,
+     16,
+     15
+    ]
+   },
+   "charge_added_by_readings": {
+    "4": 0.0,
+    "8": 0.1595,
+    "12": 0.2484
+   },
+   "quiet_plate_rate": {
+    "glass_10cm_writes_per_s": 3000000000.0,
+    "aluminium_20cm_writes_per_s": 47200.0
    }
   },
   "coincidences": {
