@@ -95,6 +95,7 @@
     hypotheses.py hall_plateau  H85: the Hall conductance of a filled band is a whole number (a winding), also on a spoiled lattice
     hypotheses.py condensation  H86: bosons in a bowl: the share 1 - (T / T_c)^3 in the lowest state
     hypotheses.py delay_line_memory H87: a memory made of a signal in transit: lost in a few passes if fed back as it is, kept if decided and written afresh
+    hypotheses.py plate_channels H88: how many independent signals cross a plate: N for N cables up to two per wavelength of rim, never N^2
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4194,6 +4195,59 @@ def delay_line_memory():
         print(f"    {label:52s} length {length:10.4g} m   transit {length / speed:.3g} s   bits {length / speed * rate:.3g}")
 
 
+def plate_channels():
+    """H88: how many independent signals cross a plate. Asked after H87: with N cables round a plate,
+    sending from different angles, are there N x N places for data? In a medium where waves add (glass,
+    a metal plate for radio), beams that cross pass through each other and nothing is kept where they
+    cross. What N senders and N receivers have between them is a table of N x N paths, but the number
+    of signals that can be told apart is the number of that table's singular values that are not
+    negligible. Predictions (formulas from memory): (a) two facing edges of width W a distance D apart
+    carry about 2 (sqrt(D^2 + W^2) - D) / lambda independent signals; (b) a round plate of radius R
+    takes 2 k R + 1 from outside (k = 2 pi / lambda), that is two per wavelength of its rim; (c) so with
+    N cables on one half of the rim sending to N on the other half the count is N while N is small and
+    stops near two per wavelength of the plate's width: never N^2.
+    The field of a point source in a plate is the Hankel function H_0(k r) (from memory)."""
+    from scipy.special import hankel1
+    from scipy import constants as C
+    lam = 1.0
+    k = 2 * np.pi / lam
+    G = lambda a, b: hankel1(0, k * np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2))
+    count = lambda sv, f: int(np.sum(sv > f * sv[0]))
+    print("(a) two facing edges:  W / lambda   D / W   singular values above 1/2, 1/10, 1/1000 of the largest   2 (sqrt(D^2 + W^2) - D) / lambda")
+    for W, ratio in ((20.0, 0.5), (20.0, 1.0), (20.0, 3.0), (40.0, 1.0), (40.0, 3.0)):
+        D = ratio * W
+        y = np.linspace(-W / 2, W / 2, int(8 * W) + 1)
+        src = np.stack([np.zeros_like(y), y], 1); rcv = np.stack([np.full_like(y, D), y], 1)
+        sv = np.linalg.svd(G(rcv, src), compute_uv=False)
+        print(f"                        {W:4.0f}         {ratio:3.1f}     {count(sv, 0.5):3d}, {count(sv, 0.1):3d}, {count(sv, 1e-3):3d}                                        {2 * (np.sqrt(D * D + W * W) - D) / lam:.1f}", flush=True)
+    rng = np.random.default_rng(73)
+    print("(b) a round plate, senders on a ring outside it, the field read at 3000 points inside:")
+    print("    k R     singular values above 1/2, 1/10, 1/1000 of the largest   2 k R + 1")
+    for kR in (10.0, 20.0, 40.0):
+        R = kR / k
+        ang = np.linspace(0, 2 * np.pi, 400, endpoint=False)
+        src = 1.5 * R * np.stack([np.cos(ang), np.sin(ang)], 1)
+        rr, aa = R * np.sqrt(rng.random(3000)), rng.uniform(0, 2 * np.pi, 3000)
+        rcv = np.stack([rr * np.cos(aa), rr * np.sin(aa)], 1)
+        sv = np.linalg.svd(G(rcv, src), compute_uv=False)
+        print(f"    {kR:4.0f}    {count(sv, 0.5):3d}, {count(sv, 0.1):3d}, {count(sv, 1e-3):3d}                                           {2 * kR + 1:.0f}", flush=True)
+    kR = 60.0
+    R = kR / k
+    print(f"(c) N cables on the left half of the rim sending to N on the right half (k R = {kR:.0f}; across the plate's width 2 x width / lambda = {4 * R / lam:.0f}):")
+    print("    N senders   paths in the table N^2   signals that can be told apart (above 1/10, 1/1000 of the largest)")
+    for N in (5, 10, 20, 40, 80, 160, 320):
+        ang = (np.arange(N) + 0.5) * np.pi / N
+        left = R * np.stack([-np.sin(ang), np.cos(ang)], 1)
+        right = R * np.stack([np.sin(ang), np.cos(ang)], 1)
+        sv = np.linalg.svd(G(right, left), compute_uv=False)
+        print(f"    {N:4d}        {N * N:6d}                   {count(sv, 0.1):3d}, {count(sv, 1e-3):3d}", flush=True)
+    lam_g, Rm = 1e-6 / 1.5, 0.05
+    ports = 2 * 2 * np.pi * Rm / lam_g
+    print(f"(d) a glass plate 10 cm across, light of 1 micrometre (0.67 in the glass): ceiling {ports:.2e} signals at once;")
+    for rate in (1e10, 1e11):
+        print(f"    each holding {2 * Rm * 1.5 / C.c * rate:.0f} bits in transit at {rate / 1e9:.0f} Gbit/s: {ports * 2 * Rm * 1.5 / C.c * rate:.2e} bits in all")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4223,7 +4277,7 @@ def main():
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
-                 "hall_plateau", "condensation", "delay_line_memory"):
+                 "hall_plateau", "condensation", "delay_line_memory", "plate_channels"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

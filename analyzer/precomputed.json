@@ -3831,6 +3831,52 @@
     0.0006086
    ]
   },
+  "H88_plate_channels": {
+   "status": "holds",
+   "facing_edges_count_above_half": [
+    25,
+    17,
+    7,
+    34,
+    14
+   ],
+   "facing_edges_formula": [
+    24.7,
+    16.6,
+    6.5,
+    33.1,
+    13.0
+   ],
+   "disc_count_above_half": [
+    19,
+    37,
+    76
+   ],
+   "disc_formula": [
+    21,
+    41,
+    81
+   ],
+   "N": [
+    5,
+    10,
+    20,
+    40,
+    80,
+    160,
+    320
+   ],
+   "signals_above_tenth": [
+    5,
+    10,
+    19,
+    39,
+    40,
+    40,
+    40
+   ],
+   "ceiling_expected": 38
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

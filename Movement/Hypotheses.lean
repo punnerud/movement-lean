@@ -1037,4 +1037,21 @@ theorem pattern_survives {p : ℝ} (hp : p ≤ 1) (n : ℕ) : 1 - n * p ≤ (1 -
     _ ≤ (1 + -p) ^ n := h
     _ = (1 - p) ^ n := by rw [← sub_eq_add_neg]
 
+/-! ### H88: how many signals cross a plate -/
+
+/-- **Fewer signals than paths (H88).** `N` senders give at most `N` signals
+that can be told apart, and for `N ≥ 2` that is fewer than the `N²` paths. -/
+theorem channels_below_paths {N : ℕ} (h : 2 ≤ N) : N < N ^ 2 := by
+  nlinarith
+
+/-- **The ceiling between two facing edges (H88).** The count
+`2(√(D² + W²) − D)/λ` never exceeds `2W/λ`, two per wavelength of width,
+reached when the edges are close. -/
+theorem facing_edges_ceiling {D W : ℝ} (hD : 0 ≤ D) (hW : 0 ≤ W) :
+    2 * (Real.sqrt (D ^ 2 + W ^ 2) - D) ≤ 2 * W := by
+  have h : D ^ 2 + W ^ 2 ≤ (D + W) ^ 2 := by nlinarith [mul_nonneg hD hW]
+  have h2 := Real.sqrt_le_sqrt h
+  rw [Real.sqrt_sq (by linarith)] at h2
+  linarith
+
 end Movement
