@@ -5882,7 +5882,7 @@ def wake_in_a_block():
     print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
 
 
-def stream_in_a_block(many=False):
+def stream_in_a_block(many=False, seed=113):
     """H113: a stream of writes in the block. In three dimensions a pulse from a point is the push
     itself, delayed and weakened as 1 / distance, with no wake (H112), so the field of any number of
     pulses is a plain sum and no grid is needed. A cube of side 1 with eight senders at its corners,
@@ -5902,7 +5902,7 @@ def stream_in_a_block(many=False):
     shrink: one-signed pulses leave no strays at 0.13 (3 % with eight senders) and under 5 % at 0.05
     (45 %); two-signed pulses write all twelve targets at 0.13 with no strays, and lose fewer than
     with eight senders at 0.05 and 0.02."""
-    rng = np.random.default_rng(113)
+    rng = np.random.default_rng(seed)
     S = np.array([[x_, y_, z_] for x_ in (0, 1) for y_ in (0, 1) for z_ in (0, 1)], float)
     w, nw, thr = 0.01, 12, 7.0
     if many:
@@ -5945,6 +5945,13 @@ def stream_in_a_block(many=False):
 def stream_with_many_senders():
     """H114: see stream_in_a_block."""
     stream_in_a_block(many=True)
+    # added after the run: three other sets of twelve targets and of points
+    for seed in (1, 2, 3):
+        print(f"another set of targets and points (seed {seed}):")
+        stream_in_a_block(many=True, seed=seed)
+    for seed in (1, 2, 3):
+        print(f"eight senders, another set of targets and points (seed {seed}):")
+        stream_in_a_block(seed=seed)
 
 
 def main():

@@ -5316,7 +5316,7 @@
    "note": "0.05 is 1.7 pulse widths after the top, inside the pulse itself"
   },
   "H113_stream_in_a_block": {
-   "status": "mostly holds; two-signed pulses lose targets already at 0.13",
+   "status": "mostly holds; two-signed pulses lose targets at 0.13 in three sets of four and at 0.37 in one",
    "spacing": [
     "quiet",
     0.37,
@@ -5370,10 +5370,122 @@
      10.06
     ]
    },
-   "points_tried": 2871
+   "points_tried": 2871,
+   "four_sets": {
+    "spacing": [
+     0.37,
+     0.13,
+     0.05,
+     0.02
+    ],
+    "push_only_targets": [
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      12,
+      12,
+      12
+     ]
+    ],
+    "push_only_stray_percent": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      3.1,
+      1.0,
+      0.9,
+      1.2
+     ],
+     [
+      45,
+      52,
+      43,
+      59
+     ],
+     [
+      87,
+      91,
+      84,
+      64
+     ]
+    ],
+    "push_and_pull_targets": [
+     [
+      12,
+      12,
+      10,
+      12
+     ],
+     [
+      10,
+      8,
+      12,
+      7
+     ],
+     [
+      9,
+      9,
+      10,
+      9
+     ],
+     [
+      8,
+      10,
+      10,
+      7
+     ]
+    ],
+    "push_and_pull_stray_percent": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0.4,
+      0,
+      0,
+      0.03
+     ],
+     [
+      1.8,
+      1.4,
+      1.5,
+      1.1
+     ],
+     [
+      4.0,
+      9.6,
+      3.4,
+      0.6
+     ]
+    ]
+   }
   },
   "H114_stream_with_many_senders": {
-   "status": "holds, one number just outside (5.2 % against under 5 % predicted)",
+   "status": "holds for one-signed pulses (clean at 0.37 and 0.13 in four sets of four); two-signed lose 4 of 48 targets at 0.13 where none was predicted",
    "senders": 26,
    "threshold": 22.75,
    "spacing": [
@@ -5429,7 +5541,119 @@
      20.78
     ]
    },
-   "points_tried": 954
+   "points_tried": 954,
+   "four_sets": {
+    "spacing": [
+     0.37,
+     0.13,
+     0.05,
+     0.02
+    ],
+    "push_only_targets": [
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      12,
+      12,
+      12
+     ]
+    ],
+    "push_only_stray_percent": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      5.2,
+      7.3,
+      2.1,
+      4.6
+     ],
+     [
+      32,
+      38,
+      34,
+      30
+     ]
+    ],
+    "push_and_pull_targets": [
+     [
+      12,
+      12,
+      12,
+      12
+     ],
+     [
+      12,
+      11,
+      10,
+      11
+     ],
+     [
+      11,
+      8,
+      10,
+      10
+     ],
+     [
+      10,
+      10,
+      12,
+      9
+     ]
+    ],
+    "push_and_pull_stray_percent": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   }
   },
   "coincidences": {
    "koide_Q": [
