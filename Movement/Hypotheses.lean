@@ -37,9 +37,11 @@ theorem recoil_limit :
   have h : Tendsto (fun M : ℝ => 2 * (1 + M)) atTop atTop :=
     Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2)
       (tendsto_atTop_add_const_left _ 1 tendsto_id)
-  have h2 : Tendsto (fun M : ℝ => 1 / (2 * (1 + M))) atTop (𝓝 0) := by
-    simpa [one_div] using tendsto_inv_atTop_zero.comp h
-  simpa using (tendsto_const_nhds (x := (1 / 2 : ℝ))).sub h2
+  have h2 : Tendsto (fun M : ℝ => 1 / (2 * (1 + M))) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_zero.comp h).congr (fun M => by simp only [Function.comp, one_div])
+  have h3 := (tendsto_const_nhds (x := (1 / 2 : ℝ))).sub h2
+  rw [sub_zero] at h3
+  exact h3
 
 /-! ### H4 and H7: the factor `g − 1` -/
 
@@ -123,7 +125,6 @@ theorem green_kubo_step (C : ℕ → ℝ) (n : ℕ) :
         + C 0 + 2 * ∑ k ∈ range n, C (k + 1) := by
   have hrow : ∑ i ∈ range n, C (Nat.dist i n) = ∑ k ∈ range n, C (k + 1) := by
     have h := Finset.sum_range_reflect (fun k => C (k + 1)) n
-    simp only at h
     rw [← h]
     apply Finset.sum_congr rfl
     intro i hi
