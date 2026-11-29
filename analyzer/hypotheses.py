@@ -80,6 +80,13 @@
     hypotheses.py far_apart     H70: swingers a distance apart: the delay d / c decides between in step and opposite step; light held between two charges
     hypotheses.py jump_is_a_swing H71: a quantum jump is a swing of the charge cloud; its light by Larmor gives the decay rate, except for a fully excited atom
     hypotheses.py pulses_in_step H72: pulses that hit or miss a turning spin; spin echo as a memory in the timing
+    hypotheses.py pairing_gap   H73: the superconducting gap: 2 gap / T_c -> 3.528 whatever the attraction
+    hypotheses.py pairs_on_a_ring H74: two attracting electrons on a ring: the energy repeats with flux h / 2e
+    hypotheses.py grover        H75: Grover's search as a rotation: (pi / 4) sqrt N steps
+    hypotheses.py ghz           H76: three spins (GHZ): instructions fail in every run
+    hypotheses.py two_turns     H77: a spin turned once round has changed sign; back only after two turns
+    hypotheses.py aharonov_bohm H78: a flux through a ring changes what gets through, with no field on the path
+    hypotheses.py casimir       H79: two walls attract because fewer modes fit between them: -pi / (24 d)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -3633,6 +3640,193 @@ def pulses_in_step():
         S = S * np.exp((1j * dw - 1 / T2) * dt)
 
 
+def pairing_gap():
+    """H73: the gap of a superconductor from one equation. Electrons within w_D of the Fermi level
+    attract each other with the strength lam; a gap D opens when
+    1 / lam = integral_0^w_D tanh(sqrt(x^2 + D^2) / 2T) / sqrt(x^2 + D^2) dx has a solution.
+    Predictions: the gap at T = 0 and the temperature T_c at which it closes both depend steeply on
+    lam (as exp(-1 / lam)), but their ratio 2 D(0) / T_c does not: it goes to 2 pi / e^gamma = 3.528
+    for weak attraction; near T_c the gap closes as 3.06 T_c sqrt(1 - T / T_c) (the two numbers as
+    Wikipedia's BCS article gives them, fetched: 1.764 and 3.06)."""
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+    wD = 1.0
+    def rhs(D, T):
+        f = lambda x: np.tanh(np.sqrt(x * x + D * D) / (2 * T)) / np.sqrt(x * x + D * D) if T > 0 else 1 / np.sqrt(x * x + D * D)
+        pts = [p for p in (D, 2 * T, 10 * T, 10 * D) if 0 < p < wD]
+        return quad(f, 0, wD, points=sorted(pts) or None, limit=400)[0]
+    print(f"2 pi / e^gamma = {2 * np.pi / np.exp(np.euler_gamma):.4f}")
+    print("attraction lam   gap at T = 0 / w_D   T_c / w_D     2 gap / T_c   gap(T_c / 2) / gap(0)   gap(0.98 T_c) / (T_c sqrt(1 - T / T_c))")
+    for lam in (1.0, 0.5, 0.3, 0.2, 0.15):
+        D0 = brentq(lambda D: rhs(D, 0.0) - 1 / lam, 1e-12, 5.0)
+        Tc = brentq(lambda T: rhs(1e-12, T) - 1 / lam, 1e-9, 5.0)
+        gap = lambda T: brentq(lambda D: rhs(D, T) - 1 / lam, 1e-10, 2 * D0)
+        print(f"{lam:5.2f}            {D0:.4e}           {Tc:.4e}    {2 * D0 / Tc:.4f}        {gap(Tc / 2) / D0:.4f}                  {gap(0.98 * Tc) / (Tc * np.sqrt(0.02)):.4f}", flush=True)
+
+
+def pairs_on_a_ring():
+    """H74: the flux quantum is h / 2e because the carriers are pairs. Two electrons (one of each spin)
+    on a ring of L sites threaded by a flux F (in units of h / e; each hop gets the phase 2 pi F / L),
+    attracting each other by U when on the same site; ground-state energy E(F) by exact
+    diagonalisation. Predictions: without attraction E(F) repeats only with period 1 (E(1/2) is its
+    highest point); with attraction the two move as one object of charge 2e, and E(F) repeats with
+    period 1/2: the ratio (E(1/2) - E(0)) / (E(1/4) - E(0)) falls from 4 (free) to 0 as the pair
+    becomes smaller than the ring (size about 1 / asinh(U / 4))."""
+    L = 16
+    def E0(F, U):
+        ph = np.exp(2j * np.pi * F / L)
+        h1 = np.zeros((L, L), complex)
+        for i in range(L):
+            h1[(i + 1) % L, i] = -ph; h1[i, (i + 1) % L] = -np.conj(ph)
+        H = np.kron(h1, np.eye(L)) + np.kron(np.eye(L), h1)
+        H[np.arange(L) * L + np.arange(L), np.arange(L) * L + np.arange(L)] -= U
+        return np.linalg.eigvalsh(H)[0]
+    print(f"ring of {L} sites")
+    print("attraction U   pair size 1 / asinh(U / 4)   E(0)       E(1/4) - E(0)   E(1/2) - E(0)   ratio   (free: 4, a pair: 0)")
+    for U in (0.0, 0.5, 1.0, 2.0, 4.0, 8.0):
+        e0, e4, e2 = E0(0, U), E0(0.25, U), E0(0.5, U)
+        size = "endless" if U == 0 else f"{1 / np.arcsinh(U / 4):.2f}"
+        print(f"{U:4.1f}           {size:>7s}                    {e0:+.5f}   {e4 - e0:.3e}       {e2 - e0:.3e}       {(e2 - e0) / (e4 - e0):.4f}", flush=True)
+    U = 4.0
+    print(f"E(F) - E(0) for U = {U}, times 1000: " + "  ".join(f"{1e3 * (E0(F, U) - E0(0, U)):.3f}" for F in np.arange(0, 1.01, 0.125)))
+    print("the same for U = 0, times 1000:      " + "  ".join(f"{1e3 * (E0(F, 0) - E0(0, 0)):.3f}" for F in np.arange(0, 1.01, 0.125)))
+
+
+def grover():
+    """H75: what a quantum computer gains, as a rotation. One marked item among N. Each step (flip the
+    sign of the marked amplitude, then reflect all amplitudes about their mean) turns the state by the
+    angle 2 th towards the marked item, sin th = 1 / sqrt N: after k steps the chance of finding it is
+    sin((2k + 1) th)^2. Predictions: it peaks near 1 after (pi / 4) sqrt N steps, against N / 2 looks
+    on average for a search that checks one item at a time; and carrying on past the peak undoes it."""
+    print("items N    steps to the peak   (pi / 4) sqrt N   chance there   formula    chance after twice as many steps   looks needed one at a time")
+    for n in (4, 8, 12, 16, 20):
+        N = 2 ** n
+        amp = np.full(N, 1 / np.sqrt(N))
+        th = np.arcsin(1 / np.sqrt(N))
+        k = int(round(np.pi / (4 * th) - 0.5))
+        marked = N // 3
+        best = None
+        for step in range(1, 2 * k + 1):
+            amp[marked] *= -1
+            amp = 2 * amp.mean() - amp
+            if step == k:
+                best = amp[marked] ** 2
+        print(f"{N:8d}   {k:5d}               {np.pi / 4 * np.sqrt(N):8.1f}          {best:.6f}       {np.sin((2 * k + 1) * th) ** 2:.6f}   {amp[marked] ** 2:.6f}                           {N / 2:.0f}", flush=True)
+
+
+def ghz():
+    """H76: Bell without statistics. Three spins in the state (|000> + |111>) / sqrt 2, far apart; on
+    each, either X or Y is measured. Quantum mechanics: the products X Y Y, Y X Y and Y Y X are each -1
+    with certainty, and X X X is +1 with certainty. Instructions (an answer +-1 for X and for Y on each
+    spin) that give the first three must give X X X = (-1)^3 = -1, since each Y answer enters twice
+    (Lean ghz_instructions): wrong in every single run, not on average."""
+    from itertools import product
+    X = np.array([[0, 1], [1, 0]], complex); Y = np.array([[0, -1j], [1j, 0]])
+    psi = np.zeros(8, complex); psi[0] = psi[7] = 1 / np.sqrt(2)
+    k3 = lambda a, b, c: np.kron(np.kron(a, b), c)
+    for name, op in (("X Y Y", k3(X, Y, Y)), ("Y X Y", k3(Y, X, Y)), ("Y Y X", k3(Y, Y, X)), ("X X X", k3(X, X, X))):
+        mean = np.real(psi.conj() @ op @ psi)
+        spread = np.real(psi.conj() @ op @ op @ psi) - mean ** 2
+        print(f"{name}: mean {mean:+.6f}, spread {spread:.1e}")
+    ok = [(x, y) for x in product((1, -1), repeat=3) for y in product((1, -1), repeat=3)
+          if x[0] * y[1] * y[2] == -1 and y[0] * x[1] * y[2] == -1 and y[0] * y[1] * x[2] == -1]
+    print(f"sets of instructions (of 64) that give the first three: {len(ok)}; their X X X: {sorted(set(x[0] * x[1] * x[2] for x, y in ok))}; "
+          f"sets that give all four: {sum(1 for x, y in ok if x[0] * x[1] * x[2] == 1)}")
+    rng = np.random.default_rng(47)
+    # sampled runs: measure each spin in the chosen basis, from the state
+    def sample(ops, runs=20000):
+        vecs = [np.linalg.eigh(o) for o in ops]
+        outs = list(product((0, 1), repeat=3))
+        pr = np.array([abs(k3(*[vecs[i][1][:, o[i]] for i in range(3)]).reshape(8).conj() @ psi) ** 2 for o in outs])
+        pick = rng.choice(8, runs, p=pr / pr.sum())
+        prods = np.array([np.prod([vecs[i][0][o[i]] for i in range(3)]) for o in outs])[pick]
+        return np.mean(prods), np.mean(np.array([vecs[0][0][outs[p_][0]] for p_ in pick]))
+    for name, ops in (("X Y Y", (X, Y, Y)), ("X X X", (X, X, X))):
+        m, single = sample(ops)
+        print(f"20000 sampled runs of {name}: product always {m:+.4f}; one spin's own result averages {single:+.4f}")
+
+
+def two_turns():
+    """H77: a spin turned once round is not back. A beam is split in two; in one arm the spin is turned
+    by the angle th about an axis; the arms are joined again. Predictions: the direction of the spin
+    (the three means of the Pauli matrices) is back after one turn, th = 2 pi, but the state has changed
+    sign, so the brightness at the exit, |1 + <before|after>|^2 / 4, is (1 + cos(th / 2)) / 2: dark after
+    one turn, back only after two. For a spin 1 the same brightness repeats after one turn. (Measured
+    with neutrons in 1975 by two groups; from memory, not fetched.)"""
+    from scipy.linalg import expm
+    sx = np.array([[0, 1], [1, 0]], complex); sy = np.array([[0, -1j], [1j, 0]]); sz = np.array([[1, 0], [0, -1]], complex)
+    axis = np.array([0.36, 0.48, 0.8])                              # any axis
+    gen = 0.5 * (axis[0] * sx + axis[1] * sy + axis[2] * sz)
+    psi = np.array([np.cos(0.4), np.exp(0.7j) * np.sin(0.4)])     # any spin
+    J = np.sqrt(0.5) * np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]], complex), np.sqrt(0.5) * np.array([[0, -1j, 0], [1j, 0, -1j], [0, 1j, 0]]), np.diag([1.0, 0, -1]).astype(complex)
+    gen1 = axis[0] * J[0] + axis[1] * J[1] + axis[2] * J[2]
+    chi = np.array([0.5, 0.5 + 0.5j, 0.5])
+    print("turn / 2 pi   spin 1/2 (any spin, any axis): direction changed by   brightness   spin 1: brightness")
+    for turns in (0.0, 0.25, 0.5, 1.0, 1.5, 2.0):
+        th = 2 * np.pi * turns
+        out = expm(-1j * th * gen) @ psi
+        vec = lambda s: np.real(np.array([s.conj() @ m @ s for m in (sx, sy, sz)]))
+        out1 = expm(-1j * th * gen1) @ chi
+        print(f"{turns:4.2f}          {np.linalg.norm(vec(out) - vec(psi)):.2e}                                            {abs(1 + psi.conj() @ out) ** 2 / 4:.6f}     {abs(1 + chi.conj() @ out1) ** 2 / 4:.6f}")
+    up = np.linalg.eigh(gen)[1][:, 1]                               # a spin along the axis: only its sign-carrying phase changes
+    print("spin along the axis:  turn / 2 pi   brightness   (1 + cos(th / 2)) / 2")
+    for turns in (0.0, 0.25, 0.5, 1.0, 1.5, 2.0):
+        th = 2 * np.pi * turns
+        print(f"                      {turns:4.2f}          {abs(1 + up.conj() @ expm(-1j * th * gen) @ up) ** 2 / 4:.6f}     {(1 + np.cos(th / 2)) / 2:.6f}")
+
+
+def aharonov_bohm():
+    """H78: a field the electron never touches. A ring of 40 sites with a wire attached at each of two
+    opposite sites; a flux F (in units of h / e) threads the hole. On the ring itself there is no field:
+    the flux enters only as the phases of the hops, and those can be put anywhere. Predictions: the share
+    of electrons that gets through depends on F although no force acts anywhere on the path; it depends
+    only on the total phase round the ring, not on where the phases are put; it repeats with period 1,
+    and with equal arms nothing gets through at F = 1/2."""
+    L = 40
+    def through(F, E, spread):
+        h = np.zeros((L, L), complex)
+        phases = np.full(L, 2 * np.pi * F / L) if spread else np.concatenate([[2 * np.pi * F], np.zeros(L - 1)])
+        for i in range(L):
+            h[(i + 1) % L, i] = -np.exp(1j * phases[i]); h[i, (i + 1) % L] = -np.exp(-1j * phases[i])
+        sig = E / 2 - 1j * np.sqrt(1 - E * E / 4)                    # an endless wire of hopping 1, seen from its end
+        a, b = 5, 5 + L // 2
+        heff = h.copy(); heff[a, a] += sig; heff[b, b] += sig
+        G = np.linalg.inv(E * np.eye(L) - heff)
+        gam = -2 * sig.imag
+        return gam * gam * abs(G[b, a]) ** 2
+    for E in (0.3, -1.1):
+        print(f"energy {E}:  flux    through (phases spread evenly)   through (all the phase on one hop)   difference")
+        for F in (0.0, 0.125, 0.25, 0.375, 0.5, 0.75, 1.0, 1.25):
+            t1, t2 = through(F, E, True), through(F, E, False)
+            print(f"              {F:5.3f}   {t1:.6f}                         {t2:.6f}                             {abs(t1 - t2):.1e}")
+
+
+def casimir():
+    """H79: fewer modes fit between two walls. A chain of masses and springs (wave speed 1, spacing 1)
+    2000 long with fixed ends, and one more mass held fixed at the distance d from one end. Every mode
+    has the zero-point energy w / 2 (H2). Predictions: the total zero-point energy depends on d as
+    -pi / (24 d) - pi / (24 (L - d)) besides a part that does not change when the wall moves, so the wall
+    is pulled towards the nearer end with the force pi / 24 (1 / d^2 - 1 / (L - d)^2): an attraction
+    out of nothing but the counting of modes. (For real plates: pi^2 hbar c / (240 d^4) per area, from
+    memory.)"""
+    from scipy.linalg import eigvalsh_tridiagonal
+    from scipy import constants as C
+    Ltot = 2000
+    def zero_point(n):                                              # n free masses between two fixed ones
+        return 0.5 * np.sum(np.sqrt(eigvalsh_tridiagonal(np.full(n, 2.0), np.full(n - 1, -1.0)))) if n > 0 else 0.0
+    E = lambda d: zero_point(d - 1) + zero_point(Ltot - d - 1)
+    print("distance d   force on the wall (from the energies)   -pi / 24 (1 / d^2 - 1 / (L - d)^2)   ratio")
+    for d in (5, 10, 20, 50, 100, 300):
+        f = -(E(d + 1) - E(d - 1)) / 2
+        pred = -np.pi / 24 * (1 / d ** 2 - 1 / (Ltot - d) ** 2)
+        print(f"{d:5d}        {f:+.6e}                           {pred:+.6e}                        {f / pred:.4f}", flush=True)
+    n = 400
+    e = zero_point(n - 1)
+    print(f"one stretch of length {n}: energy {e:.6f} = 2 d / pi - 1/2 {2 * n / np.pi - 0.5:+.6f} and a rest {e - 2 * n / np.pi + 0.5:+.3e} (-pi / (24 d) = {-np.pi / (24 * n):+.3e})")
+    for d in (1e-6, 1e-7):
+        print(f"real plates {d * 1e9:.0f} nm apart: pi^2 hbar c / (240 d^4) = {np.pi ** 2 * C.hbar * C.c / (240 * d ** 4):.3g} pascal")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -3659,7 +3853,8 @@ def main():
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
                  "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line", "gap_threshold",
                  "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines", "freed_scaling", "transmon",
-                 "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step"):
+                 "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
+                 "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

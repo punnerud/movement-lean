@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H60 `traveller_younger`; H61 `bound_line_floor`; H62 `gap_threshold_below_turn`; H63 `heavier_diffuses_less`; H64 `kuramoto_order`; H65 `onsager_point`; H66 `in_step_part_le`, `in_step_all`; H67 `exp_below_power`; H68 `shapiro_spacing`; H69 `chsh_instructions`, `chsh_quantum`, `quantum_beats_instructions`; H70 `pair_rates`, `held_share`, `held_in_all`; H71 `jump_between_orbits`, `swing_needs_both`; H72 `pulse_train_bounds`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H60 `traveller_younger`; H61 `bound_line_floor`; H62 `gap_threshold_below_turn`; H63 `heavier_diffuses_less`; H64 `kuramoto_order`; H65 `onsager_point`; H66 `in_step_part_le`, `in_step_all`; H67 `exp_below_power`; H68 `shapiro_spacing`; H69 `chsh_instructions`, `chsh_quantum`, `quantum_beats_instructions`; H70 `pair_rates`, `held_share`, `held_in_all`; H71 `jump_between_orbits`, `swing_needs_both`; H72 `pulse_train_bounds`; H73 `sinh_lt_half_exp`; H74 `pair_flux_period`; H75 `grover_step`; H76 `ghz_instructions`; H77 `two_turns`; H79 `casimir_closer_lower`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -80,6 +80,13 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H70 | When the push takes the time d/c to arrive, the distance decides: two swinging charges lose energy at `G(1 ± cos kd)`; half a wavelength apart, in step is the dark state; light is held between two charges; self-driven pairs settle in the state that sends out least | **holds**: rates within 3 % (the misfit is the delay itself); passed-over energy 0.106 at t = 158 against 0.104 at 157; share kept 0.479, 0.359, 0.183 against 0.485, 0.364, 0.185; self-driven pairs in opposite step where cos kd > 0 and in step where cos kd < 0, in all nine cases |
 | H71 | A quantum jump is a swing of the charge cloud: in a mixture of 1s and 2p the cloud's centre swings at the jump's frequency, and the light of that swing by Larmor's formula takes the upper share down at `A·a²b²` | **holds for a slightly excited atom, fails for a fully excited one**: swing ±0.7450 at 0.37499; A = 6.2648·10⁸ per second against 6.2648·10⁸ measured; Larmor/A = a²b² to five digits; but an atom wholly in 2p does not swing and by this picture never starts, where real atoms decay at A from the first moment |
 | H72 | Pulses that hit or miss a turning spin: in step they add up, half a turn late they cancel; pulses of random sign build up the same whatever the timing; a flip brings back what out-of-step spins seemed to have lost, in the opposite order | **holds**: built-up spin 3.03, 1.41, 0.84, 0.62, 0.87, 2.22 as the formula; random signs 1.35 … 1.20 against 1.35 … 1.20 with no trace of the timing; echoes 0.429 and 0.822 at t = 37 and 40 against 0.431 and 0.823 |
+| H73 | The gap of a superconductor from one pairing equation: gap and T_c both go as `exp(−1/λ)`, their ratio `2Δ/T_c` goes to `2π/e^γ = 3.528` | **holds**: 3.819, 3.592, 3.532, 3.5279, 3.5278 for λ = 1 … 0.15; the gap near T_c is 3.038·T_c·√(1 − T/T_c) at 0.98 T_c against 3.06 in the limit |
+| H74 | The flux quantum is h/2e because the carriers are pairs: two attracting electrons on a ring have an energy that repeats with half the period | **holds**: (E(½) − E(0))/(E(¼) − E(0)) goes 3.99, 2.34, 1.01, 0.094, 0.0006, 0.0000 as the pair shrinks from endless to 0.7 sites on a ring of 16 |
+| H75 | Grover's search is a rotation: the marked item is found after `(π/4)√N` steps | **holds**: 3, 12, 50, 201, 804 steps for N = 16 … 1 048 576, chance 0.961 … 1.000 as `sin²((2k+1)θ)`; twice as many steps undo it |
+| H76 | Three spins (GHZ): instructions fail in every single run | **holds**: XYY, YXY, YYX are −1 and XXX is +1 with no spread; of 64 sets of instructions 8 give the first three, all with XXX = −1; Lean |
+| H77 | A spin turned once round has changed sign; it is back after two turns | **holds**: direction back at one turn (10⁻¹⁶) with brightness 0.000000; brightness 1.000000 at two; spin 1 is back after one |
+| H78 | Aharonov–Bohm: a flux through the hole of a ring changes what gets through, with no field on the path | **holds**: 0.942, 0.524, 0.037, 0.004, 0.000 for F = 0 … ½ and back, period 1; the same to 10⁻¹⁵ wherever the phases are put |
+| H79 | Casimir: a wall in a chain is pulled towards the nearer end with the force `π/24·(1/d² − 1/(L−d)²)`, from the zero-point energy of the modes alone | **holds**: ratio 1.047, 1.011, 1.003, 1.0004, 1.0001, 1.0000 for d = 5 … 300; the rest of one stretch's energy is −3.272·10⁻⁴ against −π/(24d) = −3.272·10⁻⁴ |
 
 ## Tested earlier
 
@@ -1026,17 +1033,10 @@ Threshold found: 0.984–0.987 of the predicted for ω = 0.9, 1.064–1.066 for 
 
 ## Queue: documented strange properties still to test
 
-Asked for on 29 November: properties that are well documented, strange, and bear on the hypotheses here. Tested so far: the qubit as a pendulum (H67), Shapiro steps (H68), Bell (H69), the jump as a swing (H71), spin echo and pulses in step (H72). Queued, with what each would test:
+Asked for on 29 November: properties that are well documented, strange, and bear on the hypotheses here. Tested so far: the qubit as a pendulum (H67), Shapiro steps (H68), Bell (H69), the jump as a swing (H71), spin echo and pulses in step (H72), the pairing gap (H73), the flux quantum from pairs (H74), Grover (H75), GHZ (H76), the two turns of a spin (H77), Aharonov–Bohm (H78), Casimir (H79). Still to compare with measurement: the gaps of real superconductors (the table we found was an image) and the two junctions in a ring. Queued, with what each would test:
 
 | property | what it would test | size of the job |
 |---|---|---|
-| The gap of a superconductor, `2Δ/kT_c = 3.53`, against measured gaps | whether one pairing equation gives a number that is not put in | small |
-| Two junctions in a ring (SQUID): the current repeats with each flux quantum `h/2e` | the phase as a real angle that must close on itself (H67) | small |
-| Grover's search: √N steps instead of N | what a quantum computer gains, as a rotation | small |
-| Three spins (GHZ): instructions fail in a single run, not on average | Bell without statistics (H69) | small |
-| A spin turned once round comes back with the opposite sign (neutron interferometry) | H47's turning; the two-turn property | small |
-| Aharonov–Bohm: a field the particle never touches shifts the fringes | the phase against the force picture | small |
-| Casimir: two plates attract because fewer modes fit between them | the zero-point motion of H2 as something with weight | small |
 | Anderson localisation in one dimension, quantitatively | H44 against the formula for the localisation length | small |
 | Rabi and Ramsey fringes of the H67 qubit; loss of phase from charge noise | H67's charge shift turned into a lifetime | medium |
 | The isotope effect of superconductors, `T_c ∝ M^(−1/2)` | H54's "what forgets the mass" in a superconductor | needs measured data |
@@ -1140,3 +1140,78 @@ What this says of a material. Atoms in a solid are about a thousandth of a wavel
 | expected | 0.880 | 0.015 | 0.511 | 0 | 0 | 0 | 0.431 | 0.404 | 0.823 | 0 |
 
 **Holds.** (In (c) the expected values were first written down as 0 between the echoes; at t = 38.5 the two echoes overlap and the signal is 0.404, as their widths give. The row above uses the full expression.) A train of pulses of one sign is five times stronger in step than out of step here; a train of mixed signs shows no trace of the timing, only the smooth fall with T. So timing matters where the spins carried in are sorted (a magnet as the source), and averages away in an ordinary wire. The echo shows that spins out of step have not forgotten: the order is hidden in their different rates, and a flip plays it back, last in, first out. How long anything is kept is set by τ, which for conduction electrons in metals is "typically less than 1 nanosecond" (Wikipedia, Spintronics, fetched).
+
+## H73. The gap of a superconductor from one equation
+
+*Statement:* electrons within ω_D of the Fermi level attract each other with the strength λ; a gap Δ opens when `1/λ = ∫₀^ω_D tanh(√(x² + Δ²)/2T)/√(x² + Δ²) dx` has a solution. The gap at T = 0 and the temperature T_c at which it closes both depend steeply on λ, as `exp(−1/λ)` (`sinh_lt_half_exp`), but their ratio should not: `2Δ(0)/T_c → 2π/e^γ = 3.528`, and near T_c the gap closes as `3.06·T_c·√(1 − T/T_c)` (the two numbers as Wikipedia's article on BCS theory gives them, 1.764 and 3.06, fetched).
+*Test:* `python3 analyzer/hypotheses.py pairing_gap` (the integral by quadrature, the roots by bisection).
+*Result:*
+
+| λ | 1.0 | 0.5 | 0.3 | 0.2 | 0.15 |
+|---|---|---|---|---|---|
+| Δ(0)/ω_D | 0.851 | 0.276 | 0.0714 | 0.0135 | 0.00255 |
+| T_c/ω_D | 0.446 | 0.154 | 0.0405 | 0.00764 | 0.00144 |
+| 2Δ(0)/T_c | 3.819 | 3.592 | 3.532 | 3.5279 | 3.5278 |
+| Δ(T_c/2)/Δ(0) | 0.961 | 0.959 | 0.957 | 0.957 | 0.957 |
+| Δ(0.98 T_c)/(T_c√0.02) | 3.33 | 3.12 | 3.04 | 3.038 | 3.038 |
+
+**Holds.** The gap changes 330-fold over the table and the ratio settles at 3.5278; the last row is 0.7 % below 3.06, as it should be a little way below T_c. Not done: the comparison with measured gaps. From memory, tin and aluminium lie near 3.5 and lead near 4.3 (strong attraction, as the λ = 1 column leans); the table we tried to fetch was an image.
+
+## H74. The flux quantum is h/2e because the carriers are pairs
+
+*Statement:* two electrons, one of each spin, on a ring of 16 sites threaded by a flux F (in units of h/e), attracting each other by U on the same site. Without attraction the ground-state energy E(F) repeats only with period 1. With attraction the two move as one object of charge 2e, which sees twice the phase (`pair_flux_period`): E(F) should repeat with period ½ once the pair (size about `1/asinh(U/4)`) is smaller than the ring.
+*Test:* `python3 analyzer/hypotheses.py pairs_on_a_ring` (exact diagonalisation, 256 states).
+*Result:*
+
+| U | 0 | 0.5 | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|---|---|
+| pair size (sites) | endless | 8.0 | 4.0 | 2.1 | 1.1 | 0.7 |
+| (E(½) − E(0))/(E(¼) − E(0)) | 3.990 | 2.338 | 1.006 | 0.094 | 0.0006 | 0.0000 |
+
+E(F) − E(0), times 1000, at F = 0, ⅛, ¼, ⅜, ½: free 0, 4.8, 19.3, 43.3, 76.9; U = 4: 0, 3.41, 13.60, 3.41, 0.008. **Holds.** The period halves as the pair becomes small against the ring, and it does so gradually: a pair a quarter of the ring across still shows both periods. The flux through a superconducting ring is measured in steps of h/2e (from memory, not fetched); here the 2 comes out of the pairing and nothing else.
+
+## H75. What a quantum computer gains, as a rotation
+
+*Statement:* one marked item among N. Each step (flip the sign of the marked amplitude, then reflect all amplitudes about their mean) turns the state by 2θ towards the marked item, with sin θ = 1/√N (`grover_step`): after k steps the chance of finding it is `sin²((2k+1)θ)`. It should peak near 1 after `(π/4)√N` steps, against N/2 looks on average one at a time; and carrying on past the peak should undo it.
+*Test:* `python3 analyzer/hypotheses.py grover` (the amplitudes of all N items).
+*Result:*
+
+| N | 16 | 256 | 4096 | 65 536 | 1 048 576 |
+|---|---|---|---|---|---|
+| steps to the peak | 3 | 12 | 50 | 201 | 804 |
+| (π/4)√N | 3.1 | 12.6 | 50.3 | 201.1 | 804.2 |
+| chance there | 0.9613 | 0.99995 | 0.99995 | 0.99999 | 1.00000 |
+| chance after twice as many | 0.0204 | 0.0059 | 0.0000 | 0.0000 | 0.0000 |
+| looks one at a time | 8 | 128 | 2048 | 32 768 | 524 288 |
+
+**Holds**, each chance equal to the formula to six digits. The gain is a square root, not more, and it is a turning: there is a right moment to stop. (Our run stored all N amplitudes, which is what a quantum computer would not have to do.)
+
+## H76. Bell without statistics
+
+*Statement:* three spins in the state `(|000⟩ + |111⟩)/√2`, far apart; on each, X or Y is measured. The state gives XYY = YXY = YYX = −1 and XXX = +1, each with certainty. Instructions (an answer ±1 for X and for Y on each spin) that give the first three must give XXX = (−1)³ = −1, since each Y answer enters twice (`ghz_instructions`).
+*Test:* `python3 analyzer/hypotheses.py ghz` (8 × 8 matrices; all 64 sets of instructions; 20 000 sampled runs).
+*Result:* means −1.000000, −1.000000, −1.000000, +1.000000, spread 10⁻¹⁶. Of the 64 sets of instructions, 8 give the first three, all 8 with XXX = −1; none gives all four. Sampled: the product is −1 (XYY) and +1 (XXX) in every run, while one spin's own result averages 0.02 and −0.01. **Holds.** Where H69 needed statistics, this fails instructions in a single run. The same caution as in H69 applies to every picture here in which each part carries its own state.
+
+## H77. A spin turned once round is not back
+
+*Statement:* a beam is split in two; in one arm the spin is turned by the angle θ about an axis; the arms are joined. The direction of the spin is back after one turn, but the state has changed sign, so the brightness at the exit is `(1 + cos(θ/2))/2` for a spin along the axis: dark after one turn, back after two (`two_turns`). A spin 1 is back after one.
+*Test:* `python3 analyzer/hypotheses.py two_turns` (2 × 2 and 3 × 3 matrices, any spin, any axis).
+*Result:* any spin ½ about any axis: direction changed by 0.30, 0.43, 10⁻¹⁶, 0.43, 10⁻¹⁶ at ¼, ½, 1, 1½, 2 turns, brightness 0.848, 0.488, 0.000000, 0.488, 1.000000; spin along the axis: 0.853553, 0.5, 0, 0.5, 1 as the formula; spin 1: 0.355, 0.027, 1.000000, 0.027, 1.000000. **Holds.** Measured with neutrons in 1975 by two groups (from memory, not fetched). For H47: the two-component thing that turns between right and left there is of this kind, and nothing that only has a direction in space behaves so.
+
+## H78. A field the electron never touches
+
+*Statement:* a ring of 40 sites with a wire at each of two opposite sites; a flux F (units of h/e) threads the hole. On the ring there is no field: the flux enters only as the phases of the hops, and those can be put anywhere. The share that gets through should depend on F though no force acts anywhere on the path; depend only on the total phase round the ring; repeat with period 1; and vanish at F = ½ for equal arms.
+*Test:* `python3 analyzer/hypotheses.py aharonov_bohm` (Green's function with endless wires; the phases spread evenly, then all on one hop).
+*Result:* energy 0.3: through 0.9425, 0.5239, 0.0371, 0.0036, 0.0000 at F = 0, ⅛, ¼, ⅜, ½, then 0.0371 at ¾, 0.9425 at 1, 0.0371 at 1¼; energy −1.1: 0.547, 0.619, 0.864, 0.845, 0.000, 0.864, 0.547, 0.864. The two ways of placing the phases agree to 10⁻¹⁵ throughout. **Holds.** In a picture of forces on a moving thing this has no place: nothing pushes the electron anywhere on its way. In a picture of phase that has to close on itself round the ring it is immediate, and it is the same closing that gave the levels in H5 and the flux quantum in H74.
+
+## H79. Fewer modes fit between two walls
+
+*Statement:* a chain of masses and springs 2000 long with fixed ends, and one more mass held fixed at the distance d from one end. Every mode has the zero-point energy ω/2 (H2). The total should depend on d as `−π/(24d) − π/(24(L − d))` besides a part that does not change when the wall moves (`casimir_closer_lower`), so the wall is pulled towards the nearer end with the force `π/24·(1/d² − 1/(L − d)²)`.
+*Test:* `python3 analyzer/hypotheses.py casimir` (all the modes' frequencies from the chain's matrix; the force from the energies at d ± 1).
+*Result:*
+
+| d | 5 | 10 | 20 | 50 | 100 | 300 |
+|---|---|---|---|---|---|---|
+| force from the energies / formula | 1.047 | 1.011 | 1.003 | 1.0004 | 1.0001 | 1.0000 |
+
+One stretch of length 400: energy 254.147582, of which `2d/π − ½` is 254.147909 and the rest −3.272·10⁻⁴ (−π/(24d) = −3.272·10⁻⁴). **Holds**; the misfit at small d is the chain's graininess. The energy itself is enormous and depends on the grain (the `2d/π`); the part that depends on the distance is small and does not. For real plates the same counting gives `π²ħc/(240d⁴)` per area (from memory): 0.0013 pascal at 1 micrometre, 13 pascal at 100 nanometres. So the zero-point motion that H2 needed to hold the atom up has weight in another sense as well: it pushes walls.

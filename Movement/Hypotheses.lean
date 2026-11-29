@@ -901,4 +901,53 @@ theorem pulse_train_bounds {q : ℝ} (θ : ℝ) (hq : 0 ≤ q) :
   constructor <;> nlinarith [mul_nonneg hq (by linarith : (0 : ℝ) ≤ 1 - Real.cos θ),
     mul_nonneg hq (by linarith : (0 : ℝ) ≤ 1 + Real.cos θ)]
 
+/-! ### H73–H79: the queue of strange properties -/
+
+/-- **The gap is above its weak-coupling value (H73).** At `T = 0` the gap is
+`ω_D/sinh(1/λ)`; since `sinh x < eˣ/2`, it exceeds `2·ω_D·e^(−1/λ)`, which it
+approaches for weak attraction. -/
+theorem sinh_lt_half_exp (x : ℝ) : Real.sinh x < Real.exp x / 2 := by
+  rw [Real.sinh_eq]
+  have := Real.exp_pos (-x)
+  linarith
+
+/-- **Pairs halve the period (H74).** An object of charge `2e` sees twice the
+phase: its energy, a function of `cos(2π·2F)`, is the same at `F + 1/2`. -/
+theorem pair_flux_period (F : ℝ) :
+    Real.cos (2 * Real.pi * (2 * (F + 1 / 2))) = Real.cos (2 * Real.pi * (2 * F)) := by
+  rw [show 2 * Real.pi * (2 * (F + 1 / 2)) = 2 * Real.pi * (2 * F) + 2 * Real.pi by ring]
+  exact Real.cos_add_two_pi _
+
+/-- **One step of the search is a turn by `2θ` (H75).** -/
+theorem grover_step (k θ : ℝ) :
+    Real.sin ((2 * k + 3) * θ)
+      = Real.sin ((2 * k + 1) * θ) * Real.cos (2 * θ) + Real.cos ((2 * k + 1) * θ) * Real.sin (2 * θ) := by
+  rw [show (2 * k + 3) * θ = (2 * k + 1) * θ + 2 * θ by ring, Real.sin_add]
+
+/-- **Three spins: instructions fail in every run (H76).** If each spin
+carries answers `x, y = ±1`, the product of the three results `x₁y₂y₃`,
+`y₁x₂y₃`, `y₁y₂x₃` is `x₁x₂x₃`, since each `y` enters twice. So three results
+of −1 force `x₁x₂x₃ = −1`, where the state gives +1. -/
+theorem ghz_instructions {x₁ x₂ x₃ y₁ y₂ y₃ : ℝ} (h₁ : y₁ ^ 2 = 1) (h₂ : y₂ ^ 2 = 1) (h₃ : y₃ ^ 2 = 1) :
+    (x₁ * y₂ * y₃) * (y₁ * x₂ * y₃) * (y₁ * y₂ * x₃) = x₁ * x₂ * x₃ := by
+  linear_combination (x₁ * x₂ * x₃ * y₂ ^ 2 * y₃ ^ 2) * h₁ + (x₁ * x₂ * x₃ * y₃ ^ 2) * h₂
+    + (x₁ * x₂ * x₃) * h₃
+
+/-- **One turn changes the sign, two restore it (H77).** The brightness
+`(1 + cos(θ/2))/2` has `cos(θ/2)` reversed after one turn and back after two. -/
+theorem two_turns (θ : ℝ) :
+    Real.cos ((θ + 2 * Real.pi) / 2) = -Real.cos (θ / 2) ∧
+      Real.cos ((θ + 4 * Real.pi) / 2) = Real.cos (θ / 2) := by
+  constructor
+  · rw [show (θ + 2 * Real.pi) / 2 = θ / 2 + Real.pi by ring, Real.cos_add_pi]
+  · rw [show (θ + 4 * Real.pi) / 2 = θ / 2 + 2 * Real.pi by ring, Real.cos_add_two_pi]
+
+/-- **Closer walls, lower energy (H79).** With the zero-point energy
+`−π/(24 d)`, moving the walls together lowers it: they attract. -/
+theorem casimir_closer_lower {d d' : ℝ} (hd : 0 < d) (h : d < d') :
+    -(Real.pi / (24 * d)) < -(Real.pi / (24 * d')) := by
+  have : Real.pi / (24 * d') < Real.pi / (24 * d) :=
+    div_lt_div_of_pos_left Real.pi_pos (by positivity) (by linarith)
+  linarith
+
 end Movement
