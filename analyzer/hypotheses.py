@@ -125,7 +125,7 @@ def correlation_time(series, tau):
     while len(x) // L >= 20:
         n = len(x) // L
         b = x[:n * L].reshape(n, L).mean(1)
-        rows.append((L * tau, L * b.var(ddof=1) / (2 * var), b.std(ddof=1) / np.sqrt(n)))
+        rows.append((L * tau, tau * L * b.var(ddof=1) / (2 * var), b.std(ddof=1) / np.sqrt(n)))   # tau_int in time units
         L *= 2
     return rows
 

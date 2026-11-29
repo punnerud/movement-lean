@@ -9,8 +9,8 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | C | The 0.3 to 0.7 mEh bias of the walkers comes from the extrapolation in the time step | **refuted**: it came from the limit on the reaction rate |
 | D | A narrow guess for the nuclei made H₂⁺ come out too high | **supported** (study of the width) |
 | H1 | The error of the nuclei-at-rest picture grows as `m/M` | **holds**: coefficient 0.40 to 0.47 over a factor 400 |
-| H2 | The walkers' bias is the spread of the local energy squared, over the number of walkers | running on M3 |
-| H3 | The energies of heavy nuclei stay correlated for a time that grows with their mass | running on M3 |
+| H2 | The walkers' bias is the spread of the local energy squared, over the number of walkers | **not decided**: the bias falls with the number of walkers, but the runs were too short |
+| H3 | The energies of heavy nuclei stay correlated for a time that grows with their mass | **refuted** for the muonic ions (3 to 6 time units for all); H₂⁺ not settled |
 | H4 | The Darwin term is proportional to `g − 1` (no term for spin 0) | **holds** in our own Klein–Gordon and Dirac solutions |
 | H5 | Deterministic collisions forget like fresh ones: the velocity memory per collision is `(M − m)/(M + m)` | **refuted**: equal sharing holds, the memory does not |
 | H6 | The `m/M` coefficient of H1 goes as `c∞ − b·√(m/M)` | **holds**: three muonic ions on one line, the heavy pair agrees up to one curve offset |
@@ -53,13 +53,31 @@ For H₂⁺ and D₂⁺ the correction (125 and 103 micro-units) is as small as 
 *Prediction:* for one guess, the bias times `N` is constant; for different guesses, bias·N/σ² is constant.
 *Test:* `python3 analyzer/hypotheses.py population` (positronium, exact −1/4, five sizes of population, two guesses; `σ` by quadrature).
 *Status:* the population bias is known in diffusion Monte Carlo to fall as `1/N`; the dependence on `σ²` is what is tested here.
+*Result* (difference from −1/4 in milli-hartree; the same number of walker-steps in every run, 1.2 million):
+
+| slope far away (`σ`) | 300 walkers | 1000 | 3000 | 10 000 |
+|---|---|---|---|---|
+| −1.0 (0.480) | +22.7(2.7) | +10.8(4.0) | +5.7(7.0) | +2.0(7.2) |
+| −0.7 (0.162) | +2.3(1.9) | +3.0(1.3) | −2.1(2.9) | +0.4(1.5) |
+| −0.35 (0.081) | +2.4(1.0) | +0.3(1.8) | +2.1(1.4) | −0.1(1.3) |
+
+Only the narrowest guess shows a clear trend, and it falls with the number of walkers. At 300 walkers bias/`σ²` is 99, 88 and 360 (±160) for the three guesses: the first two agree with `σ²`, the wide guess may carry more bias than its spread says (as the earlier table in the README also hinted, +5.9 milli for the widest guess). With a fixed number of walker-steps the large populations ran only 30 time units, too short for their errors to be small, so `1/N` is not tested beyond the first two columns. **Not decided**; a fair test needs the same duration for every population, not the same work.
 
 ## H3. Heavy nuclei stay correlated longer
 
 *Statement:* in the walker engine a particle diffuses with `D = 1/2M`, so the energy of a molecule stays correlated over a time that grows with the nuclear mass, roughly as `√M` (the time to cross the vibrational width).
 *Prediction:* the correlation time in units of the light particle grows from ppμ to ttμ to H₂⁺ about as `√M`; where the blocks used for the error are shorter than that time, the quoted error is too small.
-*Test:* `python3 analyzer/hypotheses.py correlation` (on M3).
-*Status:* to be tested.
+*Test:* `python3 analyzer/hypotheses.py correlation` (on M3; drawn-in guess, width as calculated, 3000 walkers, step 0.02).
+*Result:* the integrated correlation time from blocking (it levels off where the blocks get longer than the memory), in units of the light particle's time:
+
+| | `M` | correlation time | vibration period | quoted error | error from the longest blocks | energy − published |
+|---|---|---|---|---|---|---|
+| ppμ | 8.9 | 3.5 | 41 | 1.09 | 0.89 | +1.85 milli |
+| ddμ | 17.8 | 3.1 | 59 | 0.76 | 0.61 | +2.06 milli |
+| ttμ | 26.6 | 5.9 | 72 | 1.14 | 0.80 | −0.29 milli |
+| H₂⁺ | 1836 | ≥ 3.0, still rising | 595 | 0.14 | 0.11 | +0.21 milli |
+
+The energy forgets in 3 to 6 time units for all three muonic ions, a small part of a vibration, with no growth from ppμ to ttμ: the energy is set mostly by the light particle, not by where the nuclei are. For H₂⁺ the blocking curve had not levelled off at the longest blocks. The error that `_blocks` quotes (the largest over 40 to 5 blocks) is larger than the error from the longest blocks in all four runs, so for runs of this length it is not too small. It would be too small for blocks shorter than about 5 time units, which is what the earlier short ppμ runs had: that explains their scatter. **Refuted** as stated (no growth with mass among the muonic ions); the useful rule is a block length of at least about 10 time units. (The first print of this test gave the time in steps, not time units; corrected.) ddμ is 2.7 errors high at one step without extrapolation, which is not explained.
 
 ## H4. The Darwin term needs g − 1, not zitterbewegung
 
