@@ -120,4 +120,39 @@ theorem no_orbit_gives_both {m e ħ : ℝ} (hm : 0 < m) (he : 0 < e) (hħ : 0 < 
   have e2 : e / (2 * m) * (ħ / 2) = e * ħ / (2 * m) / 2 := by ring
   linarith
 
+/-! ### The smearing of the charge: the Darwin term -/
+
+/-- **A circulating charge needs a slower circulation to give Dirac's smearing.**
+Averaged over its orbit, a charge on a circle of radius `r` sits at squared distance
+`r²` from the centre. In hydrogen this smearing raises the energy by `(1/6)⟨δr²⟩∇²V`,
+and the Dirac equation, which agrees with the measured fine structure, needs
+`⟨δr²⟩ = 3 (ħ/2mc)²` (the Darwin term). If the circulation also carries the spin,
+`m u r = ħ/2`, then that smearing forces `u² = c²/3`: the circulation would run at
+`c/√3`, not at `c`. -/
+theorem darwin_needs_slower_circulation {m c ħ u r : ℝ} (hm : 0 < m) (hc : 0 < c) (hħ : 0 < ħ)
+    (hspin : m * u * r = ħ / 2) (hdarwin : r ^ 2 = 3 * (ħ / (2 * m * c)) ^ 2) :
+    u ^ 2 = c ^ 2 / 3 := by
+  have h1 : (m * u * r) ^ 2 = (ħ / 2) ^ 2 := by rw [hspin]
+  have h2 : m ^ 2 * u ^ 2 * (3 * (ħ / (2 * m * c)) ^ 2) = ħ ^ 2 / 4 := by
+    rw [← hdarwin]
+    linear_combination h1
+  have hm' : m ≠ 0 := hm.ne'
+  have hc' : c ≠ 0 := hc.ne'
+  have hħ' : ħ ≠ 0 := hħ.ne'
+  field_simp at h2
+  nlinarith [sq_nonneg u, sq_pos_of_pos hħ, sq_pos_of_pos hc]
+
+/-- **So a circulation at `c` gives a third of the Darwin term.** At `u = c` the spin
+fixes the radius at `ħ/2mc` (`zitter_radius`), and the smearing `r²` is a third of the
+`3 (ħ/2mc)²` that the measured spectrum needs. Like the magnetic moment (half a
+Bohr magneton, `zitter_moment`), the smearing comes out wrong by a fixed factor. -/
+theorem circle_at_c_darwin_third {m c ħ r : ℝ} (hm : 0 < m) (hc : 0 < c)
+    (hspin : m * c * r = ħ / 2) :
+    r ^ 2 = (1 / 3) * (3 * (ħ / (2 * m * c)) ^ 2) := by
+  have hr : r = ħ / (2 * m * c) := by
+    field_simp
+    linarith
+  rw [hr]
+  ring
+
 end Movement

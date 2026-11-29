@@ -186,6 +186,21 @@ Numbers from `python3 tools/spin_numbers.py` (CODATA constants).
 
 **Conclusion.** A point particle on a helix cannot be the whole story: the factor 2 is a theorem, not a tuning problem. What does survive is the weaker statement that spin is a circulation at the Compton scale, but of the *wave field*, not of a point on a path. That reading (Ohanian, "What is spin?", 1986) reproduces both the spin and g = 2 within standard Dirac theory.
 
+### Tested on hydrogen with the walkers
+
+`python3 analyzer/electron_picture.py` puts the picture against 240 000 walker positions sampled from hydrogen's ground state:
+
+| Question | Walkers | Exact | What the picture says |
+|---|---|---|---|
+| Where is the electron? Mean distance, spread (bohr) | 1.4963, 0.8638 | 1.5, 0.866 | an exact orbit: 1 and 0 |
+| Share of walkers within ±10 % of the Bohr radius | 0.108 | | an exact orbit: 1 |
+| Speed `v_rms`, from `⟨1/r⟩` | 1.0023 αc | αc | circulation `u = c√(1 − v²/c²)` = 0.99997c: consistent, but not a test |
+| Density at the nucleus (from the walkers within 0.15 bohr) | 0.321 ± 0.011 | 1/π = 0.318 | input to the next row |
+
+The electron is a cloud, not an orbit. The picture's one sharp prediction is the smearing of the charge. A circulation at `c` with spin `ħ/2` has radius `ħ/2mc` (`zitter_radius`), and a circle in a random plane smears the charge by `⟨δr²⟩ = r²`. The Dirac equation, whose levels agree with the measured spectrum, needs three times that (`circle_at_c_darwin_third`); to give it, the circulation would have to run at `c/√3` (`darwin_needs_slower_circulation`). With the walkers' density at the nucleus, the circle at `c` raises the 2s level by 7.4 GHz where Dirac's smearing gives 22.1 GHz. 2S₁/₂ would then lie about 14 700 MHz below 2P₁/₂, while the measured interval is 909.87 MHz (2S₁/₂ f=0 to 2P₁/₂ f=1, Bezginov et al., Science 365, 1007 (2019); the number is taken from the York thesis of that work), with 2S₁/₂ above, and is accounted for by quantum electrodynamics. So the smearing, like the magnetic moment, comes out wrong by a fixed factor: 3 here, 2 there.
+
+What survives is the part about waves: a wave can run faster than `c` while nothing measurable does (`phase_gt_c`, `group_lt_c`, `group_times_phase` in section 9), and the split `v² + u² = c²` is the relativistic time dilation (`helix_speed`). These are statements about the wave, and they hold; the picture of a point that circulates and also holds an exact orbit does not.
+
 ## 8. Can every part of a spinning thing move at the same speed?
 
 ![Ball, ring and 4D rotation](img/rotation4d.svg)
