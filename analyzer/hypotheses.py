@@ -6518,7 +6518,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
                 r0_, r1_ = 1e6 * (p0 - sc * ev[0]), 1e6 * (p1 - sc * ev[1])
                 print(f"{name:6s}   {points}         {sc * ev[0]:+.10f}   {sc * ev[1]:+.10f}   {r0_:+.2f}, {r1_:+.2f}                                  {r1_ - r0_:+.2f}              {-2 * 0.054 * M ** -1.5 * 1e6:+.2f}", flush=True)
     if lag:
-        def lag_a(R, d=0.01):
+        def lag_a(R, d=0.01, th=0.02):
             a, A = basis(R)
             p = a[:, None] + a[None]
             mu = a[:, None] * a[None] / p
@@ -6541,7 +6541,6 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
             if whole:
                 _, _, c0, _ = solve(R)
                 D2 = (Cn.T @ overlap(a, A, ap, Ap) @ cp - 2 * (Cn.T @ S @ c0) + Cn.T @ overlap(a, A, am, Am) @ cm) / (d * d)
-                th = 0.02
                 at, At = basis(R, th)
                 Ly2 = -2 * (Cn.T @ overlap(a, A, at, At) @ c0) / th ** 2          # <n|L_y^2|0> for n other than 0
                 Sn = D2 - 2 * Ly2 / R ** 2                                        # L_perp^2 = 2 L_y^2 on a cloud round the axis
@@ -6581,6 +6580,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
             for R in (1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 8.0, 10.0, 12.0):
                 i_ = int(np.argmin(np.abs(grid - R)))
                 print(f"{grid[i_]:5.2f}   {lg[i_, 3]:.4f}    {lg[i_, 5]:.4f}, {lg[i_, 6]:.4f}                                  {lg[i_, 4]:+.4f}", flush=True)
+            print("checks at R = 2.0 with other steps (step in R, angle): a, c2, b   " + ";   ".join(f"({d_}, {t_}): {x_[0]:.4f}, {x_[3]:.4f}, {x_[4]:+.4f}" for d_, t_ in ((0.01, 0.02), (0.005, 0.02), (0.02, 0.02), (0.01, 0.01), (0.01, 0.04)) for x_ in (lag_a(2.0, d_, t_),)))
             print("system   level   what H134 left (micro-units)   the standing part   the mixed part   together   what is left now   the standing part's average of c2")
             for name, lev, M, sc, Me, pub, e_h133, lag_e, v_, rr, hh in rows_whole:
                 stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
