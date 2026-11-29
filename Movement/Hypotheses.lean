@@ -1489,4 +1489,10 @@ theorem foretold_within :
     |(-0.891 : ℝ) - (-0.91)| < 0.05 ∧ |(-0.986 : ℝ) - (-1.00)| < 0.08 := by
   constructor <;> norm_num [abs_lt]
 
+/-- **The ladder (H137).** The largest remainder up the T₂⁺ ladder, 1.417
+micro-units, over the ladder's span of 72 630, is under two parts in a
+hundred thousand. -/
+theorem ladder_within : (1.417 : ℝ) / 72630 < 2 / 100000 := by
+  norm_num
+
 end Movement

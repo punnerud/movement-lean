@@ -145,6 +145,7 @@
     hypotheses.py second_order_whole H135: the standing and mixed parts of the second order (prints H122, H133, H134 first)
     hypotheses.py lag_denominators H136: the nuclei's energy in the lag's denominators, first correction (prints H122, H133 to H135 first)
     hypotheses.py tritium_ion_foretold H137: the T2+ levels foretold from the whole chain (prints H122, H133 to H136 first)
+    hypotheses.py tritium_ladder_finer_curve H137, third part: the T2+ ladder with the curve computed every 0.1 out to R = 7
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6397,7 +6398,15 @@ def tritium_ion_foretold():
     published energy we have not looked up. Foretold, before looking: the published lowest level
     of T2+ is the computed one less 0.91 micro-units, within 0.05; and the first excited level the
     computed one less 1.00, within 0.08. The numbers are printed, and then a published value is
-    looked for."""
+    looked for.
+
+    Second part, the ladder (written after the two levels above were compared and before any
+    higher level was): the source (arXiv:2507.12243, tables I and III) lists the vibration's whole
+    ladder for T2+. The remainder is the curve's error, which so far grew by 0.095 micro-units a
+    step. Foretold: published less computed is -0.891 - 0.095 v micro-units within 0.10 for
+    v = 2 to 6 (so -1.08, -1.18, -1.27, -1.37, -1.46); for v = 7 to 16 no figure is foretold
+    beyond that it stays between -0.9 and -4. The vibration's grid error is taken out by two grid
+    sizes (it would otherwise reach 0.1 micro-units by v = 10)."""
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
@@ -6418,7 +6427,19 @@ def lag_denominators():
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
-def adiabatic_coefficient(third=False, lag=False, whole=False):
+def tritium_ladder_finer_curve():
+    """H137, third part: the cause of the hops. Up the T2+ ladder the remainder (published less
+    computed) runs smoothly to v = 10 and then hops by up to 0.2 micro-units between neighbours
+    (-1.36, -1.23, -1.05, -1.06, -1.25, -1.23 for v = 11 to 16). Suspected cause, ours: the curve
+    is computed every 0.1 in R up to 4 and only every 0.5 beyond, and the levels from v = 8 reach
+    past R = 4.2. Here the curve (and a, b, c2) is computed every 0.1 out to R = 7. Predictions,
+    written before the run: the hops go (neighbours from v = 8 to 16 differ by less than 0.06
+    and the run is one-signed or single-turning), and the levels v = 0 to 6 move by less than
+    0.02 micro-units."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0)
+
+
+def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
     c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
@@ -6498,7 +6519,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
     fr[:] = fr_big
     E2, T2, r2, t2, n2 = bracket(2.0)
     print(f"larger set of Gaussians: energy at R = 2.0 {E2:+.7f} (the smaller set gave -0.6026305; from memory the exact value is -0.6026342), the bracket {r2 + t2 + T2 / 2:.5f}, functions kept {n2}")
-    grid = np.concatenate([np.arange(0.3, 4.0, 0.1), np.arange(4.0, 12.01, 0.5)])
+    grid = np.concatenate([np.arange(0.3, far - 0.05, 0.1), np.arange(far, 12.01, 0.5)])
     vals = np.array([bracket(R) for R in grid])
     U_s = CubicSpline(grid, vals[:, 0])
     B_s = CubicSpline(grid, vals[:, 2] + vals[:, 3] + vals[:, 1] / 2)
@@ -6654,6 +6675,35 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
                     total = sc * ev[lev] + lag_e + stand + mixed + nc
                     shift = -0.91e-6 if lev == 0 else -1.00e-6
                     print(f"{name}   v = {lev}   computed by the whole chain {total:+.10f}   (lag {1e6 * lag_e:+.3f}, standing {1e6 * stand:+.3f}, mixed {1e6 * mixed:+.3f}, denominators {1e6 * nc:+.3f} micro-units)   foretold published value {total + shift:+.9f}", flush=True)
+            ladder = (-0.599506910099, -0.593589927776, -0.587871233599, -0.582346606070, -0.577012172792, -0.571864401759, -0.566900094314, -0.562116379753, -0.557510711574,
+                      -0.553080865383, -0.548824938502, -0.544741351321, -0.540828850479, -0.537086513973, -0.533513758329, -0.530110347998, -0.526876407157)
+            M = tb.M_T
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            lev_e = {}
+            for points in (28000, 14000):
+                hh = 14.0 / (points + 1)
+                rr = hh * np.arange(1, points + 1)
+                ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, len(ladder) - 1))
+                lev_e[points] = ev
+                if points == 28000:
+                    parts = []
+                    rm = rr[:-1] + hh / 2
+                    for lev in range(len(ladder)):
+                        v_ = vv[:, lev]
+                        d1 = np.diff(v_) / hh
+                        d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh * hh)
+                        lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1))
+                        stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
+                        mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
+                        nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
+                        parts.append((lag_e, stand + mixed + nc, float(np.sum(rr * v_ * v_)), float(rr[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])))
+            print("the T2+ ladder, L = 0 (published: arXiv:2507.12243, tables I and III)")
+            print("v   published   computed by the whole chain   published less computed (micro-units)   foretold   the lag   the other second-order parts   the grid's share taken out   mean R   reaches to R")
+            for lev in range(len(ladder)):
+                e_inf = (4 * lev_e[28000][lev] - lev_e[14000][lev]) / 3
+                total = sc * e_inf + parts[lev][0] + parts[lev][1]
+                fore = f"{-0.891 - 0.095 * lev:+.2f}" if lev <= 6 else "     "
+                print(f"{lev:2d}   {ladder[lev]:+.12f}   {total:+.10f}   {1e6 * (ladder[lev] - total):+.3f}   {fore}   {1e6 * parts[lev][0]:+.3f}   {1e6 * parts[lev][1]:+.3f}   {1e6 * sc * (e_inf - lev_e[28000][lev]):+.4f}   {parts[lev][2]:.3f}   {parts[lev][3]:.2f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7519,7 +7569,8 @@ def main():
                  "whole_chain_with_grains", "strays_by_senders_and_places",
                  "reading_again", "sound_needed", "lasting_stream_many_places",
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
-                 "second_order_whole", "lag_denominators", "tritium_ion_foretold"):
+                 "second_order_whole", "lag_denominators", "tritium_ion_foretold",
+                 "tritium_ladder_finer_curve"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
