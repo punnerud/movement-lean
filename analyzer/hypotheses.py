@@ -5993,6 +5993,10 @@ def senders_like_an_array():
     for jit in (0.2, 0.5, 1.0):
         print(f"40 writes at the spacing 0.01, the threshold at 0.6 of the sum, every pulse early or late by {jit} pulse lengths (rms):")
         stream_in_a_block(edge=5, writes=40, spacings=(0.01,), only="push and pull", share=0.6, jitter=jit)
+    for seed in (1, 2):
+        for jit in (0.2, 0.5):
+            print(f"the same with another set of targets (seed {seed}), early or late by {jit} pulse lengths:")
+            stream_in_a_block(edge=5, writes=40, spacings=(0.01,), only="push and pull", share=0.6, jitter=jit, seed=seed)
 
 
 def main():

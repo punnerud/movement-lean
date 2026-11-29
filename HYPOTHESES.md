@@ -1988,6 +1988,6 @@ The estimate was wrong, and in an instructive way: with the threshold at 0.875 t
 | targets written, of 40 | 40 | 39 | 36 | 12 |
 | points written by mistake | 0 | 0 | 0 | 0 |
 
-The prediction was too hopeful: one target in forty is lost at 0.2 and four at 0.5. A timing error lowers the target's own sum (to about three quarters at 0.5, by our estimate), and the passing pulses then need a smaller dip to take it under. Nothing is written by mistake at any error. One set of targets.
+The prediction was too hopeful: one target in forty is lost at 0.2 and four at 0.5. A timing error lowers the target's own sum (to about three quarters at 0.5, by our estimate), and the passing pulses then need a smaller dip to take it under. Nothing is written by mistake at any error. Two other sets of targets gave 40 and 40 of 40 at 0.2, and 39 and 37 at 0.5; so over the three sets 119 of 120 targets are written at 0.2 and 112 of 120 at 0.5.
 
 Not in the model: the storing material, the reading, echoes from the faces, and whether the storing material can tell 0.6 of the sum from the passing swings as sharply as assumed.
