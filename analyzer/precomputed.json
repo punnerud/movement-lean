@@ -6704,6 +6704,144 @@
    },
    "grains_of_60nm_per_cell": 22745
   },
+  "H127_whole_chain_with_grains": {
+   "status": "holds but for one read (37 of 40 where 38 was predicted)",
+   "two_sets": {
+    "cells_to_write": [
+     17,
+     23
+    ],
+    "turned_by_writing": [
+     17,
+     23
+    ],
+    "other_grains_turned_by_writing": [
+     0,
+     0
+    ],
+    "bits_read_right": [
+     40,
+     39
+    ],
+    "grains_changed_by_reading": [
+     0,
+     0
+    ],
+    "cells_down_after_erasing": [
+     0,
+     0
+    ],
+    "read_as_empty_after_erasing": [
+     39,
+     37
+    ]
+   }
+  },
+  "H126_cells_of_many_grains": {
+   "status": "partly refuted; corrects H115 and H121 (no strays held for 86 points only)",
+   "three_sets_400_places": {
+    "targets_smallest": [
+     0.429,
+     0.424,
+     0.578
+    ],
+    "targets_mean": [
+     0.7,
+     0.676,
+     0.705
+    ],
+    "others_largest": [
+     0.403,
+     0.372,
+     0.41
+    ],
+    "others_mean": [
+     0.219,
+     0.212,
+     0.214
+    ],
+    "spread_2pct_worst_target_cell": [
+     0.924,
+     0.885,
+     1.0
+    ],
+    "spread_2pct_worst_other": [
+     0.561,
+     0.082,
+     0.693
+    ],
+    "spread_5pct_worst_target_cell": [
+     0.716,
+     0.684,
+     1.0
+    ],
+    "spread_5pct_worst_other": [
+     0.525,
+     0.289,
+     0.58
+    ],
+    "spread_5pct_mean_target": [
+     0.9929,
+     0.9908,
+     1.0
+    ],
+    "spread_5pct_mean_other": [
+     0.00632,
+     0.00495,
+     0.0041
+    ]
+   },
+   "by_writes_at_once_2000_places": {
+    "writes": [
+     10,
+     10,
+     20,
+     20,
+     40,
+     40
+    ],
+    "targets_smallest": [
+     0.617,
+     0.617,
+     0.619,
+     0.533,
+     0.429,
+     0.424
+    ],
+    "others_largest": [
+     0.201,
+     0.212,
+     0.32,
+     0.304,
+     0.459,
+     0.392
+    ],
+    "share_past_0.4": [
+     0,
+     0,
+     0,
+     0,
+     0.0015,
+     0
+    ],
+    "share_past_0.36": [
+     0,
+     0,
+     0,
+     0,
+     0.0086,
+     0.0046
+    ],
+    "typical_field": [
+     0.0348,
+     0.0372,
+     0.0502,
+     0.0518,
+     0.0686,
+     0.0699
+    ]
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

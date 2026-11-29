@@ -1371,4 +1371,20 @@ the 25.1 nm grain that just keeps for ten years. -/
 theorem larger_grain : (13 : ℝ) < (60 / 25.1) ^ 3 := by
   norm_num
 
+/-! ### H127: the whole chain -/
+
+/-- **There and back (H127).** A grain turned half a turn by the writing and
+half a turn by the erasing stands as at the start. -/
+theorem there_and_back : Real.cos (Real.pi + Real.pi) = 1 := by
+  rw [← two_mul]
+  exact Real.cos_two_pi
+
+/-! ### H126: strays and the number of writes -/
+
+/-- **Strays go as the root of the writes (H126).** Four times as many
+writes in flight double the typical field at a place. -/
+theorem strays_as_root : Real.sqrt (40 / 10) = 2 := by
+  rw [show (40 / 10 : ℝ) = 2 ^ 2 by norm_num]
+  exact Real.sqrt_sq (by norm_num)
+
 end Movement

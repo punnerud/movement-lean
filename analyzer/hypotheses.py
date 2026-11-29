@@ -133,6 +133,8 @@
     hypotheses.py reading_the_grains H123: reading magnetic grains in a stream: a grain against the field leans further and answers with sound
     hypotheses.py push_without_pull H124: a sender that ends at rest sends as much pull as push; a large sender spreads the pull thin
     hypotheses.py grains_and_heat H125: heat against the grains: the hump in the steady field, crossing rates, grain size for keeping, reading and writing
+    hypotheses.py cells_of_many_grains H126: cells of many grains with a spread of holds, in the writing stream
+    hypotheses.py whole_chain_with_grains H127: write, read, erase and read again with magnetic grains in one block
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6676,6 +6678,179 @@ def grains_and_heat(seed=125):
     print(f"    grains of side 60 nm in a cell of side 1.7 micrometres (half a pulse length of sound, H119): {(1.7e-6 / 60e-9) ** 3:.0f}")
 
 
+def cells_of_many_grains(seeds=(126, 4, 5)):
+    """H126: a cell of many grains that are not alike. H125 put some 23 000 grains in a cell; real
+    grains differ in how strongly their axis holds. A grain whose hold is k (1 on average) turns in
+    the steady field 0.3 when the strain lowers its hold to 0.6, that is by k - 0.6: 0.4 for the
+    average grain, more for a firmer one. In the writing stream of H121 (98 senders, forty writes
+    one pulse length apart, the full sum lowering the hold by 0.667) the lowering at a target is
+    not exactly the full sum and at other points not nothing, so with a spread of holds some grains
+    of a target cell stay and some grains elsewhere turn. Each grain is taken as turned when the
+    largest lowering at its place passes its own k - 0.6 (H121: the grains follow the ideal
+    threshold). Holds are spread as a bell curve of width s.
+    Predictions, written before the run. The smallest of the largest lowerings at the forty targets
+    is between 0.42 and 0.50, and the largest at 400 other points between 0.34 and 0.39 (H115: at
+    most 0.93 of the threshold). So for a spread of 2 % the worst target cell has over 0.8 of its
+    grains turned and the worst other place under 0.1; for 5 % over 0.65 and under 0.35; for 10 %
+    the two are within 0.3 of each other. Averaged over all cells and places the picture is far
+    better: at 5 % over 0.95 of the grains in target cells and under 0.01 elsewhere."""
+    from scipy.special import erf
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, full = len(S), 0.01, 0.4 / 0.6
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    Phi = lambda x: 0.5 * (1 + erf(x / np.sqrt(2)))
+    print("set   largest lowering at the targets (smallest, mean)   at 400 other places (largest, mean)   share of grains turned, for the spreads 2 %, 5 %, 10 %: worst target cell / worst other place;   mean over target cells / mean over other places")
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((40, 3))
+        pts = 0.25 + 0.5 * rng.random((460, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w][:400]
+        P = np.concatenate([T, pts])
+        dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        tk = 2.0 + 0.01 * np.arange(40)
+        arr = ((tk[:, None] - dT)[None] + dP[:, None, :]).reshape(len(P), -1)
+        amp = (dT[None] / dP[:, None, :]).reshape(len(P), -1)
+        tt = np.arange(0.9, 3.6, w / 5)
+        top = np.zeros(len(P))
+        for p in range(len(P)):
+            for i0 in range(0, len(tt), 300):
+                top[p] = max(top[p], np.max(np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)))
+        top *= full / N
+        a, b = top[:40], top[40:]
+        txt = ""
+        for sp in (0.02, 0.05, 0.10):
+            fa, fb = Phi((a - 0.4) / sp), Phi((b - 0.4) / sp)
+            txt += f"   {fa.min():.3f} / {fb.max():.3f};   {fa.mean():.4f} / {fb.mean():.5f}"
+        print(f"{seed:3d}   {a.min():.3f}, {a.mean():.3f}                                 {b.max():.3f}, {b.mean():.3f}                 {txt}", flush=True)
+    # Second part, added after the first: with 400 other places instead of the 86 of H115 and H121 the largest lowering
+    # passed the threshold 0.4 at one place in two of three sets (0.403, 0.410). "No other point turned" was a statement
+    # about 86 points. How often, and how it goes with the number of writes at once: 2000 other places, two sets. The field
+    # at a place is a sum of many passing pulses; its size goes as the root of the number in flight. Predicted before this
+    # run: with forty writes at once 1 to 3 places in a thousand pass 0.4; with twenty and with ten, none of 2000.
+    print("writes at once   set   targets' largest lowering (smallest)   other places: largest; share past 0.4; share past 0.36; typical (root mean square over the run at 50 places)")
+    for nw in (10, 20, 40):
+        for seed in seeds[:2]:
+            rng = np.random.default_rng(seed)
+            T = 0.25 + 0.5 * rng.random((40, 3))[:nw]
+            pts = 0.25 + 0.5 * rng.random((2300, 3))
+            pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w][:2000]
+            P = np.concatenate([T, pts])
+            dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+            dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+            tk = 2.0 + 0.01 * np.arange(nw)
+            arr = ((tk[:, None] - dT)[None] + dP[:, None, :]).reshape(len(P), -1)
+            amp = (dT[None] / dP[:, None, :]).reshape(len(P), -1)
+            tt = np.arange(0.9, 3.6, w / 5)
+            top, sq = np.zeros(len(P)), []
+            for p in range(len(P)):
+                lo, hi = arr[p].min() - 4 * w, arr[p].max() + 4 * w
+                t_ = tt[(tt > lo) & (tt < hi)]
+                for i0 in range(0, len(t_), 300):
+                    v = np.sum(amp[p][None] * shape((t_[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+                    top[p] = max(top[p], v.max())
+                    if nw <= p < nw + 50:
+                        sq.append(v)
+            top *= full / N
+            a, b_ = top[:nw], top[nw:]
+            print(f"   {nw:2d}            {seed:3d}   {a.min():.3f}                                  {b_.max():.3f};  {np.mean(b_ >= 0.4):.4f};  {np.mean(b_ >= 0.36):.4f};  {full / N * np.sqrt(np.mean(np.concatenate(sq) ** 2)):.4f}", flush=True)
+
+
+def whole_chain_with_grains(seeds=(127, 6)):
+    """H127: the whole chain with real grains, one after the other in the same block: write a
+    pattern, read it, erase it, read again. Forty cells with random bits and 86 other points, all
+    grains up at the start, 98 senders, pulses 10 of the grain's time units wide, everything in
+    streams one pulse length apart. (1) Write: the steady field 0.3 on; a stream of writes (full
+    sum lowering the hold by 0.667) at the cells whose bit is 1. (2) Read: a stream of forty reads
+    at the strength 0.2, heard by the array listening the way it sends and read by the answer's
+    shape (H123). (3) Erase: the steady field turned the other way, and the same stream of writes
+    at the same cells. (4) The field back, and the forty cells read again.
+    Predictions, written before the run. (1) Every cell with bit 1 is turned and no other grain.
+    (2) At least 38 of 40 bits are read right and no grain is turned by the reading. (3) Every
+    written cell is back up and no other grain has moved (the others stand with the turned field).
+    (4) At least 38 of 40 cells are read as empty."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, width = len(S), 0.01, 10.0
+    scale, dt, rec = width / w, 0.05, 10
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    tt = np.arange(0.9, 3.6, w / 5)
+    off = np.linspace(-3 * w, 4 * w, 71)
+    def follow(E, m, s_from, s_to):
+        m = m.copy()
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / (w / 5)
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * (s_from + (s_to - s_from) * min(tau / 50.0, 1.0)) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out, rest = [], None
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 100.0) / dt)):
+            tau = k * dt
+            if tau >= 60.0 and rest is None:
+                rest = m[:, 2] ** 2
+            if rest is not None and k % rec == 0:
+                out.append(m[:, 2] ** 2 - rest)
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        s = np.array(out).T
+        return m, s, tt[0] + dt * rec * np.arange(s.shape[1]) / scale
+    start = lambda n: np.tile([1e-3, 0.0, 1.0], (n, 1)) / np.sqrt(1 + 1e-6)
+    # the quiet answers at the reading strength
+    m2 = start(2); m2[1] *= -1
+    _, s, ts = follow(np.tile(0.2 * shape((tt - 2.0) / w), (2, 1)), m2, 0.0, 1.0)
+    tmpl, tdn = np.interp(2.0 + off, ts, s[0]), np.interp(2.0 + off, ts, s[1])
+    X = np.stack([tmpl, np.ones(len(off)), off / w], axis=1)
+    line = 0.5 * (1 + float(np.linalg.lstsq(X, tdn, rcond=None)[0][0]))
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((40, 3))
+        pts = 0.25 + 0.5 * rng.random((100, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
+        bits = rng.integers(0, 2, 40).astype(bool)
+        P = np.concatenate([T, pts])
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        def field(cells, strength):
+            dT = dP[cells]
+            tk = 2.0 + 0.01 * np.arange(len(cells))
+            arr = ((tk[:, None] - dT)[None] + dP[:, None, :]).reshape(len(P), -1)
+            amp = (dT[None] / dP[:, None, :]).reshape(len(P), -1)
+            E = np.zeros((len(P), len(tt)))
+            for p in range(len(P)):
+                for i0 in range(0, len(tt), 300):
+                    E[p, i0:i0 + 300] = np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+            return E * strength / N
+        def listen(s, ts):
+            share = np.zeros(40)
+            for k in range(40):
+                taus = 2.0 + 0.01 * k + off
+                tot = np.zeros(len(off))
+                for p in range(len(P)):
+                    tot += np.sum(np.interp(taus[:, None] + dP[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1)
+                share[k] = np.linalg.lstsq(X, tot / np.sum(1 / dP[k]), rcond=None)[0][0]
+            return share > line                                      # True: read as up (empty)
+        ones = np.flatnonzero(bits)
+        E_w, E_r = field(ones, 0.4 / 0.6), field(np.arange(40), 0.2)
+        down = lambda m: m[:, 2] < 0
+        want = np.concatenate([bits, np.zeros(len(pts), bool)])
+        m1, _, _ = follow(E_w, start(len(P)), 0.0, 1.0)
+        m2, s, ts = follow(E_r, m1, 1.0, 1.0)
+        r2 = listen(s, ts)
+        m3, _, _ = follow(E_w, m2, 1.0, -1.0)
+        m4, s, ts = follow(E_r, m3, -1.0, 1.0)
+        r4 = listen(s, ts)
+        print(f"set {seed}: {len(ones)} cells to write, {len(pts)} other points")
+        print(f"    (1) written: {int((down(m1)[:40] & bits).sum())} of {len(ones)} turned; other cells turned {int((down(m1)[:40] & ~bits).sum())}, other points turned {int(down(m1)[40:].sum())}")
+        print(f"    (2) read: {int((r2 == ~down(m1)[:40]).sum())} of 40 bits right (against the pattern meant: {int((r2 == ~bits).sum())}); grains changed by the reading {int((down(m2) != down(m1)).sum())}")
+        print(f"    (3) erased: {int(down(m3)[:40].sum())} cells still down, other points down {int(down(m3)[40:].sum())}")
+        print(f"    (4) read again: {int(r4.sum())} of 40 read as empty; grains changed {int((down(m4) != down(m3)).sum())}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6717,7 +6892,8 @@ def main():
                  "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream",
                  "magnet_as_the_element", "sound_and_a_bias_field", "grains_in_the_stream",
                  "adiabatic_coefficient", "reading_the_grains",
-                 "push_without_pull", "grains_and_heat"):
+                 "push_without_pull", "grains_and_heat", "cells_of_many_grains",
+                 "whole_chain_with_grains"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
