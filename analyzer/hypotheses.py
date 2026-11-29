@@ -90,6 +90,8 @@
     hypotheses.py qubit_limits  H80: the qubit's loss of phase from stray charge (Bessel), and the spill into the third level against the flip time
     hypotheses.py two_alike     H81: two alike at a mirror leave together (bosons) or apart (fermions); light out of step bunches
     hypotheses.py plate_memory  H82: a magnetic plate keeps a bit written by a pulse above a threshold; a copper plate keeps its currents for milliseconds
+    hypotheses.py atom_and_field H83: atom and field as one thing: a fully excited atom decays exponentially without ever swinging
+    hypotheses.py localisation_length H84: the localisation length in a disordered chain against W^2 / (24 (4 - E^2))
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -3948,6 +3950,64 @@ def plate_memory():
         print(f"    copper, {Lm * 1e3:5.0f} mm thick: tau = {C.mu_0 * sigma * Lm ** 2 / lam * 1e3:.4g} ms")
 
 
+def atom_and_field():
+    """H83: the atom that does not swing still decays. H71's swing picture gives no light from a fully
+    excited atom. Here the atom (two levels) and the field (4001 modes, evenly spaced by dw, each coupled
+    with the strength g) are treated as one thing: the states 'atom up, no light' and 'atom down, one
+    quantum in mode k'. Predictions: the upper share falls as exp(-G t) with G = 2 pi g^2 / dw from
+    (almost) the first moment, whatever the share at the start, also from 1; the atom's swing (its
+    dipole, the product of the amplitudes of down and up) is |a b| exp(-G t / 2) and so is nothing at
+    all for a fully excited atom, all the way down; the light comes out with a line of the width G; and
+    at the very start, for times short against 1 / (the width of the band of modes), the fall is
+    quadratic (H28)."""
+    N, dw, G = 4001, 0.002, 0.1
+    g = np.sqrt(G * dw / (2 * np.pi))
+    wk = (np.arange(N) - N // 2) * dw
+    H = np.zeros((N + 1, N + 1))
+    H[np.arange(1, N + 1), np.arange(1, N + 1)] = wk
+    H[0, 1:] = g; H[1:, 0] = g
+    w, V = np.linalg.eigh(H)
+    amp = lambda t: V @ (np.exp(-1j * w * t) * V[0])               # amplitudes at time t, starting with the atom up
+    print(f"G = 2 pi g^2 / dw = {G}; the band of modes is {N * dw:.1f} wide")
+    print("time     upper share (start 1)   exp(-G t)    swing for a start a^2 = b^2 = 1/2   exp(-G t / 2) / 2   swing for a start b^2 = 1")
+    for t in (0.5, 2.0, 5.0, 10.0, 20.0, 40.0):
+        c = amp(t)[0]
+        print(f"{t:5.1f}    {abs(c) ** 2:.5f}                 {np.exp(-G * t):.5f}      {0.5 * abs(c):.5f}                             {0.5 * np.exp(-G * t / 2):.5f}             0")
+    print("time for the upper share to halve:  start share 0.01, 0.5, 1: " + ", ".join(
+        f"{np.interp(0.5, [1 - abs(amp(t)[0]) ** 2 for t in np.linspace(0, 12, 241)], np.linspace(0, 12, 241)):.3f}" for _ in range(3))
+          + f"  (the share is b^2 |c(t)|^2 with one c(t) for every start; ln 2 / G = {np.log(2) / G:.3f}; swing picture: 6.98, 10.99, never)")
+    print("the very start:  time    1 - upper share   G t        g^2 N t^2 (quadratic)")
+    for t in (0.01, 0.03, 0.1, 0.3, 1.0):
+        print(f"                 {t:4.2f}    {1 - abs(amp(t)[0]) ** 2:.3e}         {G * t:.3e}  {g * g * N * t * t:.3e}")
+    c = amp(100.0)
+    p = np.abs(c[1:]) ** 2
+    half = wk[p > p.max() / 2]
+    print(f"at t = 100: upper share {abs(c[0]) ** 2:.1e}; the light's line is {half.max() - half.min() + dw:.4f} wide at half height (G = {G}); light in all modes {p.sum():.5f}")
+
+
+def localisation_length():
+    """H84: how far a wave gets in a disordered chain (H44, with numbers). A chain with hops 1 and site
+    energies drawn evenly from -W/2 to W/2. Every state dies away as exp(-n / xi). Prediction (from
+    memory): 1 / xi = W^2 / (24 (4 - E^2)) for weak disorder, except at the middle of the band, E = 0,
+    where that rule is known to be 9 % off (xi = 105 / W^2 instead of 96 / W^2)."""
+    rng = np.random.default_rng(61)
+    chains, steps = 400, 20000
+    print("disorder W   energy E   xi measured   24 (4 - E^2) / W^2   ratio")
+    for W in (0.5, 1.0, 2.0):
+        for E in (0.0, 0.5, 1.0, 1.8):
+            a, b = np.ones(chains), rng.normal(size=chains)
+            growth = np.zeros(chains)
+            for step in range(steps):
+                a, b = b, (E - rng.uniform(-W / 2, W / 2, chains)) * b - a
+                if step % 20 == 19:
+                    s = np.sqrt(a * a + b * b)
+                    growth += np.log(s); a /= s; b /= s
+            lam = growth / steps
+            xi, err = 1 / lam.mean(), lam.std() / np.sqrt(chains) / lam.mean() ** 2
+            pred = 24 * (4 - E * E) / W ** 2
+            print(f"{W:4.1f}         {E:3.1f}        {xi:8.2f} +- {err:.2f}   {pred:8.2f}             {xi / pred:.3f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -3976,7 +4036,7 @@ def main():
                  "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines", "freed_scaling", "transmon",
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
-                 "qubit_limits", "two_alike", "plate_memory"):
+                 "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

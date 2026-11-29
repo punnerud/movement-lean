@@ -983,4 +983,21 @@ theorem eddy_time_scales (μ σ L : ℝ) :
     μ * σ * (2 * L) ^ 2 / Real.pi ^ 2 = 4 * (μ * σ * L ^ 2 / Real.pi ^ 2) := by
   ring
 
+/-! ### H83–H84 -/
+
+/-- **The same half-time whatever the start (H83).** With the upper share
+`b²·exp(−G t)`, the time to halve is `ln 2 / G` for every `b`, also `b = 1`:
+unlike the swing picture of H71. -/
+theorem half_time_any_start {G : ℝ} (b : ℝ) (hG : G ≠ 0) :
+    b ^ 2 * Real.exp (-(G * (Real.log 2 / G))) = b ^ 2 / 2 := by
+  have h : G * (Real.log 2 / G) = Real.log 2 := by field_simp
+  rw [h, Real.exp_neg, Real.exp_log (by norm_num)]
+  ring
+
+/-- **A wave gets furthest in the middle of the band (H84).** By the
+weak-disorder rule `ξ = 24(4 − E²)/W²`, no energy does better than `96/W²`. -/
+theorem localisation_longest_mid_band (E W : ℝ) : 24 * (4 - E ^ 2) / W ^ 2 ≤ 96 / W ^ 2 := by
+  have h : 24 * (4 - E ^ 2) ≤ 96 := by nlinarith [sq_nonneg E]
+  gcongr
+
 end Movement
