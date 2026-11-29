@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -22,6 +22,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H12 | When the push stops, the front slows toward the speed of sound, not below | **holds** (within the noise of the front) |
 | H13 | A whip: a row of ever lighter balls; the tip's speed is `(2/(1+r))^K`, up to `√(m_first/m_tip)` | **holds** exactly; Lean for each link |
 | H14 | The whip for waves: a tapered string gains as `ρ^(−1/4)`; light in a narrowing guide gains field as `1/(w v_g)` until half a wavelength, then nothing passes | **holds**: string 5.9 against 5.6; light to 0.7 % |
+| H15 | Squeezing light (or a ball) between walls keeps frequency × length (speed × length) if done slowly, and gives more if done fast | **holds, and more strongly**: kept exactly at any speed; Lean |
 
 ## Tested earlier
 
@@ -217,3 +218,9 @@ The runs agree with `(2/(1+r))^K` to every digit printed, with exactly `K` colli
 | 0.47 | 10 | 0.83 (the fit's estimate; everything) | — | no mode: power beyond 1·10⁻⁵ |
 
 **Holds.** A gradual narrowing passes almost all the light and raises the square of the field nine times at 0.6 wavelengths; a sudden one sends half the power back (the light's version of the abrupt whip); below half a wavelength the guide reflects everything. The light does not get faster: it gets slower and stronger. Going further needs fields bound to electrons in a metal (plasmons), which the scalar model here does not contain.
+
+## H15. Squeezing light
+
+*Statement:* light between a fixed mirror and one coming in gains energy at every bounce (the Doppler shift `(1 + β)/(1 − β)` there and back), as a ball gains `2U` from a moving wall. For a slow squeeze frequency × length should be kept (an adiabatic invariant), as speed × length is for the ball: squeezed tenfold, the light has ten times the frequency, the ball ten times the speed and a hundred times the temperature. A fast squeeze was expected to give more.
+*Test:* `python3 analyzer/hypotheses.py squeeze` (bounce by bounce, squeezed to a tenth, mirror speeds from 10⁻⁴ to 0.6 of the light's or ball's speed).
+*Result:* frequency × gap and speed × gap are 1.0000 at every mirror speed, from 23 026 bounces down to 4. Lean shows why: one round trip shrinks the gap by `(1 − β)/(1 + β)` (`squeeze_light_gap`) while the frequency rises by the inverse (`squeeze_light_cycle`), and for the ball the gap becomes `L v/(v + 2U)` while the speed becomes `v + 2U` (`squeeze_ball_cycle`). **Holds**, and exactly, not only for a slow squeeze (measured each time the light is back at the fixed mirror; in between, the product swings within one bounce). The expected extra gain from a fast squeeze is **refuted** for one particle or one wave train; in a gas of many balls a fast squeeze makes a shock (H11) and heats more than a slow one. The energy of the light rises as 1/length, paid for by the work against its pressure; the limit is the mirror: it must survive the pressure and the rising frequency, which is why the experiments use mirrors made of plasma.

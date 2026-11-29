@@ -13,6 +13,8 @@ statements under them.
   the Lamb shift, `α³/12π` hartree for 2S½ − 2P½;
 * H5: equal sharing when the total momentum is held at zero, `(1 − mᵢ/M) T`;
 * H13: one link of a whip doubles the speed at most and never gains energy;
+* H15: squeezing light or a ball between walls keeps frequency × gap or
+  speed × gap, exactly;
 * H10: the spreading of a walk is a double sum of the velocity correlation
   (Green–Kubo, discrete), so each new step adds `C 0 + 2 Σ C (k+1)`.
 -/
@@ -174,5 +176,30 @@ theorem whip_energy_share {r : ℝ} (hr : 0 < r) : r * (2 / (1 + r)) ^ 2 ≤ 1 :
   have h : 0 < (1 + r) ^ 2 := by positivity
   rw [div_pow, mul_div_assoc', div_le_one h]
   nlinarith [sq_nonneg (1 - r)]
+
+/-! ### H15: squeezing light and a ball between two walls -/
+
+/-- **One round trip of light against a mirror coming in.** Light leaves the
+fixed mirror at `0` at time `t₀`, when the other mirror (speed `β`, `c = 1`) is
+at `1 − β t₀`; it meets it at `t_h = (1 + t₀)/(1 + β)` and is back at `0` at
+`t₁ = t_h + (1 − β t_h)`. The gap has then shrunk by `(1 − β)/(1 + β)`. -/
+theorem squeeze_light_gap {β t₀ : ℝ} (h : 1 + β ≠ 0) :
+    1 - β * ((1 + t₀) / (1 + β) + (1 - β * ((1 + t₀) / (1 + β))))
+      = (1 - β * t₀) * (1 - β) / (1 + β) := by
+  field_simp <;> ring
+
+/-- ... while the Doppler shift there and back raised the frequency by
+`(1 + β)/(1 − β)`: frequency × gap is the same after every round trip, for any
+speed of the mirror, not only for a slow one. -/
+theorem squeeze_light_cycle {β L ω : ℝ} (h1 : 1 + β ≠ 0) (h2 : 1 - β ≠ 0) :
+    (ω * ((1 + β) / (1 - β))) * (L * (1 - β) / (1 + β)) = ω * L := by
+  field_simp <;> ring
+
+/-- **The same for a ball.** A ball of speed `v` leaves the fixed wall when the
+gap is `L`; the wall coming in at `U` adds `2U`, and when the ball is back the gap
+is `L v / (v + 2U)`. Speed × gap is kept, exactly. -/
+theorem squeeze_ball_cycle {v U L : ℝ} (h : v + 2 * U ≠ 0) :
+    (v + 2 * U) * (L * v / (v + 2 * U)) = v * L := by
+  field_simp <;> ring
 
 end Movement

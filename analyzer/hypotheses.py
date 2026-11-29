@@ -11,6 +11,7 @@
     hypotheses.py stop          H12: the push stops: the front slows toward the speed of sound
     hypotheses.py whip          H13: a whip as a row of ever lighter balls
     hypotheses.py lightwhip     H14: the whip for waves: a tapered string, and light in a narrowing guide
+    hypotheses.py squeeze       H15: light and a ball squeezed between two walls: frequency x length kept
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -747,6 +748,51 @@ def light_whip():
         print(f"{w_min:4.2f} ({wg:.3f})  {taper:4.0f}    {R:8.3f}                     ({back:.3f})            {per_power:8.3f}                     {pred:8.3f}", flush=True)
 
 
+def squeeze_light(beta, shrink=10.0):
+    """H15: light (c = 1) between a fixed mirror at 0 and a mirror coming in at speed beta from 1, bounce
+    by bounce; each bounce off the moving mirror multiplies the frequency by (1 + beta)/(1 - beta) (the
+    Doppler shift there and back). Runs until the gap is 1/shrink. Returns the final frequency times the
+    final gap (1 if frequency x length is kept), and the number of bounces."""
+    t, x, omega, right, bounces = 0.0, 0.0, 1.0, True, 0
+    while True:
+        if right:                                                # meet the mirror at 1 - beta t
+            t_hit = (1 - x + t) / (1 + beta)                     # x + (t' - t) = 1 - beta t'
+            gap = 1 - beta * t_hit
+            if gap < 1 / shrink:
+                return omega * (1 - beta * t), bounces
+            t, x, omega, right = t_hit, gap, omega * (1 + beta) / (1 - beta), False
+        else:
+            t, x, right = t + x, 0.0, True
+        bounces += 1
+
+
+def squeeze_ball(U, shrink=10.0):
+    """The same for a ball of speed 1 between a fixed wall at 0 and a wall coming in at speed U: each
+    bounce off the moving wall adds 2U to its speed. Returns final speed times final gap."""
+    t, x, v, right, bounces = 0.0, 0.0, 1.0, True, 0
+    while True:
+        if right:
+            t_hit = (1 - x + v * t) / (v + U)
+            gap = 1 - U * t_hit
+            if gap < 1 / shrink:
+                return v * (1 - U * t), bounces
+            t, x, v, right = t_hit, gap, v + 2 * U, False
+        else:
+            t, x, right = t + x / v, 0.0, True
+        bounces += 1
+
+
+def squeeze():
+    """H15: squeezing a wave or a gas. Prediction: a slow squeeze keeps frequency x length for light and
+    speed x length for a ball (the same adiabatic invariant), so squeezing tenfold gives ten times the
+    frequency, or the speed (a hundred times the temperature); a fast squeeze gives more."""
+    print("wall speed (of the light's / ball's speed)   light: frequency x gap   bounces   ball: speed x gap   bounces   (start: 1; squeezed 10 times)")
+    for b in (1e-4, 1e-3, 1e-2, 0.1, 0.3, 0.6):
+        wl, nl = squeeze_light(b)
+        wb, nb = squeeze_ball(b)
+        print(f"{b:8.4f}                                      {wl:8.4f}               {nl:7d}     {wb:8.4f}            {nb:7d}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -763,6 +809,8 @@ def main():
         lamb()
     elif arg == "stop":
         stop()
+    elif arg == "squeeze":
+        squeeze()
     elif arg == "lightwhip":
         light_whip()
     elif arg == "whip":
