@@ -96,6 +96,7 @@
     hypotheses.py condensation  H86: bosons in a bowl: the share 1 - (T / T_c)^3 in the lowest state
     hypotheses.py delay_line_memory H87: a memory made of a signal in transit: lost in a few passes if fed back as it is, kept if decided and written afresh
     hypotheses.py plate_channels H88: how many independent signals cross a plate: N for N cables up to two per wavelength of rim, never N^2
+    hypotheses.py pass_through  H89: a twist and a counter-twist pass through each other unchanged, each moved ahead by 2 sqrt(1 - v^2) ln(1 / v)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4248,6 +4249,56 @@ def plate_channels():
         print(f"    each holding {2 * Rm * 1.5 / C.c * rate:.0f} bits in transit at {rate / 1e9:.0f} Gbit/s: {ports * 2 * Rm * 1.5 / C.c * rate:.2e} bits in all")
 
 
+def pass_through():
+    """H89: pulses that pass through each other and remember it. In H88 crossing waves merely add. In
+    the pendulum chain (phi_tt = phi_xx - sin phi) the twists of H50 are far from adding (each is a
+    whole turn), yet a twist and a counter-twist sent at each other should come out with their shapes
+    and speeds unchanged, each only moved ahead by 2 sqrt(1 - v^2) ln(1 / v) compared with where it
+    would have been (from the solution 4 arctan(sinh(g v t) / (v cosh(g x))), which we had from memory;
+    the shift is derived from it here). Nothing should be left behind as ripples. The start is two
+    single twists far apart, not that solution."""
+    dx = 0.04
+    dt = 0.5 * dx
+    x = np.arange(-90, 90 + dx / 2, dx)
+    x0 = 25.0
+    print("speed   place of the right-going twist at the end   where it would have been   moved ahead   2 sqrt(1 - v^2) ln(1 / v)   speed after   energy in ripples / total")
+    for v in (0.2, 0.4, 0.6, 0.8):
+        g = 1 / np.sqrt(1 - v * v)
+        kink = lambda t: 4 * np.arctan(np.exp(g * (x + x0 - v * t)))
+        anti = lambda t: 4 * np.arctan(np.exp(-g * (x - x0 + v * t)))
+        phi = kink(0) + anti(0) - 2 * np.pi
+        e = 1e-5
+        vel = (kink(e) + anti(e) - kink(-e) - anti(-e)) / (2 * e)
+        def acc(p):
+            a = np.zeros_like(p)
+            a[1:-1] = (p[2:] - 2 * p[1:-1] + p[:-2]) / dx ** 2 - np.sin(p[1:-1])
+            return a
+        def energy_density(p, w):
+            d = np.zeros_like(p); d[1:-1] = (p[2:] - p[:-2]) / (2 * dx)
+            return 0.5 * w * w + 0.5 * d * d + 1 - np.cos(p)
+        def place(p):                                               # the right-going twist after the meeting: where phi crosses -pi on the right
+            i = np.where((x[:-1] > 0) & (p[:-1] < -np.pi) & (p[1:] >= -np.pi))[0]
+            return x[i[0]] + dx * (-np.pi - p[i[0]]) / (p[i[0] + 1] - p[i[0]]) if len(i) else np.nan
+        T = (x0 + 30) / v
+        a = acc(phi)
+        marks = {}
+        nsteps = int(T / dt)
+        for step in range(nsteps + 1):
+            if step in (nsteps - int(10 / dt), nsteps):
+                marks[step] = place(phi)
+            vel += 0.5 * dt * a
+            phi += dt * vel
+            phi[0] = phi[-1] = 0.0
+            a = acc(phi)
+            vel += 0.5 * dt * a
+        t_end = nsteps * dt
+        xe = marks[nsteps]
+        speed = (marks[nsteps] - marks[nsteps - int(10 / dt)]) / (int(10 / dt) * dt)
+        ed = energy_density(phi, vel)
+        near = (np.abs(x - xe) < 8 * np.sqrt(1 - v * v) + 2) | (np.abs(x + xe) < 8 * np.sqrt(1 - v * v) + 2)
+        print(f"{v:.1f}     {xe:8.3f}                                      {-x0 + v * t_end:8.3f}                   {xe - (-x0 + v * t_end):+.3f}        {2 * np.sqrt(1 - v * v) * np.log(1 / v):.3f}                       {speed:.4f}        {np.sum(ed[~near]) / np.sum(ed):.1e}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4277,7 +4328,7 @@ def main():
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
-                 "hall_plateau", "condensation", "delay_line_memory", "plate_channels"):
+                 "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

@@ -1054,4 +1054,15 @@ theorem facing_edges_ceiling {D W : ℝ} (hD : 0 ≤ D) (hW : 0 ≤ W) :
   rw [Real.sqrt_sq (by linarith)] at h2
   linarith
 
+/-! ### H89: twists pass through each other -/
+
+/-- **Moved ahead, never back (H89).** For `0 < v < 1` the shift
+`2·√(1 − v²)·ln(1/v)` of a twist that has passed through a counter-twist is
+positive: the two pull each other through. -/
+theorem pass_through_shift_pos {v : ℝ} (h0 : 0 < v) (h1 : v < 1) :
+    0 < 2 * Real.sqrt (1 - v ^ 2) * Real.log (1 / v) := by
+  have hs : 0 < Real.sqrt (1 - v ^ 2) := Real.sqrt_pos.mpr (by nlinarith)
+  have hl : 0 < Real.log (1 / v) := Real.log_pos (one_lt_one_div h0 h1)
+  positivity
+
 end Movement
