@@ -99,6 +99,7 @@
     hypotheses.py pass_through  H89: a twist and a counter-twist pass through each other unchanged, each moved ahead by 2 sqrt(1 - v^2) ln(1 / v)
     hypotheses.py two_junctions H90: two junctions in a ring: the largest current is 2 |cos(pi F)|, a ruler for flux in units of h / 2e
     hypotheses.py coincidence_memory H91: charge stored where two pulses meet (a threshold): written and read by timing; N + N lines, N x N cells
+    hypotheses.py focus_by_timing H92: N cables round a plate timed to meet at a point: a spot 0.36 wavelengths across anywhere; about N^2 / (4 pi) cells one at a time
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4431,6 +4432,58 @@ def coincidence_memory():
         print(f"    the same pairs mistimed by {mis} (pulse width {w}): charge in all {write(pairs, mis).sum():.4f} (well timed: {st.sum():.4f})")
 
 
+def focus_by_timing():
+    """H92: cables round a plate, timed to meet at a point. H88 counted the signals N cables can carry
+    at once: N. H91 showed that a threshold stores charge where pulses meet. Put the two together in a
+    round plate whose material has such a threshold everywhere: N senders on the rim, each timed (here:
+    given the phase) so that all their waves arrive in step at one chosen point. Predictions: the waves
+    add up there to a spot about 0.36 wavelengths across (the square of the Bessel function J_0), with
+    the strongest rings round it at 0.16 of its height, so a threshold at half the height charges that
+    spot and nothing else; the spot can be put anywhere, so the number of cells that can be written
+    one at a time is about the plate's area over (lambda / 2)^2, which for N = 2 k R cables is
+    N^2 / (4 pi): of the order N x N after all, though only N at once (H88); with fewer cables than
+    two per wavelength of rim, false spots appear and cells are lost. (That last part turned out
+    wrong: the false spots stay below half the height down to far fewer cables; the scan was then
+    extended downwards to find where it does fail.)"""
+    from scipy.special import hankel1
+    lam = 1.0
+    k = 2 * np.pi / lam
+    kR = 60.0
+    R = kR / k
+    gx = np.arange(-R, R + 1e-9, lam / 10)
+    X, Y = np.meshgrid(gx, gx, indexing="ij")
+    inside = X ** 2 + Y ** 2 < (0.97 * R) ** 2
+    pts = np.stack([X[inside], Y[inside]], 1)
+    cell = lam / 2
+    cx = np.arange(-R, R, cell)
+    CX, CY = np.meshgrid(cx, cx, indexing="ij")
+    cm = CX ** 2 + CY ** 2 < (0.8 * R) ** 2
+    cells = np.stack([CX[cm], CY[cm]], 1)
+    print(f"plate of radius {R:.2f} wavelengths (k R = {kR:.0f}); area / (lambda / 2)^2 = {np.pi * R * R / cell ** 2:.0f}; cells tried (within 0.8 R, half a wavelength apart): {len(cells)}")
+    print("cables N   spot width at half height (wavelengths)   strongest elsewhere / spot (focus at the centre)   cells written alone, of those tried   N^2 / (4 pi)   ln(points) / N")
+    line = np.stack([np.arange(0, 1.2, 0.002), np.zeros(600)], 1)   # a fine line out from the centre, for the spot's width
+    for N in (6, 8, 12, 16, 20, 30, 60, 120, 240):
+        ang = np.linspace(0, 2 * np.pi, N, endpoint=False)
+        src = R * np.stack([np.cos(ang), np.sin(ang)], 1)
+        G = hankel1(0, k * np.linalg.norm(pts[:, None, :] - src[None, :, :], axis=2))
+        Gc = hankel1(0, k * np.linalg.norm(cells[:, None, :] - src[None, :, :], axis=2))
+        # focus at the centre
+        g0 = hankel1(0, k * np.linalg.norm(src, axis=1))
+        I0 = np.abs(G @ np.conj(g0) / np.sum(np.abs(g0) ** 2)) ** 2
+        rad = np.linalg.norm(pts, axis=1)
+        Il = np.abs(hankel1(0, k * np.linalg.norm(line[:, None, :] - src[None, :, :], axis=2)) @ np.conj(g0) / np.sum(np.abs(g0) ** 2)) ** 2
+        half = line[np.argmax(Il < 0.5 * Il[0]), 0]
+        side = I0[rad > 0.45].max()
+        ok = 0
+        for c in range(len(cells)):
+            wgt = np.conj(Gc[c]) / np.sum(np.abs(Gc[c]) ** 2)       # each cable's size and timing so that all arrive in step at this cell, total 1 there
+            I = np.abs(G @ wgt) ** 2
+            written = pts[I > 0.5]
+            ok += len(written) > 0 and np.all(np.linalg.norm(written - cells[c], axis=1) < 0.45 * lam)
+        print(f"{N:4d}       {2 * half:.2f}                                        {side:.3f}                                              {ok:5d} of {len(cells)}                     {N * N / (4 * np.pi):6.0f}         {np.log(len(pts)) / N:.2f}", flush=True)
+    print(f"J_0^2 falls to half at the width {2 * 1.1263 / k:.3f} wavelengths; its strongest ring is 0.162 of the centre")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4461,7 +4514,7 @@ def main():
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
                  "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through", "two_junctions",
-                 "coincidence_memory"):
+                 "coincidence_memory", "focus_by_timing"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

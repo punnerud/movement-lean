@@ -3991,6 +3991,43 @@
    },
    "charge_well_timed": 5.0012
   },
+  "H92_focus_by_timing": {
+   "status": "holds except the cable-count part, refuted",
+   "N": [
+    6,
+    8,
+    12,
+    16,
+    20,
+    30,
+    60,
+    120,
+    240
+   ],
+   "strongest_elsewhere": [
+    1.739,
+    1.533,
+    0.798,
+    0.658,
+    0.409,
+    0.251,
+    0.162,
+    0.162,
+    0.162
+   ],
+   "cells_written_alone_of_737": [
+    0,
+    0,
+    0,
+    28,
+    293,
+    733,
+    737,
+    737,
+    737
+   ],
+   "spot_width_wavelengths": 0.36
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

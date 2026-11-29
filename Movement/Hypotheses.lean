@@ -1085,4 +1085,20 @@ crossings, which for `N ≥ 3` is more than the lines. -/
 theorem cells_exceed_lines {N : ℕ} (h : 3 ≤ N) : N + N < N * N := by
   nlinarith
 
+/-! ### H92: cables timed to meet at a point -/
+
+/-- **Cells in a round plate (H92).** With `N = 4πR/λ` cables (two per
+wavelength of rim) the plate's area over `(λ/2)²` is `N²/(4π)`. -/
+theorem focus_cells_count {N lam : ℝ} (hl : lam ≠ 0) :
+    Real.pi * (N * lam / (4 * Real.pi)) ^ 2 / (lam / 2) ^ 2 = N ^ 2 / (4 * Real.pi) := by
+  have hp := Real.pi_ne_zero
+  field_simp <;> ring
+
+/-- **In step against out of step (H92).** `N` waves of size `a` arriving in
+step give `(N·a)²`; arriving with unrelated phases they give `N·a²` on
+average: the share `1/N`, which is why a threshold at half the height is
+safe once `N` is large. -/
+theorem out_of_step_share {N a : ℝ} (hN : N ≠ 0) (ha : a ≠ 0) : N * a ^ 2 / (N * a) ^ 2 = 1 / N := by
+  field_simp <;> ring
+
 end Movement
