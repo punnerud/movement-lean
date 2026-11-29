@@ -712,4 +712,14 @@ theorem freed_energy_scales {n ρ q : ℝ} (hn : n ≠ 0) (hρ : ρ ≠ 0) :
     -1 / (2 * n ^ 2) + q / (n ^ 2 * ρ) = (-1 / 2 + q / ρ) / n ^ 2 := by
   field_simp <;> ring
 
+/-! ### H60: the twins -/
+
+/-- **The traveller comes back having ticked less (H60).** A clock that has
+moved at any speed `v ≠ 0` shows the fraction `√(1 − v²) < 1` of the swings of
+the one that stayed. -/
+theorem traveller_younger {v : ℝ} (h0 : v ≠ 0) : Real.sqrt (1 - v ^ 2) < 1 := by
+  have hv : 0 < v ^ 2 := lt_of_le_of_ne (sq_nonneg v) (Ne.symm (pow_ne_zero 2 h0))
+  rw [Real.sqrt_lt' one_pos]
+  nlinarith [hv]
+
 end Movement

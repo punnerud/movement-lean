@@ -66,6 +66,7 @@
     hypotheses.py metals        H58: light with mass in real metals: ultraviolet edge of the alkalis, depth in superconductors
     hypotheses.py freed_ensemble H42 again: a classical ensemble for the freed part's energy
     hypotheses.py critical_charge H59: the charge at which the Dirac ground state reaches -mc^2
+    hypotheses.py twin_clocks   H60: the twin paradox with two clocks in the pendulum chain
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2934,6 +2935,60 @@ def critical_charge():
         print(f"with the nucleus {scale} times as large: " + "  ".join(f"{int(z)}: {e:+.3f}" for z, e in zip(Zk[-4:], Es[-4:])) + f"; reaches -mc^2 at Z = {Zc:.1f}", flush=True)
 
 
+def twin_clocks():
+    """H60: the twin paradox in a chain of pendulums. Two identical clocks of H53 (pulsating pairs, rest
+    frequency 0.6) in one chain with a fixed end. Clock A stays where it is. Clock B leaves at speed v,
+    is thrown back by the end of the chain (a fixed end reflects it whole), and returns. Both are read by
+    counting the swings at their own centres. Prediction: between B's leaving and its return, B has made
+    1 / gamma as many swings as A. The turn at the wall is not free (the clock meets its own mirror image
+    there), so two trips of different length are made and the difference taken: (B's extra swings) /
+    (A's extra swings) = sqrt(1 - v^2)."""
+    w, dx = 0.6, 0.04
+    dt = 0.5 * dx
+    eps = 1e-5
+    def trip(v, far):
+        xa, xb = 30.0, 60.0
+        x = np.arange(0.0, xb + far + dx / 2, dx)
+        f = lambda t: _breather(x - xa, t, w) + _breather(x - xb, t, w, v)
+        phi = f(0.0)
+        vel = (f(eps) - f(-eps)) / (2 * eps)
+        phi[0] = phi[-1] = 0.0
+        def acc(p):
+            a = np.zeros_like(p)
+            a[1:-1] = (p[2:] - 2 * p[1:-1] + p[:-2]) / dx ** 2 - np.sin(p[1:-1])
+            return a
+        a = acc(phi)
+        ia = int(round(xa / dx))
+        cb, out = xb, []
+        T = 2 * far / v * 1.04 + 20
+        for step in range(int(T / dt) + 1):
+            if step % 4 == 0:
+                m = (np.abs(x - cb) < 8.0) & (x > 45.0)
+                e = 0.5 * vel[m] ** 2 + 0.5 * np.gradient(phi[m], dx) ** 2 + 1 - np.cos(phi[m])
+                cb = np.sum(x[m] * e) / np.sum(e)
+                out.append((step * dt, phi[ia], cb, np.interp(cb, x, phi)))
+            vel += 0.5 * dt * a
+            phi += dt * vel
+            a = acc(phi)
+            vel += 0.5 * dt * a
+        t, sa, cb_, sb = np.array(out).T
+        k = np.where((cb_[1:] <= xb) & (cb_[:-1] > xb) & (t[1:] > far / v))[0][0]     # B passes its starting place on the way back
+        t_back = t[k] + (cb_[k] - xb) / (cb_[k] - cb_[k + 1]) * (t[k + 1] - t[k])
+        def swings(s):
+            z = np.where((np.sign(s[1:]) != np.sign(s[:-1])) & (t[1:] <= t_back))[0]
+            tz = t[z] - s[z] * (t[z + 1] - t[z]) / (s[z + 1] - s[z])
+            return (len(tz) - 1 + (tz[0] - 0.0) / (tz[1] - tz[0]) + (t_back - tz[-1]) / (tz[-1] - tz[-2])) / 2
+        return t_back, swings(sa), swings(sb), cb_.max()
+    print("speed   trip   B away for   B turned at   A's swings   B's swings   B / A")
+    for v in (0.3, 0.6, 0.8):
+        r1 = trip(v, 60.0)
+        r2 = trip(v, 150.0)
+        for label, r in (("short", r1), ("long", r2)):
+            print(f"{v:.1f}     {label:5s}  {r[0]:8.2f}     {r[3]:7.2f}       {r[1]:8.3f}     {r[2]:8.3f}     {r[2] / r[1]:.4f}", flush=True)
+        print(f"        long minus short: A {r2[1] - r1[1]:.3f} swings more, B {r2[2] - r1[2]:.3f}; ratio {(r2[2] - r1[2]) / (r2[1] - r1[1]):.4f}; "
+              f"sqrt(1 - v^2) = {np.sqrt(1 - v * v):.4f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2958,7 +3013,7 @@ def main():
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
-                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge"):
+                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
