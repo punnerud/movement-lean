@@ -24,6 +24,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H14 | The whip for waves: a tapered string gains as `ρ^(−1/4)`; light in a narrowing guide gains field as `1/(w v_g)` until half a wavelength, then nothing passes | **holds**: string 5.9 against 5.6; light to 0.7 % |
 | H15 | Squeezing light (or a ball) between walls keeps frequency × length (speed × length) if done slowly, and gives more if done fast | **holds, and more strongly**: kept exactly at any speed; Lean |
 | H16 | A pendulum whose string is pulled in keeps energy/frequency if pulled slowly, not if fast; de Broglie's clock gives `λ = h/p` | **holds**: 1.000 ± 0.003 slowly, 0.14 to 8.0 fast; Lean |
+| H17 | A sudden change of the nucleus sends the electron to other states (bound: a jump; free: shaken off) by the overlaps; a slow change keeps it | **holds**: 0.7032 against 512/729 = 0.7023; slowly 0.997 |
 
 ## Tested earlier
 
@@ -239,3 +240,17 @@ The runs agree with `(2/(1+r))^K` to every digit printed, with exactly `K` colli
 | amplitude after/before | 5.18 | 4.83 | 2.94 | 2.836 | 2.829 | 2.828 |
 
 Slowly, energy over frequency is kept to 0.3 % and the amplitude grows by 2.828 against `4^(3/4)` = 2.828. Pulled fast, it ends between 1/8 and 8 depending on the phase, exactly the `r⁻³` and `r³` (`r` = 2) of the Lean theorems for a pull at the end and at the bottom of the swing; the mean 4.06 is their average, `(8 + 1/8)/2`. **Holds.** A fast change of an atom can likewise leave it in another state: that is a quantum jump, where H15 had no room for one.
+
+## H17. Jump or shaken off
+
+*Statement:* when the nucleus changes suddenly (in the beta decay of tritium its charge goes from 1 to 2 in an instant), the electron's state is unchanged at that moment, and it is spread over the states of the new atom with the squares of the overlaps: the lowest state with `(8(Z₀Z₁)^(3/2)/(Z₀ + Z₁)³)²` = 512/729 = 0.7023 for 1 → 2, the rest shared between higher bound states (a quantum jump up) and free states (the electron is shaken off). Jump and shake-off are one process with two kinds of end state. A slow change keeps it in the lowest state, as the slowly pulled pendulum (H16) keeps its energy over frequency.
+*Test:* `python3 analyzer/hypotheses.py jumps` (radial Schrödinger equation for s states, grid 0.05 bohr out to 300, Crank–Nicolson in time, the charge raised linearly from 1 to 2 over the given time, then the state split over the new atom's states).
+*Result:* (atomic units of time; the 1s–2s period of He⁺ is 4.2)
+
+| time of the change | 0 | 0.1 | 0.5 | 1 | 3 | 10 | 30 |
+|---|---|---|---|---|---|---|---|
+| stays in the lowest state | 0.7032 | 0.7041 | 0.7172 | 0.7443 | 0.8705 | 0.9749 | 0.9968 |
+| jumps to another bound state | 0.2707 | 0.2703 | 0.2628 | 0.2440 | 0.1278 | 0.0240 | 0.0029 |
+| shaken off (free) | 0.0261 | 0.0256 | 0.0199 | 0.0117 | 0.0017 | 0.0011 | 0.0002 |
+
+The sudden change gives 0.7032 against the overlap formula's 0.7023 (the grid's error), with 27 % jumping to higher bound states and 2.6 % leaving the atom. As the change gets slower than the atom's own period, both fall away and the electron stays put. **Holds.** The shake-off falls faster than the jumps, since leaving needs the most energy. This is the atom's version of H16: a quantum jump is what a sudden change does to a state, and the electron flying off is the same thing ending in a free state.

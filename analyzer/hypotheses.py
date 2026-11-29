@@ -13,6 +13,7 @@
     hypotheses.py lightwhip     H14: the whip for waves: a tapered string, and light in a narrowing guide
     hypotheses.py squeeze       H15: light and a ball squeezed between two walls: frequency x length kept
     hypotheses.py shorten       H16: a pendulum whose string is pulled in: energy over frequency kept if slow
+    hypotheses.py jumps         H17: the nuclear charge changed suddenly or slowly: jump, shake-off, or stay
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -825,6 +826,51 @@ def shorten():
               f"                              {res[:, 1].mean():6.3f}", flush=True)
 
 
+def charge_change(ramp, Z0=1.0, Z1=2.0, h=0.05, R=300.0, dt=0.005):
+    """H17: an electron in the lowest s state around a nucleus of charge Z0; the charge is raised to Z1
+    linearly over the time `ramp` (0: at once, as in the beta decay of tritium to helium-3). The radial
+    Schrodinger equation is stepped with Crank-Nicolson; afterwards the state is split over the states of
+    the new atom. Returns P(lowest state), P(other bound states), P(free: the electron has left)."""
+    from scipy.linalg import solve_banded, eigh_tridiagonal
+    r = h * np.arange(1, int(R / h))
+    n = len(r)
+    off = np.full(n - 1, -0.5 / h ** 2)
+
+    def ground(Z):
+        e, v = eigh_tridiagonal(1 / h ** 2 - Z / r, off, select="i", select_range=(0, 0))
+        return v[:, 0]
+    psi = ground(Z0).astype(complex)
+    t = 0.0
+    while t < ramp - 1e-12:
+        step = min(dt, ramp - t)
+        Z = Z0 + (Z1 - Z0) * (t + step / 2) / ramp
+        d = 1 / h ** 2 - Z / r
+        ab = np.zeros((3, n), complex)
+        ab[0, 1:] = 0.5j * step * off
+        ab[1] = 1 + 0.5j * step * d
+        ab[2, :-1] = 0.5j * step * off
+        rhs = (1 - 0.5j * step * d) * psi
+        rhs[:-1] -= 0.5j * step * off * psi[1:]
+        rhs[1:] -= 0.5j * step * off * psi[:-1]
+        psi = solve_banded((1, 1), ab, rhs)
+        t += step
+    e, v = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off)
+    p = np.abs(v.T @ psi) ** 2
+    return float(p[0]), float(p[1:][e[1:] < 0].sum()), float(p[e > 0].sum())
+
+
+def jumps():
+    """H17: a sudden change leaves the electron in the new atom's states with the weights of the overlaps:
+    the lowest state with (8 (Z0 Z1)^(3/2) / (Z0 + Z1)^3)^2 = 512/729 = 0.7023 for 1 -> 2, the rest
+    shared between higher bound states (a jump up) and freedom (the electron is shaken off). A slow change
+    keeps the electron in the lowest state (H16 for an atom)."""
+    print("time of the change (atomic units; 1s-2s period of He+ 4.2)   stays lowest   jumps to another bound state   shaken off")
+    for ramp in (0.0, 0.1, 0.5, 1.0, 3.0, 10.0, 30.0):
+        a, b, c = charge_change(ramp)
+        print(f"{ramp:6.1f}                                                       {a:.4f}         {b:.4f}                        {c:.4f}", flush=True)
+    print(f"overlap formula for a sudden change: {(8 * 2 ** 1.5 / 27) ** 2:.4f}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -841,6 +887,8 @@ def main():
         lamb()
     elif arg == "stop":
         stop()
+    elif arg == "jumps":
+        jumps()
     elif arg == "shorten":
         shorten()
     elif arg == "squeeze":
