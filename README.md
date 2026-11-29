@@ -621,6 +621,8 @@ Every species is now within one error bar, the three that were three error bars 
 
 The picture with nuclei at rest is good to 0.2 % of the binding energy in H₂⁺ and wrong by the whole binding energy in ppμ; its error grows as the ratio of the two motions shrinks. Most of that error is the recoil of the nucleus under the light particle, which the picture leaves out. The walkers make no such separation, and for the three muonic ions they agree with the published energies within their errors: binding energies 254.7 ± 6.2, 325.3 ± 5.3 and 366.6 ± 6.1 eV against 253.2, 325.1 and 362.9. That is a 2 % statement, not more. H₂⁺ came out 0.58 milli-units too high in that run, 2.2 errors, with a nuclear part 0.7 times as wide as calculated; with the width as calculated it agrees, −0.07 ± 0.09 milli-units (the study below).
 
+*(Note, added later: the tables in this part were produced with the engine's original resampling, which redrew the whole population with replacement nearly every step and added a bias of its own that grew as the step shrank; with systematic resampling the positronium case below at 300 walkers falls from +22.8 to +4.2 milli. See [HYPOTHESES.md](HYPOTHESES.md), "The ddμ deviation".)*
+
 **A too narrow guess raises the energy, the more so the fewer the walkers.** The cleanest test is positronium, where the answer is exactly −1/4 (`three_body.py population`): the guess keeps the right slope at contact and gets a slope far away that is too steep (too narrow), exact (−0.5) or too gentle (too wide). Difference from −1/4 in milli-hartree:
 
 | Slope far away | 3000 walkers | 300 walkers |

@@ -52,6 +52,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H42 | The torn-loose part of H18b is most energetic when the change comes at the nucleus | **refuted**: its mean energy falls steadily through the passage (11.8 → 6.3·10⁻⁴), the classical estimate stays at 11·10⁻⁴; not understood |
 | H43 | An electron in a crystal pushed by a constant force swings instead of speeding up (Bloch) | **holds**: swing 80.12 against W/F = 80.20, period 126 against 125.7 |
 | H44 | Sheets at random spacings damp light exponentially at every frequency (Anderson) | **holds**: damping per sheet constant from 10 to 80 sheets; ordered stacks clear at the same frequencies |
+| H45 | The original resampling's bias follows redraws per unit time over walkers, `1/(Nτ)`; systematic resampling is flat | **holds in τ** (doubles as the step halves, at 1000 and 3000 walkers), **not clearly in N** (1000 and 3000 walkers alike); systematic flat to 0.2 milli |
 
 ## Tested earlier
 
@@ -121,7 +122,7 @@ bias × walkers for the narrow guess: 6.9(1.1), 12.3(1.6), 12.8(3.3), 11.1(7.1) 
 | ttμ | 26.6 | 5.9 | 72 | 1.14 | 0.80 | −0.29 milli |
 | H₂⁺ | 1836 | ≥ 3.0, still rising | 595 | 0.14 | 0.11 | +0.21 milli |
 
-The energy forgets in 3 to 6 time units for all three muonic ions, a small part of a vibration, with no growth from ppμ to ttμ: the energy is set mostly by the light particle, not by where the nuclei are. For H₂⁺ the blocking curve had not levelled off at the longest blocks. The error that `_blocks` quotes (the largest over 40 to 5 blocks) is larger than the error from the longest blocks in all four runs, so for runs of this length it is not too small. It would be too small for blocks shorter than about 5 time units, which is what the earlier short ppμ runs had: that explains their scatter. **Refuted** as stated (no growth with mass among the muonic ions); the useful rule is a block length of at least about 10 time units. (The first print of this test gave the time in steps, not time units; corrected.) ddμ is 2.7 errors high at one step without extrapolation, which is not explained.
+The energy forgets in 3 to 6 time units for all three muonic ions, a small part of a vibration, with no growth from ppμ to ttμ: the energy is set mostly by the light particle, not by where the nuclei are. For H₂⁺ the blocking curve had not levelled off at the longest blocks. The error that `_blocks` quotes (the largest over 40 to 5 blocks) is larger than the error from the longest blocks in all four runs, so for runs of this length it is not too small. It would be too small for blocks shorter than about 5 time units, which is what the earlier short ppμ runs had: that explains their scatter. **Refuted** as stated (no growth with mass among the muonic ions); the useful rule is a block length of at least about 10 time units. (The first print of this test gave the time in steps, not time units; corrected.) ddμ was 2.7 errors high at one step; explained later by the engine's resampling (see "The ddμ deviation" below).
 
 ## H4. The Darwin term needs g − 1, not zitterbewegung
 
@@ -551,3 +552,32 @@ At ω = 0.8 the field dies away inside by 0.600 per unit length, `√(ωp² − 
 *Statement:* the 40 sheets of H35 at random spacings (uniform 0.5 to 1.5) instead of 1 apart. In one dimension the light should be damped exponentially with the number of sheets at every frequency, also where the ordered stack is clear; with fully random phases between sheets, `⟨ln T⟩` per sheet should be `ln T₁` of one sheet (a rule we had from memory).
 *Test:* `python3 analyzer/hypotheses.py disorder` (the grid against the transfer matrix for one stack, then 400 random stacks per size by transfer matrix).
 *Result:* the grid and the matrix agree for one stack (0.9436 / 0.9492 at ω = 1; 0.0000 / 0.0000 at ω = 4). `⟨ln T⟩` per sheet for 10, 20, 40, 80 sheets: ω = 1: −0.0021, −0.0014, −0.0015, −0.0012 (ln T₁ = −0.011); ω = 2: −0.030, −0.028, −0.024, −0.025 (−0.044); ω = 4: −0.204, −0.228, −0.230, −0.227 (−0.175); ω = 5: −0.264, −0.261, −0.252, −0.255 (−0.273). The ordered stack of 80 lets through 0.9994, 0.951, 0.850, 0.510. **Holds**: the damping per sheet settles to a constant, so the light dies exponentially at every frequency; at ω = 4, 80 random sheets let through about 10⁻⁸ where 80 ordered ones let through 0.85. The random-phase rule holds only at ω = 5, where the spread of spacings turns the phase by ±2.5 rad; at ω = 1 and 2 the phases are not random enough and the damping is 2 to 8 times weaker.
+
+## The ddμ deviation: a fault in the engine's resampling
+
+*Observation:* ddμ came out +2.06 ± 0.76 milli-units above the published energy (H3, one seed, step 0.02, 3000 walkers).
+*Test:* `python3 analyzer/hypotheses.py ddmu_study` (three seeds per setting, on M3).
+*Result:* energy − published, milli-units, mean of three seeds:
+
+| | step 0.04 | 0.02 | 0.01 | 0.005 |
+|---|---|---|---|---|
+| ppμ, 3000 walkers | | +0.98(52) | +1.45(89) | |
+| ddμ, 3000 walkers | +0.45(33) | +1.27(51) | +2.53(79) | +1.91(84) |
+| ttμ, 3000 walkers | | +0.66(64) | +1.57(59) | |
+| ddμ, 10 000 walkers | | −0.01(38) | | |
+
+All three ions sat about 1 milli high, and the shift *grew* as the step shrank, the opposite of a time-step error, and went away with more walkers: a population bias that depends on the number of steps. The cause was in `walk.rs`: each walker got an independently rounded number of copies, the total almost never came out right, and then the whole population was redrawn with replacement, a fresh multinomial draw with noise of order 1 per walker at every step, however small the step. The population lost variety at a rate set by the steps.
+*Fix:* systematic resampling (one shared random offset; walker i gets `⌊C_i + u⌋ − ⌊C_{i−1} + u⌋` copies, C the running sum of normalised weights): always exactly the right number, each count its weight rounded up or down. The old rule stays available as `walk_resample(0)`. `python3 analyzer/hypotheses.py resampling`:
+
+| | ddμ step 0.04 | 0.02 | 0.01 | positronium, too narrow guess, 3000 / 300 walkers |
+|---|---|---|---|---|
+| original rule | +0.45(33) | +1.27(51) | +2.53(79) | +4.48(2.98) / +22.76(1.60) |
+| systematic | +0.04(12) | +0.03(11) | −0.05(14) | +0.59(69) / +4.20(75) |
+
+The deviation is gone at every step and the errors are four to five times smaller. **Consequences:** the population bias of H2 and of the positronium table in the README was mostly this fault: at 300 walkers it falls from 22.8 to 4.2 milli. A real bias remains (4.2 ± 0.75 at 300 walkers), so H2's `1/N` part survives at a fifth of the size. Results in the README produced before this change used the old rule.
+
+## H45. Redraws per unit time
+
+*Statement:* with the original rule the bias should follow redraws per unit time divided by walkers, `1/(Nτ)`; with the systematic rule it should be flat.
+*Test:* `python3 analyzer/hypotheses.py resampling_scaling` (ddμ, 1000 walkers, both rules), with the runs above.
+*Result:* original rule, 1000 walkers: +1.42(78) at step 0.02, +2.87(95) at 0.01; systematic: +0.17(13), +0.02(19). With the original rule the bias doubles as the step halves, at 1000 walkers as at 3000; but 1000 and 3000 walkers give about the same bias (+1.42 and +1.27 at 0.02) while 10 000 give none, so the `1/N` part is not clean within these errors. **Holds in τ, not clearly in N.**
