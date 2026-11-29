@@ -1065,4 +1065,24 @@ theorem pass_through_shift_pos {v : ℝ} (h0 : 0 < v) (h1 : v < 1) :
   have hl : 0 < Real.log (1 / v) := Real.log_pos (one_lt_one_div h0 h1)
   positivity
 
+/-! ### H90–H91 -/
+
+/-- **Two junctions repeat with each flux quantum (H90).** The largest
+current `2|cos(πF)|` is the same at `F + 1`. -/
+theorem two_junctions_period (F : ℝ) :
+    |Real.cos (Real.pi * (F + 1))| = |Real.cos (Real.pi * F)| := by
+  rw [show Real.pi * (F + 1) = Real.pi * F + Real.pi by ring, Real.cos_add_pi, abs_neg]
+
+/-- **A threshold between one pulse and two (H91).** For a pulse of height
+`A > 0`, the threshold `(1.5·A)²` lies above one pulse's `A²` and below the
+`(2A)²` where two meet. -/
+theorem coincidence_threshold {A : ℝ} (hA : 0 < A) :
+    A ^ 2 < (1.5 * A) ^ 2 ∧ (1.5 * A) ^ 2 < (2 * A) ^ 2 := by
+  constructor <;> nlinarith [sq_pos_of_pos hA]
+
+/-- **More cells than lines (H91).** `N + N` crossing lines reach `N·N`
+crossings, which for `N ≥ 3` is more than the lines. -/
+theorem cells_exceed_lines {N : ℕ} (h : 3 ≤ N) : N + N < N * N := by
+  nlinarith
+
 end Movement

@@ -97,6 +97,8 @@
     hypotheses.py delay_line_memory H87: a memory made of a signal in transit: lost in a few passes if fed back as it is, kept if decided and written afresh
     hypotheses.py plate_channels H88: how many independent signals cross a plate: N for N cables up to two per wavelength of rim, never N^2
     hypotheses.py pass_through  H89: a twist and a counter-twist pass through each other unchanged, each moved ahead by 2 sqrt(1 - v^2) ln(1 / v)
+    hypotheses.py two_junctions H90: two junctions in a ring: the largest current is 2 |cos(pi F)|, a ruler for flux in units of h / 2e
+    hypotheses.py coincidence_memory H91: charge stored where two pulses meet (a threshold): written and read by timing; N + N lines, N x N cells
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4299,6 +4301,136 @@ def pass_through():
         print(f"{v:.1f}     {xe:8.3f}                                      {-x0 + v * t_end:8.3f}                   {xe - (-x0 + v * t_end):+.3f}        {2 * np.sqrt(1 - v * v) * np.log(1 / v):.3f}                       {speed:.4f}        {np.sum(ed[~near]) / np.sum(ed):.1e}", flush=True)
 
 
+def two_junctions():
+    """H90: two junctions in a ring measure flux in units of h / 2e. Two junctions of H68 side by side
+    in a superconducting ring threaded by the flux F (in units of h / 2e); the phase must close round
+    the ring, so the two phases differ by 2 pi F (plus pi b j for a ring with self-induction b carrying
+    the circulating current j). Predictions for a ring of small self-induction: the largest current
+    the pair carries without a voltage is 2 |cos(pi F)|, repeating with each flux quantum and vanishing
+    at half a quantum; above it the mean voltage is (1/2) sqrt(I^2 - 4 cos^2(pi F)) (the two junctions'
+    resistances side by side make one half; a first version left out that half); a ring with more
+    self-induction is modulated less."""
+    from scipy import constants as C
+    def voltage(I, F, b, T=300.0, dt=0.01):
+        p = np.array([0.1, 0.1 - 2 * np.pi * F])
+        def f(p_):
+            j = (p_[0] - p_[1] - 2 * np.pi * F) / (np.pi * b)
+            return np.array([I / 2 - j - np.sin(p_[0]), I / 2 + j - np.sin(p_[1])])
+        n = int(T / dt)
+        start = None
+        for step in range(n):
+            if step == n // 3:
+                start = p.copy()
+            k1 = f(p); k2 = f(p + dt / 2 * k1); k3 = f(p + dt / 2 * k2); k4 = f(p + dt * k3)
+            p = p + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        return np.mean(p - start) / ((n - n // 3) * dt)
+    def largest(F, b):
+        lo, hi = 0.0, 2.2
+        for _ in range(12):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if voltage(mid, F, b, T=200.0) < 2e-3 else (lo, mid)
+        return 0.5 * (lo + hi)
+    print("flux F   largest current without voltage (b = 0.05)   2 |cos(pi F)|   the same for b = 1   voltage at I = 2.5 (b = 0.05)   (1/2) sqrt(I^2 - 4 cos^2(pi F))")
+    for F in (0.0, 0.125, 0.25, 0.375, 0.5, 0.75, 1.0):
+        print(f"{F:5.3f}    {largest(F, 0.05):.4f}                                        {2 * abs(np.cos(np.pi * F)):.4f}          {largest(F, 1.0):.4f}               "
+              f"{voltage(2.5, F, 0.05):.4f}                         {0.5 * np.sqrt(2.5 ** 2 - 4 * np.cos(np.pi * F) ** 2):.4f}", flush=True)
+    q = C.h / (2 * C.e)
+    print(f"h / 2e = {q:.4e} weber: one quantum through a ring of 1 mm^2 is a field of {q / 1e-6 * 1e9:.2f} nanotesla")
+
+
+def coincidence_memory():
+    """H91: charging where two pulses meet. Asked after H88: pulses do pass through each other, but can
+    the place where they cross not be charged, as in the old memory chips? Where two equal pulses
+    overlap the field is doubled and its square is four times one pulse's. Give the medium something
+    that responds only above a threshold set between the two (it stores charge at the rate
+    max(0, u^2 - threshold)) and keeps what it stored. Predictions: (a) on one line, a train of pulses
+    from the left and a single pulse from the right leave charge exactly where each pair met,
+    x = (L + t_right - t_left) / 2, and nowhere else: the pattern in time is written out in space, by
+    timing alone; (b) the stored charge makes the line a little stiffer there, and a weak pulse sent in
+    later (below the threshold, so it writes nothing) is echoed back from each charged spot at the time
+    2 x: the pattern is read by timing; (c) on 4 + 4 crossing lines, a pulse on line i and a pulse on
+    line j timed to meet at their crossing charge that one crossing among 16; mistimed by a few pulse
+    widths they charge nothing: N + N lines, N x N cells."""
+    L, dx = 100.0, 0.05
+    dt = 0.5 * dx
+    x = np.arange(-10.0, L + 10.0 + dx / 2, dx)                    # the line is 0 .. L; beyond its ends the waves run off and are swallowed
+    i0, iL = int(round(10.0 / dx)), int(round((L + 10.0) / dx))
+    w, A = 0.5, 1.0
+    thr = (1.5 * A) ** 2
+    pattern = [1, 0, 1, 1, 0, 0, 1, 0]
+    slot = 10.0
+    t_left = [10.0 + slot * i for i, b in enumerate(pattern) if b]
+    t_right = 10.0 + slot * (len(pattern) - 1) + 20.0 - L + 60.0   # chosen so the meetings fall inside the line
+    pulse = lambda t, t0: A * np.exp(-(t - t0) ** 2 / (2 * w * w))
+    dpulse = lambda t, t0: -A * (t - t0) / (w * w) * np.exp(-(t - t0) ** 2 / (2 * w * w))
+    mur = (dt - dx) / (dt + dx)
+    def run(T, left, right, stiff=None, record=False):
+        c2 = np.ones(len(x) - 1) if stiff is None else 1 + 0.5 * (stiff[1:] + stiff[:-1])
+        u, uo = np.zeros(len(x)), np.zeros(len(x))
+        q = np.zeros(len(x)); rec = []
+        for step in range(int(T / dt)):
+            t = step * dt
+            un = np.zeros(len(x))
+            un[1:-1] = 2 * u[1:-1] - uo[1:-1] + dt * dt * (c2[1:] * (u[2:] - u[1:-1]) - c2[:-1] * (u[1:-1] - u[:-2])) / dx ** 2
+            un[i0] += dt * dt / dx * 2 * sum(dpulse(t, t0) for t0 in left)      # a source 2 g'(t) at a point sends the pulse g both ways
+            un[iL] += dt * dt / dx * 2 * sum(dpulse(t, t0) for t0 in right)
+            un[0] = u[1] + mur * (un[1] - u[0])
+            un[-1] = u[-2] + mur * (un[-2] - u[-1])
+            uo, u = u, un
+            q[i0 + 20:iL - 20] += dt * np.maximum(u[i0 + 20:iL - 20] ** 2 - thr, 0.0)
+            if record:
+                rec.append((t + dt, u[i0 + int(2.0 / dx)]))
+        return q, np.array(rec)
+    q, _ = run(t_right + L + 20, t_left, [t_right])
+    print("(a) a train from the left and one pulse from the right:")
+    print("    slot   bit sent   meeting place predicted   charge stored there   charge half-way to the next place")
+    meets = [(L + t_right - (10.0 + slot * i)) / 2 for i in range(len(pattern))]
+    for i, b in enumerate(pattern):
+        xm = meets[i]
+        print(f"    {i}      {b}          {xm:6.2f}                    {q[np.abs(x - xm) < 1.0].sum() * dx:.4f}                {q[np.abs(x - xm - slot / 4) < 1.0].sum() * dx:.4f}")
+    qa, _ = run(t_right + L + 20, t_left, [])
+    print(f"    charge stored in all: {q.sum() * dx:.4f}; with the train alone (no pulse from the right): {qa.sum() * dx:.4f}")
+    kappa = 0.2 / q.max()                                          # the fullest spot is a fifth stiffer
+    probe_t = 5.0
+    _, rec = run(2 * L + 30, [probe_t], [], stiff=kappa * q, record=True)
+    _, rec0 = run(2 * L + 30, [probe_t], [], record=True)
+    echo = rec[:, 1] - rec0[:, 1]
+    print("(b) a weak pulse sent in from the left afterwards; echoes at the left end:")
+    print("    slot   echo expected at t   largest echo within 1.5 of that time   bit read   bit sent")
+    level = max(np.max(np.abs(echo[np.abs(rec[:, 0] - (probe_t + 2 * (xm - 2.0) + 2.0)) < 1.5])) for xm, b in zip(meets, pattern) if b)
+    good = 0
+    for i, b in enumerate(pattern):
+        te = probe_t + 2 * meets[i] - 2.0                           # out to the spot and back to the listening point at x = 2
+        e = np.max(np.abs(echo[np.abs(rec[:, 0] - te) < 1.5]))
+        got = int(e > 0.3 * level)
+        good += got == b
+        print(f"    {i}      {te:6.1f}               {e:.5f}                               {got}          {b}")
+    qr, _ = run(2 * L + 30, [probe_t], [], stiff=kappa * q)
+    print(f"    bits read right: {good} of {len(pattern)}; charge written by the reading pulse: {qr.sum() * dx:.4f}")
+    # (c) crossing lines: the cell (i, j) sits at the distance xs[j] along row i and ys[i] along column j
+    N = 4
+    xs = ys = 10.0 + 8.0 * np.arange(N)
+    tgrid = np.arange(0, 600, 0.01)
+    def write(pairs, mistime=0.0):
+        stored = np.zeros((N, N))
+        t0 = 20.0
+        for (a, b) in pairs:
+            row_t, col_t = t0, t0 + xs[b] - ys[a] + mistime       # so that both reach the crossing (a, b) at once
+            for i in range(N):
+                for j in range(N):
+                    f = (pulse(tgrid, row_t + xs[j]) if i == a else 0.0) + (pulse(tgrid, col_t + ys[i]) if j == b else 0.0)
+                    stored[i, j] += np.sum(np.maximum(f * f - thr, 0.0)) * 0.01
+            t0 += 80.0
+        return stored
+    pairs = [(0, 0), (0, 3), (1, 2), (2, 1), (3, 0), (3, 3)]
+    st = write(pairs)
+    print(f"(c) {N} + {N} lines, {N * N} crossings; pulse pairs timed to meet at {pairs}:")
+    for i in range(N):
+        print("    " + "  ".join(f"{st[i, j]:.3f}" for j in range(N)))
+    for mis in (0.5, 1.0, 2.0, 4.0):
+        print(f"    the same pairs mistimed by {mis} (pulse width {w}): charge in all {write(pairs, mis).sum():.4f} (well timed: {st.sum():.4f})")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4328,7 +4460,8 @@ def main():
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
-                 "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through"):
+                 "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through", "two_junctions",
+                 "coincidence_memory"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
