@@ -117,7 +117,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H107 | Pulses that spread, sent stretched so that they are short only at the target: width `w√(1 + ((x − X)/L)²)`; on the plate three cables then suffice and the zone by the cables is spared | **holds**: widths to four digits; three cables write 117, 727, 737, 737, 737 cells alone for no spreading and L = 10, 3, 1, 0.3; the zone by the cables is written for 54 targets instead of 737 |
 | H108 | The field that ends superconduction, from the gap's entropy alone: `B_c²/(μ₀·γ·T_c²) = 0.473`; metals of weak attraction within 10–15 %, lead and mercury well above | **holds in the model; mostly against measurement**: 0.4729 from the entropy, the same as `(3/2π²)(gap/kT_c)²`; measured over the model's: Al 1.06, Zn 0.88, Cd 0.91, Sn 1.06, In 1.16, Pb 1.29, Hg 1.31; Ga 0.73 with one table's critical field and 0.96 with another's |
 | H109 | The writes of H104 can follow each other in a stream, a few pulse lengths apart, without disturbing each other | **refuted**: clean only at a spacing of 1.0 (the crossing time is 1.5); 16 of 16 cells right but stray charge at 0.37; 13 of 16 at 0.3 and 0.13; 7 to 9 of 16 from 0.1 down; two quartets 0.1 apart already spoil 4 cells |
-| H110 | What spoils the stream: three pulses stronger than at their own targets; and with 8 or 12 cables (threshold at the same share) the stream is clean at the spacings 0.37 and 0.13 | **half holds / mostly holds**: with one cable silent 46 % of the stray charge remains at 0.3 but 1 % at 0.13; 8 cables: clean at 0.37, half a cell's stray charge at 0.13 (four cables: ninety cells' worth); 12 cables: clean at 0.37, a twentieth of a cell's at 0.13 (none predicted); all fail at 0.05 |
+| H110 | What spoils the stream: three pulses stronger than at their own targets; and with 8 or 12 cables (threshold at the same share) the stream is clean at the spacings 0.37 and 0.13 | **half holds / holds in part**: with one cable silent 46 % of the stray charge remains at 0.3 but 1 % at 0.13; with 8 and 12 cables no stray charge at 0.37 and 0.13 (four cables: 4 and 90 cells' worth), but at 0.13 one written cell in seven is cancelled by the other writes' pulses passing through; all fail at 0.05. A fault in our simulation (pulse height depending on direction on the grid) found and fixed on the way |
 
 ## Tested earlier
 
@@ -1699,6 +1699,8 @@ What it costs: the recording must be made first, with a sender at each target (o
 
 Charge in the storing square outside the sixteen cells: 0.000. A written spot is 0.017 across, under a quarter of a wavelength (only the top of the peak is above the threshold). Answers heard when each cell is aimed at (largest = 1): 0.47 to 1.00 from the seven written cells, 0.000 from the nine empty ones. **Holds: 16 of 16 bits read back, and the sixteen readings add no charge (0.0000).** This is a simulation of a principle and not a design: the material with two thresholds and a lasting state is assumed, the cells are 1.3 wavelengths apart where the spot would allow them closer (not tried), nothing is noisy, and each write and each read starts from a quiet plate.
 
+(Found later, in H110: on this grid a pulse only two and a half steps wide keeps more of its height along the diagonals than along the axes, 2 % more at 10° and 6 % at 20°, and the pulses' sizes here were taken from the distance alone. With these four cables the cells lie at most 15° off the axes, so the pulses were up to some 4 % larger than meant. Run again with the size taken for each cable and cell: 16 of 16 written and read, no charge outside the cells, and the readings add 0.0000, as above; the charge in a written cell is 0.047 instead of 0.052 to 0.076.)
+
 ## H105. How far the plate of H104 can be pushed
 
 *Statement:* the same simulation with the sixteen cells closer together, and with errors in the timing of every pulse (writing and reading alike). Predictions, written before the run: the written spot is 0.017 across and the field round a target stays above the answering threshold out to a little more than that, so the cells can stand 0.05 and 0.03 apart and errors begin at about 0.02 (a quarter of a wavelength); timing errors of 0.2 pulse widths do no harm and errors begin between 0.3 and 0.5 (H95 (e)).
@@ -1721,6 +1723,8 @@ Charge in the storing square outside the sixteen cells: 0.000. A written spot is
 | weakest answer from a written cell (largest = 1) | 0.52 | 0.52 | 0.70 | 0.65 | 0.22 |
 
 **Holds, and the spacing better than predicted.** The cells can stand 0.02 apart, 0.27 of a wavelength, with every cell written and read right (with the level at a quarter of the largest answer; an empty cell then gives a faint answer from its written neighbour, which is why "any answer at all" fails from 0.02 down). We had predicted errors at 0.02. At 0.4 wavelengths, where both ways of deciding agree, that is six cells to the square wavelength (`cells_per_square_wavelength`), against the four of H92's count; the spot is small because only the tip of the peak is above the threshold, which buys density at the price of a thinner margin against noise in the pulses' size. Timing errors up to 0.3 pulse widths do no harm, and at 0.5 one bit in sixteen is misread, as H95 (e) led us to expect. (The first run of the timing rows misread 6 to 9 bits at the smallest error. The fault was ours: the run with the stored charge and the run without it, whose difference is the answer, had been given different random timing errors. With the same pulses in both, the numbers are those above.)
+
+(Run again after the fault found in H110, with each pulse's size taken for its own cable and cell. Cells with the right charge, bits read right above a quarter of the largest, and by any answer at all, for the six spacings: 16, 16, 16 at 0.100, 0.050 and 0.030; 16, 16, 14 at 0.020; 16, 16, 9 at 0.015; 16, 11, 7 at 0.010. The conclusion stands; the timing rows were not run again.)
 
 ## H106. The storing material as an actual two-state element
 
@@ -1819,17 +1823,26 @@ For the plate of H104 this means the assumed rule is the easy case, and a rewrit
 | charge outside the cells, all four cables | 6.3 | 5.4 |
 | with one cable silent | 2.9 | 0.06 |
 
-| (b) spacing between the writes | a quiet plate for each | 0.37 | 0.13 | 0.05 |
+(b) was run twice. In the first run the readings left charge with eight and twelve cables (0.16 and 0.25 in all; with four cables 0.0000), which nothing in the scheme allows. The cause was a fault of ours in the simulation, found by measuring one cable's pulse in different directions on the grid:
+
+| direction, degrees off the grid's axis | 0 | 10 | 20 | 30 | 45 |
+|---|---|---|---|---|---|
+| the pulse's top at the distance 0.7, over that along the axis | 1.000 | 1.019 | 1.071 | 1.155 | 1.235 |
+| at the distance 1.0 | 1.000 | 1.022 | 1.086 | 1.188 | 1.290 |
+
+The pulse is only two and a half grid steps wide, and the grid lets it keep more of its height along the diagonals. The pulses' sizes had been taken from the distance alone, measured along an axis. With the four cables of H104 the cells are at most 15° off the axes (a few per cent); with eight and twelve cables they are 26° to 28° off on average, so the pulses were some 15 % larger than meant, the threshold was at 0.76 of the sum and not 0.875, and the readings passed it. (Our first reading of it, that the answering wave lifted the field over the threshold, was wrong: making the answer four times weaker changed little, and nearly half the added charge lay at empty cells.) The second run takes each pulse's size and time for its own cable and cell from a trial run on the whole grid; the readings then add 0.0000 for every number of cables.
+
+| (b), second run: spacing between the writes | a quiet plate for each | 0.37 | 0.13 | 0.05 |
 |---|---|---|---|---|
 | 4 cables: cells with the right charge, of 16 | 16 | 16 | 13 | 8 |
-| charge outside the cells, in units of one written cell's charge (0.06) | 0 | 4.6 | 90 | 590 |
-| 8 cables: cells with the right charge | 16 | 16 | 16 | 11 |
-| charge outside the cells (one cell: 0.81) | 0 | 0 | 0.46 | 27 |
-| 12 cables: cells with the right charge | 16 | 16 | 16 | 14 |
-| charge outside the cells (one cell: 1.72) | 0 | 0 | 0.05 | 16 |
+| charge outside the cells, in units of one written cell's charge | 0 | 3.9 | 90 | 1000 |
+| 8 cables: cells with the right charge | 16 | 16 | 15 | 13 |
+| charge outside the cells | 0 | 0 | 0 | 14 |
+| 12 cables: cells with the right charge | 16 | 16 | 15 | 16 |
+| charge outside the cells | 0 | 0 | 0 | 15 |
 
-(Raw stray charges: 0.278, 5.397, 35.5 for four cables; 0.000, 0.369, 21.9 for eight; 0.000, 0.081, 27.3 for twelve. The charge is the field squared above the threshold, so it grows with the number of cables, and the strays are given against one written cell's charge, measured in a separate run with a quiet plate for each write. Bits read right afterwards: 16, 16, 12, 11; 16, 16, 15, 16; 16, 16, 16, 15.)
+(Bits read right afterwards: 16, 16, 11, 11 for four cables; 16, 16, 15, 16 for eight; 16, 16, 15, 16 for twelve. One written cell's charge: 0.047, 0.125, 0.288.)
 
-**(a) half holds; (b) holds except that twelve cables are not quite clean at 0.13.** (a) At the spacing 0.3, 46 % of the stray charge is still there with one cable silent: there three pulses, stronger than at their own targets, do it without a fourth. At 0.13 only 1 % is left: there the strays need pulses from all four cables, and the prediction was wrong. (b) Eight cables are clean at 0.37 and all but clean at 0.13 (stray charge half of one cell's, against ninety cells' worth with four cables; every cell right); twelve are clean at 0.37 and leave a twentieth of a cell's charge at 0.13, where we had predicted none. At 0.05 every number of cables fails, as predicted, though less badly the more cables there are (8, 11 and 14 cells right). So more cables do allow several writes in the plate at once, four at the spacing 0.37 and about a dozen at 0.13 (the crossing time is 1.5), which is three to eight times the rate of a quiet plate; they do not bring the rate down to the pulse's own length. Not foreseen: with eight and twelve cables the sixteen readings add a little charge (0.16 and 0.25 in all, against 0.81 and 1.72 in one cell; with four cables 0.0000). We take it to be the answering wave lifting the field at the written cells over the writing threshold, since nothing else differs; where the added charge lies was not looked at.
+**(a) half holds; (b) holds for the stray charge, and shows a disturbance we had not thought of.** (a) At the spacing 0.3, 46 % of the stray charge is still there with one cable silent: there three pulses, stronger than at their own targets, do it without a fourth. At 0.13 only 1 % is left: there the strays need pulses from all four cables, and the prediction was wrong. (b) With eight and with twelve cables there is no stray charge at all at the spacings 0.37 and 0.13, where four cables leave four and ninety cells' worth; at 0.05 all three fail, as predicted. But at 0.13 one of the seven written cells is left empty, with eight cables and with twelve alike, and the charges of the others run from 0.03 to 6.0 where a quiet plate gives 0.125 (eight cables; 0.004 to 2.2 against 0.288 with twelve). The pulses of the other writes pass through a target at its moment, and a pulse swings both ways: they add to the target's sum or take from it. More cables make a stray meeting rarer and such passers-by more numerous. At 0.37 every cell is right with eight and twelve cables. So more cables allow about four writes in the plate at once (the crossing time is 1.5), nearly three times the rate of a quiet plate, and not a dozen.
 
 What a quiet plate costs, in any case (our arithmetic; one write each two thirds of the crossing time, H109; speeds from memory): a glass plate 10 cm across with light at c/1.5 takes a write each 0.33 ns, three thousand million a second; an aluminium block 20 cm across with sound at 6300 m/s takes one each 21 µs, 47 000 a second, six hours for a thousand million cells (taking the plate's rule to hold in the block, which is not tested).

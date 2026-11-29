@@ -5361,7 +5361,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None):
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5389,11 +5389,13 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     sfn = lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
     X, Y = np.meshgrid(np.arange(n) * dx, np.arange(n) * dx, indexing="ij")
     region = (np.abs(X - 0.75) < 0.3) & (np.abs(Y - 0.75) < 0.3)   # where the plate's material stores and answers
-    def run(fire, T, thr2=None, q=None, emit=None, thr_r=None, kappa=0.0, listen=False, line=False):
+    def run(fire, T, thr2=None, q=None, emit=None, thr_r=None, kappa=0.0, listen=False, line=False, grid=False):
         """fire: list of (cable, time, size). Returns what was asked for."""
         u, uo = np.zeros((n, n)), np.zeros((n, n))
         rec = np.zeros((int(T / dt), len(src))) if listen else None
         pk, tp = (np.zeros(n), np.zeros(n)) if line else (None, None)
+        if grid:
+            pk, tp = np.zeros((n, n)), np.zeros((n, n))
         top = 0.0
         for k in range(int(T / dt)):
             t = k * dt
@@ -5416,6 +5418,9 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
                 row = u[:, 150]
                 better = row > pk
                 pk[better] = row[better]; tp[better] = t + dt
+            if grid:
+                better = u > pk
+                pk[better] = u[better]; tp[better] = t + dt
         return rec, pk, tp
     # one trial run with one cable: how large the pulse's top is at each distance, and when it comes
     _, pk, tp = run([(0, 0.0, 1.0)], 1.6, line=True)
@@ -5424,6 +5429,18 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     P = lambda d: np.interp(d, dist[ok], pk[ok])
     TP = lambda d: np.interp(d, dist[ok], tp[ok])
     say(f"trial run: the pulse's top at the distances 0.2, 0.4, 0.8: {P(0.2):.4f}, {P(0.4):.4f}, {P(0.8):.4f} (times sqrt(distance): {P(0.2) * np.sqrt(0.2):.4f}, {P(0.4) * np.sqrt(0.4):.4f}, {P(0.8) * np.sqrt(0.8):.4f})")
+    if exact:
+        # H110: on this grid a pulse two and a half steps wide keeps more of its height along the diagonals than along the axes
+        # (up to 29 % at 45 degrees), so the size and time are taken for each cable and cell from a trial run on the whole grid
+        _, pk2, tp2 = run([(0, 0.0, 1.0)], 1.6, grid=True)
+    def seen(c, s_):                                                 # the cell's place as seen from the trial cable at (10, 150)
+        if s_[0] == 10:
+            return (c[0], 150 + abs(c[1] - s_[1]))
+        if s_[0] == 289:
+            return (299 - c[0], 150 + abs(c[1] - s_[1]))
+        if s_[1] == 10:
+            return (c[1], 150 + abs(c[0] - s_[0]))
+        return (299 - c[1], 150 + abs(c[0] - s_[0]))
     if cables != 4:                                                  # H110: cables / 4 on each side, evenly spaced
         pos = [int(round((i_ + 0.5) / (cables // 4) * 300)) for i_ in range(cables // 4)]
         src = [(10, p_) for p_ in pos] + [(289, p_) for p_ in pos] + [(p_, 10) for p_ in pos] + [(p_, 289) for p_ in pos]
@@ -5436,6 +5453,10 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     if limit is not None:                                            # H109: keep only the first few ones
         bits[np.where(bits == 1)[0][limit:]] = 0
     def aim(c, strength):
+        if exact:
+            pp = [pk2[seen(c, s_)] for s_ in src]
+            tt = [tp2[seen(c, s_)] for s_ in src]
+            return [(j, max(tt) + 0.02 - tt[j] + jitter * w * jr.normal(), strength / pp[j]) for j in range(len(src))]
         d = [np.hypot((c[0] - s_[0]) * dx, (c[1] - s_[1]) * dx) for s_ in src]
         tarr = max(TP(x_) for x_ in d) + 0.02
         return [(j, tarr - TP(d[j]) + jitter * w * jr.normal(), strength / P(d[j])) for j in range(len(src))]
@@ -5468,7 +5489,7 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     for c in cells:
         fire = aim(c, 0.8)                                           # the same pulses for the run with the stored charge and the run without
         base, _, _ = run(fire, 2.6, listen=True)
-        ans, _, _ = run(fire, 2.6, thr2=thr_w ** 2, q=q2, emit=emit, thr_r=thr_a, kappa=0.02, listen=True)
+        ans, _, _ = run(fire, 2.6, thr2=thr_w ** 2, q=q2, emit=emit, thr_r=thr_a, kappa=kappa, listen=True)
         sig.append(np.sum((ans - base) ** 2))
     sig = np.array(sig)
     ref = sig.max() if sig.max() > 0 else 1.0
@@ -5477,6 +5498,13 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     for a in range(4):
         say("    " + "   ".join(f"{sig[4 * a + b] / ref:6.3f} -> {got[4 * a + b]}" for b in range(4)))
     say(f"bits read right: {int(np.sum(got == bits))} of 16; charge added by the sixteen readings: {(q2 - q).sum() * dx * dx * 1e4:.4f}")
+    wrt = np.zeros((n, n), bool)
+    for c, b in zip(cells, bits):
+        if b:
+            wrt |= near(c)
+    say(f"    of the charge added by the readings: at the written cells {(q2 - q)[wrt].sum() * dx * dx * 1e4:.4f}, at the empty cells {(q2 - q)[allc & ~wrt].sum() * dx * dx * 1e4:.4f}, outside the cells {(q2 - q)[~allc].sum() * dx * dx * 1e4:.4f}")
+    plate_memory_demo.added = (q2 - q).sum() * dx * dx * 1e4
+    plate_memory_demo.cell = float(np.mean([q[near(c)].sum() for c, b in zip(cells, bits) if b])) * dx * dx * 1e4
     any_answer = (sig > 1e-4 * ref).astype(int)
     weakest = min([sig[k_] / ref for k_ in range(16) if bits[k_]] + [1.0])
     return (int(sum((q[near(c)].sum() > 0) == bool(b) for c, b in zip(cells, bits))), int(np.sum(got == bits)), q[~allc].sum() * dx * dx * 1e4,
@@ -5702,6 +5730,34 @@ def writes_in_a_stream():
         print(f"    {k_}                                 {wr:2d} of 16                    {out:8.3f}                   {k_ ** 4 - k_}", flush=True)
 
 
+def _pulse_height_by_direction():
+    """The grid's own fault in H104 to H110: the height of one cable's pulse at the same distance in different directions."""
+    dx = 0.005; dt = 0.5 * dx; n = 300; mur = (dt - dx) / (dt + dx); w = 0.012
+    sfn = lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+    u, uo = np.zeros((n, n)), np.zeros((n, n))
+    pts = {}
+    for d in (0.4, 0.7, 1.0):
+        for ang in (0, 10, 20, 30, 45):
+            x = 10 + d / dx * np.cos(np.radians(ang)); y = 150 + d / dx * np.sin(np.radians(ang))
+            if 2 < x < n - 3 and 2 < y < n - 3:
+                pts[(d, ang)] = (int(round(x)), int(round(y)))
+    pk = {k: 0.0 for k in pts}
+    for k in range(int(1.6 / dt)):
+        t = k * dt
+        un = 2 * u - uo
+        un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+        if 0 <= t < 10 * w:
+            un[10, 150] += sfn(t)
+        un[0, :] = u[1, :] + mur * (un[1, :] - u[0, :]); un[-1, :] = u[-2, :] + mur * (un[-2, :] - u[-1, :])
+        un[:, 0] = u[:, 1] + mur * (un[:, 1] - u[:, 0]); un[:, -1] = u[:, -2] + mur * (un[:, -2] - u[:, -1])
+        uo, u = u, un
+        for kk, p in pts.items():
+            pk[kk] = max(pk[kk], u[p])
+    print("distance   angle from the grid's axis (degrees)   pulse's top   over the top along the axis")
+    for (d, ang), v in pk.items():
+        print(f"  {d:.1f}        {ang:2d}                                     {v:.4f}        {v / pk[(d, 0)]:.3f}")
+
+
 def stream_with_more_cables():
     """H110: what spoiled the stream of H109, and whether more cables mend it. Any three pulses from
     three different cables meet at one point at one moment (three conditions, and place and time are
@@ -5721,11 +5777,17 @@ def stream_with_more_cables():
         full = plate_memory_demo(quiet=True, stream=dt_)[2]
         three = plate_memory_demo(quiet=True, stream=dt_, drop=0)[2]
         print(f"    {dt_:.2f}    {full:8.3f}                                    {three:8.3f}", flush=True)
-    print("(b) cables   spacing between the writes (none = a quiet plate for each)   cells with the right charge   charge outside the cells   bits read right afterwards")
+    _pulse_height_by_direction()
+    # (b) was first run with every pulse's size taken from its distance alone, as in H104. With cables off the grid's axes that
+    # is wrong by up to 20 % (see plate_memory_demo, exact), and the readings then left charge. Run again with the sizes right.
+    print("(b) cables   spacing between the writes (none = a quiet plate for each)   cells with the right charge   charge outside the cells   the same in written cells' charges   bits read right afterwards   charge added by the readings")
     for nc in (4, 8, 12):
+        cell = None
         for dt_ in (None, 0.37, 0.13, 0.05):
-            wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=dt_, cables=nc)
-            print(f"    {nc:2d}       {'none' if dt_ is None else format(dt_, '.2f')}                                                              {wr:2d} of 16                    {out:8.3f}                   {rd:2d} of 16", flush=True)
+            wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=dt_, cables=nc, exact=True)
+            if dt_ is None:
+                cell = plate_memory_demo.cell
+            print(f"    {nc:2d}       {'none' if dt_ is None else format(dt_, '.2f')}                                                              {wr:2d} of 16                    {out:8.3f}                   {out / cell:8.2f}                             {rd:2d} of 16                     {plate_memory_demo.added:.4f}", flush=True)
     # what a quiet plate between the writes costs (H109: clean at one write for each 2/3 of the crossing time); speeds from memory
     for name, side, speed in (("glass plate, 10 cm, light at c / 1.5", 0.10, 299792458.0 / 1.5), ("aluminium block, 20 cm, sound at 6300 m/s", 0.20, 6300.0)):
         per = 2.0 / 3.0 * side / speed

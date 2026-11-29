@@ -4925,7 +4925,41 @@
     16,
     16,
     16
-   ]
+   ],
+   "rerun_sizes_for_each_cable_and_cell": {
+    "spacing": [
+     0.1,
+     0.05,
+     0.03,
+     0.02,
+     0.015,
+     0.01
+    ],
+    "cells_right_charge": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
+    "read_right_quarter": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     11
+    ],
+    "read_right_any": [
+     16,
+     16,
+     16,
+     14,
+     9,
+     7
+    ]
+   }
   },
   "H108_critical_field": {
    "status": "holds in the model; measured within 6-16 % for Al, Zn, Cd, Sn, In; Pb, Hg above as predicted; Ga 27 % below with one table's field (51 gauss), 4 % below with another's (58 gauss)",
@@ -5038,7 +5072,7 @@
    }
   },
   "H110_stream_with_more_cables": {
-   "status": "(a) half holds; (b) holds except 12 cables not quite clean at 0.13",
+   "status": "(a) half holds; (b) no stray charge with 8 and 12 cables at 0.37 and 0.13, but one written cell cancelled at 0.13",
    "one_cable_silent": {
     "spacing": [
      0.3,
@@ -5053,81 +5087,119 @@
      0.056
     ]
    },
-   "spacing": [
-    "quiet",
-    0.37,
-    0.13,
-    0.05
-   ],
-   "cells_right_of_16": {
-    "4": [
-     16,
-     16,
-     13,
-     8
+   "pulse_top_by_direction": {
+    "degrees": [
+     0,
+     10,
+     20,
+     30,
+     45
     ],
-    "8": [
-     16,
-     16,
-     16,
-     11
+    "distance_0.7": [
+     1.0,
+     1.019,
+     1.071,
+     1.155,
+     1.235
     ],
-    "12": [
-     16,
-     16,
-     16,
-     14
+    "distance_1.0": [
+     1.0,
+     1.022,
+     1.086,
+     1.188,
+     1.29
     ]
    },
-   "stray_charge_raw": {
-    "4": [
-     0.0,
-     0.278,
-     5.397,
-     35.543
+   "second_run_sizes_for_each_cable_and_cell": {
+    "spacing": [
+     "quiet",
+     0.37,
+     0.13,
+     0.05
     ],
-    "8": [
-     0.0,
-     0.0,
-     0.369,
-     21.862
-    ],
-    "12": [
-     0.0,
-     0.0,
-     0.081,
-     27.26
-    ]
+    "cells_right_of_16": {
+     "4": [
+      16,
+      16,
+      13,
+      8
+     ],
+     "8": [
+      16,
+      16,
+      15,
+      13
+     ],
+     "12": [
+      16,
+      16,
+      15,
+      16
+     ]
+    },
+    "stray_charge_in_cell_charges": {
+     "4": [
+      0.0,
+      3.93,
+      90.2,
+      995.2
+     ],
+     "8": [
+      0.0,
+      0.0,
+      0.0,
+      13.57
+     ],
+     "12": [
+      0.0,
+      0.0,
+      0.0,
+      15.06
+     ]
+    },
+    "one_cell_charge": {
+     "4": 0.0465,
+     "8": 0.1251,
+     "12": 0.2884
+    },
+    "bits_read_right": {
+     "4": [
+      16,
+      16,
+      11,
+      11
+     ],
+     "8": [
+      16,
+      16,
+      15,
+      16
+     ],
+     "12": [
+      16,
+      16,
+      15,
+      16
+     ]
+    },
+    "charge_added_by_readings": 0.0
    },
-   "one_cell_charge": {
-    "4": 0.06,
-    "8": 0.81,
-    "12": 1.72
-   },
-   "bits_read_right": {
-    "4": [
-     16,
-     16,
-     12,
-     11
-    ],
-    "8": [
-     16,
-     16,
-     15,
-     16
-    ],
-    "12": [
-     16,
-     16,
-     16,
-     15
-    ]
-   },
-   "charge_added_by_readings": {
-    "4": 0.0,
-    "8": 0.1595,
-    "12": 0.2484
+   "first_run_sizes_by_distance_only": {
+    "note": "pulses about 15 % too large with 8 and 12 cables; readings added charge 0.1595 and 0.2484",
+    "cells_right_of_16": {
+     "8": [
+      16,
+      16,
+      16,
+      11
+     ],
+     "12": [
+      16,
+      16,
+      16,
+      14
+     ]
+    }
    },
    "quiet_plate_rate": {
     "glass_10cm_writes_per_s": 3000000000.0,
