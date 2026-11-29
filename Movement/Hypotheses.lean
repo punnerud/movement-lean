@@ -1211,4 +1211,13 @@ theorem reading_stays_below :
     (0.8 : ℝ) * 4 < 3.5 ∧ (2.6 : ℝ) < 0.8 * 4 ∧ (0.8 : ℝ) * 3 < 2.6 := by
   norm_num
 
+/-! ### H106: a two-state element -/
+
+/-- **The push at the hump's steepest place (H106).** The restoring push of
+the energy `(s² − 1)²/4` is `s − s³`; where `s² = 1/3` it is `(2/3)·s`, its
+largest value, `2/(3√3)`. -/
+theorem push_at_the_hump {s : ℝ} (h : s ^ 2 = 1 / 3) : s - s ^ 3 = 2 / 3 * s := by
+  have h3 : s ^ 3 = s * s ^ 2 := by ring
+  rw [h3, h]; ring
+
 end Movement

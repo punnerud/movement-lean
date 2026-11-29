@@ -4500,6 +4500,33 @@
      4,
      4
     ]
+   },
+   "several_cables_recording_8": {
+    "cables": [
+     1,
+     2,
+     4
+    ],
+    "peak_over_rms": [
+     13.0,
+     16.4,
+     26.2
+    ],
+    "sqrtN_from_first": [
+     13.0,
+     18.4,
+     26.0
+    ],
+    "peak_over_largest_elsewhere": [
+     1.32,
+     1.59,
+     1.74
+    ],
+    "written_alone_of_4": [
+     1,
+     4,
+     4
+    ]
    }
   },
   "H101_matched_walls": {
@@ -4690,6 +4717,65 @@
    "charge_added_by_reading": 0.0,
    "spot_width": 0.017,
    "first_run": "storing material up to the cables: charge 1295 round the cables, reading overflowed"
+  },
+  "H106_two_state_element": {
+   "status": "holds in the main; short balanced pulses never flip a heavily damped element (unforeseen)",
+   "pulse_length_x_rate": [
+    0.42,
+    1.41,
+    4.24
+   ],
+   "heavy_proportional": {
+    "A_star": [
+     null,
+     1.36,
+     0.62
+    ],
+    "range": [
+     null,
+     1.9,
+     2.19
+    ],
+    "way_back": [
+     null,
+     true,
+     true
+    ]
+   },
+   "light_proportional": {
+    "A_star": [
+     6.44,
+     0.76,
+     0.48
+    ],
+    "range": [
+     1.86,
+     1.74,
+     1.08
+    ],
+    "way_back": [
+     true,
+     true,
+     false
+    ]
+   },
+   "squared": {
+    "A_star": [
+     1.78,
+     1.16,
+     0.84
+    ],
+    "range": [
+     "inf",
+     "inf",
+     "inf"
+    ],
+    "way_back": [
+     false,
+     false,
+     false
+    ]
+   }
   },
   "coincidences": {
    "koide_Q": [

@@ -112,6 +112,8 @@
     hypotheses.py drain_the_pool H102: what is left sloshes like waves in a pool; matched drains on part of the edge empty it as exp(-t / tau), tau = pi A / (c a D)
     hypotheses.py funnel        H103: a funnel into a cable: passes a wave that comes straight in if it narrows gently; does not squeeze sloshing waves into a narrow cable
     hypotheses.py plate_memory_demo H104: the whole chain with real waves: sixteen cells written by four timed pulses and read back by the peak
+    hypotheses.py plate_memory_limits H105: the plate of H104 with the cells closer together and with timing errors
+    hypotheses.py two_state_element H106: the storing material as an actual two-state element pushed by the arriving pulse: thresholds, the way back, rattling
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5065,16 +5067,18 @@ def one_cable_echoes(quick=False):
     def run(closed, emit_at, signal, steps, listen=None, track=False):
         blocked = wall | hole if closed else wall
         u, uo = np.zeros((nx, ny)), np.zeros((nx, ny))
-        rec = np.zeros(steps); best = np.zeros((nx, ny)); snap = None; top = 0.0
+        rec = np.zeros((steps, len(listen) if listen else 1)); best = np.zeros((nx, ny)); snap = None; top = 0.0
+        signal = np.asarray(signal).reshape(len(signal), -1)
         for k in range(steps):
             un = 2 * u - uo
             un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
             if k < len(signal):
-                un[emit_at] += signal[k]
+                for e_, pos in enumerate(emit_at):
+                    un[pos] += signal[k, e_]
             un[blocked] = 0.0
             uo, u = u, un
             if listen is not None:
-                rec[k] = u[listen]
+                rec[k] = [u[pos] for pos in listen]
             if track:
                 a = np.abs(u)
                 np.maximum(best, a, out=best)
@@ -5093,9 +5097,9 @@ def one_cable_echoes(quick=False):
             steps = int(Trec / dt)
             r1, r2, wid, ok = [], [], [], 0
             for T_ in targets:
-                rec, _, _ = run(closed, T_, src_fn(np.arange(400) * dt), steps, listen=S)
+                rec, _, _ = run(closed, [T_], src_fn(np.arange(400) * dt), steps, listen=[S])
                 back = rec[::-1] / np.abs(rec).max()
-                _, best, snap = run(closed, S, back, steps + 200, track=T_)
+                _, best, snap = run(closed, [S], back, steps + 200, track=T_)
                 peak = best[T_]
                 away = (np.hypot(X - X[T_], Y - Y[T_]) > 0.05) & (np.hypot(X - X[S], Y - Y[S]) > 0.1)
                 r1.append(peak / best[away].max())
@@ -5106,6 +5110,26 @@ def one_cable_echoes(quick=False):
                 wid.append((hi - lo) * dx / (2 * np.pi * w))
                 ok += best[away].max() < 0.75 * peak
             print(f"{name}  {Trec:4d}                         {np.mean(r1):.2f}                                                        {np.mean(r2):5.1f}                                         {np.mean(wid):.2f}                              {ok} of 4", flush=True)
+    # added after the run: more cables, each playing its own recording backwards (recording time 8 crossings, the plate with the hole)
+    print("several cables, recording time 8: cables   peak / largest elsewhere at any time   / root mean square elsewhere at that moment   (sqrt(N) times the first)   written alone")
+    more = [S, (170, 30), (40, 30), (100, 150)]
+    first = None
+    for N in (1, 2, 4):
+        steps = int(8 / dt)
+        r1, r2, ok = [], [], 0
+        for T_ in targets:
+            rec, _, _ = run(True, [T_], src_fn(np.arange(400) * dt), steps, listen=more[:N])
+            back = rec[::-1] / np.abs(rec).max()
+            _, best, snap = run(True, more[:N], back, steps + 200, track=T_)
+            peak = best[T_]
+            away = np.hypot(X - X[T_], Y - Y[T_]) > 0.05
+            for c_ in more[:N]:
+                away &= np.hypot(X - X[c_], Y - Y[c_]) > 0.1
+            r1.append(peak / best[away].max())
+            r2.append(peak / np.sqrt(np.mean(snap[away & ~hole] ** 2)))
+            ok += best[away].max() < 0.75 * peak
+        first = first or np.mean(r2)
+        print(f"                                          {N}        {np.mean(r1):.2f}                                   {np.mean(r2):5.1f}                                          {first * np.sqrt(N):5.1f}                     {ok} of 4", flush=True)
 
 
 def matched_walls():
@@ -5333,7 +5357,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo():
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5351,6 +5375,7 @@ def plate_memory_demo():
     and in the reading those places answered and fed themselves until the numbers overflowed. As H95
     said, the zone by the cables is lost: the storing material is now only in the middle, a square
     0.6 on a side.)"""
+    say = (lambda *a_, **k_: None) if quiet else print
     dx = 0.005
     dt = 0.5 * dx
     n = 300
@@ -5394,28 +5419,30 @@ def plate_memory_demo():
     ok = (dist > 0.05) & (dist < 1.38)
     P = lambda d: np.interp(d, dist[ok], pk[ok])
     TP = lambda d: np.interp(d, dist[ok], tp[ok])
-    print(f"trial run: the pulse's top at the distances 0.2, 0.4, 0.8: {P(0.2):.4f}, {P(0.4):.4f}, {P(0.8):.4f} (times sqrt(distance): {P(0.2) * np.sqrt(0.2):.4f}, {P(0.4) * np.sqrt(0.4):.4f}, {P(0.8) * np.sqrt(0.8):.4f})")
-    cells = [(150 - 30 + 20 * a, 150 - 30 + 20 * b) for a in range(4) for b in range(4)]
+    say(f"trial run: the pulse's top at the distances 0.2, 0.4, 0.8: {P(0.2):.4f}, {P(0.4):.4f}, {P(0.8):.4f} (times sqrt(distance): {P(0.2) * np.sqrt(0.2):.4f}, {P(0.4) * np.sqrt(0.4):.4f}, {P(0.8) * np.sqrt(0.8):.4f})")
+    cells = [(150 - (3 * pitch) // 2 + pitch * a, 150 - (3 * pitch) // 2 + pitch * b) for a in range(4) for b in range(4)]
     rng = np.random.default_rng(107)
+    jr = np.random.default_rng(109)
     bits = rng.integers(0, 2, 16)
     def aim(c, strength):
         d = [np.hypot((c[0] - s_[0]) * dx, (c[1] - s_[1]) * dx) for s_ in src]
         tarr = max(TP(x_) for x_ in d) + 0.02
-        return [(j, tarr - TP(d[j]), strength / P(d[j])) for j in range(4)]
+        return [(j, tarr - TP(d[j]) + jitter * w * jr.normal(), strength / P(d[j])) for j in range(4)]
     q = np.zeros((n, n))
     for c, b in zip(cells, bits):
         if b:
             run(aim(c, 1.0), 2.4, thr2=3.5 ** 2, q=q)
-    near = lambda c: (np.abs(X - c[0] * dx) < 0.03) & (np.abs(Y - c[1] * dx) < 0.03)
-    print("written (1 = a pulse quartet was aimed at the cell) and the charge found within 0.03 of each cell:")
+    box = min(0.03, (pitch // 2) * dx - dx / 2)
+    near = lambda c: (np.abs(X - c[0] * dx) < box) & (np.abs(Y - c[1] * dx) < box)
+    say("written (1 = a pulse quartet was aimed at the cell) and the charge found within 0.03 of each cell:")
     for a in range(4):
-        print("    " + "   ".join(f"{bits[4 * a + b]} {q[near(cells[4 * a + b])].sum() * dx * dx * 1e4:7.3f}" for b in range(4)))
+        say("    " + "   ".join(f"{bits[4 * a + b]} {q[near(cells[4 * a + b])].sum() * dx * dx * 1e4:7.3f}" for b in range(4)))
     allc = np.zeros((n, n), bool)
     for c in cells:
         allc |= near(c)
-    print(f"    charge in the storing square outside the sixteen cells: {q[~allc].sum() * dx * dx * 1e4:.3f}; cells with charge: {sum(q[near(c)].sum() > 0 for c in cells)}, cells meant to have it: {bits.sum()}")
+    say(f"    charge in the storing square outside the sixteen cells: {q[~allc].sum() * dx * dx * 1e4:.3f}; cells with charge: {sum(q[near(c)].sum() > 0 for c in cells)}, cells meant to have it: {bits.sum()}")
     spot = [np.sqrt((q[near(c)] > 0).sum()) * dx for c, b in zip(cells, bits) if b and q[near(c)].sum() > 0]
-    print(f"    width of a written spot: {np.mean(spot) if spot else float('nan'):.3f} (wavelength 0.075)")
+    say(f"    width of a written spot: {np.mean(spot) if spot else float('nan'):.3f} (wavelength 0.075)")
     emit = q > 0
     q2 = q.copy()
     sig = []
@@ -5425,11 +5452,81 @@ def plate_memory_demo():
         sig.append(np.sum((ans - base) ** 2))
     sig = np.array(sig)
     ref = sig.max() if sig.max() > 0 else 1.0
-    print("read: the answer heard at the cables when each cell is aimed at (largest = 1), and the bit read:")
+    say("read: the answer heard at the cables when each cell is aimed at (largest = 1), and the bit read:")
     got = (sig > 0.25 * ref).astype(int)
     for a in range(4):
-        print("    " + "   ".join(f"{sig[4 * a + b] / ref:6.3f} -> {got[4 * a + b]}" for b in range(4)))
-    print(f"bits read right: {int(np.sum(got == bits))} of 16; charge added by the sixteen readings: {(q2 - q).sum() * dx * dx * 1e4:.4f}")
+        say("    " + "   ".join(f"{sig[4 * a + b] / ref:6.3f} -> {got[4 * a + b]}" for b in range(4)))
+    say(f"bits read right: {int(np.sum(got == bits))} of 16; charge added by the sixteen readings: {(q2 - q).sum() * dx * dx * 1e4:.4f}")
+    any_answer = (sig > 1e-4 * ref).astype(int)
+    weakest = min([sig[k_] / ref for k_ in range(16) if bits[k_]] + [1.0])
+    return (int(sum((q[near(c)].sum() > 0) == bool(b) for c, b in zip(cells, bits))), int(np.sum(got == bits)), q[~allc].sum() * dx * dx * 1e4,
+            int(np.sum(any_answer == bits)), weakest)
+
+
+def plate_memory_limits():
+    """H105: how far the plate of H104 can be pushed. The same simulation with the sixteen cells closer
+    together, and with errors in the timing of every pulse (writing and reading alike). Predictions,
+    written before the run: the written spot is 0.017 across and the field round a target stays above
+    the answering threshold out to a little more than that, so the cells can stand 0.05 and 0.03
+    apart and errors begin at about 0.02 (a quarter of a wavelength); timing errors of 0.2 pulse
+    widths do no harm and errors begin between 0.3 and 0.5 (H95 (e))."""
+    print("distance between cells (wavelength 0.075)   cells with the right charge   bits read right (answer above a quarter of the largest)   (any answer at all)   weakest answer from a written cell   charge outside the cells")
+    for pitch in (20, 10, 6, 4, 3, 2):
+        wr, rd, out, rd2, wk = plate_memory_demo(pitch=pitch, quiet=True)
+        print(f"    {pitch * 0.005:.3f} ({pitch * 0.005 / 0.075:.2f} wavelengths)                 {wr:2d} of 16                    {rd:2d} of 16                                           {rd2:2d} of 16            {wk:.4f}                               {out:.3f}", flush=True)
+    print("timing error of each pulse (pulse widths), cells 0.1 apart   cells with the right charge   bits read right (a quarter of the largest)   (any answer at all)   weakest answer from a written cell")
+    for jit in (0.05, 0.1, 0.2, 0.3, 0.5):
+        wr, rd, out, rd2, wk = plate_memory_demo(jitter=jit, quiet=True)
+        print(f"    {jit:.2f}                                                       {wr:2d} of 16                    {rd:2d} of 16                              {rd2:2d} of 16            {wk:.5f}", flush=True)
+
+
+def two_state_element():
+    """H106: what the storing material has to be, tried with an actual two-state element. H91 to H105
+    assumed a rule: charge is stored where the field squared passes a threshold, and stays. Here each
+    point of the material is instead a thing with two resting places, s = -1 and s = +1, and a hump
+    between them (energy (s^2 - 1)^2 / 4), with friction, pushed by the field at that point. The field
+    is the pulse that arrives at a target: a top with a dip half its size on either side (as much
+    below as above). Three kinds of push: in proportion to the field with heavy friction; in
+    proportion with light friction; and in proportion to the field squared, heavy friction.
+    Predictions, written before the run: with heavy friction and a push in proportion there is a
+    sharp least size A* that carries the element over, and it stays over when the pulse has gone; but
+    above about twice A* the dips on either side are themselves large enough to carry it back, so the
+    usable range is A* to about 2 A* (enough: three pulses are 0.75 of four); the same pulse upside
+    down carries it back again, so such a memory can be rewritten; with light friction the element
+    rattles over the hump and ends on either side in alternating bands: unreliable; with a push by the
+    field squared there is one threshold and no way back (written once)."""
+    dt = 0.002
+    A = np.linspace(0.0, 12.0, 601)
+    def final(kind, wdur, sign=1.0, start=-1.0):
+        s = np.full(len(A), start); v = np.zeros(len(A))
+        fr = 0.3 if kind == "light" else 1.0
+        t0 = 4 * wdur + 1.0
+        for k in range(int((t0 + 4 * wdur + 40.0) / dt)):
+            t = k * dt - t0
+            g = (1 - t * t / (wdur * wdur)) * np.exp(-t * t / (2 * wdur * wdur))
+            push = sign * A * g if kind != "squared" else (A * g) ** 2
+            f = s - s ** 3 + push
+            if kind == "light":
+                v += dt * (f - fr * v); s += dt * v
+            else:
+                s += dt * f / fr
+        return s > 0
+    print("push                         pulse length x the element's own rate   least size that carries it over A*   first size above A* that fails / A*   upside-down pulse of 1.2 A* carries it back")
+    out = {}
+    for kind, name in (("heavy", "in proportion, heavy friction"), ("light", "in proportion, light friction"), ("squared", "field squared, heavy friction")):
+        for wdur in (0.3, 1.0, 3.0):
+            fl = final(kind, wdur)
+            if not fl.any():
+                print(f"{name:28s} {wdur * np.sqrt(2):5.2f}                                   never (up to 12)")
+                continue
+            i0 = np.argmax(fl)
+            fails = np.where(~fl[i0:])[0]
+            hi = A[i0 + fails[0]] / A[i0] if len(fails) else float("inf")
+            back = final(kind, wdur, sign=-1.0, start=1.0)
+            i12 = np.argmin(np.abs(A - 1.2 * A[i0]))
+            out[(kind, wdur)] = (A[i0], hi)
+            print(f"{name:28s} {wdur * np.sqrt(2):5.2f}                                   {A[i0]:.2f}                                 {hi if np.isfinite(hi) else float('inf'):.2f}                                  {'yes' if not back[i12] else 'no'}", flush=True)
+    print("static push that removes the hump: 2 / (3 sqrt(3)) = 0.385 (slow pulses should need that); the dips of the pulse are 2 exp(-3/2) = 0.446 of its top")
 
 
 def main():
@@ -5466,7 +5563,7 @@ def main():
                  "read_by_peak", "few_cables", "isotope_effect",
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
                  "matched_walls", "drain_the_pool", "funnel",
-                 "plate_memory_demo"):
+                 "plate_memory_demo", "plate_memory_limits", "two_state_element"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
