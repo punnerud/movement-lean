@@ -66,6 +66,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H56 | Collisions and the line: the Doppler line of a colliding atom has the coherence `exp(−(ks/g)²(gt − 1 + e^(−gt)))`, narrowing to the diffusion width `Dk²` with many collisions; jolts to the swing's own phase broaden and shift it | **holds**: time to 1/e within 0.2 % over collision rates 0.01 to 100 (1.418 → 99.9); decay 0.0443, 0.460 against 0.0447, 0.460; shift 0.296, 0.835 against 0.296, 0.841; Lean |
 | H57 | The distance from the nucleus is set by the shell (n²) and the orbital rotation (`(3n² − l(l+1))/2`); the electron's own spin moves it by a part of order α² | **holds**: ten states to 10⁻⁴; 2p with spin with or against the orbit differ by `1.6875α²` in distance (1.8·10⁻⁵ of it) and `α²/32` in energy |
 | H58 | Light with mass in real metals: the alkali metals turn transparent in the ultraviolet at `2πc/ωp`; a magnetic field reaches `c/ωp` into a superconductor (nothing fitted; ωp from density and atomic weight) | **half holds**: alkalis measured/predicted 1.00 (Na), 1.10, 1.12, 1.23, 1.32 (Li); superconductors 1.28 (Al) but 2.5 (Sn, Pb) and 6.3 (Cd): right order, free-electron count too generous for the heavy metals |
+| H59 | With a nucleus of real size the Dirac ground state lives on past Z = 137 and reaches `−mc²` at a critical charge | **computed**: Z = 169.7 (167.1 and 172.7 with the nucleus 0.8 and 1.25 times as large); the value "about 170" we had only from memory |
 | H60 | The twin paradox in the pendulum chain: a clock sent away and thrown back by the chain's end has made `√(1 − v²)` as many swings as one that stayed | **holds**: 0.9540, 0.8001, 0.6007 against 0.9539, 0.8000, 0.6000; Lean `traveller_younger` |
 | H61 | An atom held by a spring keeps the share `exp(−k²σ²)` of its line perfectly sharp, however long one waits and however hard it is knocked; a free atom keeps nothing | **holds**: late coherence 0.778, 0.366, 0.104, 0.018 (and 0.779, 0.369, 0.107, 0.020 with five times the knocks) against 0.779, 0.368, 0.105, 0.018; Lean `bound_line_floor` |
 
@@ -894,3 +895,16 @@ Long minus short: B's extra swings over A's = 0.9540, 0.8001, 0.6007 against `�
 | 2.0 | 0.0176 | 0.0196 | 0.0183 |
 
 The whole curve follows the formula within 0.004–0.015 (the noise of 40 000 atoms). **Holds.** (The first wording of the prediction, "never below `exp(−k²σ²)`", was wrong: half a swing after the start the atom is on the other side and the coherence dips to `exp(−k²σ²(1 − ρ))` with ρ negative, 0.65 against the limit 0.78 for kσ = 0.5; measured 0.648.) Three motions, three lines: a free atom gives the broad Doppler line, a colliding one a narrow line of width `Dk²`, a bound one a sharp line with a pedestal. The more the atom is confined below a wavelength, the more of the light is sharp, which is why trapped ions make the best clocks.
+
+## H59. Where the Dirac ground state ends
+
+*Statement:* for a point nucleus the 1s energy `mc²√(1 − (Zα)²)` reaches 0 at Z = 137 and the solution stops (H46: the orbit takes all of c). A nucleus with a size keeps the state alive; its energy goes on falling and reaches `−mc²` at a critical charge. Beyond it the empty state lies in the sea of negative energies and the field makes pairs by itself: H51 without the push.
+*Test:* `python3 analyzer/hypotheses.py critical_charge` (the Dirac solver of H4 and H46 with a uniformly charged nucleus of radius `1.2·A^(1/3)` fm, A = 2.5 Z, both rules from memory; the outer boundary condition in its relativistic form).
+*Result:*
+
+| Z | 82 | 100 | 120 | 137 | 150 | 160 | 164 | 166 | 168 | 169 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `E/mc²` | 0.8013 | 0.6846 | 0.4918 | 0.2275 | −0.1019 | −0.4843 | −0.6783 | −0.7849 | −0.8981 | −0.9572 |
+| point nucleus | 0.8012 | 0.6837 | 0.4829 | 0.0229 | | | | | | |
+
+The energy reaches `−mc²` at **Z = 169.7**; with the nucleus 0.8 and 1.25 times as large, at 167.1 and 172.7. A first run searched for the lowest state in a fixed list of charges and, past the critical one, silently returned the 2s state (+0.43); the search now stops when the energy no longer falls. The size of the nucleus, a few femtometres against the orbit's hundreds, moves the end of the periodic table's ground state from 137 to 170. The number we had from memory, "about 170", is now our own.

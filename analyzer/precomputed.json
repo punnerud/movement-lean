@@ -600,7 +600,7 @@
    "binding_energy_eV": 8.7842,
    "binding_energy_with_rest_eV": 8.8041,
    "reference_eV": 9.905,
-   "reference_note": "D0 = 78715 ± 50 cm-1 (9.7594 eV; a 2005 measurement by Tang, Hou and Ng gives 9.7543 ± 0.0010) plus the zero-point energy 1175.7 cm-1 from omega_e 2358.57 and omega_e x_e 14.324 (NIST): De 9.905 (or 9.900) eV",
+   "reference_note": "D0 = 78715 \u00b1 50 cm-1 (9.7594 eV; a 2005 measurement by Tang, Hou and Ng gives 9.7543 \u00b1 0.0010) plus the zero-point energy 1175.7 cm-1 from omega_e 2358.57 and omega_e x_e 14.324 (NIST): De 9.905 (or 9.900) eV",
    "before_settled_orbitals": {
     "E_N2_hartree": -109.34944,
     "E_N_hartree": -54.514873,
@@ -1533,69 +1533,69 @@
    "note": "energies in units of the light particle; 20000 walkers; published values from arXiv:1008.3010 (table 3) and arXiv:physics/9811043 (table 2); walkers_with_limit and walkers_no_limit used two bare exponentials (python3 analyzer/three_body.py plain)",
    "nuclei_at_rest_then_vibration": {
     "H2+": -0.597368,
-    "ttμ": -0.562622,
-    "ddμ": -0.554829,
-    "ppμ": -0.538866
+    "tt\u03bc": -0.562622,
+    "dd\u03bc": -0.554829,
+    "pp\u03bc": -0.538866
    },
    "walkers_with_limit": {
     "H2+": [
      -0.59707,
      0.00026
     ],
-    "ttμ": [
+    "tt\u03bc": [
      -0.54698,
      0.00133
     ],
-    "ddμ": [
+    "dd\u03bc": [
      -0.53174,
      0.00108
     ],
-    "ppμ": [
+    "pp\u03bc": [
      -0.49278,
      0.00141
     ]
    },
    "walkers_no_limit": {
-    "ttμ": [
+    "tt\u03bc": [
      -0.54513,
      0.00118
     ],
-    "ddμ": [
+    "dd\u03bc": [
      -0.52852,
      0.00113
     ],
-    "ppμ": [
+    "pp\u03bc": [
      -0.49241,
      0.00149
     ]
    },
    "published": {
     "H2+": -0.5971390631239,
-    "ttμ": -0.54637422561382,
-    "ddμ": -0.53111113540239,
-    "ppμ": -0.49438682024893
+    "tt\u03bc": -0.54637422561382,
+    "dd\u03bc": -0.53111113540239,
+    "pp\u03bc": -0.49438682024893
    },
    "walkers_drawn_in_guess_no_limit": {
     "H2+": [
      -0.59656,
      0.00026
     ],
-    "ttμ": [
+    "tt\u03bc": [
      -0.54703,
      0.00108
     ],
-    "ddμ": [
+    "dd\u03bc": [
      -0.53115,
      0.00095
     ],
-    "ppμ": [
+    "pp\u03bc": [
      -0.49466,
      0.00111
     ]
    },
    "guess_alone": {
     "_note": "energy of the guess alone from a short scan (3000 walkers), lower is better: two bare exponentials / decay constant following the nuclear distance / cloud drawn in between the nuclei",
-    "ppμ": [
+    "pp\u03bc": [
      -0.4688,
      -0.4697,
      -0.4851
@@ -2761,6 +2761,451 @@
     1.12839,
     1.12656
    ]
+  },
+  "H38_massive_light": {
+   "mass_squared": [
+    0.999,
+    1.0
+   ],
+   "note": "pulse speed = k/omega to 3-4 digits; no wave below wp"
+  },
+  "H39_vacuum_index": {
+   "static_field": [
+    4,
+    7
+   ],
+   "head_on_beam": [
+    16,
+    28
+   ],
+   "same_way": 0
+  },
+  "H40_light_on_light": {
+   "delay_measured": [
+    0.28289,
+    1.13246
+   ],
+   "delay_pred": [
+    0.28359,
+    1.13437
+   ]
+  },
+  "H41_mass_ramp": {
+   "echo_delay": [
+    84.24,
+    56.37
+   ],
+   "pred": [
+    84.0,
+    55.2
+   ]
+  },
+  "H42_freed_energy_1e4": {
+   "waves": [
+    11.8,
+    9.5,
+    8.0,
+    7.0,
+    6.3
+   ],
+   "place_keeping": [
+    10.8,
+    11.0,
+    11.1,
+    11.1,
+    11.1
+   ],
+   "classical_ensemble": [
+    9.0,
+    8.52,
+    8.09,
+    7.7,
+    7.4
+   ],
+   "status": "refuted; sorting by n explains 40 % of the fall"
+  },
+  "H43_bloch": {
+   "swing": 80.12,
+   "pred": 80.2,
+   "period": 126,
+   "period_pred": 125.7
+  },
+  "H45_resampling_milli": {
+   "original_1000_walkers": {
+    "0.02": [
+     1.42,
+     0.78
+    ],
+    "0.01": [
+     2.87,
+     0.95
+    ]
+   },
+   "systematic_1000_walkers": {
+    "0.02": [
+     0.17,
+     0.13
+    ],
+    "0.01": [
+     0.02,
+     0.19
+    ]
+   }
+  },
+  "H46_triangle": {
+   "p": [
+    0,
+    0.5,
+    1,
+    2,
+    5
+   ],
+   "drift": [
+    0.0,
+    0.4471,
+    0.707,
+    0.8944,
+    0.9806
+   ],
+   "trembling": [
+    0.9996,
+    0.884,
+    0.6945,
+    0.4421,
+    0.1956
+   ]
+  },
+  "H47_chirality": {
+   "right_minus_left": [
+    0.0,
+    0.4471,
+    0.707,
+    0.8944,
+    0.9806
+   ],
+   "turned_at": [
+    3.14,
+    1.57,
+    0.785
+   ],
+   "pred": [
+    3.142,
+    1.571,
+    0.785
+   ]
+  },
+  "H48_yukawa": {
+   "mass": [
+    0.5,
+    1.0,
+    2.0
+   ],
+   "decay": [
+    0.4582,
+    0.9797,
+    1.9898
+   ],
+   "pred": [
+    0.4583,
+    0.9798,
+    1.99
+   ]
+  },
+  "H49_parked_energy": {
+   "plasma_omega": [
+    1.3,
+    2.0,
+    3.0
+   ],
+   "electric": [
+    0.5001,
+    0.5001,
+    0.5002
+   ],
+   "magnetic": [
+    0.204,
+    0.3749,
+    0.4442
+   ],
+   "electrons": [
+    0.2959,
+    0.125,
+    0.0556
+   ],
+   "springs_flow_over_energy": [
+    0.7994,
+    0.5436,
+    0.1918
+   ],
+   "pulse_speed": [
+    0.7994,
+    0.5436,
+    0.192
+   ]
+  },
+  "H50_kink": {
+   "time": [
+    25,
+    50,
+    100,
+    150,
+    200,
+    300
+   ],
+   "speed": [
+    0.1926,
+    0.3655,
+    0.6176,
+    0.7623,
+    0.8434,
+    0.9202
+   ],
+   "pred": [
+    0.1927,
+    0.3655,
+    0.6177,
+    0.7624,
+    0.8436,
+    0.9205
+   ]
+  },
+  "H51_pair_creation": {
+   "m2_over_F": [
+    2,
+    1,
+    0.5,
+    0.2
+   ],
+   "not_turned": [
+    0.0019,
+    0.0432,
+    0.2079,
+    0.5335
+   ],
+   "pred": [
+    0.0019,
+    0.0432,
+    0.2079,
+    0.5335
+   ],
+   "zener_force": [
+    0.025,
+    0.05,
+    0.1,
+    0.2
+   ],
+   "zener": [
+    0.0037,
+    0.0606,
+    0.2446,
+    0.4942
+   ],
+   "zener_pred": [
+    0.0036,
+    0.0602,
+    0.2454,
+    0.4954
+   ]
+  },
+  "H52_wave_virial": {
+   "electric_plus_springs": [
+    0.5,
+    0.5001,
+    0.5001,
+    0.5,
+    0.5001,
+    0.5002
+   ],
+   "stop_band_motion": [
+    0.5,
+    0.5
+   ]
+  },
+  "H53_breather_clock": {
+   "speed": [
+    0.3,
+    0.6,
+    0.8
+   ],
+   "period_ratio": [
+    1.0485,
+    1.2501,
+    1.6661
+   ],
+   "gamma": [
+    1.0483,
+    1.25,
+    1.6667
+   ],
+   "shoved_period": [
+    10.5932,
+    11.2306,
+    12.4507
+   ],
+   "shoved_pred": [
+    10.5916,
+    11.2327,
+    12.4749
+   ]
+  },
+  "H54_mass_free": {
+   "pendulum_mass": [
+    10,
+    20,
+    50,
+    200,
+    1000
+   ],
+   "first_spacing": [
+    0.98734,
+    0.99371,
+    0.99749,
+    0.99937,
+    0.99986
+   ],
+   "vibration_ratio_HD_D2": [
+    0.86639,
+    0.70787
+   ],
+   "sqrt_mass_ratio": [
+    0.86614,
+    0.70738
+   ]
+  },
+  "H55_same_energy_same_period": {
+   "kepler_period": [
+    6.28319,
+    6.28319,
+    6.28319,
+    6.28318
+   ],
+   "off_kepler_period": [
+    5.44586,
+    5.47531,
+    5.51937,
+    5.55316
+   ]
+  },
+  "H56_collision_lines": {
+   "collision_rate": [
+    0.01,
+    0.1,
+    1,
+    10,
+    100
+   ],
+   "t_1_over_e": [
+    1.4182,
+    1.4492,
+    1.8314,
+    10.076,
+    99.862
+   ],
+   "pred": [
+    1.4176,
+    1.4483,
+    1.8414,
+    10.1,
+    100.01
+   ]
+  },
+  "H57_distance": {
+   "spin_distance_shift_over_alpha2": 1.6875,
+   "energy_gap_over_alpha2": 0.03125
+  },
+  "H58_metals": {
+   "alkali_measured_over_pred": {
+    "Li": 1.32,
+    "Na": 1.0,
+    "K": 1.1,
+    "Rb": 1.12,
+    "Cs": 1.23
+   },
+   "london_measured_over_pred": {
+    "Al": 1.28,
+    "Sn": 2.46,
+    "Pb": 2.53,
+    "Cd": 6.32
+   }
+  },
+  "H59_critical_charge": {
+   "Z": [
+    82,
+    100,
+    120,
+    137,
+    150,
+    160,
+    164,
+    166,
+    168,
+    169
+   ],
+   "E_over_mc2": [
+    0.8013,
+    0.6846,
+    0.4918,
+    0.2275,
+    -0.1019,
+    -0.4843,
+    -0.6783,
+    -0.7849,
+    -0.8981,
+    -0.9572
+   ],
+   "Z_critical": 169.7
+  },
+  "H60_twin_clocks": {
+   "speed": [
+    0.3,
+    0.6,
+    0.8
+   ],
+   "ratio": [
+    0.954,
+    0.8001,
+    0.6007
+   ],
+   "pred": [
+    0.9539,
+    0.8,
+    0.6
+   ]
+  },
+  "H61_bound_line": {
+   "k_sigma": [
+    0.5,
+    1.0,
+    1.5,
+    2.0
+   ],
+   "late_coherence": [
+    0.778,
+    0.3659,
+    0.1039,
+    0.0176
+   ],
+   "pred": [
+    0.7788,
+    0.3679,
+    0.1054,
+    0.0183
+   ]
+  },
+  "coincidences": {
+   "koide_Q": [
+    0.6666645,
+    5.1e-06
+   ],
+   "koide_angle": 0.2222220471,
+   "koide_Q_running_minus_1": 0.0017,
+   "proton_radius_over_compton": [
+    3.9977,
+    0.003
+   ],
+   "nambu_p_narrow": 0.108,
+   "nambu_p_all": 0.008,
+   "nambu_p_error_under_1MeV": 0.519
   }
  }
 }
