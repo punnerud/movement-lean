@@ -644,4 +644,21 @@ theorem koide_from_angle {s c₁ c₂ c₃ : ℝ} (hs : s ^ 2 = 2) (h0 : c₁ + 
   rw [hsq, hsum]
   norm_num
 
+/-! ### H53: a clock made of vibration -/
+
+/-- **The moving clock's rate (H53).** A pulsation `sin(ωγ(t − vx))` read at
+the moving centre `x = vt` runs at `ω/γ`: time dilation, with the chain's wave
+speed 1 in the place of `c`. -/
+theorem moving_clock_rate {ω g v t : ℝ} (hg : g ≠ 0) (h : g ^ 2 * (1 - v ^ 2) = 1) :
+    ω * g * (t - v * (v * t)) = ω * t / g := by
+  rw [eq_div_iff hg]
+  linear_combination ω * t * h
+
+/-- **Rest energy from energy and momentum (H53).** A thing of rest energy `M`
+moving at `v` has `E = γM`, `P = γMv`: then `E² − P² = M²`, which is how the
+shoved clock's rest energy is read off. -/
+theorem rest_energy_invariant {M g v : ℝ} (h : g ^ 2 * (1 - v ^ 2) = 1) :
+    (g * M) ^ 2 - (g * M * v) ^ 2 = M ^ 2 := by
+  linear_combination M ^ 2 * h
+
 end Movement

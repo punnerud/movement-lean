@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -60,6 +60,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H50 | A twist in a chain of pendulums (nothing but Newton's mechanics) is a relativistic particle with the chain's wave speed for c | **holds**: speed 0.1926 … 0.9202 against `p/√(p² + M²)` = 0.1927 … 0.9205; contraction within 0.7 % of γ; Newton's p/M would give 2.36 |
 | H51 | Three results are one formula: a Dirac particle pushed by a force F is not turned by its mass (and ends with negative energy) with `exp(−πm²/F)`: the Landau–Zener crossing of H24, the turning of H47, and Schwinger's exponent `exp(−πE_c/E)` with the critical field of H39; the same in a crystal (Zener breakdown) | **holds**: 0.0019, 0.0432, 0.2079, 0.5335 on all four digits, the same for equal `m²/F`; chain 0.0037, 0.0606, 0.2446, 0.4942 against 0.0036, 0.0602, 0.2454, 0.4954; Lean |
 | H52 | In a travelling wave of light in matter, electric + springs = magnetic + electrons' motion; where no wave travels, motion = all the rest | **holds**: 0.5000–0.5002 against 0.5000–0.4998 in six cases; 0.5000 = 0.5000 in the stop band and below the plasma frequency; Lean `wave_virial` |
+| H53 | A clock made of vibration (a pulsating pair in the pendulum chain) runs slow by γ when it moves, and weighs γ times more; also when set moving by a plain Galilean shove | **holds**: period/rest period 1.0485, 1.2501, 1.6661 against γ = 1.0483, 1.2500, 1.6667; shoved: speed = P/E to 4 digits, period 10.593, 11.231, 12.451 against 10.592, 11.233, 12.475; Lean |
 
 ## Tested earlier
 
@@ -763,3 +764,32 @@ The hit exists only since the radius was revised downward (muonic hydrogen); bef
 | D: C with charge partners counted once (added afterwards) | 110 | 0.108 | 0.8 % |
 
 Expected: the pattern washes out. It does for the narrow, well-measured particles (A, B; 14 % and 25 % of all units between 40 and 120 MeV do as well as 70.03, and 51.9, 68.0 and 98.4 MeV do better). It did **not** wash out in the full list (C, D), so we looked for where it sits: split by the quality of the mass, the 22 masses known to better than 1 MeV give 0.1259 (pure chance), the 15 known to 1–5 MeV 0.117, and the 73 known only to 5 MeV or worse 0.1015 (0.2 %). Moving those 73 within their own errors gives 0.121 ± 0.008, and only 0.7 % of such moves are as low as the quoted values. So the pattern lives below the measurement error: it is in the *quoted* numbers, not in the masses. 40 of the 110 masses are quoted as whole multiples of 10 MeV, and the quoted values modulo 70 MeV pile up at 40 (twelve), 0, 30 and 60 (six or seven each): round numbers such as 1300, 1370, 1440, 1720 that happen to fall near half-units. **An artefact of rounding**; where the masses are well measured there is nothing.
+
+## H53. A clock made of vibration
+
+*Statement:* in the pendulum chain of H50 a twist and a counter-twist bound together pulsate (a breather): a clock with the rest frequency ω and the rest energy `16√(1 − ω²)`. With the chain's wave speed 1 for c: moving at v, its period read at its own centre is γ times longer (`moving_clock_rate`) and its energy γ times larger. (a) Started as the moving solution (a formula we had from memory; the chain has to carry it on). (b) Not circular: a clock at rest is given a plain Galilean shove (every pendulum's speed changed by `−v` times the local slope), sheds some waves and settles; then its energy E, momentum P, speed and period are measured. Predictions: speed = `P/E`; with `M = √(E² − P²)` (`rest_energy_invariant`) and the rest frequency `ω' = √(1 − (M/16)²)` that belongs to that M, the period is `(E/M)·2π/ω'`.
+*Test:* `python3 analyzer/hypotheses.py breather_clock` (ω = 0.6, spacing 0.04, velocity-Verlet; the centre from the energy density, the period from the zero crossings of φ at the centre, 21 to 27 ticks).
+*Result:* (a)
+
+| speed | period / rest period | γ | energy / rest energy | speed measured |
+|---|---|---|---|---|
+| 0 | 1.0002 | 1 | 1.0000 | 0.0000 |
+| 0.3 | 1.0485 | 1.0483 | 1.0482 | 0.3000 |
+| 0.6 | 1.2501 | 1.2500 | 1.2497 | 0.5999 |
+| 0.8 | 1.6661 | 1.6667 | 1.6655 | 0.7997 |
+
+(b)
+
+| shove | energy | momentum | speed measured | P/E | period measured | `(E/M)·2π/ω'` | shed |
+|---|---|---|---|---|---|---|---|
+| 0.2 | 12.902 | 1.095 | 0.0849 | 0.0849 | 10.593 | 10.592 | 0.1 % |
+| 0.5 | 13.414 | 2.745 | 0.2046 | 0.2046 | 11.231 | 11.233 | 0.5 % |
+| 0.8 | 14.271 | 4.412 | 0.3092 | 0.3091 | 12.451 | 12.475 | 1.9 % |
+
+**Holds.** The shove does two things at once: it sets the clock moving (at much less than the shove's nominal speed) and it makes it heavier (M = 12.86, 13.13, 13.57 against 12.80 at rest), which slows its own rate; the rest clock's period times `E/M` alone (10.51, 10.70, 11.01) would miss. Both effects together give the measured period to 0.02–0.2 %. A clock built from nothing but pendulums and springs, set moving by an ordinary push, runs slow by the factor relativity gives, with the speed of the chain's own waves for c. (It does not show that real clocks are such things; it shows that time dilation needs no more than that the clock and what holds it together are made of the same waves.)
+
+## H28b again: why the sharp check leaks as dt^0.6
+
+*Statement:* a step should leak as `√Δt`; H28b measured exponents 0.56–0.62. Two suspects: the grid rounding the step, or the wave function's steep rise just left of the cut (it is in the barrier, growing as `exp(κ|x|)`, κ = 2.44), which adds a part growing as `Δt` to the `√Δt` of the step.
+*Test:* `python3 analyzer/hypotheses.py zeno_leak_fine` (grids 0.02 to 0.0025, local slope between neighbouring Δt from 10⁻⁵ to 10⁻¹).
+*Result:* local slope on the finest grid: 0.49, 0.44, 0.53, 0.52, 0.53, 0.55, 0.59, 0.66 at Δt = 1.8·10⁻⁵ … 5.6·10⁻²; all four grids agree from Δt = 2·10⁻² on (0.59, 0.65). On each grid the slope goes to 2 once `√Δt` is below about the spacing (no step is left to see), which pulled the coarser grid's 0.56 up at Δt ≈ 10⁻³. **Both suspects are real**: at small Δt the exponent is ½ within the scatter (0.44–0.53) and the grid was the excess; from Δt = 10⁻² up it is the rise of the wave function at the cut, the slope climbing with `κ√Δt` (0.10 → 0.53, 0.18 → 0.55, 0.33 → 0.59, 0.58 → 0.66) as a leak `∝ √Δt(1 + 0.7κ√Δt)` would.

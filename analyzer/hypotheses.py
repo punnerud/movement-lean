@@ -57,6 +57,8 @@
     hypotheses.py proton_radius the proton's radius = 4.00 hbar/mc: history, other particles, chance, a model
     hypotheses.py nambu_all     Nambu's half-units of 70 MeV on every hadron in the PDG table
     hypotheses.py dead_or_alive every near-miss against today's errors
+    hypotheses.py breather_clock H53: a pulsating pair in the pendulum chain is a clock that runs slow when it moves
+    hypotheses.py zeno_leak_fine H28b again: why the sharp check leaks as dt^0.6, not dt^0.5
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2503,6 +2505,115 @@ def dead_or_alive():
         print(f"{label:30s}  {val:<16.10g}  {form:<15.10g}  {val / form - 1:+.2e}          {(val - form) / err:+10.1f}   {err / val:.1e}")
 
 
+def _breather(x, t, w, v=0.0):
+    """The pulsating bound pair of a twist and a counter-twist in the pendulum chain (formula from memory;
+    checked in breather_clock by its keeping its energy and period), moving at v."""
+    g = 1 / np.sqrt(1 - v * v)
+    k = np.sqrt(1 - w * w)
+    return 4 * np.arctan(k / w * np.sin(w * g * (t - v * x)) / np.cosh(k * g * (x - v * t)))
+
+
+def _chain_run(phi, vel, x, T, dx, every=5, window=12.0):
+    """The chain of H50 without torque, velocity-Verlet; returns samples of (t, centre of the energy within
+    +-window of its peak, phi at that centre, energy and momentum within the window, total energy)."""
+    dt = 0.5 * dx
+    def acc(p):
+        a = np.zeros_like(p)
+        a[1:-1] = (p[2:] - 2 * p[1:-1] + p[:-2]) / dx ** 2
+        return a - np.sin(p)
+    a = acc(phi)
+    out = []
+    ker = np.ones(int(3.0 / dx)) / int(3.0 / dx)
+    for step in range(int(T / dt) + 1):
+        if step % every == 0:
+            px = np.gradient(phi, dx)
+            e = 0.5 * vel ** 2 + 0.5 * px ** 2 + 1 - np.cos(phi)
+            c0 = x[np.argmax(np.convolve(e, ker, mode="same"))]
+            m = np.abs(x - c0) < window
+            c = np.sum(x[m] * e[m]) / np.sum(e[m])
+            out.append((step * dt, c, np.interp(c, x, phi), np.sum(e[m]) * dx, -np.sum(vel[m] * px[m]) * dx, np.sum(e) * dx))
+        vel += 0.5 * dt * a
+        phi += dt * vel
+        a = acc(phi)
+        vel += 0.5 * dt * a
+    return np.array(out)
+
+
+def _clock_period(t, s):
+    z = np.where(np.sign(s[1:]) != np.sign(s[:-1]))[0]
+    tz = t[z] - s[z] * (t[z + 1] - t[z]) / (s[z + 1] - s[z])
+    return 2 * np.mean(np.diff(tz)), len(tz)
+
+
+def breather_clock():
+    """H53: a clock made of vibration runs slow when it moves. In the pendulum chain of H50 a twist and a
+    counter-twist bound together pulsate: a clock with the rest frequency w and the rest energy
+    16 sqrt(1 - w^2). Prediction (the chain's wave speed 1 for c): moving at v its period, read at its own
+    centre, is gamma times longer, and its energy gamma times larger. (a) Started as the moving solution:
+    the chain's Newtonian mechanics has to carry it on. (b) Not circular: a clock at rest is given a
+    plain Galilean shove (every pendulum's speed changed by -v times the local slope), sheds some waves
+    and settles; then its energy E, momentum P, speed and period are measured. Predictions: speed = P/E;
+    with M = sqrt(E^2 - P^2) and the rest frequency w' = sqrt(1 - (M/16)^2) that belongs to it, the period
+    is (E/M) 2 pi / w'."""
+    w, dx = 0.6, 0.04
+    eps = 1e-5
+    print(f"(a) rest frequency {w}: rest period {2 * np.pi / w:.4f}, rest energy 16 sqrt(1 - w^2) = {16 * np.sqrt(1 - w * w):.4f}")
+    print("    speed   period measured / rest period   gamma     energy on the grid / rest energy   speed measured   energy kept to")
+    for v in (0.0, 0.3, 0.6, 0.8):
+        g = 1 / np.sqrt(1 - v * v)
+        T = 5.2 * g * 2 * np.pi / w
+        x = np.arange(-30.0, 30.0 + v * T + dx / 2, dx)
+        phi = _breather(x, 0.3, w, v)
+        vel = (_breather(x, 0.3 + eps, w, v) - _breather(x, 0.3 - eps, w, v)) / (2 * eps)
+        o = _chain_run(phi, vel, x, T, dx)
+        per, nz = _clock_period(o[:, 0], o[:, 2])
+        vm = np.polyfit(o[:, 0], o[:, 1], 1)[0]
+        print(f"    {v:.1f}     {per / (2 * np.pi / w):.4f}                          {g:.4f}    {o[0, 5] / (16 * np.sqrt(1 - w * w)):.4f}                             {vm:.4f}           "
+              f"{np.ptp(o[:, 5]) / o[0, 5]:.1e}", flush=True)
+    print("(b) a clock at rest, shoved:  shove   energy   momentum   speed measured   P/E      period measured   (E/M) 2 pi / w'   rest clock's period x E/M")
+    for v in (0.2, 0.5, 0.8):
+        x = np.arange(-150.0, 330.0 + dx / 2, dx)
+        phi = _breather(x, 1.0 / w, w)
+        vel = (_breather(x, 1.0 / w + eps, w) - _breather(x, 1.0 / w - eps, w)) / (2 * eps) - v * np.gradient(phi, dx)
+        o = _chain_run(phi, vel, x, 260.0, dx)
+        late = o[:, 0] > 120.0
+        E, P = o[late, 3].mean(), o[late, 4].mean()
+        vm = np.polyfit(o[late, 0], o[late, 1], 1)[0]
+        per, nz = _clock_period(o[late, 0], o[late, 2])
+        M = np.sqrt(E * E - P * P)
+        w2 = np.sqrt(1 - (M / 16) ** 2)
+        print(f"                              {v:.1f}     {E:.4f}  {P:.4f}     {vm:.4f}           {P / E:.4f}   {per:.4f}           {E / M * 2 * np.pi / w2:.4f}            "
+              f"{E / M * 2 * np.pi / w:.4f}   (of the start's energy {o[0, 5]:.4f}, {1 - E / o[0, 5]:.3f} was shed; {nz} ticks)", flush=True)
+
+
+def zeno_leak_fine():
+    """H28b again: the sharp check leaked as dt^0.56-0.62 where a step should give dt^0.5. Two suspects:
+    the grid rounding the step (then finer grids come closer to 0.5 at the same dt), or the wave
+    function's steep rise just left of the cut (it is in the barrier, growing as exp(kappa |x|)), which
+    adds a part growing as dt to the sqrt(dt) of the step (then the slope tends to 0.5 as dt -> 0 on any
+    grid fine enough, rising as sqrt(dt) grows towards 1/kappa)."""
+    b = 1.5
+    dts = np.logspace(-5, -1, 9)
+    print("slope of log(leak) against log(dt) between neighbouring dt:")
+    print("grid h    " + "  ".join(f"{np.sqrt(dts[i] * dts[i + 1]):8.1e}" for i in range(len(dts) - 1)) + "    kappa at the cut")
+    for h in (0.02, 0.01, 0.005, 0.0025):
+        x = np.arange(-4, 4 + h / 2, h)
+        V = (x * x - b * b) ** 2
+        Hm = np.diag(1 / h ** 2 + V) + np.diag(np.full(len(x) - 1, -0.5 / h ** 2), 1) + np.diag(np.full(len(x) - 1, -0.5 / h ** 2), -1)
+        E, U = np.linalg.eigh(Hm)
+        left = (U[:, 0] + U[:, 1]) / np.sqrt(2)
+        if np.sum(left[x < 0] ** 2) < 0.5:
+            left = (U[:, 0] - U[:, 1]) / np.sqrt(2)
+        cut = np.where(x < 0, left, 0.0); cut /= np.linalg.norm(cut)
+        i0 = np.argmin(abs(x))
+        kappa = np.log(abs(cut[i0 - 1 - int(0.1 / h)] / cut[i0 - 1])) / 0.1
+        c = U.T @ cut
+        ls = [np.sum(np.abs((U @ (np.exp(-1j * E * dt) * c))[x >= 0]) ** 2) for dt in dts]
+        sl = np.diff(np.log(ls)) / np.diff(np.log(dts))
+        print(f"{h:6.4f}    " + "  ".join(f"{v:8.3f}" for v in sl) + f"    {kappa:.2f}", flush=True)
+    print("sqrt(dt) x kappa: " + "  ".join(f"{np.sqrt(np.sqrt(dts[i] * dts[i + 1])) * kappa:8.3f}" for i in range(len(dts) - 1)))
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2526,7 +2637,7 @@ def main():
                  "massive_light", "vacuum_light", "resampling",
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
-                 "dead_or_alive"):
+                 "dead_or_alive", "breather_clock", "zeno_leak_fine"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
