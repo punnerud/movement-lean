@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -39,6 +39,12 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H29 | A ball between a fixed and a shaking wall: bounded if the shaking is regular, growing without limit if random | **holds**: largest speed 10.6 after 10⁵ hits; random mean v² 52 015 against 50 004 |
 | H30 | The index of refraction comes from electrons shaken sideways by the light: `n² = 1 + ωp²/(ω₀² − ω²)` | **holds** to 3–4 digits, n from 0.80 to 1.52; no wave in the stop band (decay 2.50 against 2.52); Lean |
 | H31 | Springs stiffer one way give two indices (birefringence); equal springs one | **holds**: 1.1249 / 1.0801 against 1.1255 / 1.0801; Lean `stiffer_smaller_index` |
+| H32 | The first front never outruns light, even where n < 1 | **holds**: front at 23.90 in the medium against 23.87 in vacuum; main signal at 28.8; phase velocity would give 21.9; Lean `lightcone` |
+| H33 | A pulse near the spring frequency moves at `c/n_g`, `n_g = n + ω dn/dω` | **holds**: 1.2511 / 1.8393 against 1.2509 / 1.8396; at ω = 1.8 5.11 against 5.21, closing in as the pulse lengthens; Lean `group_index` |
+| H34 | The absorption alone gives the refraction (Kramers–Kronig) | **holds** to 0.001–0.005 |
+| H35 | Sheets of electrons half a wavelength apart turn light back, with nothing resonating | **holds**: transmission below 0.003 from ω = 2.7 to 3.0, centred where half a wavelength = spacing; transfer matrix to 0.005 outside; Lean `bragg_in_step` |
+| H36 | A magnetic field along the beam turns the polarisation (Faraday) | **holds**: 0.5534 against 0.5535 degrees per unit length; Lean `faraday_split` |
+| H37 | Stiffening springs give light at 3ω (∝ field³) and an index that falls with the light's strength (Kerr) | **holds**: power 2.93; n to 0.00002; Lean `cube_harmonics` |
 
 ## Tested earlier
 
@@ -393,3 +399,54 @@ At ω = 2.1 the field dies away just inside the surface by 2.50 per unit length 
 *Statement:* if the electrons are held equally stiffly in every direction, every polarisation sees the same index; if the springs are stiffer one way, the two polarisations get different indices, smaller for the stiffer one (`stiffer_smaller_index`). That is birefringence (calcite, quartz); cubic crystals and glass are the same all ways.
 *Test:* the run of H30 with `ω₀` = 2.0 for one polarisation and 2.5 for the other.
 *Result:* ω = 0.5, 1.0, 1.5: 1.1249 / 1.0801, 1.1547 / 1.0911, 1.2535 / 1.1181 against 1.1255 / 1.0801, 1.1547 / 1.0911, 1.2536 / 1.1180; the difference grows towards the softer spring's resonance (0.045 to 0.136). **Holds.**
+
+## H32. No signal faster than light
+
+*Statement:* above the spring frequency the crests move faster than light (n = 0.894 at ω = 3), but a signal switched on at t = 0 cannot: the electrons only start to swing when the light reaches them, and every part of the system only pushes its neighbours (`lightcone`: a local update spreads at most one cell per step).
+*Test:* `python3 analyzer/hypotheses.py front` (the grid of H30; a wave at ω = 3 switched on at x = 6, the medium from x = 10, recorded at x = 30).
+*Result:* the field first reaches 10⁻⁶, 10⁻⁴, 10⁻², 0.5 of its steady size at t = 23.46, 23.64, 23.87, 24.19 in vacuum and 23.47, 23.66, 23.90, **28.77** in the medium. Light takes 24.00 (the grid smears the front by a few tenths, the same in both runs); the phase velocity would bring it at 21.89 and the group velocity at 29.94. **Holds.** The front comes exactly as fast as without the medium; what follows behind it builds up to the steady wave about as fast as the group velocity says. A phase velocity above c carries nothing.
+
+## H33. Slow light
+
+*Statement:* a pulse moves at `c/n_g` with `n_g = n + ω dn/dω` (`group_index`), which near the spring frequency is much larger than n.
+*Test:* `python3 analyzer/hypotheses.py slow_light` (Gaussian pulses with envelope widths 25 and 60 in time; the centre of the energy's arrival at x = 15 and 35, inside the medium).
+*Result:* ω = 1.0: 1.2513, 1.2511 against 1.2509; ω = 1.5: 1.8407, 1.8393 against 1.8396; ω = 1.8 (n = 1.52): 4.79, 5.11 against 5.21. **Holds**, with the caveat that close to the resonance the pulse's own spread of frequencies matters: n_g changes fast across it, and the higher frequencies are absorbed more; a longer pulse (narrower in frequency) comes closer.
+
+## H34. Absorption fixes refraction
+
+*Statement:* the electrons answer only after they are pushed, so the response `χ = P/E` obeys `Re χ(ω) = (2/π) PV ∫ ω' Im χ(ω')/(ω'² − ω²) dω'`: the absorption at all frequencies alone gives the refraction at each.
+*Test:* `python3 analyzer/hypotheses.py kramers_kronig` (one broadband flash; damping 0.3; E and P recorded at x = 12, inside the medium; χ from their Fourier transforms; the integral over 0 < ω' < 6 with the singular point subtracted).
+*Result:*
+
+| ω | 0.50 | 1.01 | 1.51 | 1.80 | 2.20 | 2.60 | 2.99 | 4.00 |
+|---|---|---|---|---|---|---|---|---|
+| Re χ measured | +0.2664 | +0.3310 | +0.5412 | +0.8737 | −0.7387 | −0.3383 | −0.1954 | −0.0827 |
+| from the absorption alone | +0.2658 | +0.3302 | +0.5396 | +0.8689 | −0.7427 | −0.3392 | −0.1959 | −0.0832 |
+
+**Holds** to 0.001–0.005 (the cut at ω' = 6 and the frequency step). No Lean proof: the theorem needs complex analysis beyond what is set up here.
+
+## H35. Layers that turn light back
+
+*Statement:* 40 thin sheets of electrons 1 apart, held by stiff springs (ω₀ = 20, nothing resonates near the light's frequencies); averaged they are a medium with n ≈ 1.1. Where half a wavelength fits between the sheets, all the small reflections are in step (`bragg_in_step`) and the light is turned back.
+*Test:* `python3 analyzer/hypotheses.py bragg` (transmission measured against the same run without sheets; the transfer matrix of the sheets for comparison).
+*Result:*
+
+| ω | 1.0 | 2.0 | 2.5 | 2.7 | 2.85 | 3.0 | 3.1 | 3.3 | 4.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| transmitted (grid) | 1.000 | 0.976 | 0.727 | 0.003 | 0.0005 | 0.002 | 0.023 | 0.816 | 0.975 |
+| transfer matrix | 1.000 | 0.974 | 0.732 | 0.0001 | 0.0000 | 0.0000 | 0.0015 | 0.820 | 0.970 |
+| half wavelength / spacing | 2.86 | 1.43 | 1.14 | 1.06 | **1.00** | 0.95 | 0.92 | 0.86 | 0.71 |
+
+**Holds.** The light is stopped from 2.7 to 3.0, centred where half a wavelength equals the spacing; in the gap the grid leaves 0.001–0.003 where the matrix gives 0 (the steady state is not fully reached in a stop band). The order of the electrons decides, not only their springs.
+
+## H36. Faraday rotation
+
+*Statement:* a magnetic field along the beam makes the shaken electrons circle (cyclotron frequency 0.2); right and left circular light get `n² = 1 + ωp²/(ω₀² − ω² ∓ ω ω_c)` (`faraday_split`), and a linearly polarised beam turns by `(k₊ − k₋)/2` per unit length.
+*Test:* `python3 analyzer/hypotheses.py faraday` (two polarisations on the grid, linearly polarised light in, ω = 1).
+*Result:* without the field both circular waves have n = 1.15471 and the polarisation does not turn; with it n = 1.14566 and 1.16497 against 1.14564 and 1.16496, turning 0.5534 degrees per unit length against 0.5535. **Holds.**
+
+## H37. New colours from stiff springs
+
+*Statement:* springs that stiffen when stretched (force `−ω₀²P − bP³`, b = 0.1), driven at ω = 0.6: since `cos³ = (3 cos + cos 3)/4` (`cube_harmonics`), the electrons radiate at 3ω, growing as the cube of the field, and the part at ω stiffens the spring by `(3/4)bP₀²` on average, so the index falls as the light gets stronger (the Kerr effect).
+*Test:* `python3 analyzer/hypotheses.py harmonics` (four source strengths; lock-in with a Hann window at ω and 3ω at x = 12; n from the phase between 14 and 30).
+*Result:* field 0.47, 0.93, 1.87, 3.73 gives light at 3ω of 7.8·10⁻⁵, 6.2·10⁻⁴, 4.8·10⁻³, 3.4·10⁻² (ratio to field³ 7.7, 7.6, 7.4, 6.5·10⁻⁴: constant while weak), power **2.93**; n = 1.12901, 1.12889, 1.12841, 1.12656 against the Kerr prediction 1.12900, 1.12887, 1.12839, 1.12656 (linear 1.12904). **Holds.** (A plain lock-in leaked enough of the main wave into the 3ω reading to spoil the weakest point; the Hann window removes it.)

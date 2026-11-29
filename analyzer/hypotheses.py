@@ -27,6 +27,12 @@
     hypotheses.py zeno_tunnel   H28: checks stop tunnelling in a double well
     hypotheses.py fermi_ulam    H29: a ball between a fixed and a shaking wall: bounded or not
     hypotheses.py refraction    H30-H31: the index of refraction from electrons shaken by the light; birefringence
+    hypotheses.py front         H32: the first front never outruns light, even where n < 1
+    hypotheses.py slow_light    H33: a pulse near the spring frequency moves at c / n_g
+    hypotheses.py kramers_kronig H34: the absorption alone gives the refraction (causality)
+    hypotheses.py bragg         H35: sheets of electrons half a wavelength apart turn light back
+    hypotheses.py faraday       H36: a magnetic field along the beam turns the polarisation
+    hypotheses.py harmonics     H37: stiffening springs give light at 3 omega and an index that depends on the light
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -1241,6 +1247,204 @@ def refraction():
         print(f"{w:4.1f}    {a_:.4f}            {b_:.4f}            {np.sqrt(1 + 1 / (4 - w * w)):.4f} / {np.sqrt(1 + 1 / (6.25 - w * w)):.4f}    {a_ - b_:.4f}", flush=True)
 
 
+def _fdtd(src, wp2, L=70.0, dx=0.02, T=200.0, w0=2.0, gamma=0.02, wc=0.0, b=0.0, two=False, rec=(), lock=(), lock_from=0.0, hann=False):
+    """The light-and-electrons grid of H30, general: E and H on a 1D grid (c = 1), electrons on springs in
+    every cell where wp2(x) > 0 (P'' = -w0^2 P - gamma P' + wp2 E - b P^3, and with two polarisations a
+    magnetic field along the beam turns their motion: + wc Jz for y, - wc Jy for z). src(t) is added at
+    x = 6. Returns x, the recorded E and P at the cells `rec`, the lock-in sums of E and P at each frequency
+    in `lock`, and the number of summed steps."""
+    dt = 0.5 * dx
+    x = dx * np.arange(int(L / dx))
+    sig = np.where(x > L - 15, 3.0 * ((x - (L - 15)) / 15) ** 3, 0.0)
+    sig[x < 3] = 3.0 * ((3 - x[x < 3]) / 3) ** 3
+    sh = 0.5 * (sig[1:] + sig[:-1])
+    med = wp2(x)
+    on = (med > 0).astype(float)
+    nc = 2 if two else 1
+    E = np.zeros((nc, len(x))); H = np.zeros((nc, len(x) - 1)); P = np.zeros_like(E); J = np.zeros_like(E)
+    steps = int(T / dt)
+    rec = list(rec)
+    sE = np.zeros((steps, len(rec))); sP = np.zeros((steps, len(rec)))
+    accE = {w: np.zeros((nc, len(x)), complex) for w in lock}
+    accP = {w: np.zeros((nc, len(x)), complex) for w in lock}
+    count = 0
+    si = int(6.0 / dx)
+    for s in range(steps):
+        t = s * dt
+        H -= dt / dx * (E[:, 1:] - E[:, :-1]) + dt * sh * H
+        force = -w0 * w0 * P - gamma * J + med * E
+        if b:
+            force -= b * P ** 3
+        if two and wc:
+            force[0] += wc * J[1]
+            force[1] -= wc * J[0]
+        J += dt * on * force
+        P += dt * J
+        E[:, 1:-1] -= dt / dx * (H[:, 1:] - H[:, :-1]) + dt * J[:, 1:-1] + dt * sig[1:-1] * E[:, 1:-1]
+        E[:, si] += dt * np.atleast_1d(src(t))
+        if rec:
+            sE[s] = E[0, rec]; sP[s] = P[0, rec]
+        if lock and t >= lock_from:
+            wt = 2 * np.sin(np.pi * (t - lock_from) / (T - lock_from)) ** 2 if hann else 1.0   # Hann: no leakage
+            count += 1
+            for w in lock:
+                ph = wt * np.exp(-1j * w * t)
+                accE[w] += E * ph; accP[w] += P * ph
+    return x, sE, sP, accE, accP, count, dt
+
+
+def _n_lorentz(w, w0=2.0, wp2=1.0):
+    return np.sqrt(1 + wp2 / (w0 * w0 - w * w))
+
+
+def front():
+    """H32: above the spring frequency the crests move faster than light (n = 0.894 at omega = 3), but a
+    signal switched on at t = 0 cannot: the electrons only start to swing when the light reaches them.
+    Prediction: the very first front reaches x = 30 at the same moment with and without the medium (24
+    after the switch-on 24 units away, up to the grid's smearing), the main signal later, at the group
+    velocity; the phase velocity would have it there at 21.9."""
+    w = 3.0
+    i30 = int(30 / 0.02)
+    out = {}
+    for label, wp2 in (("vacuum", lambda x: 0 * x), ("medium", lambda x: (x >= 10).astype(float))):
+        x, sE, _, _, _, _, dt = _fdtd(lambda t: np.sin(w * t), wp2, T=70.0, w0=2.0, rec=[i30])
+        e = np.abs(sE[:, 0])
+        steady = e[int(55 / dt):].max()
+        out[label] = [np.argmax(e > f * steady) * dt for f in (1e-6, 1e-4, 1e-2, 0.5)]
+        print(f"{label}: first reaches 1e-6, 1e-4, 1e-2, 0.5 of its steady size at t = " +
+              ", ".join(f"{v:.2f}" for v in out[label]), flush=True)
+    n = _n_lorentz(w)
+    ng = n + w * w / (n * (4 - w * w) ** 2)
+    print(f"light speed: 24.00; phase velocity (n = {n:.4f}): {4 + 20 * n:.2f}; group velocity (n_g = {ng:.4f}): {4 + 20 * ng:.2f}")
+
+
+def slow_light(widths=(25.0, 60.0)):
+    """H33: a pulse (envelope width 25 in time) near the spring frequency moves at c / n_g with
+    n_g = n + omega dn/domega, much slower than c / n. Measured from the energy's centre of arrival at
+    x = 15 and 35, inside the medium."""
+    i1, i2 = int(15 / 0.02), int(35 / 0.02)
+    print("omega   n        n_g predicted   n_g measured (from the pulse's arrival), pulse widths " + ", ".join(f"{s_:g}" for s_ in widths))
+    for w in (1.0, 1.5, 1.8):
+        n = _n_lorentz(w)
+        ng = n + w * w / (n * (4 - w * w) ** 2)
+        got = []
+        for wid in widths:
+            t0 = 4 * wid
+            x, sE, _, _, _, _, dt = _fdtd(lambda t: np.exp(-0.5 * ((t - t0) / wid) ** 2) * np.sin(w * t),
+                                          lambda x: (x >= 10).astype(float), T=t0 + 4 * wid + 30 * ng + 20, rec=[i1, i2])
+            t = dt * np.arange(len(sE))
+            c1, c2 = [np.sum(t * sE[:, k] ** 2) / np.sum(sE[:, k] ** 2) for k in (0, 1)]
+            got.append((c2 - c1) / 20)
+        print(f"{w:4.1f}    {n:.4f}   {ng:.4f}          " + "   ".join(f"{g:.4f}" for g in got), flush=True)
+
+
+def kramers_kronig():
+    """H34: the electrons answer only after they are pushed, so the response chi = P / E at a point inside
+    the medium (from one broadband flash) must satisfy Re chi(w) = (2/pi) PV int w' Im chi(w') / (w'^2 - w^2):
+    the absorption at all frequencies fixes the refraction at each. Damping 0.3 so that the absorption
+    line is broad."""
+    i = int(12 / 0.02)
+    wd = 0.15
+    x, sE, sP, _, _, _, dt = _fdtd(lambda t: -(t - 2) / wd * np.exp(-0.5 * ((t - 2) / wd) ** 2),
+                                   lambda x: (x >= 10).astype(float), T=300.0, gamma=0.3, rec=[i])
+    Ef, Pf = np.fft.rfft(sE[:, 0]), np.fft.rfft(sP[:, 0])
+    w = 2 * np.pi * np.fft.rfftfreq(len(sE), dt)
+    sel = (w > 0) & (w < 6.0)
+    w, chi = w[sel], np.conj(Pf[sel] / Ef[sel])                   # e^{+i w t} convention: Im chi > 0 absorbs
+    im = chi.imag
+    Om = w[-1]
+    print("omega   Re chi measured   Re chi from the absorption alone (Kramers-Kronig)   Re chi of one electron")
+    for w1 in (0.5, 1.0, 1.5, 1.8, 2.2, 2.6, 3.0, 4.0):
+        j = int(np.argmin(abs(w - w1))); w1 = w[j]
+        num = w * im - w1 * im[j]
+        den = w * w - w1 * w1
+        f = np.where(np.abs(den) > 1e-12, num / np.where(den == 0, 1, den), 0.0)
+        f[j] = 0.5 * (f[j - 1] + f[j + 1])
+        kk = (2 / np.pi) * (np.trapezoid(f, w) + w1 * im[j] * np.log((Om - w1) / (Om + w1)) / (2 * w1))
+        one = (1 / (4 - w1 * w1 - 0.3j * w1)).real
+        print(f"{w1:5.2f}   {chi.real[j]:+.4f}           {kk:+.4f}                                              {one:+.4f}", flush=True)
+
+
+def bragg():
+    """H35: thin sheets of electrons 1 apart, held by stiff springs (w0 = 20, far from any resonance here),
+    40 of them. Averaged, they are a medium with n = sqrt(1 + 84 / (400 - w^2)) ~ 1.1. Prediction: where
+    a half wavelength fits between the sheets (w ~ pi / (n d) ~ 2.9) the light is turned back, although
+    nothing resonates; the transmission follows the transfer matrix of the sheets."""
+    d, N, A, w0 = 1.0, 40, 84.0, 20.0
+    dx = 0.02
+    sheets = 10.0 + d * np.arange(N)
+    idx = np.round(sheets / dx).astype(int)
+    def wp2(x):
+        m = np.zeros_like(x); m[idx] = A / dx; return m
+    i_out = int(54 / dx)
+    print("omega   transmitted (grid)   transfer matrix   half wavelength / spacing")
+    for w in (0.5, 1.0, 2.0, 2.5, 2.7, 2.8, 2.85, 2.9, 2.95, 3.0, 3.1, 3.3, 4.0):
+        T = 150.0 + 40 * 2 * np.pi / w
+        amp = []
+        for m in (wp2, lambda x: 0 * x):
+            x, _, _, accE, _, cnt, _ = _fdtd(lambda t: np.sin(w * t), m, T=T, w0=w0, gamma=0.0, lock=(w,), lock_from=T - 20 * 2 * np.pi / w)
+            amp.append(abs(accE[w][0, i_out]))
+        alpha = A / (w0 * w0 - w * w)
+        M = np.eye(2, dtype=complex)
+        prop = np.array([[np.cos(w * d), np.sin(w * d) / w], [-w * np.sin(w * d), np.cos(w * d)]])
+        kick = np.array([[1, 0], [-w * w * alpha, 1]])
+        for j in range(N):
+            M = kick @ M
+            if j < N - 1:
+                M = prop @ M
+        a = np.array([[M[0, 0] - 1j * w * M[0, 1], -1], [M[1, 0] - 1j * w * M[1, 1], -1j * w]])
+        rhs = -np.array([M[0, 0] + 1j * w * M[0, 1], M[1, 0] + 1j * w * M[1, 1]])
+        r, t = np.linalg.solve(a, rhs)
+        nbar = np.sqrt(1 + A / d / (w0 * w0 - w * w))
+        print(f"{w:5.2f}   {amp[0] / amp[1]:.4f}               {abs(t):.4f}            {np.pi / (w * nbar) / d:.3f}", flush=True)
+
+
+def faraday():
+    """H36: a magnetic field along the beam makes the shaken electrons circle (cyclotron frequency 0.2);
+    right and left circular light get n^2 = 1 + wp^2 / (w0^2 - w^2 -+ w wc), and a linearly polarised beam
+    turns by (k+ - k-) / 2 per unit length."""
+    w, wc = 1.0, 0.2
+    for wcx in (0.0, wc):
+        T = 150.0 + 40 * 2 * np.pi / w
+        x, _, _, accE, _, _, _ = _fdtd(lambda t: np.array([np.sin(w * t), 0.0]), lambda x: (x >= 10).astype(float),
+                                       T=T, two=True, wc=wcx, lock=(w,), lock_from=T - 20 * 2 * np.pi / w)
+        Y, Z = accE[w]
+        sel = (x > 14) & (x < 30)
+        k = []
+        for c in (Y - 1j * Z, Y + 1j * Z):
+            k.append(-np.polyfit(x[sel], np.unwrap(np.angle(c[sel])), 1)[0])
+        ang = np.degrees(np.unwrap(np.angle((Y + 1j * Z)[sel] / (Y - 1j * Z)[sel])) / 2)
+        rate = np.polyfit(x[sel], ang, 1)[0]
+        print(f"field {wcx}: n of the two circular waves {k[0] / w:.5f}, {k[1] / w:.5f}; polarisation turns {rate:+.4f} deg per unit length", flush=True)
+    npl, nmi = np.sqrt(1 + 1 / (4 - w * w - w * wc)), np.sqrt(1 + 1 / (4 - w * w + w * wc))
+    print(f"predicted: n = {npl:.5f}, {nmi:.5f}; turning {np.degrees(w * (npl - nmi) / 2):.4f} deg per unit length")
+
+
+def harmonics():
+    """H37: springs that stiffen when stretched (force -w0^2 P - b P^3, b = 0.1) driven at omega = 0.6:
+    the electrons radiate light at 3 omega, growing as the cube of the field (cos^3 = (3 cos + cos 3)/4),
+    and the light changes its own index: the spring is stiffened on average by (3/4) b P0^2, so
+    n^2 = 1 + wp^2 / (w0^2 + (3/4) b P0^2 - w^2)."""
+    w = 0.6
+    T = 150.0 + 40 * 2 * np.pi / w
+    i = int(12 / 0.02)
+    rows = []
+    print("source    field at omega   at 3 omega   ratio 3w / w^3   n measured   n predicted (Kerr)   n linear")
+    for Asrc in (50.0, 100.0, 200.0, 400.0):
+        x, _, _, accE, accP, cnt, _ = _fdtd(lambda t: Asrc * np.sin(w * t) * min(t / 30, 1), lambda x: (x >= 10).astype(float),
+                                            T=T, b=0.1, lock=(w, 3 * w), lock_from=T - 20 * 2 * np.pi / w, hann=True)
+        E1 = 2 * abs(accE[w][0, i]) / cnt
+        E3 = 2 * abs(accE[3 * w][0, i]) / cnt
+        sel = (x > 14) & (x < 30)
+        n = -np.polyfit(x[sel], np.unwrap(np.angle(accE[w][0, sel])), 1)[0] / w
+        P0 = 2 * np.mean(np.abs(accP[w][0, sel])) / cnt
+        nk = np.sqrt(1 + 1 / (4 + 0.75 * 0.1 * P0 ** 2 - w * w))
+        rows.append((E1, E3))
+        print(f"{Asrc:5.0f}     {E1:.4f}           {E3:.2e}     {E3 / E1 ** 3:.3e}        {n:.5f}      {nk:.5f}             {_n_lorentz(w):.5f}", flush=True)
+    s = np.polyfit(np.log([r[0] for r in rows]), np.log([r[1] for r in rows]), 1)[0]   # Hann-weighted lock-in
+    print(f"the 3 omega light grows as the field to the power {s:.3f} (predicted 3)")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -1258,7 +1462,8 @@ def main():
     elif arg == "stop":
         stop()
     elif arg in ("timing", "kick", "spin_turn", "zeno", "echo", "zeno_atom", "landau_zener", "anti_zeno", "rydberg",
-                 "echo_diffusion", "zeno_tunnel", "fermi_ulam", "refraction"):
+                 "echo_diffusion", "zeno_tunnel", "fermi_ulam", "refraction",
+                 "front", "slow_light", "kramers_kronig", "bragg", "faraday", "harmonics"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

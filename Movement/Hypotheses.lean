@@ -396,4 +396,64 @@ theorem stiffer_smaller_index {ω a b ωp : ℝ} (hp : ωp ≠ 0) (ha : ω ^ 2 <
   have := div_lt_div_of_pos_left hp2 (by linarith : 0 < a ^ 2 - ω ^ 2) (by linarith : a ^ 2 - ω ^ 2 < b ^ 2 - ω ^ 2)
   linarith
 
+/-! ### H32–H37: fronts, pulses, layers, magnets, harmonics -/
+
+/-- **Nothing outruns the local update (H32).** If each value at the next step
+is a function of itself and its two neighbours, with nothing coming from
+nothing (`f 0 0 0 = 0`), a disturbance confined to `[a, b]` at the start is
+confined to `[a − s, b + s]` after `s` steps. Light and electrons that only
+push their neighbours carry no signal faster than their own front, whatever the
+crests do. -/
+theorem lightcone (f : ℝ → ℝ → ℝ → ℝ) (hf : f 0 0 0 = 0) (u : ℕ → ℤ → ℝ)
+    (hu : ∀ s i, u (s + 1) i = f (u s (i - 1)) (u s i) (u s (i + 1))) (a b : ℤ)
+    (h0 : ∀ i, (i < a ∨ b < i) → u 0 i = 0) :
+    ∀ s : ℕ, ∀ i, (i < a - s ∨ b + s < i) → u s i = 0 := by
+  intro s
+  induction s with
+  | zero => intro i hi; exact h0 i (by simpa using hi)
+  | succ n ih =>
+    intro i hi
+    rw [hu]
+    rcases hi with h | h
+    · rw [ih (i - 1) (Or.inl (by push_cast at h; omega)), ih i (Or.inl (by push_cast at h; omega)),
+        ih (i + 1) (Or.inl (by push_cast at h; omega))]
+      exact hf
+    · rw [ih (i - 1) (Or.inr (by push_cast at h; omega)), ih i (Or.inr (by push_cast at h; omega)),
+        ih (i + 1) (Or.inr (by push_cast at h; omega))]
+      exact hf
+
+/-- **The group index (H33).** A pulse moves at `dω/dk`; with `k = ω n(ω)`
+(`c = 1`), `dk/dω = n + ω n'`, which near a resonance is far above `n`. -/
+theorem group_index {n : ℝ → ℝ} {n' ω : ℝ} (h : HasDerivAt n n' ω) :
+    HasDerivAt (fun w => w * n w) (n ω + ω * n') ω := by
+  have := (hasDerivAt_id' ω).mul h
+  convert this using 1
+  ring
+
+/-- **Reflections in step (H35).** Where a half wavelength fits between the
+sheets (`ω n d = π`), the round trip between neighbouring sheets turns the
+phase by a whole turn, so all the small reflections add up. -/
+theorem bragg_in_step {ω n d : ℝ} (h : ω * n * d = Real.pi) :
+    Complex.exp (2 * ((ω * n * d : ℝ) : ℂ) * Complex.I) = 1 := by
+  rw [h]
+  exact Complex.exp_two_pi_mul_I
+
+/-- **Two circular indices in a magnetic field (H36).** With `a = ω₀² − ω²` and
+`c = ω ω_c`, the two circular waves differ by `n₊² − n₋² = 2 ωp² c / (a² − c²)`,
+which vanishes with the field. -/
+theorem faraday_split {a c p : ℝ} (h1 : a - c ≠ 0) (h2 : a + c ≠ 0) :
+    (1 + p / (a - c)) - (1 + p / (a + c)) = 2 * p * c / (a ^ 2 - c ^ 2) := by
+  have h3 : a ^ 2 - c ^ 2 ≠ 0 := by
+    have : a ^ 2 - c ^ 2 = (a - c) * (a + c) := by ring
+    rw [this]; exact mul_ne_zero h1 h2
+  field_simp
+  ring
+
+/-- **The third harmonic and the Kerr shift (H37).** `cos³ x = (3 cos x + cos 3x)/4`:
+a spring force `b P³` driven at `ω` answers partly at `3ω` and partly at `ω`,
+the latter stiffening the spring by `(3/4) b P₀²` on average. -/
+theorem cube_harmonics (x : ℝ) : Real.cos x ^ 3 = (3 * Real.cos x + Real.cos (3 * x)) / 4 := by
+  rw [Real.cos_three_mul]
+  ring
+
 end Movement
