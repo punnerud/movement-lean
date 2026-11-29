@@ -1320,4 +1320,12 @@ theorem two_quarter_turns : Real.cos (Real.pi / 2 + Real.pi / 2) = -1 := by
   rw [add_halves]
   exact Real.cos_pi
 
+/-! ### H120: sound and a steady field -/
+
+/-- **The lowered barrier (H120).** With the grain's hold lowered by half the
+threshold `0.5·(1 − e)` is under the steady field 0.3; lowered by a quarter
+it is still over it. -/
+theorem barrier_lowered : (0.5 : ℝ) * (1 - 0.5) < 0.3 ∧ (0.3 : ℝ) < 0.5 * (1 - 0.25) := by
+  constructor <;> norm_num
+
 end Movement

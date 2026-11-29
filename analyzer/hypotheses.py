@@ -127,6 +127,7 @@
     hypotheses.py plate_threshold_share H117: the plate's stream with the threshold at 0.6 of the sum
     hypotheses.py reading_in_a_stream H118: reading in a stream, the array listening the way it sends
     hypotheses.py magnet_as_the_element H119: a magnetic grain as the storing element; a free spin for comparison
+    hypotheses.py sound_and_a_bias_field H120: strain pulses lower a magnetic grain's threshold, a weak steady field chooses the direction
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6202,6 +6203,56 @@ def magnet_as_the_element():
         print(f"anisotropy field {bk} tesla: the unit of time is {u * 1e12:.1f} ps; the arrow's own turning has the frequency {g * bk / (2 * np.pi) / 1e9:.1f} GHz; a pulse of length 10 units lasts {10 * u * 1e12:.0f} ps and is {10 * u * C.c * 100:.2f} cm long as light, {10 * u * 6000 * 1e6:.2f} micrometres as sound at 6000 m/s (from memory)")
 
 
+def sound_and_a_bias_field():
+    """H120: sound chooses the place, a weak steady field chooses the direction. Sound carries no
+    magnetic field, but a strain along a grain's easy axis changes how strongly the axis holds
+    (energy -(1 - e(t)) m_z^2 / 2, e the strain's effect; magnetostriction). Lowering the hold does
+    not push the arrow either way, so it cannot write by itself; with a steady field of 0.3 at 45
+    degrees over the whole block, below the grain's threshold 0.5, the arrow goes over where the
+    hold is lowered enough: the threshold is 0.5 (1 - e), under 0.3 when e is over 0.4. (The scheme
+    of heat-assisted magnetic recording, with sound in the place of heat; from memory.)
+    Predictions, written before the run. (a) The steady field alone does nothing. (b) Slow strain
+    pulses of e = 0.25 each: one does nothing, two together turn the grain and it stays, the two
+    apart do nothing. (c) Without the steady field no strain turns it, however strong (e = 0.9).
+    (d) Scanning e with the field on: the grain turns from e = 0.42 up and not at 0.38 or below.
+    (e) The steady field's direction decides what is written: with the field the other way a grain
+    that is down goes up, and a field that favours the present state changes nothing. (f) Strain
+    pulses that swing both ways (a squeeze and then a stretch, e = +-0.5): only the half that lowers
+    the hold matters; they turn the grain when each half lasts 10 units or more, not when 1 or
+    less."""
+    def run(m, hfun, efun, alpha, T, dt=0.02):
+        m = np.array(m, float)
+        def rhs(m_, t):
+            h = hfun(t) + (1 - efun(t)) * np.array([0.0, 0.0, 1.0]) * m_[2]
+            mxh = np.cross(m_, h)
+            return -(mxh + alpha * np.cross(m_, mxh)) / (1 + alpha * alpha)
+        for k in range(int(T / dt)):
+            t = k * dt
+            k1 = rhs(m, t); k2 = rhs(m + dt / 2 * k1, t + dt / 2); k3 = rhs(m + dt / 2 * k2, t + dt / 2); k4 = rhs(m + dt * k3, t + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m)
+        return m[2]
+    up = np.array([1e-3, 0.0, 1.0]) / np.sqrt(1 + 1e-6)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])       # against "up"
+    bias = lambda sgn: (lambda t: sgn * 0.3 * min(t / 50.0, 1.0) * d45)
+    none = lambda t: 0.0 * d45
+    hump = lambda t, t0, L: np.exp(-(t - t0) ** 2 / (2 * L * L))
+    two = lambda t, L: (t / L) * np.exp(-(t / L) ** 2 / 2) * np.exp(0.5)
+    rows = (("(a) the steady field alone", up, bias(1), lambda t: 0.0, 400),
+            ("(b) field and one strain pulse of 0.25", up, bias(1), lambda t: 0.25 * hump(t, 200, 30), 500),
+            ("(b) field and two together (0.5)", up, bias(1), lambda t: 0.5 * hump(t, 200, 30), 500),
+            ("(b) field and the two, one after the other", up, bias(1), lambda t: 0.25 * hump(t, 200, 30) + 0.25 * hump(t, 500, 30), 800),
+            ("(c) no field, strain 0.5", up, none, lambda t: 0.5 * hump(t, 200, 30), 500),
+            ("(c) no field, strain 0.9", up, none, lambda t: 0.9 * hump(t, 200, 30), 500),
+            ("(e) grain down, field the other way, strain 0.5", -up, bias(-1), lambda t: 0.5 * hump(t, 200, 30), 500),
+            ("(e) grain down, field as before (favours down), strain 0.5", -up, bias(1), lambda t: 0.5 * hump(t, 200, 30), 500))
+    for name, m0, hf, ef, T in rows:
+        print(f"{name:62s} m_z at the end {run(m0, hf, ef, 0.1, T):+.3f}", flush=True)
+    print("(d) strain's size with the field on:   " + "   ".join(f"{e_:.2f}: {run(up, bias(1), lambda t, e_=e_: e_ * hump(t, 200, 30), 0.1, 500):+.2f}" for e_ in (0.30, 0.35, 0.38, 0.42, 0.45, 0.50)), flush=True)
+    print("(f) squeeze and stretch, +-0.5, field on; length of each half:   " + "   ".join(f"{L:g}: {run(up, bias(1), lambda t, L=L: 0.5 * two(t - 100 - 6 * L, L), 0.1, 250 + 12 * L, dt=min(0.02, L / 20)):+.2f}" for L in (0.3, 1.0, 3.0, 10.0, 30.0)), flush=True)
+    print("    the same with the stretch first:                             " + "   ".join(f"{L:g}: {run(up, bias(1), lambda t, L=L: -0.5 * two(t - 100 - 6 * L, L), 0.1, 250 + 12 * L, dt=min(0.02, L / 20)):+.2f}" for L in (0.3, 1.0, 3.0, 10.0, 30.0)), flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6241,7 +6292,7 @@ def main():
                  "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block",
                  "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array",
                  "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream",
-                 "magnet_as_the_element"):
+                 "magnet_as_the_element", "sound_and_a_bias_field"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
