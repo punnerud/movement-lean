@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -53,6 +53,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H43 | An electron in a crystal pushed by a constant force swings instead of speeding up (Bloch) | **holds**: swing 80.12 against W/F = 80.20, period 126 against 125.7 |
 | H44 | Sheets at random spacings damp light exponentially at every frequency (Anderson) | **holds**: damping per sheet constant from 10 to 80 sheets; ordered stacks clear at the same frequencies |
 | H45 | The original resampling's bias follows redraws per unit time over walkers, `1/(Nτ)`; systematic resampling is flat | **holds in τ** (doubles as the step halves, at 1000 and 3000 walkers), **not clearly in N** (1000 and 3000 walkers alike); systematic flat to 0.2 milli |
+| H46 | A Dirac particle's drift and trembling share c like the sides of a right triangle, `v² + (1/γ)² = 1`; the Dirac 1s energy is `mc²/γ` at the Bohr speed `Zαc` | **holds**: drift to 4 digits, trembling to 0.4–1.2 %, frequency 2E; our solver's 1s energy equals `√(1 − (Zα)²)` to 10⁻⁶ (to 2·10⁻⁵ near Zα = 1 as the nucleus shrinks); Lean |
 
 ## Tested earlier
 
@@ -581,3 +582,25 @@ The deviation is gone at every step and the errors are four to five times smalle
 *Statement:* with the original rule the bias should follow redraws per unit time divided by walkers, `1/(Nτ)`; with the systematic rule it should be flat.
 *Test:* `python3 analyzer/hypotheses.py resampling_scaling` (ddμ, 1000 walkers, both rules), with the runs above.
 *Result:* original rule, 1000 walkers: +1.42(78) at step 0.02, +2.87(95) at 0.01; systematic: +0.17(13), +0.02(19). With the original rule the bias doubles as the step halves, at 1000 walkers as at 3000; but 1000 and 3000 walkers give about the same bias (+1.42 and +1.27 at 0.02) while 10 000 give none, so the `1/N` part is not clean within these errors. **Holds in τ, not clearly in N.**
+
+## H46. Motions that add up to c
+
+*Statement:* a free Dirac particle's velocity (`σ_x` in one dimension, `ħ = c = m = 1`) squares to 1: measured, it is always ±c. In the energy basis its diagonal part is the drift `v = p/E` and its off-diagonal part the trembling (zitterbewegung) `1/E = 1/γ` (`velocity_triangle`): `v² + (1/γ)² = 1`, the triangle of the light clock and of de Broglie's clock (H16). At rest the trembling takes all of c; moving, the drift takes its share and the trembling, at the frequency `2E`, slows to `c/γ` with position amplitude `ħ/(2γ²mc)`. For a bound electron the same triangle appears in the Dirac ground state: its energy `mc²√(1 − (Zα)²)` is `mc²/γ` at the Bohr speed `Zαc` (`orbit_share`); the orbit takes its share of c, and at `Zα = 1` it takes all of it.
+*Test:* `python3 analyzer/hypotheses.py zitter` (a packet of width 40 in a box of 2000, mostly positive energy with a little negative, `θ` = 0.2, evolved exactly in Fourier space; `⟨x⟩(t)` fitted with drift and a cosine at `2E` over six trembling periods); `python3 analyzer/hypotheses.py dirac_budget` (the radial Dirac solver of H4 with `α` replaced by `Zα`).
+*Result:*
+
+| p | drift / cos 2θ | v = p/E | trembling speed / sin 2θ | 1/γ | sum of squares | frequency / 2E | amplitude / predicted |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.0000 | 0 | 0.9996 | 1 | 0.9992 | 0.999 | 0.9996 |
+| 0.5 | 0.4471 | 0.4472 | 0.8840 | 0.8944 | 0.981 | 0.999 | 0.988 |
+| 1 | 0.7070 | 0.7071 | 0.6945 | 0.7071 | 0.982 | 0.999 | 0.982 |
+| 2 | 0.8944 | 0.8944 | 0.4421 | 0.4472 | 0.995 | 0.999 | 0.989 |
+| 5 | 0.9806 | 0.9806 | 0.1956 | 0.1961 | 1.000 | 0.999 | 0.997 |
+
+The trembling is 1–2 % short where the drift is moderate and the periods long, because the positive and negative parts drift apart (at 2v) and the components of different momenta dephase over six periods. The Dirac ground state from our own solver: `E/mc²` = 0.994987, 0.953939, 0.866026, 0.714157 at Zα = 0.1, 0.3, 0.5, 0.7 against `√(1 − (Zα)²)` = 0.994987, 0.953939, 0.866025, 0.714143; at 0.9 and 0.95 the nucleus of 10⁻³ bohr matters (0.437007, 0.318142), and shrinking it to 10⁻⁵ gives 0.435910 and 0.312585 against 0.435890 and 0.312250. **Holds.** Whether the trembling is a real motion is a matter of interpretation (it is the interference of the electron and positron parts, and H4 found the Darwin term follows `g − 1`, not the trembling); the triangle itself is exact.
+
+### Connections found along the way
+
+- *Muonic lead.* For a point nucleus the muon's 1s radius would be 3.1 fm, inside the lead nucleus (7.1 fm, from `1.2·A^(1/3)` fm, a rule we had from memory). With the nucleus as a uniform sphere the binding falls from 21.0 to 10.5 MeV and the effective orbit speed `√(1 − (E/mc²)²)` from 0.598c to 0.434c: the size of the nucleus keeps the muon well away from the speed of light, as it keeps the Dirac solution alive beyond `Zα = 1` for electrons.
+- *The muon's orbit and the electron's trembling.* The electron's trembling amplitude `ħ/2m_ec` = 0.193 pm and the muonic hydrogen orbit `ħ/(μcα)` = 0.285 pm differ by `2m_e/(μα)` = 1.47; their near equality is the old numerology `m_μ/m_e` = 206.77 ≈ `3/(2α)` = 205.55 (0.6 % apart), for which no theory is known.
+- *One length for three things.* The trembling's length `ħ/mc`, the energy `2mc²` of its frequency (the energy to make an electron–positron pair) and the critical field of H39 are tied: `eE_c·ħ/(mc) = mc²` exactly, so the vacuum turns nonlinear when a field does the work of a rest mass across the trembling length.

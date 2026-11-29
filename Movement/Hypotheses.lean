@@ -487,4 +487,23 @@ theorem plane_wave_invariants (e₂ e₃ : ℝ) :
   simp [Fin.sum_univ_three]
   constructor <;> ring
 
+/-! ### H46: drift and trembling share the speed of light -/
+
+/-- **The velocity triangle (H46).** For a Dirac particle with `E² = p² + m²`
+(`c = 1`), the drift `p/E` and the trembling `m/E = 1/γ` are the diagonal and
+off-diagonal parts of a velocity whose square is 1: `(p/E)² + (m/E)² = 1`, the
+light clock's triangle. -/
+theorem velocity_triangle {p m E : ℝ} (hE : E ≠ 0) (h : E ^ 2 = p ^ 2 + m ^ 2) :
+    (p / E) ^ 2 + (m / E) ^ 2 = 1 := by
+  rw [div_pow, div_pow, ← add_div, ← h]
+  exact div_self (pow_ne_zero 2 hE)
+
+/-- **The orbit's share (H46).** The Dirac ground state energy
+`√(1 − (Zα)²)` (in units of `mc²`) and the Bohr speed `Zα` (in units of `c`)
+are the two sides of the same triangle: what the orbit takes, the inner clock
+loses, and at `Zα = 1` nothing is left. -/
+theorem orbit_share {v : ℝ} (hv : v ^ 2 ≤ 1) : Real.sqrt (1 - v ^ 2) ^ 2 + v ^ 2 = 1 := by
+  rw [Real.sq_sqrt (by linarith)]
+  ring
+
 end Movement

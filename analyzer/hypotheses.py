@@ -44,6 +44,8 @@
     hypotheses.py freed_energy  H42: the energy of the torn-loose part depends on where in the orbit the change came
     hypotheses.py bloch         H43: an electron in a crystal pushed by a constant force swings instead of speeding up
     hypotheses.py resampling_scaling H45: the old rule's bias against walkers and step (1000 walkers)
+    hypotheses.py zitter        H46: drift and trembling of a Dirac particle share c: v^2 + (1/gamma)^2 = 1
+    hypotheses.py dirac_budget  H46: the Dirac 1s energy is mc^2/gamma at the Bohr speed; muonic lead
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -1899,6 +1901,101 @@ def resampling_scaling():
     lib.walk_resample(1)
 
 
+def zitter():
+    """H46: a free Dirac particle in one dimension (hbar = c = m = 1, H = sigma_x k + sigma_z). Its velocity is
+    sigma_x, whose square is 1: measured, it is always +-c. In the energy basis at momentum p its diagonal
+    part is v = p/E (the drift) and its off-diagonal part 1/E = 1/gamma (the trembling), and v^2 + 1/gamma^2 = 1:
+    the two motions share c like the sides of a right triangle (the light clock). A packet that is mostly
+    positive energy (amplitude cos th) with a little negative energy (sin th) drifts at cos(2 th) v and
+    trembles with speed amplitude sin(2 th) / gamma at the frequency 2E and position amplitude
+    sin(2 th) / (2 gamma^2). Measured from <x>(t), exact evolution in Fourier space."""
+    N, L = 2 ** 14, 2000.0
+    x = (np.arange(N) - N / 2) * (L / N)
+    k = 2 * np.pi * np.fft.fftfreq(N, L / N)
+    E = np.sqrt(k * k + 1)
+    th, sx = 0.2, 40.0
+    print("p      drift / cos2th   v = p/E    trembling speed / sin2th   1/gamma    v^2 + (1/gamma)^2 measured   frequency / 2E   amplitude / predicted")
+    for p in (0.0, 0.5, 1.0, 2.0, 5.0):
+        Ep = np.sqrt(p * p + 1)
+        def basis(kk):
+            Ek = np.sqrt(kk * kk + 1)
+            up = np.array([Ek + 1, kk]) / np.sqrt(2 * Ek * (Ek + 1))      # positive energy
+            dn = np.array([-kk, Ek + 1]) / np.sqrt(2 * Ek * (Ek + 1))     # negative energy
+            return up, dn
+        env = np.exp(-0.5 * ((k - p) * sx) ** 2)
+        up, dn = basis(k)
+        c0 = env * (np.cos(th) * up + np.sin(th) * dn)                    # spinor per k, shape (2, N)
+        ts = np.linspace(0, 6 * np.pi / Ep, 1201)                         # six trembling periods
+        xm = []
+        for t in ts:
+            ph_up = np.exp(-1j * E * t); ph_dn = np.exp(1j * E * t)
+            a_up = (up[0] * c0[0] + up[1] * c0[1]) * ph_up
+            a_dn = (dn[0] * c0[0] + dn[1] * c0[1]) * ph_dn
+            spin_k = a_up * up + a_dn * dn
+            psi = np.fft.ifft(np.fft.ifftshift(spin_k, axes=1) if False else spin_k, axis=1)
+            dens = np.abs(psi[0]) ** 2 + np.abs(psi[1]) ** 2
+            xx = np.fft.fftshift(dens)
+            xm.append(np.sum(np.fft.fftshift(np.fft.fftfreq(N, 1 / L)) * 0 + 0) if False else float(np.sum(_x_of(N, L) * dens) / np.sum(dens)))
+        xm = np.array(xm)
+        Om = 2 * Ep
+        A = np.vstack([np.ones_like(ts), ts, np.cos(Om * ts), np.sin(Om * ts)]).T
+        coef = np.linalg.lstsq(A, xm, rcond=None)[0]
+        amp = np.hypot(coef[2], coef[3])
+        spec_t = np.linspace(0, 6 * np.pi / Ep, 1201)
+        resid = xm - coef[0] - coef[1] * ts
+        f = np.fft.rfftfreq(len(ts), ts[1] - ts[0]) * 2 * np.pi
+        Omm = f[np.argmax(np.abs(np.fft.rfft(resid * np.hanning(len(ts))))[1:]) + 1]
+        drift = coef[1] / np.cos(2 * th)
+        tremb = amp * Om / np.sin(2 * th)
+        print(f"{p:4.1f}   {drift:+.4f}           {p / Ep:.4f}     {tremb:.4f}                     {1 / Ep:.4f}     {drift ** 2 + tremb ** 2:.4f}                       "
+              f"{Omm / Om:.3f}            {amp / (np.sin(2 * th) / (2 * Ep * Ep)):.4f}", flush=True)
+
+
+def _x_of(N, L):
+    return np.fft.fftfreq(N, 1.0) * L * 0 + ((np.arange(N) + N // 2) % N - N // 2) * (L / N)
+
+
+def dirac_budget():
+    """Connections: (a) the Dirac 1s energy from our own solver against sqrt(1 - (Z alpha)^2) = 1/gamma at the
+    Bohr speed Z alpha c: the orbit takes its share of c, the rest is left for the inner clock, and at
+    Z alpha = 1 the orbit takes it all; (b) muonic lead, where the 1s orbit of a point nucleus would lie
+    inside the real nucleus (radius taken as 1.2 A^(1/3) fm = 7.1 fm, from memory): the binding falls
+    far short and the effective orbit speed stays well below Z alpha c."""
+    global X0
+    from scipy.optimize import brentq as _bq
+    def ground(za):
+        def rhs(xx, y, w):
+            V, _ = pot(xx)
+            return [(1 / xx) * y[0] + (1 + 0.5 * za ** 2 * (w - V)) * y[1], -(1 / xx) * y[1] - 2 * (w - V) * y[0]]
+        s = 1e-6
+        end = (35.0, lambda w: [1e-12, -1e-12 * (np.sqrt(max(-2 * w, 1e-6)) + 1 / 35.0)])
+        g = lambda w: _match(rhs, [s, 0.0], end, 1.0, w)
+        ws = np.linspace(-1.2, -0.02, 119)
+        vals = [g(w) for w in ws]
+        for j in range(len(ws) - 1):
+            if np.sign(vals[j]) != np.sign(vals[j + 1]):
+                return _bq(g, ws[j], ws[j + 1], xtol=1e-13)
+        return np.nan
+    print("Z alpha   E / mc^2 (our solver)   sqrt(1 - (Z alpha)^2) = 1/gamma at the Bohr speed   Z for an electron")
+    for za in (0.1, 0.3, 0.5, 0.7, 0.9, 0.95):
+        w = ground(za)
+        print(f"{za:5.2f}     {1 + za * za * w:.6f}                {np.sqrt(1 - za * za):.6f}                                           {za * 137.036:5.1f}", flush=True)
+    za = 82 / 137.036
+    R_compton = 1.2 * 208 ** (1 / 3) / 1.8676                          # muon reduced Compton wavelength 1.8676 fm (hbar c / m_mu c^2)
+    w_point = ground(za)
+    old = X0
+    X0 = R_compton * za
+    w_fin = ground(za)
+    X0 = old
+    for label, w in (("point nucleus", w_point), ("nucleus of 7.1 fm", w_fin)):
+        Erel = 1 + za * za * w
+        print(f"muonic lead ({label}): binding {(1 - Erel) * 105.658:.2f} MeV, E/mc^2 = {Erel:.4f}, effective orbit speed sqrt(1 - (E/mc^2)^2) = {np.sqrt(1 - Erel ** 2):.3f} c (Z alpha = {za:.3f})", flush=True)
+    print(f"1s radius of a point nucleus: {1.8676 / za:.2f} fm, inside the 7.1 fm nucleus")
+    print("scales: zitter amplitude hbar / 2 m_e c = 0.193 pm; muonic hydrogen orbit hbar / (mu c alpha) = 0.285 pm; ratio 2 m_e / (mu alpha) = "
+          f"{2 * 137.036 / 185.84:.3f}; the near equality is m_mu / m_e = 206.77 against 3 / (2 alpha) = {1.5 * 137.036:.2f} (0.6 %, numerology)")
+    print("critical field (H39) times e times hbar / m c: e E_c hbar / (m c) = m c^2 exactly, the pair energy over the zitter length")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -1920,7 +2017,8 @@ def main():
                  "front", "slow_light", "kramers_kronig", "bragg", "faraday", "harmonics",
                  "orbit_timing", "zeno_leak", "ddmu_study", "anti_zeno_weak",
                  "massive_light", "vacuum_light", "resampling",
-                 "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling"):
+                 "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
+                 "zitter", "dirac_budget"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
