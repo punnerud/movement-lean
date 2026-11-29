@@ -114,6 +114,7 @@
     hypotheses.py plate_memory_demo H104: the whole chain with real waves: sixteen cells written by four timed pulses and read back by the peak
     hypotheses.py plate_memory_limits H105: the plate of H104 with the cells closer together and with timing errors
     hypotheses.py two_state_element H106: the storing material as an actual two-state element pushed by the arriving pulse: thresholds, the way back, rattling
+    hypotheses.py stretched_pulses H107: pulses that spread, sent stretched so that they are short only at the target: three cables then suffice
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5447,8 +5448,9 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False):
     q2 = q.copy()
     sig = []
     for c in cells:
-        base, _, _ = run(aim(c, 0.8), 2.6, listen=True)
-        ans, _, _ = run(aim(c, 0.8), 2.6, thr2=3.5 ** 2, q=q2, emit=emit, thr_r=2.6, kappa=0.02, listen=True)
+        fire = aim(c, 0.8)                                           # the same pulses for the run with the stored charge and the run without
+        base, _, _ = run(fire, 2.6, listen=True)
+        ans, _, _ = run(fire, 2.6, thr2=3.5 ** 2, q=q2, emit=emit, thr_r=2.6, kappa=0.02, listen=True)
         sig.append(np.sum((ans - base) ** 2))
     sig = np.array(sig)
     ref = sig.max() if sig.max() > 0 else 1.0
@@ -5529,6 +5531,84 @@ def two_state_element():
     print("static push that removes the hump: 2 / (3 sqrt(3)) = 0.385 (slow pulses should need that); the dips of the pulse are 2 exp(-3/2) = 0.446 of its top")
 
 
+def stretched_pulses():
+    """H107: pulses that spread, sent stretched so that they are short only at the target. H95 took a
+    pulse to keep its shape; over the 60 000 pulse lengths a billion cells would need, no real plate
+    does (H87): the frequencies travel at slightly different speeds and the pulse spreads. But the
+    spreading can be undone in advance: send the pulse already stretched the other way, and it is
+    shortest exactly at the target's distance. Predictions, written before the run: (a) a pulse of
+    width w spreads to w sqrt(1 + (x / L)^2), L = w^2 / b for a line whose wave number has the term
+    b (f - f0)^2 / 2; sent stretched for the distance X it is back to w at X and wider on both sides
+    of it; (b) on the plate of H95 this turns a fault into a help: near its own cable a pre-stretched
+    pulse is long and low, so the zone by the cables is no longer written, and THREE cables, which
+    failed in H95 because a far cable had to send too strongly, now write most cells alone; the
+    shorter L is (the more the plate spreads the pulses), the better.
+    In (b) the pulses are taken as humps that add (their inner swinging is left out)."""
+    # (a) one line, by the frequencies
+    nt = 1 << 14
+    T = 400.0
+    t = (np.arange(nt) - nt // 2) * (T / nt)
+    Om = 2 * np.pi * np.fft.fftfreq(nt, T / nt)
+    w, b = 1.0, 0.5
+    L = w * w / b
+    width = lambda a: np.sqrt(np.sum(t * t * np.abs(a) ** 2) / np.sum(np.abs(a) ** 2) - (np.sum(t * np.abs(a) ** 2) / np.sum(np.abs(a) ** 2)) ** 2) * np.sqrt(2)
+    a0 = np.exp(-t * t / (2 * w * w))
+    go = lambda a, x: np.fft.ifft(np.fft.fft(a) * np.exp(0.5j * b * x * Om ** 2))
+    print(f"(a) a pulse of width {w} on a line that spreads it (L = w^2 / b = {L}):")
+    print("    distance / L   width, sent plain   w sqrt(1 + (x / L)^2)   width, sent stretched for the distance 5 L   top, sent stretched (1 = plain at the start)")
+    pre = go(a0, -5 * L)
+    for xl in (0.0, 1.0, 2.5, 4.0, 5.0, 6.0, 10.0):
+        p1, p2 = go(a0, xl * L), go(pre, xl * L)
+        print(f"    {xl:5.1f}          {width(p1):7.3f}             {w * np.sqrt(1 + xl ** 2):7.3f}                 {width(p2):7.3f}                                      {np.abs(p2).max():.3f}")
+    # (b) the plate of H95
+    lam = 1.0
+    R = 60.0 / (2 * np.pi)
+    gx = np.arange(-R, R + 1e-9, 0.1)
+    X, Y = np.meshgrid(gx, gx, indexing="ij")
+    rr = np.sqrt(X ** 2 + Y ** 2)
+    pin = np.stack([X[rr < 0.8 * R], Y[rr < 0.8 * R]], 1)
+    prim = np.stack([X[(rr >= 0.8 * R) & (rr < 0.97 * R)], Y[(rr >= 0.8 * R) & (rr < 0.97 * R)]], 1)
+    cx = np.arange(-R, R, 0.5)
+    CX, CY = np.meshgrid(cx, cx, indexing="ij")
+    cm = CX ** 2 + CY ** 2 < (0.8 * R) ** 2
+    cells = np.stack([CX[cm], CY[cm]], 1)
+    w = 0.2
+    def peak(P, src, tgt, LD, full=False):
+        d = np.linalg.norm(P[:, None, :] - src[None, :, :], axis=2)
+        dt_ = np.linalg.norm(tgt[None, :] - src, axis=1)
+        we = w * np.sqrt(1 + ((d - dt_[None, :]) / LD) ** 2) if np.isfinite(LD) else np.full_like(d, w)
+        a = np.sqrt(dt_[None, :] / np.maximum(d, 0.05)) * np.sqrt(w / we)
+        tau = d - dt_[None, :]
+        N = src.shape[0]
+        if full:
+            cand = [np.full(len(P), t_) for t_ in np.arange(tau.min() - 1, tau.max() + 1, 0.05)]
+        else:
+            cand = [tau[:, j] for j in range(N)] + [np.zeros(len(P)), (a * tau / we).sum(1) / (a / we).sum(1)]
+            for i in range(N):
+                for j in range(i + 1, N):
+                    cand.append((tau[:, i] + tau[:, j]) / 2)
+                    cand.append((a[:, i] * tau[:, i] / we[:, i] + a[:, j] * tau[:, j] / we[:, j]) / (a[:, i] / we[:, i] + a[:, j] / we[:, j]))
+        best = np.zeros(len(P))
+        for t_ in cand:
+            best = np.maximum(best, (a * np.exp(-(t_[:, None] - tau) ** 2 / (2 * we * we))).sum(1))
+        return best
+    print(f"(b) the plate of H95 (radius {R:.2f}, pulse width {w} at the target), threshold between N - 1 pulses and N:")
+    print("    cables   L (the distance at which a pulse is sqrt(2) times as long)   cells written alone, of 737   targets for which the zone by the cables is also written")
+    for N in (2, 3, 4):
+        ang = np.pi / 2 + np.linspace(0, 2 * np.pi, N, endpoint=False)
+        src = R * np.stack([np.cos(ang), np.sin(ang)], 1)
+        for LD in (np.inf, 10.0, 3.0, 1.0, 0.3):
+            ok, rim = 0, 0
+            for c in range(len(cells)):
+                wr = pin[peak(pin, src, cells[c], LD) > N - 0.5]
+                ok += len(wr) > 0 and np.all(np.linalg.norm(wr - cells[c], axis=1) < 0.45)
+                rim += np.any(peak(prim, src, cells[c], LD) > N - 0.5)
+            print(f"    {N}        {'none (no spreading)' if not np.isfinite(LD) else f'{LD:4.1f}':20s}                                  {ok:4d}                          {rim:4d}", flush=True)
+    src = R * np.stack([np.cos(np.pi / 2 + np.linspace(0, 2 * np.pi, 3, endpoint=False)), np.sin(np.pi / 2 + np.linspace(0, 2 * np.pi, 3, endpoint=False))], 1)
+    worst = max(np.max(np.abs(peak(pin[::9], src, cells[c], 1.0, full=True) - peak(pin[::9], src, cells[c], 1.0))) for c in (0, 200, 400, 700))
+    print(f"    the shortcut for the largest value in time against a full scan of times (3 cables, L = 1, 4 targets): largest difference {worst:.3f}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5563,7 +5643,8 @@ def main():
                  "read_by_peak", "few_cables", "isotope_effect",
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
                  "matched_walls", "drain_the_pool", "funnel",
-                 "plate_memory_demo", "plate_memory_limits", "two_state_element"):
+                 "plate_memory_demo", "plate_memory_limits", "two_state_element",
+                 "stretched_pulses"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

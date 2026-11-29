@@ -1220,4 +1220,21 @@ theorem push_at_the_hump {s : ℝ} (h : s ^ 2 = 1 / 3) : s - s ^ 3 = 2 / 3 * s :
   have h3 : s ^ 3 = s * s ^ 2 := by ring
   rw [h3, h]; ring
 
+/-! ### H105, H107: limits; stretched pulses -/
+
+/-- **Cells in a square wavelength (H105).** Cells `0.4` wavelengths apart:
+`1/0.4² = 6.25` to the square wavelength. -/
+theorem cells_per_square_wavelength : (1 : ℝ) / 0.4 ^ 2 = 6.25 := by norm_num
+
+/-- **Short again at the target (H107).** A pulse sent stretched for the
+distance `X` has the width `w·√(1 + ((x − X)/L)²)`; at `x = X` that is `w`. -/
+theorem short_at_the_target (w X L : ℝ) :
+    w * Real.sqrt (1 + ((X - X) / L) ^ 2) = w := by
+  simp
+
+/-- **Longer everywhere else (H107).** `1 + y² ≥ 1`, so away from the target
+the pulse is longer, and (its energy being the same) lower. -/
+theorem longer_elsewhere (y : ℝ) : 1 ≤ 1 + y ^ 2 := by
+  nlinarith [sq_nonneg y]
+
 end Movement
