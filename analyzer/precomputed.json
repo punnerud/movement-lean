@@ -5858,6 +5858,24 @@
       0,
       1.43
      ]
+    },
+    "forty_writes_two_other_sets": {
+     "share_0.875_targets_written": [
+      34,
+      35
+     ],
+     "share_0.6_targets_written": [
+      40,
+      40
+     ],
+     "stray_percent": [
+      0,
+      0
+     ],
+     "largest_stray_field": [
+      45.85,
+      50.62
+     ]
     }
    }
   },

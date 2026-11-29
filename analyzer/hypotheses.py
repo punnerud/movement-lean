@@ -5979,6 +5979,10 @@ def senders_like_an_array():
         stream_in_a_block(edge=5, writes=nw_, spacings=(0.01,), only="push and pull")
         print(f"{nw_} writes at the spacing 0.01, the threshold at 0.6 of the sum:")
         stream_in_a_block(edge=5, writes=nw_, spacings=(0.01,), only="push and pull", share=0.6)
+    for seed in (1, 2):
+        for share in (0.875, 0.6):
+            print(f"40 writes at the spacing 0.01, another set of targets (seed {seed}), the threshold at {share} of the sum:")
+            stream_in_a_block(edge=5, writes=40, spacings=(0.01,), only="push and pull", share=share, seed=seed)
 
 
 def main():
