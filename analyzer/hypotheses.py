@@ -119,6 +119,7 @@
     hypotheses.py writes_in_a_stream H109: the writes of H104 sent as a stream, the quartets following each other in the plate
     hypotheses.py stream_with_more_cables H110: what spoils the stream (three strong pulses), and eight or twelve cables with the threshold at the same share
     hypotheses.py one_signed_pulses H111: the stream of H110 with pulses that swing one way only
+    hypotheses.py wake_in_a_block H112: what a one-signed pulse leaves behind it in a plate and in a block
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5842,6 +5843,43 @@ def one_signed_pulses():
     _wake_behind_pulse()
 
 
+def wake_in_a_block():
+    """H112: in a solid block a one-signed pulse leaves no wake. H111 found that in a plate a pulse made
+    by a push only leaves 17 % of its top behind it after 0.37, which ruins a stream of writes. In
+    three dimensions the wave from a point that is pushed for a short while is that same push, delayed
+    and weakened as 1 / distance, and nothing after it (a known property, from memory; here tested).
+    The same grid method in a plate and in a block, with the same pulse (width 0.03, three grid steps),
+    the field recorded 0.4 from the cable. Predictions, written before the run: in the plate the
+    share of the top left after 0.05, 0.13 and 0.3 is near sqrt(w / time) = 0.77, 0.48, 0.32 (the
+    rough estimate of H111); in the block it is under 0.02 at all three.
+    (The time 0.05 was a careless choice: it is 1.7 pulse widths after the top, where the pulse
+    itself still has a quarter of its height. The grid repeats itself, so the first echo is the
+    pulse coming round, and the recording stops as it arrives.)"""
+    dx, w = 0.01, 0.03
+    dt = 0.5 * dx
+    sfn = lambda t: np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+    print("share of the pulse's top left at a place 0.4 from the cable, at the time after the top   0.05     0.13     0.30")
+    for name, shape in (("plate (two dimensions)", (241, 241)), ("block (three dimensions)", (121, 121, 121))):
+        u, uo = np.zeros(shape), np.zeros(shape)
+        mid = tuple(s_ // 2 for s_ in shape)
+        at = (mid[0] + 40,) + mid[1:]
+        rec = []
+        for k in range(int(0.92 / dt)):                              # the pulse coming round the grid reaches the place only after this
+            t = k * dt
+            lap = -2 * len(shape) * u
+            for ax in range(len(shape)):
+                lap += np.roll(u, 1, ax) + np.roll(u, -1, ax)
+            un = 2 * u - uo + dt * dt / dx ** 2 * lap
+            if t < 10 * w:
+                un[mid] += sfn(t)
+            uo, u = u, un
+            rec.append(u[at])
+        rec = np.array(rec)
+        kp = int(np.argmax(rec))
+        print(f"    {name:26s}                                                                 " + "   ".join(f"{rec[kp + int(tau / dt)] / rec[kp]:+.3f}" for tau in (0.05, 0.13, 0.30)), flush=True)
+    print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5878,7 +5916,7 @@ def main():
                  "matched_walls", "drain_the_pool", "funnel",
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
                  "stretched_pulses", "critical_field", "writes_in_a_stream",
-                 "stream_with_more_cables", "one_signed_pulses"):
+                 "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
