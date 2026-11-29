@@ -5966,6 +5966,11 @@ def stream_with_many_senders():
     for seed in (1, 2, 3):
         print(f"eight senders, another set of targets and points (seed {seed}):")
         stream_in_a_block(seed=seed)
+    # added after H115: the threshold at 0.6 of the sum, two-signed pulses
+    for seed in (113, 1, 2):
+        for share in (0.875, 0.6):
+            print(f"26 senders, set of targets (seed {seed}), the threshold at {share} of the sum:")
+            stream_in_a_block(edge=3, spacings=(0.13, 0.05, 0.02), only="push and pull", share=share, seed=seed)
 
 
 def senders_like_an_array():

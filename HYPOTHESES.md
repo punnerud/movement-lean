@@ -1075,7 +1075,7 @@ Asked for on 29 November: properties that are well documented, strange, and bear
 |---|---|---|
 | The measured gaps of real superconductors against 3.528 (H73), directly | how far real metals are from weak attraction | compared through the critical field in H108 (eight metals); a table of gaps measured by tunnelling is still not fetched (the one found was an image). One metal from the text of the HyperPhysics page: vanadium, T_c = 5.38 K, for which 3.528·k·T_c = 1.64 meV (our arithmetic); the page gives 1.3 meV from the slope of the heat capacity (2.8 k·T_c) and says the value by other methods is close to 1.6 |
 | The whole chain of H104 in the block (storing material, reading, echoes from the faces) with many senders and many writes at once | whether the forty writes at once of H115 survive a real storing element and the reading | open; H113 to H115 count the writing only |
-| The threshold's share with many cables in the plate | H115 found 0.6 of the sum far better than 0.875 with 98 senders in the block; the plate of H110 was run at 0.875 only | open |
+| The threshold's share with many cables in the plate | H115 found 0.6 of the sum far better than 0.875 with 98 senders in the block, and H114's addition the same with 26; the plate of H110 was run at 0.875 only (there the reading at 0.8 of the strength would have to be lowered too) | open for the plate |
 | A lasting stream (hundreds of writes) with 98 or more senders | H115 went to eighty writes at once, with every few arrival times only as candidate times | open |
 | Whether a sender in a solid can push without pulling | H114 found one-signed pulses the better with 26 senders; the model does not ask what the sender leaves behind | open |
 
@@ -1945,6 +1945,16 @@ Repeated with three other random sets of targets and points, because the table a
 | share written by mistake | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 |
 
 **Holds for one-signed pulses; for two-signed the first table flattered.** With 26 senders and one-signed pulses the spacing 0.13 is clean in all four sets: every target written and nothing else, about thirteen writes in the block at once; at 0.05 two to seven per cent of the block is written by mistake (under 5 % was predicted; two sets of four are over). With two-signed pulses there is no stray writing at any spacing in any set, but the passing pulses still cancel a target now and then: 44 of 48 written at 0.13, where we had predicted all, and the first set alone had agreed with us. So in the block the better pulse is the one-signed one, which the plate could not use (H111). These are four sets of twelve targets and a thousand points, and only the writing: no storing material, no reading, no errors in timing, no echoes from the block's faces (H98 found echoes under 30 % harmless for single writes; with a stream they are untested). For the aluminium block of H98 the spacing 0.13 would be a write each 4.1 µs, 240 000 a second (our arithmetic; sound speed from memory), a thousand million cells in a little over an hour. Whether a sender in a solid can push without pulling (a net displacement left behind) is a question about the sender that the model does not ask.
+
+Added after H115, which found the threshold's share to matter: the same 26 senders and two-signed pulses with the threshold at 0.6 of the sum (15.6) in place of 0.875, three sets of targets and some 285 points. Predicted before the run: no target lost at 0.13 and 0.05, and no strays at 0.13.
+
+| 26 senders, two-signed pulses, three sets | 0.13 | 0.05 | 0.02 |
+|---|---|---|---|
+| threshold at 0.875: targets written, of 12 | 12, 11, 10 | 11, 8, 10 | 10, 10, 12 |
+| threshold at 0.6: targets written | 12, 12, 12 | 12, 12, 12 | 12, 12, 12 |
+| threshold at 0.6: share of the points written by mistake | 0, 0, 0 | 1.8, 0.35, 0 % | 0.35, 1.4, 0 % |
+
+Holds: with the lower threshold no target is lost at any spacing, the spacing 0.13 is clean in all three sets, and from 0.05 down a point in a hundred or so is written by mistake. So with 26 senders either kind of pulse gives about thirteen clean writes at once, the two-signed one once its threshold is moved towards the middle.
 
 ## H115. Senders like an array
 
