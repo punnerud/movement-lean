@@ -1283,4 +1283,13 @@ theorem wake_share : (0.18 : ℝ) < Real.sqrt (0.012 / 0.37) := by
 theorem passers_only_add {own others : ℝ} (h : 0 ≤ others) : own ≤ own + others := by
   linarith
 
+/-! ### H114: more senders -/
+
+/-- **The swings' share falls as the square root (H114).** A sum that grows as
+`n` with swings that grow as `√n`: the swings are `1/√n` of the sum. -/
+theorem swings_shrink {n : ℝ} (hn : 0 < n) : Real.sqrt n / n = 1 / Real.sqrt n := by
+  have h := Real.sqrt_pos.mpr hn
+  rw [div_eq_div_iff (ne_of_gt hn) (ne_of_gt h), one_mul]
+  exact Real.mul_self_sqrt (le_of_lt hn)
+
 end Movement

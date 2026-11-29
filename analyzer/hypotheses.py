@@ -121,6 +121,7 @@
     hypotheses.py one_signed_pulses H111: the stream of H110 with pulses that swing one way only
     hypotheses.py wake_in_a_block H112: what a one-signed pulse leaves behind it in a plate and in a block
     hypotheses.py stream_in_a_block H113: a stream of writes in the block, one-signed against two-signed pulses
+    hypotheses.py stream_with_many_senders H114: the stream in the block with 26 senders
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5881,7 +5882,7 @@ def wake_in_a_block():
     print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
 
 
-def stream_in_a_block():
+def stream_in_a_block(many=False):
     """H113: a stream of writes in the block. In three dimensions a pulse from a point is the push
     itself, delayed and weakened as 1 / distance, with no wake (H112), so the field of any number of
     pulses is a plain sum and no grid is needed. A cube of side 1 with eight senders at its corners,
@@ -5894,12 +5895,21 @@ def stream_in_a_block():
     only add); strays appear when several writes are in the block, since four spheres always meet in
     a point and a pulse is up to three times its size nearer its sender: under 0.1 % of the points
     at 0.37, between 0.1 % and 10 % at 0.13, more at 0.05 and 0.02. Two-signed pulses: fewer strays
-    than one-signed at the same spacing, but targets lost at 0.05 and 0.02."""
+    than one-signed at the same spacing, but targets lost at 0.05 and 0.02.
+    H114 (many=True): the same with 26 senders (corners, middles of the edges and of the faces) and
+    the threshold at the same share, 22.75. Predictions, written before the run: the passing pulses'
+    sum grows as the number of senders and its swings only as the square root, so both failures
+    shrink: one-signed pulses leave no strays at 0.13 (3 % with eight senders) and under 5 % at 0.05
+    (45 %); two-signed pulses write all twelve targets at 0.13 with no strays, and lose fewer than
+    with eight senders at 0.05 and 0.02."""
     rng = np.random.default_rng(113)
     S = np.array([[x_, y_, z_] for x_ in (0, 1) for y_ in (0, 1) for z_ in (0, 1)], float)
     w, nw, thr = 0.01, 12, 7.0
+    if many:
+        S = np.array([[x_, y_, z_] for x_ in (0, 0.5, 1) for y_ in (0, 0.5, 1) for z_ in (0, 0.5, 1) if (x_, y_, z_) != (0.5, 0.5, 0.5)], float)
+        thr = 0.875 * len(S)
     T = 0.25 + 0.5 * rng.random((nw, 3))
-    pts = 0.25 + 0.5 * rng.random((3000, 3))
+    pts = 0.25 + 0.5 * rng.random((1000 if many else 3000, 3))
     pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
     dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)             # write, sender
     shapes = (("push only", lambda x: np.exp(-x * x / 2)), ("push and pull", lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)))
@@ -5910,14 +5920,15 @@ def stream_in_a_block():
         amp = dT[which][None] / dP[:, None, :]
         arr, amp = arr.reshape(len(P), -1), amp.reshape(len(P), -1)
         out = np.zeros(len(P))
-        for i0 in range(0, len(P), 200):
-            a_, m_ = arr[i0:i0 + 200], amp[i0:i0 + 200]
-            cand = np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1) if own is None else np.stack([own[i0:i0 + 200] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
+        ch = 20 if many else 200
+        for i0 in range(0, len(P), ch):
+            a_, m_ = arr[i0:i0 + ch], amp[i0:i0 + ch]
+            cand = np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1) if own is None else np.stack([own[i0:i0 + ch] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
             f = np.sum(m_[:, None, :] * shape((cand[:, :, None] - a_[:, None, :]) / w), axis=2)
-            out[i0:i0 + 200] = f.max(axis=1)
+            out[i0:i0 + ch] = f.max(axis=1)
         return out
     print(f"points tried away from the targets: {len(pts)}")
-    print("pulse           spacing between the writes   targets written, of 12   share of the points written by mistake   largest field at such a point (threshold 7, a target 8)")
+    print("pulse           spacing between the writes   targets written, of 12   share of the points written by mistake   largest field at such a point (threshold " + f"{thr:g}, a target {len(S)})")
     for name, shape in shapes:
         for dt_ in (None, 0.37, 0.13, 0.05, 0.02):
             if dt_ is None:
@@ -5929,6 +5940,11 @@ def stream_in_a_block():
                 hit = top(T, tk, list(range(nw)), shape, own=tk)
                 stray = top(pts, tk, list(range(nw)), shape)
             print(f"{name:14s}  {'quiet block' if dt_ is None else format(dt_, '.2f'):12s}                 {int(np.sum(hit >= thr)):2d}                       {np.mean(stray >= thr):.4f}                                   {stray.max():.2f}", flush=True)
+
+
+def stream_with_many_senders():
+    """H114: see stream_in_a_block."""
+    stream_in_a_block(many=True)
 
 
 def main():
@@ -5968,7 +5984,7 @@ def main():
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
                  "stretched_pulses", "critical_field", "writes_in_a_stream",
                  "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block",
-                 "stream_in_a_block"):
+                 "stream_in_a_block", "stream_with_many_senders"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

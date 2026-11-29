@@ -5372,6 +5372,65 @@
    },
    "points_tried": 2871
   },
+  "H114_stream_with_many_senders": {
+   "status": "holds, one number just outside (5.2 % against under 5 % predicted)",
+   "senders": 26,
+   "threshold": 22.75,
+   "spacing": [
+    "quiet",
+    0.37,
+    0.13,
+    0.05,
+    0.02
+   ],
+   "push_only": {
+    "targets_written_of_12": [
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
+    "share_written_by_mistake": [
+     0.0,
+     0.0,
+     0.0,
+     0.0524,
+     0.3249
+    ],
+    "largest_stray_field": [
+     9.37,
+     10.88,
+     17.17,
+     29.26,
+     32.99
+    ]
+   },
+   "push_and_pull": {
+    "targets_written_of_12": [
+     12,
+     12,
+     12,
+     11,
+     10
+    ],
+    "share_written_by_mistake": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "largest_stray_field": [
+     7.71,
+     8.95,
+     12.89,
+     18.54,
+     20.78
+    ]
+   },
+   "points_tried": 954
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
