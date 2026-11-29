@@ -7438,6 +7438,82 @@
     "status": "both inside the stated ranges"
    }
   },
+  "H134_lag_of_the_cloud": {
+   "status": "the lag is there and right for the heavy pair; half of the muonic remainders; the rest there is 0.09 (m/M)^2",
+   "a_of_R": {
+    "R": [
+     1.0,
+     1.5,
+     2.0,
+     2.5,
+     3.0,
+     4.0,
+     6.0,
+     10.0
+    ],
+    "a": [
+     0.0759,
+     0.0808,
+     0.0867,
+     0.0951,
+     0.1063,
+     0.1342,
+     0.1645,
+     0.1286
+    ],
+    "share_of_dpsi_dR": [
+     0.9964,
+     0.9974,
+     0.9978,
+     0.997,
+     0.9955,
+     0.9907,
+     0.9713,
+     0.8743
+    ]
+   },
+   "levels": {
+    "ppmu_v0": {
+     "remainder_H133": -2149.36,
+     "lag": -1034.89,
+     "left": -1114.47,
+     "left_times_M2": 0.088
+    },
+    "ddmu_v0": {
+     "remainder_H133": -724.42,
+     "lag": -430.47,
+     "left": -293.95,
+     "left_times_M2": 0.093
+    },
+    "ttmu_v0": {
+     "remainder_H133": -381.34,
+     "lag": -248.56,
+     "left": -132.78,
+     "left_times_M2": 0.094
+    },
+    "H2+_v0": {
+     "remainder_H133": -1.45,
+     "lag": -0.5,
+     "left": -0.95
+    },
+    "H2+_v1": {
+     "remainder_H133": -2.51,
+     "lag": -1.41,
+     "left": -1.1
+    },
+    "D2+_v0": {
+     "remainder_H133": -1.08,
+     "lag": -0.18,
+     "left": -0.91
+    },
+    "D2+_v1": {
+     "remainder_H133": -1.53,
+     "lag": -0.51,
+     "left": -1.02
+    }
+   },
+   "units": "micro-units of the light particle's energy unit"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

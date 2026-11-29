@@ -1443,4 +1443,19 @@ theorem carries_half_the_cloud (M m : ℝ) (hM : 0 < M) :
   congr 1
   field_simp
 
+/-! ### H134: the cloud's lag -/
+
+/-- **The shortfall far apart (H134).** With `x = m/M`, the treatment of H133
+gives the far-apart cloud the factor `1/(1 + x/2)²` where the atom's true
+factor is `1/(1 + x)`; the first is the smaller, by about `x²/4`. -/
+theorem atom_limit_shortfall (x : ℝ) (hx : 0 < x) :
+    1 / (1 + x / 2) ^ 2 < 1 / (1 + x) := by
+  have h1 : 0 < 1 + x := by linarith
+  have hx2 : 0 < x ^ 2 := pow_pos hx 2
+  have h2 : 1 + x < (1 + x / 2) ^ 2 := by
+    have : (1 + x / 2) ^ 2 = 1 + x + x ^ 2 / 4 := by ring
+    rw [this]
+    linarith
+  exact one_div_lt_one_div_of_lt h1 h2
+
 end Movement

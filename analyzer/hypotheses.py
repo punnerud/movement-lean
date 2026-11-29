@@ -141,6 +141,7 @@
     hypotheses.py lasting_stream_many_places H131: the lasting stream (a write every 6 or 3 pulse lengths) against 5000 places
     hypotheses.py listener_who_knows H132: a listener who works out each cell's expected answer from what was sent
     hypotheses.py reduced_mass_first H133: the light particle's reduced mass first (prints H122's tables, then its own)
+    hypotheses.py lag_of_the_cloud H134: the cloud's lag behind the nuclei computed from the light particle's other states (prints H122 and H133 first)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6346,7 +6347,26 @@ def reduced_mass_first():
     adiabatic_coefficient(third=True)
 
 
-def adiabatic_coefficient(third=False):
+def lag_of_the_cloud():
+    """H134: the cloud's lag, computed. H133 read a remainder of 0.054 (m/M)^1.5 off the numbers and
+    took it for the cloud's lagging behind the moving nuclei. The lag can be computed with nothing
+    fitted. As the nuclei move apart at the rate dR/dt the cloud is not quite the cloud of resting
+    nuclei: the term -(2/M) (d psi / dR) (d chi / dR) of the nuclei's kinetic energy mixes in the
+    other states n of the light particle, and to second order lowers the energy by
+        (4 / M^2) * sum over R of a(R) (d chi / dR)^2,   a(R) = sum_n |<n| d psi_0 / dR>|^2 / (E_n - E_0),
+    chi the vibration. a(R) is found from the states of the same set of Gaussians that gave the
+    curve (their overlap with the cloud at R + d and R - d), and it is checked that those states
+    hold the whole of d psi_0 / dR (the sum of the squares against <-grad_R^2>'s radial part).
+    Predictions, written before the run. a(R) is about 0.15 at the bond length (the size that the
+    pp-mu remainder asks for by a rough reckoning). The computed lag is within 20 % of the
+    remainders of H133 for the three muonic ions (-2149, -724, -381 micro-units), and within 30 %
+    of the differences between the first excited and the lowest vibration found there for H2+ and
+    D2+ (-1.06 and -0.45). With the lag added, H2+ and D2+ differ from the published energies by
+    the same amount for both ions and both levels within 0.3 micro-units (the curve's error)."""
+    adiabatic_coefficient(third=True, lag=True)
+
+
+def adiabatic_coefficient(third=False, lag=False):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
     c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
@@ -6477,6 +6497,48 @@ def adiabatic_coefficient(third=False):
                 ev = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, 1))[0]
                 r0_, r1_ = 1e6 * (p0 - sc * ev[0]), 1e6 * (p1 - sc * ev[1])
                 print(f"{name:6s}   {points}         {sc * ev[0]:+.10f}   {sc * ev[1]:+.10f}   {r0_:+.2f}, {r1_:+.2f}                                  {r1_ - r0_:+.2f}              {-2 * 0.054 * M ** -1.5 * 1e6:+.2f}", flush=True)
+    if lag:
+        def lag_a(R, d=0.01):
+            a, A = basis(R)
+            p = a[:, None] + a[None]
+            mu = a[:, None] * a[None] / p
+            d2 = np.sum((A[:, None, :] - A[None]) ** 2, axis=2)
+            S = (np.pi / p) ** 1.5 * np.exp(-mu * d2)
+            T = mu * (3 - 2 * mu * d2) * S
+            Pm = (a[:, None, None] * A[:, None, :] + a[None, :, None] * A[None]) / p[:, :, None]
+            V = 0.0
+            for zc in (-R / 2, R / 2):
+                V = V - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * np.sum((Pm - np.array([0.0, 0.0, zc])) ** 2, axis=2))
+            s_, Uu = np.linalg.eigh(S)
+            keep = s_ > 1e-10 * s_.max()
+            X = Uu[:, keep] / np.sqrt(s_[keep])
+            e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
+            Cn = X @ Cc                                               # the states of the light particle at R, as columns
+            _, _, cm, _ = solve(R - d)
+            _, _, cp, _ = solve(R + d)
+            am, Am = basis(R - d); ap, Ap = basis(R + d)
+            proj = (Cn.T @ overlap(a, A, ap, Ap) @ cp - Cn.T @ overlap(a, A, am, Am) @ cm) / (2 * d)
+            return float(np.sum(proj[1:] ** 2 / (e[1:] - e[0]))), float(np.sum(proj[1:] ** 2)), float(e[1] - e[0])
+        print("H134, the cloud's lag:")
+        lg = np.array([lag_a(R) for R in grid])
+        A_s = CubicSpline(grid, lg[:, 0])
+        A_f = lambda r: np.where(r > 12.0, lg[-1, 0], A_s(np.clip(r, 0.3, 12.0)))
+        print("R      a(R)      the states' share of d psi_0 / dR (sum of squares / radial part of <-grad_R^2>)   gap to the next state")
+        for R in (1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 10.0):
+            i_ = int(np.argmin(np.abs(grid - R)))
+            print(f"{grid[i_]:5.2f}   {lg[i_, 0]:.4f}    {lg[i_, 1] / vals[i_, 2]:.4f}                                                                          {lg[i_, 2]:.4f}", flush=True)
+        print("system   level   computed with reduced mass and <-grad_R^2> (H133)   the lag   published - (H133), micro-units   the lag, micro-units   what is left")
+        for name, M, pubs in (("ppμ", tb.M_P / tb.M_MU, (tb.SYSTEMS["ppμ"][2],)), ("ddμ", tb.M_D / tb.M_MU, (tb.SYSTEMS["ddμ"][2],)), ("ttμ", tb.M_T / tb.M_MU, (tb.SYSTEMS["ttμ"][2],)),
+                                 ("H2+", tb.M_P, (tb.SYSTEMS["H2+"][2], -0.5871556792136)), ("D2+", tb.M_D, (D2_PUBLISHED, -0.5916031219032))):
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            points = 28000
+            hh = 14.0 / (points + 1)
+            rr = hh * np.arange(1, points + 1)
+            ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, len(pubs) - 1))
+            for lev, pub in enumerate(pubs):
+                dv = np.diff(vv[:, lev])
+                lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rr[:-1] + hh / 2) * dv * dv)) / (hh * hh)
+                print(f"{name:6s}   v = {lev}   {sc * ev[lev]:+.10f}                                        {lag_e:+.10f}   {1e6 * (pub - sc * ev[lev]):+9.2f}                         {1e6 * lag_e:+9.2f}              {1e6 * (pub - sc * ev[lev] - lag_e):+8.2f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7341,7 +7403,7 @@ def main():
                  "push_without_pull", "grains_and_heat", "cells_of_many_grains",
                  "whole_chain_with_grains", "strays_by_senders_and_places",
                  "reading_again", "sound_needed", "lasting_stream_many_places",
-                 "listener_who_knows", "reduced_mass_first"):
+                 "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
