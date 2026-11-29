@@ -6671,8 +6671,8 @@ def grains_and_heat(seed=125):
     for side in (side10, 40e-9, 60e-9, 100e-9):
         e_ = kT / unit_E(side)
         ch = lambda k_: 1 - np.exp(-f0s * np.exp(-hump(k_) / e_) * pulse)
-        yrs = np.exp(hb / e_) / f0s / (365.25 * 86400)
-        print(f"    {side * 1e9:6.1f}              {hb / e_:7.1f}             {yrs:.1e}                 {ch(0.8):.1e}                              {ch(0.7):.1e}  {ch(0.63):.1e}", flush=True)
+        lg = hb / e_ / np.log(10) - np.log10(f0s * 365.25 * 86400)   # log10 of the years
+        print(f"    {side * 1e9:6.1f}              {hb / e_:7.1f}             10^{lg:.0f}                 {ch(0.8):.1e}                              {ch(0.7):.1e}  {ch(0.63):.1e}", flush=True)
     print(f"    grains of side 60 nm in a cell of side 1.7 micrometres (half a pulse length of sound, H119): {(1.7e-6 / 60e-9) ** 3:.0f}")
 
 

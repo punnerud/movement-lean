@@ -6612,6 +6612,98 @@
     "grains_turned_by_reading": 0
    }
   },
+  "H125_grains_and_heat": {
+   "status": "holds; one prediction wrong (the hump of the grain with the field is 0.547, not over 0.7)",
+   "hump": {
+    "hold": [
+     1.0,
+     0.8,
+     0.7,
+     0.63
+    ],
+    "against_the_field": [
+     0.1331,
+     0.0533,
+     0.0203,
+     0.0035
+    ],
+    "rule": [
+     0.1265,
+     0.05,
+     0.0189,
+     0.0033
+    ],
+    "with_the_field": [
+     0.5472,
+     0.461,
+     0.4219,
+     0.398
+    ]
+   },
+   "boltzmann_check": {
+    "mean_mz2": 0.7647,
+    "boltzmann": 0.7643
+   },
+   "crossing": {
+    "hump_over_eps": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "rate_per_time_unit": [
+     0.00391,
+     0.00161,
+     0.00065,
+     0.00025
+    ],
+    "slope": -0.914,
+    "f0_per_time_unit": 0.062,
+    "f0_per_second": 1090000000.0
+   },
+   "assumed": {
+    "anisotropy_field_T": 0.1,
+    "magnetisation_T": 1.0,
+    "temperature_K": 300
+   },
+   "ten_years": {
+    "hump_over_kT": 40.4,
+    "side_nm": 25.1
+   },
+   "by_size": {
+    "side_nm": [
+     25.1,
+     40,
+     60,
+     100
+    ],
+    "hump_over_kT": [
+     40.4,
+     163.7,
+     552.6,
+     2558.1
+    ],
+    "turn_in_read_0.2": [
+     5.9e-08,
+     0,
+     0,
+     0
+    ],
+    "turn_in_read_0.3": [
+     0.0013,
+     8.6e-12,
+     0,
+     0
+    ],
+    "turn_in_worst_write_stray": [
+     0.19,
+     0.0078,
+     2.5e-07,
+     0
+    ]
+   },
+   "grains_of_60nm_per_cell": 22745
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

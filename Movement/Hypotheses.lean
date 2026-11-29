@@ -1363,4 +1363,12 @@ grain with it. -/
 theorem answers_apart : (5 : ℝ) * 0.0135 < 0.0720 ∧ (5 : ℝ) * 0.0239 < 0.1775 := by
   constructor <;> norm_num
 
+/-! ### H125: the grains and heat -/
+
+/-- **A larger grain (H125).** The hump over the heat energy goes as the
+grain's volume: a grain of side 60 nm has more than thirteen times that of
+the 25.1 nm grain that just keeps for ten years. -/
+theorem larger_grain : (13 : ℝ) < (60 / 25.1) ^ 3 := by
+  norm_num
+
 end Movement
