@@ -6240,6 +6240,129 @@
     ]
    ]
   },
+  "H119_magnet_as_the_element": {
+   "status": "holds",
+   "threshold": {
+    "psi_degrees": [
+     10,
+     20,
+     30,
+     45,
+     60,
+     75
+    ],
+    "measured": [
+     0.675,
+     0.575,
+     0.525,
+     0.505,
+     0.525,
+     0.62
+    ],
+    "curve": [
+     0.6738,
+     0.5736,
+     0.524,
+     0.5,
+     0.524,
+     0.6147
+    ]
+   },
+   "coincidence": {
+    "one_alone": [
+     0.942,
+     1.0
+    ],
+    "two_together_end": -1.0,
+    "two_apart_end": 1.0
+   },
+   "pulse_length": {
+    "lengths": [
+     0.1,
+     0.3,
+     0.5,
+     1,
+     2,
+     3,
+     5,
+     10,
+     30,
+     100
+    ],
+    "one_signed_from_up": [
+     1,
+     1,
+     1,
+     1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "pull_push_from_up": [
+     1,
+     1,
+     1,
+     1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "pull_push_from_down": [
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     -1,
+     1,
+     -1,
+     -1,
+     -1
+    ],
+    "push_pull_from_up": [
+     1,
+     1,
+     1,
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     1,
+     1
+    ],
+    "push_pull_from_down": [
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "free_spin_mz": {
+    "quarter_turn": -0.0009,
+    "half_size_twice_time": 0.0,
+    "two_together": -1.0,
+    "two_apart": -1.0,
+    "hundredth_size": -1.0
+   },
+   "ten_units_ps": {
+    "0.01_T": 5679,
+    "0.1_T": 568,
+    "1_T": 57
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

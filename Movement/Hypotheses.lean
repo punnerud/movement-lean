@@ -1307,4 +1307,17 @@ writing threshold `0.6 n`. -/
 theorem levels_in_order {n : ℝ} (hn : 0 < n) : 0.6 * (0.4 * n) < 0.4 * n ∧ 0.4 * n < 0.6 * n := by
   constructor <;> linarith
 
+/-! ### H119: a magnetic grain as the storing element -/
+
+/-- **Half-select (H119).** At 45° the grain turns at half the anisotropy
+field: one pulse of 0.35 is below it, two together are above. -/
+theorem half_select : (0.35 : ℝ) < 0.5 ∧ (0.5 : ℝ) < 0.35 + 0.35 := by
+  constructor <;> norm_num
+
+/-- **Two quarter turns make a half turn (H119).** A free spin turned by
+`π/2` and by `π/2` again points the other way, whenever the turns come. -/
+theorem two_quarter_turns : Real.cos (Real.pi / 2 + Real.pi / 2) = -1 := by
+  rw [add_halves]
+  exact Real.cos_pi
+
 end Movement

@@ -126,6 +126,7 @@
     hypotheses.py echoes_in_the_stream H116: the stream of H115 with echoes from the block's faces
     hypotheses.py plate_threshold_share H117: the plate's stream with the threshold at 0.6 of the sum
     hypotheses.py reading_in_a_stream H118: reading in a stream, the array listening the way it sends
+    hypotheses.py magnet_as_the_element H119: a magnetic grain as the storing element; a free spin for comparison
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6118,6 +6119,89 @@ def reading_in_a_stream():
             print(f"    {n:3d}                    {seed:3d}   {int(np.sum(got == bit)):3d} of {n:3d}        {ans[bit].min() / full:.3f}                               {ans[~bit].max() / full:.3f}                                       {np.abs(u).max():.1f}                                        {wrong}", flush=True)
 
 
+def magnet_as_the_element():
+    """H119: the user's question: can magnetism or the electrons' spin be the storing material? A
+    magnetic grain as one arrow m of fixed length with an easy axis (energy -m_z^2 / 2 in units of
+    the anisotropy field H_k), moving by the equation of motion of a magnetization: it turns about
+    the field it feels, and friction (alpha) lets it sink towards that field. Time in units of
+    1 / (gamma H_k). Four parts.
+    (a) The threshold. A field is raised slowly at the angle psi to the easy axis, against m.
+    Prediction: m goes over at h = (cos^(2/3) psi + sin^(2/3) psi)^(-3/2) (the known curve of Stoner
+    and Wohlfarth, from memory; 0.5 at 45 degrees), within 2 %.
+    (b) Coincidence, as in the core memories. At 45 degrees, pulses of 0.35 each, slow (length 30):
+    one alone leaves m where it was; two together turn it over and it stays; the same two one
+    after the other do nothing.
+    (c) The pulse's length, amplitude 0.7 at 45 degrees, friction 0.1. One-signed: no turning for
+    lengths up to 0.5, turning for 30 and 100, and between them possibly irregular (the arrow circles
+    and where it is when the pulse ends decides; known as precessional switching, from memory).
+    Two-signed (a pull and then a push of the same size): none for short pulses (H106); for long
+    ones the last half decides, whatever the state before.
+    (d) A single free spin (no easy axis, no friction) for comparison: it turns by the pulse's
+    area, so there is no threshold (half the size for twice the time does the same), and two
+    quarter-turn pulses make a half turn whenever they come, together or apart.
+    (Result: (a), (b), (d) as predicted. (c): one-signed pulses turn the arrow from the length 2 up
+    and not up to 1, with nothing irregular at the lengths tried; two-signed pulses are irregular at
+    the lengths 2 to 5 and the last half decides from 10 up.)"""
+    from scipy import constants as C
+    def run(m, hfun, alpha, T, dt=0.02, easy=True):
+        m = np.array(m, float)
+        def rhs(m_, t):
+            h = hfun(t) + (np.stack([0 * m_[:, 2], 0 * m_[:, 2], m_[:, 2]], axis=1) if easy else 0.0)
+            mxh = np.cross(m_, h)
+            return -(mxh + alpha * np.cross(m_, mxh)) / (1 + alpha * alpha)
+        low = m[:, 2].copy()
+        for k in range(int(T / dt)):
+            t = k * dt
+            k1 = rhs(m, t); k2 = rhs(m + dt / 2 * k1, t + dt / 2); k3 = rhs(m + dt / 2 * k2, t + dt / 2); k4 = rhs(m + dt * k3, t + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+            low = np.minimum(low, m[:, 2])
+        return m, low
+    up = lambda n: np.tile([1e-3, 0.0, 1.0], (n, 1)) / np.sqrt(1 + 1e-6)
+    print("(a) field raised slowly at the angle psi to the easy axis")
+    print("psi (degrees)   field at which m goes over   (cos^(2/3) + sin^(2/3))^(-3/2)")
+    amps = np.arange(0.30, 1.1001, 0.005)
+    for psi in (10, 20, 30, 45, 60, 75):
+        p = np.radians(psi)
+        dirn = np.array([np.sin(p), 0.0, -np.cos(p)])
+        m, _ = run(up(len(amps)), lambda t: (amps * min(t / 150.0, 1.0))[:, None] * dirn[None], 1.0, 300.0)
+        over = amps[m[:, 2] < 0]
+        print(f"   {psi:2d}              {over.min() if len(over) else float('nan'):.3f}                        {(np.cos(p) ** (2 / 3) + np.sin(p) ** (2 / 3)) ** -1.5:.4f}", flush=True)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    hump = lambda t, t0, L: np.exp(-(t - t0) ** 2 / (2 * L * L))
+    print("(b) pulses of 0.35 at 45 degrees, length 30, friction 0.1")
+    for name, f in (("one pulse alone", lambda t: 0.35 * hump(t, 150, 30)), ("two together", lambda t: 0.70 * hump(t, 150, 30)), ("the two, one after the other", lambda t: 0.35 * hump(t, 150, 30) + 0.35 * hump(t, 450, 30))):
+        m, low = run(up(1), lambda t: f(t) * d45[None], 0.1, 900.0)
+        print(f"   {name:30s} lowest m_z on the way {low[0]:+.3f}   m_z at the end {m[0, 2]:+.3f}", flush=True)
+    print("(c) amplitude 0.7 at 45 degrees, friction 0.1: m_z at the end")
+    print("pulse length   one-signed, from up   two-signed (pull, then push against up): from up   from down   two-signed the other way round: from up   from down")
+    Ls = np.array([0.1, 0.3, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 30.0, 100.0])
+    two = lambda t, L: (t / L) * np.exp(-(t / L) ** 2 / 2) * np.exp(0.5)
+    res = []
+    for L in Ls:
+        T = 12 * L + 150.0
+        row = []
+        for start, f in ((1, lambda t, L=L: 0.7 * hump(t, 6 * L, L)), (1, lambda t, L=L: 0.7 * two(t - 6 * L, L)), (-1, lambda t, L=L: 0.7 * two(t - 6 * L, L)), (1, lambda t, L=L: -0.7 * two(t - 6 * L, L)), (-1, lambda t, L=L: -0.7 * two(t - 6 * L, L))):
+            m, _ = run(start * up(1), lambda t: f(t) * d45[None], 0.1, T, dt=min(0.02, L / 20))
+            row.append(m[0, 2])
+        res.append(row)
+        print(f"   {L:6.1f}        {row[0]:+.2f}                 {row[1]:+.2f}                                               {row[2]:+.2f}        {row[3]:+.2f}                                    {row[4]:+.2f}", flush=True)
+    print("(d) a free spin, no easy axis and no friction: m_z after pulses across it")
+    x = np.array([1.0, 0.0, 0.0])
+    box = lambda t, t0, L: 1.0 if t0 <= t < t0 + L else 0.0
+    for name, f, T in (("a quarter turn's area (pi / 2), size 1 for the time pi / 2", lambda t: 1.0 * box(t, 1, np.pi / 2), 10),
+                       ("the same area, half the size for twice the time", lambda t: 0.5 * box(t, 1, np.pi), 10),
+                       ("two such pulses together (size 2)", lambda t: 2.0 * box(t, 1, np.pi / 2), 10),
+                       ("two such pulses, the second 50 later", lambda t: 1.0 * box(t, 1, np.pi / 2) + 1.0 * box(t, 51, np.pi / 2), 60),
+                       ("two quarter turns' area at a hundredth of the size, for 200 times the time", lambda t: 0.01 * box(t, 1, 100 * np.pi), 400)):
+        m, _ = run(np.array([[0.0, 0.0, 1.0]]), lambda t: f(t) * x[None], 0.0, T, dt=0.005 if T < 100 else 0.02, easy=False)
+        print(f"   {name:62s} m_z = {m[0, 2]:+.4f}", flush=True)
+    g = C.physical_constants["electron gyromag. ratio"][0]
+    for bk in (0.01, 0.1, 1.0):
+        u = 1 / (g * bk)
+        print(f"anisotropy field {bk} tesla: the unit of time is {u * 1e12:.1f} ps; the arrow's own turning has the frequency {g * bk / (2 * np.pi) / 1e9:.1f} GHz; a pulse of length 10 units lasts {10 * u * 1e12:.0f} ps and is {10 * u * C.c * 100:.2f} cm long as light, {10 * u * 6000 * 1e6:.2f} micrometres as sound at 6000 m/s (from memory)")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6156,7 +6240,8 @@ def main():
                  "stretched_pulses", "critical_field", "writes_in_a_stream",
                  "stream_with_more_cables", "one_signed_pulses", "wake_in_a_block",
                  "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array",
-                 "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream"):
+                 "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream",
+                 "magnet_as_the_element"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
