@@ -1178,4 +1178,14 @@ theorem depth_falls {k f : ℝ} (hk : k ≠ 0) (hf : f ≠ 0) :
     2 / (k * (4 * f)) = 2 / (k * f) / 4 := by
   field_simp <;> ring
 
+/-! ### H101: earthed walls, matched walls -/
+
+/-- **An earthed end sends everything back, upside down (H101).** -/
+theorem earthed_sends_all_back {Z : ℝ} (hZ : Z ≠ 0) : (0 - Z) / (0 + Z) = -1 := by
+  rw [zero_sub, zero_add, neg_div, div_self hZ]
+
+/-- **A matched end swallows the pulse (H101).** -/
+theorem matched_swallows (Z : ℝ) : (Z - Z) / (Z + Z) = 0 := by
+  simp
+
 end Movement

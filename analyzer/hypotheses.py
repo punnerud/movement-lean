@@ -108,6 +108,7 @@
     hypotheses.py block_3d      H98: timed pulses of sound in a block: four shells meet in a point; cells = volume / width^3; echoes from the faces
     hypotheses.py waves_in_metal H99: electric pulses inside a conductor seep in and die near the surface; skin depths of real metals
     hypotheses.py one_cable_echoes H100: one cable and a closed plate's own echoes: the recording played backwards piles up at the target
+    hypotheses.py matched_walls H101: an earthed wall sends everything back; a matched one swallows what comes straight at it; how weak the block's echoes must be
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4907,7 +4908,7 @@ def anomalous_moment():
     print(f"with the next term, -0.328479 (alpha / pi)^2 (the coefficient from memory, not computed here): {a2:.10f}, {(a2 / ae[0] - 1) * 1e6:+.1f} parts in a million off the electron's")
 
 
-def block_3d():
+def block_3d(echo_only=None):
     """H98: the same in a block. Asked after H95: what about a square block of steel or aluminium, in
     three dimensions? In a metal the wave has to be sound (the metal screens electric fields out). In
     space a pulse from a point is a shell that keeps its shape exactly (no wake, unlike the plane) and
@@ -4930,7 +4931,7 @@ def block_3d():
             "6 (the faces' middles)": faces, "8 (all corners)": corners}
     rng = np.random.default_rng(97)
     targets = rng.uniform(-0.23 * L, 0.23 * L, size=(40, 3))
-    def peak(P, src, tgt, w, mirror=False):
+    def peak(P, src, tgt, w, mirror=False, strength=1.0):
         dt_ = np.linalg.norm(tgt[None, :] - src, axis=1)
         S, A0, T0 = [src], [dt_], [dt_]
         if mirror:                                                   # each face sends every shell back once: a sender behind the mirror
@@ -4938,7 +4939,7 @@ def block_3d():
                 for sgn in (-1, 1):
                     im = src.copy(); im[:, ax] = 2 * sgn * h - im[:, ax]
                     keep = np.abs(src[:, ax] - sgn * h) > 1e-9       # a sender on that face is its own image there
-                    S.append(im[keep]); A0.append(dt_[keep]); T0.append(dt_[keep])
+                    S.append(im[keep]); A0.append(strength * dt_[keep]); T0.append(dt_[keep])
         S, A0, T0 = np.vstack(S), np.concatenate(A0), np.concatenate(T0)
         d = np.linalg.norm(P[:, None, :] - S[None, :, :], axis=2)
         a = A0[None, :] / np.maximum(d, 0.05)
@@ -4955,7 +4956,7 @@ def block_3d():
         for t in cand:
             best = np.maximum(best, (a * np.exp(-(t[:, None] - tau) ** 2 / (2 * w * w))).sum(1))
         return best
-    def scan(src, step, w, mirror):
+    def scan(src, step, w, mirror, strength=1.0):
         g1 = np.arange(-0.25 * L, 0.25 * L + 1e-9, step)
         P = np.stack(np.meshgrid(g1, g1, g1, indexing="ij"), -1).reshape(-1, 3)
         ok, size, lone, pair = 0, [], 0, 0
@@ -4964,7 +4965,7 @@ def block_3d():
             aa = np.linalg.norm(tgt[None, :] - src, axis=1)[None, :] / dd
             lone += np.any(aa.max(1) > len(src) - 0.5)
             Pt = np.vstack([P, tgt[None, :] + step / 4 * np.stack(np.meshgrid(*[np.arange(-8, 9)] * 3, indexing="ij"), -1).reshape(-1, 3)])
-            b = np.concatenate([peak(Pt[q:q + 60000], src, tgt, w, mirror) for q in range(0, len(Pt), 60000)])
+            b = np.concatenate([peak(Pt[q:q + 60000], src, tgt, w, mirror, strength) for q in range(0, len(Pt), 60000)])
             wr = Pt[b > len(src) - 0.5]
             al = len(wr) > 0 and np.all(np.linalg.norm(wr - tgt, axis=1) < 0.45)
             ok += al
@@ -4972,6 +4973,8 @@ def block_3d():
                 fine = wr[np.linalg.norm(wr - tgt, axis=1) < 0.45]
                 size.append(2 * np.max(np.linalg.norm(fine - tgt, axis=1)))
         return ok, (np.mean(size) if size else float("nan")), lone
+    if echo_only is not None:                                        # used by H101: the echoes at a share of their strength
+        return {name: [scan(sets[name], 0.2, 0.3, True, s_)[0] for s_ in echo_only] for name in ("5 (those and one face)", "8 (all corners)")}
     print(f"block of side {L}, pulse width {w}; 40 targets at random in the inner part; threshold between N - 1 pulses and N")
     print("senders                  targets written alone (middle half, faces that swallow)   width of the spot   targets for which one pulse alone passes the threshold there   with each face sending the shells back once")
     for name, src in sets.items():
@@ -5102,6 +5105,83 @@ def one_cable_echoes(quick=False):
             print(f"{name}  {Trec:4d}                         {np.mean(r1):.2f}                                                        {np.mean(r2):5.1f}                                         {np.mean(wid):.2f}                              {ok} of 4", flush=True)
 
 
+def matched_walls():
+    """H101: can the walls be earthed, as a Faraday cage, to be rid of the echoes? Predictions: (a) no:
+    a line that ends in a resistance R sends back the share (R - Z) / (R + Z) of a pulse, Z being the
+    line's own sqrt(L / C); earthed is R = 0, which sends everything back, upside down; open sends
+    everything back upright; only R = Z swallows the pulse; (b) a wall matched in that way swallows
+    only what comes straight at it: at the angle theta from straight on it sends back
+    (1 - cos theta) / (1 + cos theta) (derived here from the wall's condition u_t + c u_x = 0);
+    (c) in the block of H98 the echoes need not be gone, only weak: with each echo at a tenth of its
+    strength every target is written alone again."""
+    n = 2000
+    dx = 1.0 / n
+    dt = 0.5 * dx
+    xs = np.arange(n + 1) * dx
+    w = 0.02
+    print("(a) a line ending in a resistance R (Z = 1): pulse sent back / pulse sent, at a point half-way")
+    print("    R / Z        measured     (R - Z) / (R + Z)")
+    for R in (0.0, 0.1, 0.5, 1.0, 2.0, 10.0, np.inf):
+        V = np.exp(-(xs - 0.3) ** 2 / (2 * w * w))
+        I = np.exp(-(xs[:-1] + dx / 2 - 0.3 - dt / 2) ** 2 / (2 * w * w))       # a pulse moving to the right: I = V / Z
+        inc, ref = 0.0, 0.0
+        for step in range(int(1.3 / dt)):
+            V[1:-1] -= dt / dx * (I[1:] - I[:-1])
+            a = 2 * dt / dx
+            V[0] = 0.0
+            if R == 0:
+                V[-1] = 0.0
+            elif np.isinf(R):
+                V[-1] += a * I[-1]
+            else:
+                V[-1] = (V[-1] * (1 - a / (2 * R)) + a * I[-1]) / (1 + a / (2 * R))
+            I -= dt / dx * (V[1:] - V[:-1])
+            t = (step + 1) * dt
+            v = V[n // 2]
+            if t < 0.45:
+                inc = max(inc, abs(v))
+            elif 0.8 < t < 1.25 and abs(v) > abs(ref):
+                ref = v
+        pred = 1.0 if np.isinf(R) else (R - 1) / (R + 1)
+        print(f"    {R:8.1f}     {ref / inc:+.4f}      {pred:+.4f}", flush=True)
+    print("(b) a wall matched for what comes straight at it, met at an angle: share sent back")
+    print("    angle (degrees)   measured   (1 - cos) / (1 + cos)")
+    om = 60.0
+    n2 = 6000
+    dx2 = 12.0 / n2
+    dt2 = 0.5 * dx2
+    x2 = np.arange(n2 + 1) * dx2
+    mur = (dt2 - dx2) / (dt2 + dx2)
+    for deg in (0, 30, 45, 60, 75):
+        th = np.radians(deg)
+        kx, ky = om * np.cos(th), om * np.sin(th)
+        vg = np.cos(th)
+        env = lambda s: np.exp(-(s - 8.0) ** 2 / (2 * 0.6 ** 2))
+        u = env(x2) * np.exp(1j * kx * x2)
+        uo = env(x2 + vg * dt2) * np.exp(1j * (kx * x2 + om * dt2))
+        inc, ref = 0.0, 0.0
+        T = 8.0 / vg
+        for step in range(int(T / dt2)):
+            un = np.zeros(n2 + 1, complex)
+            un[1:-1] = 2 * u[1:-1] - uo[1:-1] + dt2 * dt2 * ((u[2:] - 2 * u[1:-1] + u[:-2]) / dx2 ** 2 - ky * ky * u[1:-1])
+            un[-1] = u[-2] + mur * (un[-2] - u[-1])
+            un[0] = u[1] + mur * (un[1] - u[0])
+            uo, u = u, un
+            t = (step + 1) * dt2
+            v = abs(u[int(10.0 / dx2)])
+            if t < 3.5 / vg:
+                inc = max(inc, v)
+            elif t > 4.5 / vg:
+                ref = max(ref, v)
+        print(f"    {deg:3d}               {ref / inc:.4f}     {(1 - np.cos(th)) / (1 + np.cos(th)):.4f}", flush=True)
+    print("(c) the block of H98 with each face sending back a share of every shell: targets written alone, of 40")
+    strengths = (1.0, 0.3, 0.1, 0.03)
+    res = block_3d(echo_only=strengths)
+    print("    senders                  echo at " + "   ".join(f"{s_:.2f}" for s_ in strengths))
+    for name, row in res.items():
+        print(f"    {name:24s}         " + "     ".join(f"{r_:2d}" for r_ in row))
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5134,7 +5214,8 @@ def main():
                  "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through", "two_junctions",
                  "coincidence_memory", "focus_by_timing", "read_by_focus",
                  "read_by_peak", "few_cables", "isotope_effect",
-                 "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes"):
+                 "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
+                 "matched_walls"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
