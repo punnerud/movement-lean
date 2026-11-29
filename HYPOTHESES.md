@@ -1074,6 +1074,10 @@ Asked for on 29 November: properties that are well documented, strange, and bear
 | property | what it would test | size of the job |
 |---|---|---|
 | The measured gaps of real superconductors against 3.528 (H73), directly | how far real metals are from weak attraction | compared through the critical field in H108 (eight metals); a table of gaps measured by tunnelling is still not fetched (the one found was an image). One metal from the text of the HyperPhysics page: vanadium, T_c = 5.38 K, for which 3.528·k·T_c = 1.64 meV (our arithmetic); the page gives 1.3 meV from the slope of the heat capacity (2.8 k·T_c) and says the value by other methods is close to 1.6 |
+| The whole chain of H104 in the block (storing material, reading, echoes from the faces) with many senders and many writes at once | whether the forty writes at once of H115 survive a real storing element and the reading | open; H113 to H115 count the writing only |
+| The threshold's share with many cables in the plate | H115 found 0.6 of the sum far better than 0.875 with 98 senders in the block; the plate of H110 was run at 0.875 only | open |
+| A lasting stream (hundreds of writes) with 98 or more senders | H115 went to eighty writes at once, with every few arrival times only as candidate times | open |
+| Whether a sender in a solid can push without pulling | H114 found one-signed pulses the better with 26 senders; the model does not ask what the sender leaves behind | open |
 
 ## H64. Pendulums on a movable plate
 
