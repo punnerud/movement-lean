@@ -59,6 +59,10 @@
     hypotheses.py dead_or_alive every near-miss against today's errors
     hypotheses.py breather_clock H53: a pulsating pair in the pendulum chain is a clock that runs slow when it moves
     hypotheses.py zeno_leak_fine H28b again: why the sharp check leaks as dt^0.6, not dt^0.5
+    hypotheses.py mass_free     H54: which frequencies forget the mass (pendulum, atom, molecule)
+    hypotheses.py same_energy_same_period  H55: orbits of one energy take one time, whatever their shape
+    hypotheses.py collision_lines  H56: collisions narrow the Doppler line (D k^2) and broaden the swing's own
+    hypotheses.py what_sets_distance  H57: the shell and the orbital rotation set the distance; the spin barely
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2614,6 +2618,187 @@ def zeno_leak_fine():
     print("sqrt(dt) x kappa: " + "  ".join(f"{np.sqrt(np.sqrt(dts[i] * dts[i + 1])) * kappa:8.3f}" for i in range(len(dts) - 1)))
 
 
+# Vibration (omega_e) and rotation (B_e) constants in 1/cm of the ground states, NIST Chemistry WebBook
+# (constants of diatomic molecules, Huber and Herzberg; IDs C1333740, C7782390, C13983205; fetched 2026-11-29).
+NIST_DIATOMIC = {"H2": (4401.213, 60.8530), "D2": (3115.50, 30.4436), "HD": (3813.15, 45.655)}
+
+
+def mass_free():
+    """H54: which frequencies forget the mass? A pendulum's does, because gravity pulls in proportion to
+    the mass. (a) The quantum pendulum (hbar = g = L = 1, mass m): the level spacing is 1 whatever the
+    mass, but the next term, -(n + 1) / (8 m) for the spacing above level n, brings the mass back: a light
+    bob cannot swing as little as a heavy one (zero-point swing ~ 1/sqrt(m)), and a pendulum's period
+    grows with its swing. (b) In an atom the force goes with the charge, not the mass, and nothing
+    cancels: every frequency is proportional to the (reduced) mass; 1s-2s = (3/8) mu. (c) A molecule's
+    vibration goes as 1/sqrt(mass) and its rotation as 1/mass, with the same spring: H2, HD, D2 measured
+    (NIST) against the masses alone."""
+    from scipy.linalg import eigh_tridiagonal
+    from scipy import constants as C
+    N = 16000
+    th = np.linspace(-np.pi, np.pi, N + 2)[1:-1]
+    h = th[1] - th[0]
+    print("(a) quantum pendulum:  mass   spacings E1-E0, E2-E1, E3-E2      1 - (n+1)/(8 m)                zero-point swing (rms angle)")
+    for m in (10.0, 20.0, 50.0, 200.0, 1000.0):
+        e, v = eigh_tridiagonal(1 / (m * h * h) + m * (1 - np.cos(th)), np.full(N - 1, -0.5 / (m * h * h)), select="i", select_range=(0, 3))
+        d = np.diff(e)
+        print(f"                       {m:6.0f} " + "  ".join(f"{x:.5f}" for x in d) + "        " + "  ".join(f"{1 - (n + 1) / (8 * m):.5f}" for n in range(3))
+              + f"        {np.sqrt(np.sum(th ** 2 * v[:, 0] ** 2)):.4f}", flush=True)
+    print("(b) atom, reduced mass mu:  mu     1s-2s from the grid   (3/8) mu")
+    hh, R = 0.01, 60.0
+    r = hh * np.arange(1, int(R / hh))
+    for mu in (0.5, 1.0, 2.0):
+        e = eigh_tridiagonal(1 / (mu * hh * hh) - 1 / r, np.full(len(r) - 1, -0.5 / (mu * hh * hh)), select="i", select_range=(0, 1))[0]
+        print(f"                            {mu:.1f}    {e[1] - e[0]:.5f}               {0.375 * mu:.5f}", flush=True)
+    me, mp, mmu = C.m_e, C.m_p, C.physical_constants["muon mass"][0]
+    print(f"    reduced mass in electron masses: hydrogen {mp / (mp + me):.6f}, positronium 0.5, muonic hydrogen {mmu * mp / (mmu + mp) / me:.3f}: "
+          f"muonic hydrogen's frequencies are {mmu * mp / (mmu + mp) / (me * mp / (mp + me)):.2f} times hydrogen's")
+    mH = C.m_p + C.m_e
+    mD = C.physical_constants["deuteron mass"][0] + C.m_e
+    red = {"H2": mH / 2, "D2": mD / 2, "HD": mH * mD / (mH + mD)}
+    print("(c) molecule   vibration (1/cm)   ratio to H2 measured   sqrt(mass ratio)   rotation (1/cm)   ratio measured   mass ratio")
+    for k in ("H2", "HD", "D2"):
+        w, B = NIST_DIATOMIC[k]
+        print(f"    {k:3s}        {w:9.3f}          {w / NIST_DIATOMIC['H2'][0]:.5f}                {np.sqrt(red['H2'] / red[k]):.5f}            {B:8.4f}          "
+              f"{B / NIST_DIATOMIC['H2'][1]:.5f}          {red['H2'] / red[k]:.5f}")
+
+
+def same_energy_same_period():
+    """H55: the atom's 'same arm, same frequency': all orbits of the same energy take the same time,
+    round or stretched. (a) Classical orbits at energy -1/2 with angular momentum 1 (a circle) down to 0.2
+    (a needle), in the 1/r force, the spring force and a force slightly off 1/r (potential -1/r^1.1): time
+    between closest approaches (radial period) and the angle turned in between (2 pi: the orbit closes).
+    Prediction: 1/r: period 2 pi for every shape, closed; spring: one period for every shape AND energy,
+    closing after half a turn; off 1/r: the period depends on the shape and the orbit does not close.
+    (b) Quantum: the levels of the 1/r force depend on n only (l = 0, 1, 2, 5 at n = 9, 10, 11 from the
+    grid), so packets of any shape return together; with the off-1/r force each l has its own levels
+    (as in sodium, whose yellow line is the gap between 3s and 3p that hydrogen does not have)."""
+    from scipy.linalg import eigh_tridiagonal
+    def radial_period(force_pow, Ltot, E=None, r0=None):
+        # potential V(r) = -1 / r^p for p > 0 (force_pow = p), or r^2 / 2 for the spring (force_pow = -2)
+        V = (lambda r: 0.5 * r * r) if force_pow == -2 else (lambda r: -1 / r ** force_pow)
+        dV = (lambda r: r) if force_pow == -2 else (lambda r: force_pow / r ** (force_pow + 1))
+        f = lambda r: E - V(r) - Ltot ** 2 / (2 * r * r)
+        rs = np.geomspace(1e-3, 50, 200001)
+        s = np.sign(f(rs))
+        i = np.where(np.diff(s) != 0)[0]
+        rmin, rmax = brentq(f, rs[i[0]], rs[i[0] + 1]), brentq(f, rs[i[-1]], rs[i[-1] + 1])
+        def rhs(t, y):
+            r_, pr, ang = y
+            return [pr, Ltot ** 2 / r_ ** 3 - dV(r_), Ltot / r_ ** 2]
+        ev = lambda t, y: y[1]
+        ev.direction = 1.0                                         # closest approach: p_r goes from - to +
+        sol = solve_ivp(rhs, (0, 400), [rmin * (1 + 1e-9), 0.0, 0.0], events=ev, rtol=1e-11, atol=1e-13, max_step=0.05)
+        te, ye = sol.t_events[0], sol.y_events[0]
+        te, ye = te[te > 1e-3], ye[te > 1e-3]
+        return te[0], ye[0][2], rmin, rmax
+    print("(a) force      angular momentum   closest / farthest   time between closest approaches   angle turned / 2 pi")
+    for label, p, E in (("1/r", 1.0, -0.5), ("spring", -2, 1.0), ("spring", -2, 3.0), ("off 1/r", 1.1, -0.5)):
+        for Ltot in ((0.99, 0.8, 0.5, 0.2) if p != -2 else ((0.99, 0.5) if E == 1.0 else (2.97, 1.0))):
+            T, ang, rmin, rmax = radial_period(p, Ltot, E)
+            print(f"    {label:8s}   {Ltot:.2f}               {rmin:.3f} / {rmax:.3f}        {T:.5f}                           {ang / (2 * np.pi):.5f}", flush=True)
+    print("(b) levels n = 9, 10, 11 (energy x 1000) for different l:")
+    h, R = 0.05, 600.0
+    r = h * np.arange(1, int(R / h))
+    for label, p in (("1/r", 1.0), ("off 1/r", 1.1)):
+        for l in (0, 1, 2, 5):
+            e = eigh_tridiagonal(1 / h ** 2 - 1 / r ** p + l * (l + 1) / (2 * r * r), np.full(len(r) - 1, -0.5 / h ** 2),
+                                 select="i", select_range=(8 - l, 10 - l))[0]
+            print(f"    {label:8s} l = {l}:  " + "  ".join(f"{1000 * x:.4f}" for x in e) + f"     spacing 11-9: {1000 * (e[2] - e[0]):.4f}", flush=True)
+    print(f"    hydrogen formula -1/2n^2 x 1000: {-500 / 81:.4f}  {-500 / 100:.4f}  {-500 / 121:.4f}")
+
+
+def collision_lines():
+    """H56: swinging against colliding. An atom sends light of wave number k while it moves; the phase the
+    receiver sees is k x(t). The atom's velocity is knocked about by collisions at the rate g (thermal
+    speed s; an Ornstein-Uhlenbeck velocity, the continuum of Lean's collision chain). Prediction: the
+    light's coherence falls as exp(-(k s / g)^2 (g t - 1 + exp(-g t))). Few collisions (g << k s): a
+    Gaussian, exp(-(k s t)^2 / 2), the Doppler line of width k s. Many collisions (g >> k s): an
+    exponential, exp(-D k^2 t) with the diffusion coefficient D = s^2 / g: the line is NARROWER the more
+    the atom collides, because it gets nowhere (Dicke). (b) Collisions that jolt the phase of the swing
+    itself by eta, at the rate nu, do the opposite: the coherence falls as exp(-nu (1 - cos eta) t) and
+    the frequency shifts by nu sin eta: a broader, shifted line (pressure broadening)."""
+    rng = np.random.default_rng(11)
+    N, k, s = 40000, 1.0, 1.0
+    print("(a) collision rate   time to fall to 1/e: measured   formula   Doppler sqrt(2)/(k s)   diffusion 1/(D k^2)   largest gap between measured and formula")
+    for g in (0.01, 0.1, 1.0, 10.0, 100.0):
+        F = lambda t: np.exp(-(k * s / g) ** 2 * (g * t - 1 + np.exp(-g * t)))
+        te = brentq(lambda t: F(t) - np.exp(-1), 1e-6, 1e6)
+        steps = 400
+        dt = 3 * te / steps
+        a = np.exp(-g * dt)
+        v = rng.normal(0, s, N)
+        x = np.zeros(N)
+        Cm = [1.0]
+        # exact update of the pair (x, v) over dt for the Ornstein-Uhlenbeck process
+        var_v = s * s * (1 - a * a)
+        var_x = s * s / g ** 2 * (2 * g * dt - 3 + 4 * a - a * a)
+        cov = s * s / g * (1 - a) ** 2
+        Lc = np.linalg.cholesky(np.array([[var_x, cov], [cov, var_v]]) + 1e-300 * np.eye(2))
+        for _ in range(steps):
+            z = rng.normal(size=(2, N))
+            x = x + v * (1 - a) / g + Lc[0, 0] * z[0]
+            v = v * a + Lc[1, 0] * z[0] + Lc[1, 1] * z[1]
+            Cm.append(np.mean(np.cos(k * x)))
+        Cm = np.array(Cm)
+        ts = dt * np.arange(steps + 1)
+        i = np.argmax(Cm < np.exp(-1))
+        tm = ts[i - 1] + (Cm[i - 1] - np.exp(-1)) / (Cm[i - 1] - Cm[i]) * dt
+        print(f"    {g:7.2f}          {tm:10.4f}                    {te:10.4f}   {np.sqrt(2) / (k * s):.4f}                  {g / (s * s * k * k):10.4f}            {np.max(np.abs(Cm - F(ts))):.4f}", flush=True)
+    print("(b) phase jolt eta   rate nu   decay rate measured   nu (1 - cos eta)   shift measured   nu sin eta")
+    for eta, nu in ((0.3, 1.0), (1.0, 1.0), (np.pi, 1.0), (0.3, 5.0)):
+        T, steps = 3.0 / (nu * (1 - np.cos(eta))), 300
+        dt = T / steps
+        ph = np.zeros(N)
+        zs = [1.0 + 0j]
+        for _ in range(steps):
+            ph += eta * rng.poisson(nu * dt, N)
+            zs.append(np.mean(np.exp(1j * ph)))
+        zs = np.array(zs)
+        ts = dt * np.arange(steps + 1)
+        dec = -np.polyfit(ts, np.log(np.abs(zs)), 1)[0]
+        shift = np.polyfit(ts, np.unwrap(np.angle(zs)), 1)[0]
+        print(f"    {eta:.2f}               {nu:.1f}       {dec:.4f}                {nu * (1 - np.cos(eta)):.4f}             {shift:+.4f}          {nu * np.sin(eta):+.4f}", flush=True)
+
+
+def what_sets_distance():
+    """H57: which rotation sets the electron's distance from the nucleus? (a) The wave has to fit round
+    the nucleus: the shell number n sets the scale n^2. (b) The orbital rotation l moves it within the
+    shell: mean distance (3 n^2 - l (l + 1)) / 2: the more it goes round, the less it swings in and out,
+    and the circular orbit l = n - 1 is most often found at exactly n^2 (Bohr's orbit). (c) The electron's
+    own spin moves it hardly at all: 2p with spin against the orbit (j = 1/2) and with it (j = 3/2) differ
+    in mean distance and in energy by a part of order alpha^2 = 5e-5; the energy gap is alpha^2 / 32.
+    (The spin's large effect is indirect: two electrons of opposite spin share an orbit, the third has
+    to go to the next shell.)"""
+    from scipy.linalg import eigh_tridiagonal
+    from scipy import constants as C
+    h, R = 0.02, 150.0
+    r = h * np.arange(1, int(R / h))
+    print("(a, b)  n  l   mean distance from the grid   (3 n^2 - l (l + 1)) / 2   most likely distance")
+    for n in (1, 2, 3, 4):
+        for l in range(n):
+            e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r + l * (l + 1) / (2 * r * r), np.full(len(r) - 1, -0.5 / h ** 2),
+                                    select="i", select_range=(n - l - 1, n - l - 1))
+            p = v[:, 0] ** 2
+            tail = f"{r[np.argmax(p)]:.2f}" + ("   (circular orbit: n^2 = %d)" % (n * n) if l == n - 1 else "")
+            print(f"        {n}  {l}   {np.sum(r * p):.4f}                        {(3 * n * n - l * (l + 1)) / 2:.1f}                       {tail}", flush=True)
+    def mean_r(n, kappa, alpha):
+        w = dirac(n, kappa, alpha)
+        def rhs(x, y):
+            V, dV = pot(x)
+            return [-(kappa / x) * y[0] + (1 + 0.5 * alpha ** 2 * (w - V)) * y[1], (kappa / x) * y[1] - 2 * (w - V) * y[0],
+                    x * (y[0] ** 2 + 0.25 * alpha ** 2 * y[1] ** 2), y[0] ** 2 + 0.25 * alpha ** 2 * y[1] ** 2]
+        s = 1e-6
+        start = ([s ** (-kappa), 0.0] if kappa < 0 else [s ** (kappa + 1), (2 * kappa + 1) * s ** kappa]) + [0.0, 0.0]
+        y = solve_ivp(rhs, (s, 12.0 * n * n), start, method="DOP853", rtol=1e-12, atol=1e-30).y[:, -1]
+        return w, y[2] / y[3]
+    print("(c) 2p with the spin against the orbit (j = 1/2) and with it (j = 3/2), from our Dirac solver:")
+    print("    alpha      mean distance j=1/2   j=3/2      difference / alpha^2   energy gap / alpha^2   (1/32 = 0.03125)")
+    for al in (C.fine_structure, 0.05, 0.1):
+        (w1, r1), (w3, r3) = mean_r(2, 1, al), mean_r(2, -2, al)
+        print(f"    {al:.6f}   {r1:.6f}              {r3:.6f}   {(r3 - r1) / al ** 2:.4f}                 {(w3 - w1) / al ** 2:.5f}", flush=True)
+    print(f"    at the real alpha the two distances differ by {abs(r3 - r1) and abs(mean_r(2, -2, C.fine_structure)[1] - mean_r(2, 1, C.fine_structure)[1]) / 5:.1e} of the distance")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2637,7 +2822,8 @@ def main():
                  "massive_light", "vacuum_light", "resampling",
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
-                 "dead_or_alive", "breather_clock", "zeno_leak_fine"):
+                 "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
+                 "same_energy_same_period", "collision_lines", "what_sets_distance"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

@@ -661,4 +661,40 @@ theorem rest_energy_invariant {M g v : ℝ} (h : g ^ 2 * (1 - v ^ 2) = 1) :
     (g * M) ^ 2 - (g * M * v) ^ 2 = M ^ 2 := by
   linear_combination M ^ 2 * h
 
+/-! ### H54–H57: frequencies, mass, collisions, distance -/
+
+/-- **The mass comes back (H54).** The quantum pendulum's spacing above level
+`n` is `1 − (n + 1)/(8m)` (in units of the classical frequency): a lighter bob
+swings slower, though the classical frequency does not know the mass. -/
+theorem light_bob_slower {m₁ m₂ n : ℝ} (h1 : 0 < m₁) (h : m₁ < m₂) (hn : 0 ≤ n) :
+    1 - (n + 1) / (8 * m₁) < 1 - (n + 1) / (8 * m₂) := by
+  have h2 : 0 < m₂ := h1.trans h
+  have : (n + 1) / (8 * m₂) < (n + 1) / (8 * m₁) :=
+    div_lt_div_of_pos_left (by linarith) (by positivity) (by linarith)
+  linarith
+
+/-- **Going round keeps it closer (H55, H57).** The mean distance
+`(3n² − l(l + 1))/2` falls as the orbital rotation `l` grows. -/
+theorem rotation_draws_in {n l l' : ℝ} (hl : 0 ≤ l) (h : l < l') :
+    (3 * n ^ 2 - l' * (l' + 1)) / 2 < (3 * n ^ 2 - l * (l + 1)) / 2 := by
+  nlinarith [mul_pos (sub_pos.mpr h) (by linarith : (0 : ℝ) < l + l' + 1)]
+
+/-- **The Doppler line's exponent is never negative (H56).** In
+`exp(−(ks/g)²(gt − 1 + e^{−gt}))` the bracket is `≥ 0`: the coherence only falls. -/
+theorem dicke_exponent_nonneg (x : ℝ) : 0 ≤ x - 1 + Real.exp (-x) := by
+  have := Real.add_one_le_exp (-x)
+  linarith
+
+/-- **Many collisions: the diffusion width (H56).** The leading part of the
+exponent, `(ks/g)²·gt`, is `D k² t` with `D = s²/g`: the more collisions, the
+narrower the line. -/
+theorem dicke_diffusion_width {k s g t : ℝ} (hg : g ≠ 0) :
+    (k * s / g) ^ 2 * (g * t) = s ^ 2 / g * k ^ 2 * t := by
+  field_simp
+
+/-- **Jolts to the phase only broaden (H56).** The decay rate `ν(1 − cos η)`
+of a swing whose phase is jolted by `η` at the rate `ν` is never negative. -/
+theorem jolt_rate_nonneg {ν η : ℝ} (hν : 0 ≤ ν) : 0 ≤ ν * (1 - Real.cos η) :=
+  mul_nonneg hν (by linarith [Real.cos_le_one η])
+
 end Movement
