@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -54,6 +54,8 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H44 | Sheets at random spacings damp light exponentially at every frequency (Anderson) | **holds**: damping per sheet constant from 10 to 80 sheets; ordered stacks clear at the same frequencies |
 | H45 | The original resampling's bias follows redraws per unit time over walkers, `1/(Nτ)`; systematic resampling is flat | **holds in τ** (doubles as the step halves, at 1000 and 3000 walkers), **not clearly in N** (1000 and 3000 walkers alike); systematic flat to 0.2 milli |
 | H46 | A Dirac particle's drift and trembling share c like the sides of a right triangle, `v² + (1/γ)² = 1`; the Dirac 1s energy is `mc²/γ` at the Bohr speed `Zαc` | **holds**: drift to 4 digits, trembling to 0.4–1.2 %, frequency 2E; our solver's 1s energy equals `√(1 − (Zα)²)` to 10⁻⁶ (to 2·10⁻⁵ near Zα = 1 as the nucleus shrinks); Lean |
+| H47 | Every spin-½ particle moves at c and its mass is the rate at which it is turned around: speed = right-movers minus left-movers; turned as `sin²(mt)` | **holds**: right minus left = drift = p/E to 4 digits; turned at π/2m to 0.1 %; massless never; Lean |
+| H48 | The range of a force is `ħ/mc` of its carrier | **holds**: decay 0.4582, 0.9797, 1.9898 against 0.4583, 0.9798, 1.9900 for masses 0.5, 1, 2 |
 
 ## Tested earlier
 
@@ -604,3 +606,39 @@ The trembling is 1–2 % short where the drift is moderate and the periods long,
 - *Muonic lead.* For a point nucleus the muon's 1s radius would be 3.1 fm, inside the lead nucleus (7.1 fm, from `1.2·A^(1/3)` fm, a rule we had from memory). With the nucleus as a uniform sphere the binding falls from 21.0 to 10.5 MeV and the effective orbit speed `√(1 − (E/mc²)²)` from 0.598c to 0.434c: the size of the nucleus keeps the muon well away from the speed of light, as it keeps the Dirac solution alive beyond `Zα = 1` for electrons.
 - *The muon's orbit and the electron's trembling.* The electron's trembling amplitude `ħ/2m_ec` = 0.193 pm and the muonic hydrogen orbit `ħ/(μcα)` = 0.285 pm differ by `2m_e/(μα)` = 1.47; their near equality is the old numerology `m_μ/m_e` = 206.77 ≈ `3/(2α)` = 205.55 (0.6 % apart), for which no theory is known.
 - *One length for three things.* The trembling's length `ħ/mc`, the energy `2mc²` of its frequency (the energy to make an electron–positron pair) and the critical field of H39 are tied: `eE_c·ħ/(mc) = mc²` exactly, so the vacuum turns nonlinear when a field does the work of a rest mass across the trembling length.
+
+## H47. Always at c; mass as turning
+
+*Statement:* the Dirac equation in one dimension, written in the basis of right-movers and left-movers (each at speed c), is `H = σ_z k + σ_x m`: the mass is the only thing that joins the two. So (a) a particle of momentum p and positive energy is at any moment a right-mover with probability `(1 + v)/2` and a left-mover with `(1 − v)/2`, `v = p/E` (`right_minus_left`): its speed is the excess of forward over backward; (b) a right-mover at rest is turned into a left-mover and back as `sin²(mt)`: twice the mass, twice the rate, and without mass never. This is H46's triangle said differently, and it is how the Standard Model has it: the Higgs field joins the left- and right-handed parts of the electron, and the strength of that joining is the mass. For particles with parts (proton, neutron) the parts move at nearly c and the mass is their shut-in energy; two massless things going opposite ways already have a mass together (`two_photon_mass`).
+*Test:* `python3 analyzer/hypotheses.py chirality` (packets evolved exactly in Fourier space).
+*Result:* (a) mass 1, p = 0, 0.5, 1, 2, 5: right minus left 0.0000, 0.4471, 0.7070, 0.8944, 0.9806; drift of the packet the same four digits; `p/E` = 0, 0.4472, 0.7071, 0.8944, 0.9806. (b) fully turned (share 0.9988, 0.9997, 0.9999) first at t = 3.140, 1.570, 0.785 for masses 0.5, 1, 2 against `π/2m` = 3.142, 1.571, 0.785; mass 0: 0.0000. **Holds.** (The small deficits are the packet's spread of momenta.)
+
+## H48. The range of a force
+
+*Statement:* a field with mass m (H38) made by a nearly static source dies away as `exp(−x√(m² − ω²))`: the range is `ħ/mc` of the particle that carries the force. Twice the mass, half the range.
+*Test:* `python3 analyzer/hypotheses.py yukawa` (the plasma of H38 with ωp = 0.5, 1, 2, source at ω = 0.2).
+*Result:* decay per unit length 0.4582, 0.9797, 1.9898 against 0.4583, 0.9798, 1.9900. **Holds.** With the pion's mass the length is 1.414 fm, the range of the force between nucleons; with the W's, 0.0025 fm, which is why the weak force is weak at nuclear distances; the photon has no mass and its force no range limit.
+
+## Mass ratios against chance
+
+`python3 analyzer/hypotheses.py mass_numerology`. Masses from the Particle Data Group's 2024 table (fetched), the electron and α from CODATA (`scipy.constants`).
+
+*(a) Near-misses.* `m_μ/m_e` = 206.768 against `3/(2α)` = 205.554 (0.59 % apart); `m_π±/m_e` = 273.132 against `2/α` = 274.072 (0.34 %); `m_p/m_e` = 1836.1527 against `6π⁵` = 1836.1181 (0.0019 %).
+
+*(b) How much simple formulas cover.* Of all ratios between 10 and 10⁴, the 11 formulas `(a/b)/α` with a, b ≤ 4 match 1.9 % within 0.6 % and 1.1 % within 0.34 %; the 623 formulas `(a/b)αⁿπᵏ` with a, b ≤ 9 match 66 % within 0.6 % and 0.36 % within 0.002 %. So a hit like the muon's is unremarkable in a wide family and a 1-in-50 event in the narrowest one that contains it; the proton's `6π⁵`, far more exact, is a 1-in-300 event in the wide family, and nobody believes it means anything. The family is chosen after seeing the hit, which makes all these odds too favourable.
+
+*(c) Nambu's half-units.* In units of `m_e/α` = 70.025 MeV: μ 1.51, π± 1.99, π⁰ 1.93, K± 7.05, K⁰ 7.11, η 7.82, p 13.40, n 13.42, Λ 15.93, Σ 16.98/17.03/17.10, Ξ 18.78/18.87, Ω⁻ 23.88, τ 25.38. Mean distance to the nearest half-unit 0.088 against 0.125 by chance; a random list of 16 does as well 2.0 % of the time. Suggestive, not more: the list, the unit and the half-steps were all free choices, and the nucleons (13.40, 13.42) miss.
+
+*(d) Koide's relation.* `(m_e + m_μ + m_τ)/(√m_e + √m_μ + √m_τ)²` = 0.6666645 ± 0.0000051 against 2/3 = 0.6666667: 0.43 errors apart, at 8 parts in a million. It predicts the tau mass as 1776.969 MeV against the measured 1776.93 ± 0.09. Other triples give 0.43, 0.38, 0.34 (the quantity lies between 1/3 and 1). This is the one relation here that is too exact to dismiss easily; it has no accepted explanation.
+
+*(e) The length `ħ/mc` for different particles.*
+
+| | `ħ/mc` (fm) | trembling `2mc²/h` (Hz) | critical field (V/m) |
+|---|---|---|---|
+| electron | 386.16 | 2.47·10²⁰ | 1.32·10¹⁸ |
+| muon | 1.868 | 5.11·10²² | 5.66·10²² |
+| pion | 1.414 | 6.75·10²² | 9.87·10²² |
+| proton | 0.2103 | 4.54·10²³ | 4.46·10²⁴ |
+| W | 0.00246 | 3.89·10²⁵ | 3.27·10²⁸ |
+
+The proton's measured charge radius, 0.84075(64) fm, is 3.9977 ± 0.0030 times its own `ħ/mc`: equal to 4 within 0.8 errors. A particle without parts is smaller than its `ħ/mc` (the electron shows no size); the proton is four times larger, so it has parts. Three massless particles shut in a sphere of the proton's radius (lowest state of a massless Dirac particle in a sphere with the bag boundary condition `j₀(x) = j₁(x)`, x = 2.0428, a condition we had from memory) carry 1438 MeV against the proton's 938: the right size, not the right number (a radius of 1.29 fm would give it). That the proton's radius is 4 of its lengths to a part in a thousand is, as far as we know, another coincidence.

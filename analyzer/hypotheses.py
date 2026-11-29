@@ -46,6 +46,9 @@
     hypotheses.py resampling_scaling H45: the old rule's bias against walkers and step (1000 walkers)
     hypotheses.py zitter        H46: drift and trembling of a Dirac particle share c: v^2 + (1/gamma)^2 = 1
     hypotheses.py dirac_budget  H46: the Dirac 1s energy is mc^2/gamma at the Bohr speed; muonic lead
+    hypotheses.py mass_numerology  mass ratios against chance: 3/(2 alpha), Nambu's half-units, Koide; hbar/mc for several particles
+    hypotheses.py chirality     H47: always at c, turned around at the rate of the mass
+    hypotheses.py yukawa        H48: the range of a force is 1 / mass of its carrier
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -1996,6 +1999,125 @@ def dirac_budget():
     print("critical field (H39) times e times hbar / m c: e E_c hbar / (m c) = m c^2 exactly, the pair energy over the zitter length")
 
 
+# Masses in MeV from the Particle Data Group's machine-readable table, 2024 edition
+# (https://pdg.lbl.gov/2024/mcdata/mass_width_2024.txt, fetched 2026-11-29); the electron and alpha from scipy (CODATA).
+PDG_MEV = {"mu": 105.6583755, "tau": 1776.93, "pi+-": 139.57039, "pi0": 134.9768, "K+-": 493.677, "K0": 497.611, "eta": 547.862,
+           "p": 938.27208816, "n": 939.5654205, "Lambda": 1115.683, "Sigma+": 1189.37, "Sigma0": 1192.642, "Sigma-": 1197.449,
+           "Xi0": 1314.86, "Xi-": 1321.71, "Omega-": 1672.45, "W": 80369.0, "Z": 91188.0, "H": 125200.0}
+PDG_TAU_ERR = 0.09
+
+
+def mass_numerology():
+    """Is m_mu / m_e = 3 / (2 alpha) (0.6 % off) more than chance? (a) the known near-misses of this kind;
+    (b) how much of the number line simple formulas (a/b) alpha^n pi^k cover at a given tolerance: the
+    chance that a random ratio is matched that well; (c) Nambu's rule that masses come in half-units of
+    m_e / alpha = 70 MeV, tested on a fixed list against chance; (d) Koide's relation for the three charged
+    leptons; (e) the length hbar / mc for particles of different mass, with what it sets."""
+    from scipy import constants as C
+    from math import gcd
+    al = C.fine_structure
+    me = C.physical_constants["electron mass energy equivalent in MeV"][0]
+    hbarc = C.physical_constants["reduced Planck constant times c in MeV fm"][0]
+    m = dict(PDG_MEV); m["e"] = me
+    print("(a) near-misses:")
+    for name, val, label in (("mu", 1.5 / al, "3 / (2 alpha)"), ("pi+-", 2 / al, "2 / alpha"), ("p", 6 * np.pi ** 5, "6 pi^5")):
+        r = m[name] / me
+        print(f"    m_{name} / m_e = {r:.4f}   {label} = {val:.4f}   apart by {100 * (r / val - 1):+.4f} %")
+    print("(b) share of all ratios between 10 and 10^4 that some formula matches within the tolerance:")
+    fams = {"(a/b) / alpha, a, b <= 4": [a / b / al for a in range(1, 5) for b in range(1, 5) if gcd(a, b) == 1],
+            "(a/b) alpha^n pi^k, a, b <= 9, n -2..2, k -2..5": [a / b * al ** n * np.pi ** k for a in range(1, 10) for b in range(1, 10)
+                                                                 if gcd(a, b) == 1 for n in range(-2, 3) for k in range(-2, 6)]}
+    for label, vals in fams.items():
+        v = np.sort(np.log([x for x in vals if 10 <= x <= 1e4]))
+        row = []
+        for tol in (6e-3, 3.4e-3, 2e-5):
+            lo, hi = v - tol, v + tol
+            cover, end = 0.0, -np.inf
+            for a_, b_ in zip(lo, hi):
+                cover += max(0.0, b_ - max(a_, end)); end = max(end, b_)
+            row.append(cover / (np.log(1e4) - np.log(10)))
+        print(f"    {label}: {len(v)} formulas in range; covered at 0.6 %, 0.34 %, 0.002 %: " + ", ".join(f"{x:.4f}" for x in row))
+    print("(c) masses in units of m_e / alpha = %.3f MeV, distance to the nearest half-unit (chance: mean 0.125):" % (me / al))
+    names = ["mu", "pi+-", "pi0", "K+-", "K0", "eta", "p", "n", "Lambda", "Sigma+", "Sigma0", "Sigma-", "Xi0", "Xi-", "Omega-", "tau"]
+    xs = np.array([m[k] * al / me for k in names])
+    d = np.abs(xs * 2 - np.round(xs * 2)) / 2
+    print("    " + "  ".join(f"{k} {x:.2f}" for k, x in zip(names, xs)))
+    rng = np.random.default_rng(1)
+    sim = rng.uniform(0, 0.25, size=(200000, len(names))).mean(1)
+    print(f"    mean distance {d.mean():.4f}; a random list of {len(names)} is this close or closer {np.mean(sim <= d.mean()):.3f} of the time; "
+          f"the four lightest alone (mu, pi+-, pi0, K+-): {d[:4].mean():.4f}")
+    sq = lambda a_, b_, c_: (a_ + b_ + c_) / (np.sqrt(a_) + np.sqrt(b_) + np.sqrt(c_)) ** 2
+    Q = sq(me, m["mu"], m["tau"])
+    dQ = abs(sq(me, m["mu"], m["tau"] + PDG_TAU_ERR) - Q)
+    from scipy.optimize import brentq as _bq
+    tau_pred = _bq(lambda t: sq(me, m["mu"], t) - 2 / 3, 1500, 2000)
+    print(f"(d) Koide: (m_e + m_mu + m_tau) / (sqrt m_e + sqrt m_mu + sqrt m_tau)^2 = {Q:.7f} +- {dQ:.7f}; 2/3 = {2 / 3:.7f}; "
+          f"apart by {(Q - 2 / 3) / dQ:+.2f} errors")
+    print(f"    the tau mass that makes it exactly 2/3: {tau_pred:.3f} MeV; measured {m['tau']:.2f} +- {PDG_TAU_ERR}")
+    print(f"    the same with other triples: (mu, pi+-, p) {sq(m['mu'], m['pi+-'], m['p']):.4f}, (pi+-, K+-, p) {sq(m['pi+-'], m['K+-'], m['p']):.4f}, "
+          f"(p, Lambda, Omega-) {sq(m['p'], m['Lambda'], m['Omega-']):.4f} (the value lies between 1/3 and 1)")
+    Ec = C.m_e ** 2 * C.c ** 3 / (C.e * C.hbar)
+    rp = C.physical_constants["proton rms charge radius"][0] * 1e15
+    print("(e) particle   hbar/mc (fm)   trembling 2mc^2/h (Hz)   critical field (V/m)")
+    for k in ("e", "mu", "pi+-", "p", "W"):
+        print(f"    {k:5s}      {hbarc / m[k]:10.5f}     {2 * m[k] * 1e6 * C.e / C.h:.3e}                {Ec * (m[k] / me) ** 2:.2e}")
+    from scipy.special import spherical_jn
+    xb = _bq(lambda z: spherical_jn(0, z) - spherical_jn(1, z), 1.0, 3.0)
+    print(f"    proton: measured charge radius {rp:.4f} fm = {rp / (hbarc / m['p']):.2f} of its own hbar/mc: it is larger than its length, so it has parts")
+    print(f"    three massless particles shut in a sphere of that radius (lowest state x = {xb:.4f}, E = x hbar c / R each): "
+          f"{3 * xb * hbarc / rp:.0f} MeV against {m['p']:.0f}; radius that gives the proton mass: {3 * xb * hbarc / m['p']:.3f} fm")
+
+
+def chirality():
+    """H47: every spin-1/2 particle moves at c; its mass is the rate at which it is turned around. The Dirac
+    equation in one dimension in the basis of right-movers and left-movers (each at speed c): H = sigma_z k
+    + sigma_x m. The mass is the only thing joining the two. Predictions: (a) a particle of momentum p and
+    positive energy is, at any moment, a right-mover with probability (1 + v)/2 and a left-mover with
+    (1 - v)/2, v = p/E: its speed is the excess of forward over backward; (b) a right-mover at rest is
+    turned into a left-mover and back as sin^2(m t): twice the mass, twice the rate; without mass, never."""
+    N, L = 2 ** 14, 2000.0
+    k = 2 * np.pi * np.fft.fftfreq(N, L / N)
+    xg = _x_of(N, L)
+    sx = 40.0
+    print("(a) mass 1:  p      right minus left   drift of the packet   v = p/E")
+    mm = 1.0
+    E = np.sqrt(k * k + mm * mm)
+    for p in (0.0, 0.5, 1.0, 2.0, 5.0):
+        env = np.exp(-0.5 * ((k - p) * sx) ** 2)
+        spin = np.array([E + k, mm * np.ones_like(k)]) / np.sqrt((E + k) ** 2 + mm * mm) * env
+        cen = []
+        for t in (0.0, 20.0):
+            psi = np.fft.ifft(spin * np.exp(-1j * E * t), axis=1)
+            dens = np.abs(psi[0]) ** 2 + np.abs(psi[1]) ** 2
+            cen.append(np.sum(xg * dens) / dens.sum())
+        pr = np.sum(np.abs(spin[0]) ** 2) / np.sum(np.abs(spin) ** 2)
+        print(f"             {p:3.1f}    {2 * pr - 1:.4f}             {(cen[1] - cen[0]) / 20:.4f}                {p / np.sqrt(p * p + 1):.4f}", flush=True)
+    print("(b) a right-mover at rest: share turned into a left-mover")
+    env = np.exp(-0.5 * (k * sx) ** 2)
+    ts = np.linspace(0, 8, 1601)
+    for mm in (0.0, 0.5, 1.0, 2.0):
+        E = np.sqrt(k * k + mm * mm) + 1e-300
+        w = env ** 2 / np.sum(env ** 2)
+        pl = np.array([np.sum(w * (mm / E) ** 2 * np.sin(E * t) ** 2) for t in ts])
+        if mm == 0:
+            print(f"    mass 0: largest share {pl.max():.4f} (never turned)")
+            continue
+        j = np.argmax(pl > 0.99 * pl.max())
+        first = ts[np.argmax(pl[:int(1.2 * np.pi / (2 * mm) / (ts[1] - ts[0])) + 2])]
+        print(f"    mass {mm}: fully turned (share {pl.max():.4f}) first at t = {first:.3f}; predicted pi / 2m = {np.pi / (2 * mm):.3f}", flush=True)
+
+
+def yukawa():
+    """H48: the range of a force is hbar / mc of the particle that carries it. In the plasma of H38 the field
+    has mass wp; a slow source (omega = 0.2, nearly static) at the surface makes a field that dies away
+    inside as exp(-x sqrt(wp^2 - omega^2)), range ~ 1 / wp: twice the mass, half the range. With the pion's
+    mass this length is 1.41 fm, the range of the force between nucleons; with the W's, 0.0025 fm."""
+    print("mass wp   decay per unit length measured   sqrt(wp^2 - omega^2)   range 1 / decay")
+    for wp, fit in ((0.5, (10.3, 14.0)), (1.0, (10.2, 12.5)), (2.0, (10.1, 11.5))):
+        _, a, _ = light_in_matter(0.2, w0=0.0, wp=wp, gamma=0.002, fit=fit)
+        print(f"{wp:4.1f}      {a:.4f}                            {np.sqrt(wp * wp - 0.04):.4f}                 {1 / a:.3f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2018,7 +2140,7 @@ def main():
                  "orbit_timing", "zeno_leak", "ddmu_study", "anti_zeno_weak",
                  "massive_light", "vacuum_light", "resampling",
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
-                 "zitter", "dirac_budget"):
+                 "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

@@ -506,4 +506,34 @@ theorem orbit_share {v : ℝ} (hv : v ^ 2 ≤ 1) : Real.sqrt (1 - v ^ 2) ^ 2 + v
   rw [Real.sq_sqrt (by linarith)]
   ring
 
+/-! ### H47–H48: always at c; mass as turning; one length -/
+
+/-- **Forward minus backward (H47).** In the basis of right- and left-movers
+the positive-energy state at momentum `k` has weights `(E + k)²` and `m²`
+(unnormalised); the excess of right over left is `k/E`, the particle's speed. -/
+theorem right_minus_left {E k m : ℝ} (hE : E ≠ 0) (hm : m ≠ 0) (h : E ^ 2 = k ^ 2 + m ^ 2) :
+    ((E + k) ^ 2 - m ^ 2) / ((E + k) ^ 2 + m ^ 2) = k / E := by
+  have hm2 : 0 < m ^ 2 := by positivity
+  have hd : (E + k) ^ 2 + m ^ 2 ≠ 0 := (by have := sq_nonneg (E + k); linarith : (0 : ℝ) < (E + k) ^ 2 + m ^ 2).ne'
+  rw [div_eq_div_iff hd hE]
+  linear_combination (E + k) * h
+
+/-- **Two massless things have a mass together (H47).** Two photons of energy
+`ε` going opposite ways, seen from a frame moving at `v` (`g = γ`,
+`g²(1 − v²) = 1`): energies `εg(1 ± v)`, and `E² − P² = (2ε)²` whatever `v`:
+together they are a particle of mass `2ε`. -/
+theorem two_photon_mass {ε g v : ℝ} (h : g ^ 2 * (1 - v ^ 2) = 1) :
+    (ε * g * (1 + v) + ε * g * (1 - v)) ^ 2 - (ε * g * (1 + v) - ε * g * (1 - v)) ^ 2 = (2 * ε) ^ 2 := by
+  have e : (ε * g * (1 + v) + ε * g * (1 - v)) ^ 2 - (ε * g * (1 + v) - ε * g * (1 - v)) ^ 2
+      = 4 * ε ^ 2 * (g ^ 2 * (1 - v ^ 2)) := by ring
+  rw [e, h]
+  ring
+
+/-- **One length (H39, H46, H48).** The critical field `E_c = m²c³/(eħ)` does
+the work `mc²` on a charge `e` across the length `ħ/mc`, the length of the
+trembling and the range of a force carried by a particle of mass `m`. -/
+theorem critical_field_work {e m c ħ : ℝ} (he : e ≠ 0) (hm : m ≠ 0) (hc : c ≠ 0) (hh : ħ ≠ 0) :
+    e * (m ^ 2 * c ^ 3 / (e * ħ)) * (ħ / (m * c)) = m * c ^ 2 := by
+  field_simp
+
 end Movement
