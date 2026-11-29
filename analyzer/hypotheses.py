@@ -87,6 +87,9 @@
     hypotheses.py two_turns     H77: a spin turned once round has changed sign; back only after two turns
     hypotheses.py aharonov_bohm H78: a flux through a ring changes what gets through, with no field on the path
     hypotheses.py casimir       H79: two walls attract because fewer modes fit between them: -pi / (24 d)
+    hypotheses.py qubit_limits  H80: the qubit's loss of phase from stray charge (Bessel), and the spill into the third level against the flip time
+    hypotheses.py two_alike     H81: two alike at a mirror leave together (bosons) or apart (fermions); light out of step bunches
+    hypotheses.py plate_memory  H82: a magnetic plate keeps a bit written by a pulse above a threshold; a copper plate keeps its currents for milliseconds
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -3190,20 +3193,23 @@ def plate_sync(N=10):
     small swings (x'' + mu (x^2 - 1) x' + w_i^2 x = -X''), the plate on a weak spring with friction.
     (b) Real pendulums (sin of the angle; the plate pushes through cos, the pendulums push back through
     the acceleration of sin), plate free to roll, for several plate masses and several sizes of swing
-    (the escapement holds the swing near 2 th0). (c) The idealised case where every swinger feels the
+    (the escapement holds the swing near 2 th0), and with the pendulum's two departures from a small
+    swing (a restoring force sin x instead of x; a push on and from the plate through cos x) switched
+    on one at a time. (c) The idealised case where every swinger feels the
     mean of all (Kuramoto), frequencies spread as a Lorentz curve of width g: in step only above the
     coupling K_c = 2 g, with the order sqrt(1 - K_c / K) (both formulas from memory)."""
     rng = np.random.default_rng(19)
     ws = 1 + 0.01 * rng.normal(size=N)
     a0, b0 = rng.uniform(0, 2 * np.pi, N), rng.uniform(0, 2 * np.pi, N)
-    def run(M, mu, real, c=0.0, K=0.0, T=3000.0, th0=0.6):
+    def run(M, mu, real, c=0.0, K=0.0, T=3000.0, th0=0.6, spring="real", push="real"):
         m = 1.0
         def rhs(t, y):
             x, v, X, V = y[:N], y[N:2 * N], y[-2], y[-1]
             if real:
-                g = -mu * ((x / th0) ** 2 - 1) * v - ws ** 2 * np.sin(x)
-                A = (-c * V - K * X - m * np.sum(np.cos(x) * g - np.sin(x) * v * v)) / (M + N * m - m * np.sum(np.cos(x) ** 2))
-                return np.concatenate([v, g - np.cos(x) * A, [V, A]])
+                g = -mu * ((x / th0) ** 2 - 1) * v - ws ** 2 * (np.sin(x) if spring == "real" else x)
+                cx, cf = (np.cos(x), np.sin(x) * v * v) if push == "real" else (np.ones(N), 0.0)
+                A = (-c * V - K * X - m * np.sum(cx * g - cf)) / (M + N * m - m * np.sum(cx ** 2))
+                return np.concatenate([v, g - cx * A, [V, A]])
             f = -mu * (x * x - 1) * v - ws ** 2 * x
             A = (-c * V - K * X - m * f.sum()) / M
             return np.concatenate([v, f - A, [V, A]])
@@ -3233,6 +3239,12 @@ def plate_sync(N=10):
     for th0 in (0.05, 0.15, 0.2, 0.25, 0.3, 0.6):
         f, o, px, fm, sw = run(30.0, 0.1, True, th0=th0)
         print(f"    {sw:.3f}                     {f:.5f}                                  {o:.3f}    {fm:.4f}", flush=True)
+    print("    which part of being a real pendulum matters (plate mass 30):")
+    print("    escapement amplitude th0   restoring force   push on and from the plate   spread of their frequencies   order")
+    for th0 in (0.3, 0.6):
+        for spring, push in (("real", "real"), ("linear", "real"), ("real", "linear"), ("linear", "linear")):
+            f, o = run(30.0, 0.1, True, th0=th0, spring=spring, push=push)[:2]
+            print(f"    {th0:.1f}                        {spring:6s}            {push:6s}                       {f:.5f}                       {o:.3f}", flush=True)
     n, g = 4000, 0.05
     om = g * np.tan(np.pi * (np.linspace(0.001, 0.999, n) - 0.5))
     print("(c) every swinger feels the mean of all:  K / K_c   order measured   sqrt(1 - K_c / K)")
@@ -3827,6 +3839,115 @@ def casimir():
         print(f"real plates {d * 1e9:.0f} nm apart: pi^2 hbar c / (240 d^4) = {np.pi ** 2 * C.hbar * C.c / (240 * d ** 4):.3g} pascal")
 
 
+def qubit_limits():
+    """H80: what limits the qubit of H67. (a) Loss of phase from a stray charge that takes any value
+    from run to run: the qubit's frequency is w + (e / 2) cos(2 pi n_g), e its swing with the charge, so
+    a superposition's phase averaged over runs fades as |J_0(e t / 2)| (Bessel): not exponentially, and
+    with a time that grows exponentially with sqrt(E_J / E_C) as e falls. (b) The price: the levels'
+    unevenness a (about -E_C) sets how fast the qubit can be flipped without spilling into the third
+    level. A flip in the time T needs the drive W = pi / T; prediction: the spill is at most of the
+    order (W / a)^2 / 2 and so falls as 1 / T^2."""
+    from scipy.linalg import eigh_tridiagonal, expm
+    from scipy.special import j0
+    from scipy.optimize import brentq
+    nmax = 40
+    n = np.arange(-nmax, nmax + 1)
+    lev = lambda EJ, ng: eigh_tridiagonal(4.0 * (n - ng) ** 2, np.full(len(n) - 1, -EJ / 2), select="i", select_range=(0, 2))[0]
+    xe = brentq(lambda x: j0(x) - np.exp(-1), 0.1, 2.4)
+    EC = 0.3                                                       # GHz, a typical value from memory
+    print("(a) E_J / E_C   swing e of the qubit's frequency (E_C)   contrast at e t / 2 = 1, 2.405, 4: measured   |J_0|                   time to 1/e with E_C = 0.3 GHz")
+    for r in (5.0, 10.0, 20.0, 35.0, 50.0, 80.0):
+        ngs = (np.arange(600) + 0.5) / 600
+        w01 = np.array([np.diff(lev(r, g))[0] for g in ngs])
+        e = w01.max() - w01.min()
+        cs = [abs(np.mean(np.exp(1j * (w01 - w01.mean()) * x / (e / 2)))) for x in (1.0, 2.405, 4.0)]
+        t = xe / (e / 2) / (2 * np.pi * EC)                         # nanoseconds
+        print(f"    {r:5.0f}       {e:.4e}                             {cs[0]:.4f}, {cs[1]:.4f}, {cs[2]:.4f}                      {abs(j0(1.0)):.4f}, {abs(j0(2.405)):.4f}, {abs(j0(4.0)):.4f}   "
+              + (f"{t:.3g} ns" if t < 1e3 else f"{t / 1e3:.3g} microseconds" if t < 1e6 else f"{t / 1e6:.3g} ms" if t < 1e9 else f"{t / 1e9:.3g} s"), flush=True)
+    e3 = lev(50.0, 0.25)
+    a = (e3[2] - e3[1]) - (e3[1] - e3[0])                           # in E_C
+    a_rad = 2 * np.pi * EC * a                                      # rad per ns
+    print(f"(b) E_J / E_C = 50: unevenness {a:.4f} E_C = {a * EC * 1e3:.0f} MHz")
+    print("    flip time (ns)   left in level 0   reached level 1   spilled into level 2   (W / a)^2 / 2")
+    for T in (1.0, 2.0, 5.0, 10.0, 20.0, 50.0):
+        W = np.pi / T
+        H = np.array([[0, W / 2, 0], [W / 2, 0, np.sqrt(2) * W / 2], [0, np.sqrt(2) * W / 2, a_rad]], complex)
+        psi = expm(-1j * H * T) @ np.array([1, 0, 0], complex)
+        print(f"    {T:5.1f}            {abs(psi[0]) ** 2:.5f}           {abs(psi[1]) ** 2:.5f}           {abs(psi[2]) ** 2:.2e}               {(W / a_rad) ** 2 / 2:.2e}")
+
+
+def two_alike():
+    """H81: being in step for particles. (a) Two particles arrive at a half-silvered mirror, one from
+    each side, in wave packets displaced by a delay. Predictions: two identical bosons leave apart with
+    the chance (1 - v) / 2, v = |overlap of the two packets|^2: with full overlap they always leave
+    together (Hong, Ou and Mandel's dip); two fermions (1 + v) / 2: never together; particles that can
+    be told apart 1/2. (b) Light from N swingers with random phases: the chance of two photons at once,
+    against that of independent arrivals, is <I^2> / <I>^2 = 2 - 1/N; in step it is 1."""
+    t = np.linspace(-12, 12, 241)
+    dt = t[1] - t[0]
+    pk = lambda d: np.exp(-(t - d) ** 2 / 4) / (2 * np.pi) ** 0.25
+    B = np.array([[1, 1], [1, -1]]) / np.sqrt(2)                    # the mirror, acting on the two sides
+    print("(a) delay   overlap squared v   leave apart: bosons   (1 - v) / 2   fermions   (1 + v) / 2   told apart")
+    for d in (0.0, 0.5, 1.0, 2.0, 4.0, 8.0):
+        f, g = pk(0.0) * np.sqrt(dt), pk(d) * np.sqrt(dt)
+        v = (f @ g) ** 2
+        res = []
+        for sign in (1, -1, 0):
+            # amplitude A[side1, time1, side2, time2]; particle from side 0 in f, from side 1 in g
+            A = np.zeros((2, len(t), 2, len(t)))
+            A[0, :, 1, :] = np.outer(f, g)
+            if sign:
+                A[1, :, 0, :] += sign * np.outer(g, f)
+                A /= np.sqrt(np.sum(A * A))
+            A = np.einsum("ap,ptqu,bq->atbu", B, A, B)
+            res.append(np.sum(A[0, :, 1, :] ** 2) + np.sum(A[1, :, 0, :] ** 2))
+        print(f"    {d:3.1f}     {v:.4f}              {res[0]:.4f}                {(1 - v) / 2:.4f}        {res[1]:.4f}     {(1 + v) / 2:.4f}        {res[2]:.4f}")
+    rng = np.random.default_rng(53)
+    print("(b) swingers N   <I^2> / <I>^2, random phases   2 - 1/N   in step")
+    for N in (1, 2, 5, 20, 100):
+        ph = rng.uniform(0, 2 * np.pi, (200000, N))
+        I = np.abs(np.exp(1j * ph).sum(1)) ** 2
+        print(f"    {N:4d}         {np.mean(I * I) / np.mean(I) ** 2:.4f}                         {2 - 1 / N:.4f}    {1.0:.4f}")
+
+
+def plate_memory():
+    """H82: what a plate can remember. (a) A magnetic plate: the spins of H65 below T_c, all pointing
+    down. A pulse of field h upwards for 20 sweeps, then nothing for 1000 sweeps, then a look.
+    Predictions: a weak pulse leaves the plate as it was and a strong one turns it for good (a bit is
+    written, with a threshold in the pulse); above T_c whatever the pulse did is gone afterwards.
+    (b) A plate that is not magnetic keeps only its currents: after a field is switched off, the field
+    inside a slab of thickness L dies as exp(-t / tau) with tau = mu_0 sigma L^2 / pi^2; for copper
+    (sigma = 5.96e7 S/m, Wikipedia's table, fetched) that is milliseconds for centimetres."""
+    from scipy import constants as C
+    L = 64
+    rng = np.random.default_rng(59)
+    ii, jj = np.indices((L, L))
+    masks = [(ii + jj) % 2 == 0, (ii + jj) % 2 == 1]
+    def sweep(sp, T, h, count):
+        for _ in range(count):
+            for mk in masks:
+                nb = np.roll(sp, 1, 0) + np.roll(sp, -1, 0) + np.roll(sp, 1, 1) + np.roll(sp, -1, 1)
+                flip = mk & (rng.random((L, L)) < np.exp(-2 * sp * (nb + h) / T))
+                sp[flip] *= -1
+        return sp
+    print("(a) temperature   pulse h   magnetisation before   right after the pulse   1000 sweeps later   a second, opposite pulse of the same size, then 1000 sweeps")
+    for T in (1.5, 3.0):
+        for h in (0.25, 0.5, 1.0, 2.0):
+            sp = -np.ones((L, L))
+            sp = sweep(sp, T, 0.0, 300)
+            m0 = sp.mean()
+            sp = sweep(sp, T, h, 20); m1 = sp.mean()
+            sp = sweep(sp, T, 0.0, 1000); m2 = sp.mean()
+            sp = sweep(sp, T, -h, 20); sp = sweep(sp, T, 0.0, 1000); m3 = sp.mean()
+            print(f"    {T:.1f}           {h:4.2f}      {m0:+.3f}                 {m1:+.3f}                  {m2:+.3f}              {m3:+.3f}", flush=True)
+    sigma = 5.96e7
+    n = 400
+    lam = np.linalg.eigvalsh(2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1))[0] * (n + 1) ** 2   # slowest mode of d^2/dx^2 on a slab of thickness 1, field zero at the faces
+    print(f"(b) slowest mode of the field in a slab: decay rate x mu_0 sigma L^2 = {lam:.4f} (pi^2 = {np.pi ** 2:.4f})")
+    for Lm in (1e-3, 1e-2, 1e-1):
+        print(f"    copper, {Lm * 1e3:5.0f} mm thick: tau = {C.mu_0 * sigma * Lm ** 2 / lam * 1e3:.4g} ms")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -3854,7 +3975,8 @@ def main():
                  "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge", "twin_clocks", "bound_line", "gap_threshold",
                  "kink_diffusion", "plate_sync", "spins_in_step", "in_step_shines", "freed_scaling", "transmon",
                  "shapiro", "bell", "far_apart", "jump_is_a_swing", "pulses_in_step",
-                 "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir"):
+                 "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
+                 "qubit_limits", "two_alike", "plate_memory"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H60 `traveller_younger`; H61 `bound_line_floor`; H62 `gap_threshold_below_turn`; H63 `heavier_diffuses_less`; H64 `kuramoto_order`; H65 `onsager_point`; H66 `in_step_part_le`, `in_step_all`; H67 `exp_below_power`; H68 `shapiro_spacing`; H69 `chsh_instructions`, `chsh_quantum`, `quantum_beats_instructions`; H70 `pair_rates`, `held_share`, `held_in_all`; H71 `jump_between_orbits`, `swing_needs_both`; H72 `pulse_train_bounds`; H73 `sinh_lt_half_exp`; H74 `pair_flux_period`; H75 `grover_step`; H76 `ghz_instructions`; H77 `two_turns`; H79 `casimir_closer_lower`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H60 `traveller_younger`; H61 `bound_line_floor`; H62 `gap_threshold_below_turn`; H63 `heavier_diffuses_less`; H64 `kuramoto_order`; H65 `onsager_point`; H66 `in_step_part_le`, `in_step_all`; H67 `exp_below_power`; H68 `shapiro_spacing`; H69 `chsh_instructions`, `chsh_quantum`, `quantum_beats_instructions`; H70 `pair_rates`, `held_share`, `held_in_all`; H71 `jump_between_orbits`, `swing_needs_both`; H72 `pulse_train_bounds`; H73 `sinh_lt_half_exp`; H74 `pair_flux_period`; H75 `grover_step`; H76 `ghz_instructions`; H77 `two_turns`; H79 `casimir_closer_lower`; H80 `spill_falls`; H81 `leave_apart`, `bunching`; H82 `eddy_time_scales`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -87,6 +87,9 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H77 | A spin turned once round has changed sign; it is back after two turns | **holds**: direction back at one turn (10⁻¹⁶) with brightness 0.000000; brightness 1.000000 at two; spin 1 is back after one |
 | H78 | Aharonov–Bohm: a flux through the hole of a ring changes what gets through, with no field on the path | **holds**: 0.942, 0.524, 0.037, 0.004, 0.000 for F = 0 … ½ and back, period 1; the same to 10⁻¹⁵ wherever the phases are put |
 | H79 | Casimir: a wall in a chain is pulled towards the nearer end with the force `π/24·(1/d² − 1/(L−d)²)`, from the zero-point energy of the modes alone | **holds**: ratio 1.047, 1.011, 1.003, 1.0004, 1.0001, 1.0000 for d = 5 … 300; the rest of one stretch's energy is −3.272·10⁻⁴ against −π/(24d) = −3.272·10⁻⁴ |
+| H80 | What limits the qubit of H67: its phase fades as `\|J₀(εt/2)\|` from a stray charge, with a time that grows exponentially with √(E_J/E_C); the unevenness sets how fast it can be flipped: spill into the third level of the order `(W/a)²/2` | **holds** above E_J/E_C = 20 (contrast 0.7652, 0.0001, 0.3971 as Bessel); time to 1/e from 1.7 ns to 47 microseconds to 5 ms; spill 0.050, 0.0104, 0.0027, 0.0004 for flips of 5, 10, 20, 50 ns against 0.042, 0.0105, 0.0026, 0.0004 |
+| H81 | Two alike at a half-silvered mirror: bosons leave apart with the chance `(1 − v)/2`, fermions `(1 + v)/2`; light from N swingers out of step bunches as `2 − 1/N` | **holds**: 0.0000 … 0.5000 and 1.0000 … 0.5000 as the formulas to four digits; 1.000, 1.498, 1.800, 1.956, 1.991 against 1, 1.5, 1.8, 1.95, 1.99 |
+| H82 | What a plate can remember: a magnetic plate below T_c keeps a bit written by a pulse above a threshold; above T_c nothing; a copper plate keeps only its currents, for `μ₀σL²/π²` | **holds**: pulses of 0.25 and 0.5 leave −0.98, pulses of 1 and 2 leave +0.99, and an opposite pulse writes it back; at T = 3 all end near 0; copper 0.0076, 0.76, 76 ms for 1, 10, 100 mm |
 
 ## Tested earlier
 
@@ -1033,17 +1036,14 @@ Threshold found: 0.984–0.987 of the predicted for ω = 0.9, 1.064–1.066 for 
 
 ## Queue: documented strange properties still to test
 
-Asked for on 29 November: properties that are well documented, strange, and bear on the hypotheses here. Tested so far: the qubit as a pendulum (H67), Shapiro steps (H68), Bell (H69), the jump as a swing (H71), spin echo and pulses in step (H72), the pairing gap (H73), the flux quantum from pairs (H74), Grover (H75), GHZ (H76), the two turns of a spin (H77), Aharonov–Bohm (H78), Casimir (H79). Still to compare with measurement: the gaps of real superconductors (the table we found was an image) and the two junctions in a ring. Queued, with what each would test:
+Asked for on 29 November: properties that are well documented, strange, and bear on the hypotheses here. Tested so far: the qubit as a pendulum (H67), Shapiro steps (H68), Bell (H69), the jump as a swing (H71), spin echo and pulses in step (H72), the pairing gap (H73), the flux quantum from pairs (H74), Grover (H75), GHZ (H76), the two turns of a spin (H77), Aharonov–Bohm (H78), Casimir (H79), the qubit's loss of phase and its spill (H80), two alike at a mirror and bunching (H81). Bose–Einstein condensation itself is not done. Still to compare with measurement: the gaps of real superconductors (the table we found was an image) and the two junctions in a ring. Queued, with what each would test:
 
 | property | what it would test | size of the job |
 |---|---|---|
 | Anderson localisation in one dimension, quantitatively | H44 against the formula for the localisation length | small |
-| Rabi and Ramsey fringes of the H67 qubit; loss of phase from charge noise | H67's charge shift turned into a lifetime | medium |
 | The isotope effect of superconductors, `T_c ∝ M^(−1/2)` | H54's "what forgets the mass" in a superconductor | needs measured data |
 | The quantum Hall plateaus, `e²/h` to nine digits | an exactness from topology, like H68's from locking | medium |
-| Hong–Ou–Mandel: two photons at a mirror always leave together | "one movement of the whole" for light (H69) | medium |
 | The electron's g − 2 = α/π to first order | the first number that needs the field's own fluctuations | large |
-| Bose–Einstein condensation and bunching of light | being in step for particles with mass | medium |
 
 ## H64. Pendulums on a movable plate
 
@@ -1215,3 +1215,45 @@ E(F) − E(0), times 1000, at F = 0, ⅛, ¼, ⅜, ½: free 0, 4.8, 19.3, 43.3, 
 | force from the energies / formula | 1.047 | 1.011 | 1.003 | 1.0004 | 1.0001 | 1.0000 |
 
 One stretch of length 400: energy 254.147582, of which `2d/π − ½` is 254.147909 and the rest −3.272·10⁻⁴ (−π/(24d) = −3.272·10⁻⁴). **Holds**; the misfit at small d is the chain's graininess. The energy itself is enormous and depends on the grain (the `2d/π`); the part that depends on the distance is small and does not. For real plates the same counting gives `π²ħc/(240d⁴)` per area (from memory): 0.0013 pascal at 1 micrometre, 13 pascal at 100 nanometres. So the zero-point motion of the modes is more than bookkeeping: it pushes walls.
+
+## H80. What limits the qubit
+
+*Statement:* (a) A stray charge that takes any value from run to run shifts the qubit of H67 by `(ε/2)·cos(2πn_g)`, so a superposition's phase, averaged over runs, fades as `|J₀(εt/2)|` (Bessel): not exponentially, and with a time that grows exponentially with √(E_J/E_C) as ε falls. (b) The price of a heavy pendulum is that its levels are nearly even: the unevenness a sets how fast the qubit can be flipped without spilling into the third level. A flip in the time T needs the drive W = π/T; the spill should be of the order `(W/a)²/2`, falling as 1/T² (`spill_falls`).
+*Test:* `python3 analyzer/hypotheses.py qubit_limits` ((a) the levels of H67 for 600 values of the charge; (b) three levels driven on resonance with the first step, E_J/E_C = 50, E_C = 0.3 GHz, a typical value from memory).
+*Result:*
+
+| E_J/E_C | 5 | 10 | 20 | 35 | 50 | 80 |
+|---|---|---|---|---|---|---|
+| swing ε of the frequency (E_C) | 1.07 | 0.251 | 0.0174 | 6.4·10⁻⁴ | 4.0·10⁻⁵ | 3.7·10⁻⁷ |
+| contrast at εt/2 = 2.405 (Bessel: 0.0001) | 0.106 | 0.023 | 0.0013 | 0.0001 | 0.0001 | 0.0001 |
+| time to 1/e | 1.7 ns | 7.4 ns | 107 ns | 2.9 μs | 47 μs | 5.0 ms |
+
+| flip time (ns) | 1 | 2 | 5 | 10 | 20 | 50 |
+|---|---|---|---|---|---|---|
+| reached level 1 | 0.284 | 0.689 | 0.931 | 0.984 | 0.996 | 0.9994 |
+| spilled into level 2 | 0.60 | 0.23 | 0.050 | 0.0104 | 0.0027 | 0.00041 |
+| (W/a)²/2 | 1.05 | 0.26 | 0.042 | 0.0105 | 0.0026 | 0.00042 |
+
+**Holds**, the Bessel form from the ratio 20 upwards (below it the shift is no longer a pure cosine of the charge). The two tables are the two sides of one trade: a heavier pendulum keeps its phase a million times longer, and has to be handled 345 MHz gently, a flip of 10 ns already spilling 1 %. The qubit is usable because the first gain is exponential and the second loss a power (H67). Real devices are limited by other losses well before 5 ms (from memory); those are not modelled here.
+
+## H81. Being in step for particles
+
+*Statement:* (a) Two particles arrive at a half-silvered mirror, one from each side, in wave packets displaced by a delay; v is the squared overlap of the packets. Two identical bosons leave apart with the chance `(1 − v)/2`: with full overlap, never (Hong, Ou and Mandel's dip). Two fermions: `(1 + v)/2`, never together. Particles that can be told apart: ½ (`leave_apart`). (b) Light from N swingers with random phases: the chance of two photons at once, against independent arrivals, is `⟨I²⟩/⟨I⟩² = 2 − 1/N` (`bunching`); in step it is 1.
+*Test:* `python3 analyzer/hypotheses.py two_alike` (the two-particle amplitude on a grid of 241 times, symmetrised or antisymmetrised, the mirror applied to each particle; 200 000 draws of phases).
+*Result:* (a) delay 0, 0.5, 1, 2, 4, 8 (v = 1, 0.939, 0.779, 0.368, 0.018, 0): bosons apart 0.0000, 0.0303, 0.1106, 0.3161, 0.4908, 0.5000; fermions 1.0000, 0.9697, 0.8894, 0.6839, 0.5092, 0.5000; told apart 0.5000 throughout; all as the formulas to four digits. (b) N = 1, 2, 5, 20, 100: 1.000, 1.498, 1.800, 1.956, 1.991 against 1, 1.5, 1.8, 1.95, 1.99. **Holds.** No force acts between the two particles at the mirror; what decides is only whether they can be told apart, and that is a matter of how much their packets overlap. As in H69, this is a property of the pair as one thing. For light, being out of step shows as clumping: photons from many swingers with random phases arrive in pairs twice as often as chance, and from swingers in step (H66) no more often than chance.
+
+## H82. What a plate can remember
+
+*Statement:* asked on 29 November: could wires round a metal plate write something into it with timed pulses and read it back later? (a) A magnetic plate: the spins of H65 below T_c, all pointing down. A pulse of field h upwards for 20 sweeps, nothing for 1000 sweeps, then a look. A weak pulse should leave the plate as it was and a strong one turn it for good; above T_c whatever the pulse did should be gone. (b) A plate that is not magnetic keeps only its currents: after a field is switched off, the field in a slab of thickness L dies as `exp(−t/τ)`, `τ = μ₀σL²/π²` (`eddy_time_scales`); with copper's 5.96·10⁷ S/m (Wikipedia's table, fetched) that is milliseconds for centimetres. The electrons' spins in such a plate forget in under a nanosecond (H72).
+*Test:* `python3 analyzer/hypotheses.py plate_memory`.
+*Result:*
+
+| temperature | pulse h | before | right after the pulse | 1000 sweeps later | after an opposite pulse and 1000 more |
+|---|---|---|---|---|---|
+| 1.5 | 0.25 | −0.984 | −0.972 | −0.982 | −0.988 |
+| 1.5 | 0.5 | −0.985 | −0.195 | −0.987 | −0.988 |
+| 1.5 | 1 | −0.985 | +0.999 | +0.991 | −0.989 |
+| 1.5 | 2 | −0.992 | +1.000 | +0.987 | −0.984 |
+| 3.0 | 0.25 … 2 | −0.05 … +0.04 | +0.60 … +0.95 | −0.08 … +0.03 | −0.02 … +0.02 |
+
+Slowest mode of the field in a slab: decay rate × μ₀σL² = 9.8696 (π² = 9.8696); copper 1, 10, 100 mm thick: 0.0076, 0.76, 76 ms. **Holds.** Below T_c there is a threshold between h = 0.5 and h = 1: the pulse of 0.5 turned 40 % of the spins and the plate healed back to −0.987, while two such pulses at once (h = 1) write the bit, which is how the core memories of the 1950s addressed one ring among many with two wires. Above T_c the plate answers every pulse and keeps none. So the answer to the question is: a magnetic plate, yes, and it was built; a copper plate, only as an echo of currents lasting milliseconds; by its electrons' spins, no.

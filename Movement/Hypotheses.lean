@@ -950,4 +950,37 @@ theorem casimir_closer_lower {d d' : ℝ} (hd : 0 < d) (h : d < d') :
     div_lt_div_of_pos_left Real.pi_pos (by positivity) (by linarith)
   linarith
 
+/-! ### H80–H82: the qubit's limits, two alike, a plate's memory -/
+
+/-- **A slower flip spills less (H80).** The spill into the third level is of
+the order `W²/(2a²)` with the drive `W = π/T`: a weaker drive gives less. -/
+theorem spill_falls {W W' a : ℝ} (ha : a ≠ 0) (h0 : 0 < W') (h : W' < W) :
+    W' ^ 2 / (2 * a ^ 2) < W ^ 2 / (2 * a ^ 2) := by
+  have ha2 : 0 < 2 * a ^ 2 := by positivity
+  have hsq : W' ^ 2 < W ^ 2 := by nlinarith
+  exact div_lt_div_of_pos_right hsq ha2
+
+/-- **Together or apart (H81).** With the overlap `0 ≤ v ≤ 1`, two bosons
+leave a half-silvered mirror apart with the chance `(1 − v)/2 ≤ 1/2`, two
+fermions with `(1 + v)/2 ≥ 1/2`, and the two chances add up to 1. -/
+theorem leave_apart {v : ℝ} (h0 : 0 ≤ v) (h1 : v ≤ 1) :
+    0 ≤ (1 - v) / 2 ∧ (1 - v) / 2 ≤ 1 / 2 ∧ 1 / 2 ≤ (1 + v) / 2 ∧ (1 - v) / 2 + (1 + v) / 2 = 1 := by
+  refine ⟨by linarith, by linarith, by linarith, by ring⟩
+
+/-- **Light out of step bunches (H81).** For `N ≥ 1` swingers with random
+phases the chance of two photons at once is `2 − 1/N` times that of
+independent arrivals: 1 for one swinger, below 2 always. -/
+theorem bunching {N : ℝ} (hN : 1 ≤ N) : 1 ≤ 2 - 1 / N ∧ 2 - 1 / N < 2 := by
+  have hpos : 0 < N := by linarith
+  have h1 : 1 / N ≤ 1 := by
+    rw [div_le_one hpos]
+    exact hN
+  have h2 : 0 < 1 / N := by positivity
+  constructor <;> linarith
+
+/-- **A plate's currents last as the square of its thickness (H82).** -/
+theorem eddy_time_scales (μ σ L : ℝ) :
+    μ * σ * (2 * L) ^ 2 / Real.pi ^ 2 = 4 * (μ * σ * L ^ 2 / Real.pi ^ 2) := by
+  ring
+
 end Movement
