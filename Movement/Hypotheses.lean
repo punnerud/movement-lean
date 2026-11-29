@@ -1114,4 +1114,56 @@ theorem table_exceeds_square (N : ℕ) : N ^ 2 ≤ N * (N + 1) := by
 theorem cables_for_cells : 26 * (26 + 1) < 737 ∧ 737 ≤ 27 * (27 + 1) := by
   norm_num
 
+/-! ### H94–H95: reading by the peak; few cables -/
+
+/-- **The strays of the squared answer have a mean (H94).** A swing
+`sin a` times a swing `cos b` is half the sum of a swing at `a + b` and one
+at `a − b`; with `a = 2kd` and `b = 2kd − π/4` the second does not swing at
+all: it is `sin(π/4)`. -/
+theorem stray_has_a_mean (a b : ℝ) :
+    Real.sin a * Real.cos b = (Real.sin (a + b) + Real.sin (a - b)) / 2 := by
+  rw [Real.sin_add, Real.sin_sub]; ring
+
+/-- **A threshold between `N − 1` pulses and `N` (H95).** -/
+theorem threshold_between (N : ℝ) : N - 1 < N - 1 / 2 ∧ N - 1 / 2 < N := by
+  constructor <;> linarith
+
+/-! ### H96: the isotope effect -/
+
+/-- **The isotope exponent is at most one half (H96).** -/
+theorem isotope_at_most_half (r : ℝ) : (1 - r ^ 2) / 2 ≤ 1 / 2 := by
+  nlinarith [sq_nonneg r]
+
+/-- **A negative isotope effect (H96)** when the repulsion that counts is
+more than half the attraction (`r = μ*/(λ − μ*) > 1`). -/
+theorem isotope_negative {r : ℝ} (h : 1 < r) : (1 - r ^ 2) / 2 < 0 := by
+  nlinarith
+
+/-- **The repulsion counts for less (H96).** `μ* = μ/(1 + μ·L) < μ` for a
+band wider than the attraction's reach (`L = ln(W/w_D) > 0`). -/
+theorem repulsion_counts_less {mu L : ℝ} (hmu : 0 < mu) (hL : 0 < L) :
+    mu / (1 + mu * L) < mu := by
+  have h : 0 < 1 + mu * L := by positivity
+  have h2 : 0 < mu * (mu * L) := by positivity
+  have key : mu < mu * (1 + mu * L) := by nlinarith
+  calc mu / (1 + mu * L) < mu * (1 + mu * L) / (1 + mu * L) := by
+        exact div_lt_div_of_pos_right key h
+    _ = mu := by field_simp
+
+/-! ### H97: the electron's extra magnetism -/
+
+/-- **What is left to integrate (H97).** The loop's part like `σq/2m` has
+the numerator `4z(1 − z)` over `(1 − z)²`, and the weights `x + y = 1 − z`
+give another `1 − z`: what is left is `4z`. -/
+theorem schwinger_integrand {z : ℝ} (h : z ≠ 1) :
+    4 * z * (1 - z) / (1 - z) ^ 2 * (1 - z) = 4 * z := by
+  have h1 : 1 - z ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
+  field_simp <;> ring
+
+/-- **Schwinger's number (H97).** The integral of `4z` from 0 to 1 is 2, and
+`(α/4π)·2 = α/2π`. -/
+theorem schwinger_value (α : ℝ) : α / (4 * Real.pi) * 2 = α / (2 * Real.pi) := by
+  have hp := Real.pi_ne_zero
+  field_simp <;> ring
+
 end Movement

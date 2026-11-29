@@ -4102,6 +4102,180 @@
     0.017
    ]
   },
+  "H94_read_by_peak": {
+   "status": "threshold holds; square holds in part (estimate of strays wrong: 0.32, not 0.06)",
+   "share_written": [
+    0.01,
+    0.05,
+    0.2,
+    0.5
+   ],
+   "wrong_of_737": {
+    "N20_proportion": [
+     23.8,
+     401.0,
+     574.6,
+     368.6
+    ],
+    "N20_square": [
+     0,
+     0,
+     18.0,
+     134.4
+    ],
+    "N20_threshold": [
+     0,
+     0.4,
+     0.4,
+     0.8
+    ],
+    "N30_square": [
+     0,
+     0,
+     2.6,
+     65.4
+    ],
+    "N30_threshold": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "N60_proportion": [
+     0,
+     281.2,
+     588.0,
+     362.4
+    ],
+    "N60_square": [
+     0,
+     0,
+     0,
+     8.6
+    ],
+    "N60_threshold": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "N120_square": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "N120_threshold": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "square_strays_rms_half_written_N60": 0.319,
+   "square_strays_mean": 0.301
+  },
+  "H96_isotope_effect": {
+   "status": "holds",
+   "rows_lam_mu_W_a_numeric_a_formula": [
+    [
+     0.3,
+     0,
+     100,
+     0.5,
+     0.5
+    ],
+    [
+     0.3,
+     0.1,
+     100,
+     0.4563,
+     0.4563
+    ],
+    [
+     0.3,
+     0.2,
+     100,
+     0.3588,
+     0.3588
+    ],
+    [
+     0.3,
+     0.3,
+     100,
+     0.2381,
+     0.238
+    ],
+    [
+     0.3,
+     0.5,
+     100,
+     -0.0189,
+     -0.019
+    ],
+    [
+     0.3,
+     1.0,
+     100,
+     -0.5763,
+     -0.5764
+    ],
+    [
+     0.3,
+     0.3,
+     10,
+     -0.5477,
+     -0.5478
+    ],
+    [
+     0.3,
+     0.3,
+     1000,
+     0.3836,
+     0.3836
+    ],
+    [
+     0.4,
+     0.3,
+     100,
+     0.3944,
+     0.3943
+    ],
+    [
+     0.2,
+     0.3,
+     100,
+     -0.9475,
+     -0.9476
+    ],
+    [
+     0.2,
+     0.5,
+     1000,
+     -0.3185,
+     -0.3186
+    ]
+   ],
+   "mercury_a_measured": 0.44,
+   "mercury_a_error": 0.03,
+   "mercury_source": "read by eye off the HyperPhysics figure (Maxwell 1950; Reynolds et al. 1950)"
+  },
+  "H97_anomalous_moment": {
+   "status": "holds",
+   "F2_over_alpha_2pi": {
+    "m1_q0.001": 1.0,
+    "m1_q0.1": 0.998337,
+    "m1_q1": 0.860818,
+    "m1_q3": 0.441824,
+    "m206.768_q0.001": 1.0,
+    "m0.01_q0.001": 1.0
+   },
+   "alpha_over_2pi": 0.0011614097,
+   "electron_measured": 0.0011596522,
+   "muon_measured": 0.0011659206,
+   "off_electron_percent": 0.152,
+   "off_muon_percent": -0.387
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

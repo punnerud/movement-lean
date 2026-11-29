@@ -101,6 +101,11 @@
     hypotheses.py coincidence_memory H91: charge stored where two pulses meet (a threshold): written and read by timing; N + N lines, N x N cells
     hypotheses.py focus_by_timing H92: N cables round a plate timed to meet at a point: a spot 0.36 wavelengths across anywhere; about N^2 / (4 pi) cells one at a time
     hypotheses.py read_by_focus H93: reading the plate of H92 cell by cell with the same timing; stray signals from the other written cells
+    hypotheses.py read_by_peak  H94: reading by the peak itself: written cells that answer in proportion, as the square, or above a threshold
+    hypotheses.py few_cables    H95: two or three cables: one frequency hits many places at once; three short pulses meet in one point
+    hypotheses.py isotope_effect H96: T_c ~ M^(-1/2), and less when the electrons' own repulsion counts: a = (1/2)(1 - (mu*/(lam - mu*))^2)
+    hypotheses.py anomalous_moment H97: the electron's extra magnetism alpha / 2 pi from the one-quantum loop, the matrix algebra done numerically
+    hypotheses.py block_3d      H98: timed pulses of sound in a block: four shells meet in a point; cells = volume / width^3; echoes from the faces
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -4544,6 +4549,432 @@ def read_by_focus():
         print(f"    {N:4d}       {N * (N + 1):6d}                     {int(np.sum((est > 0.5) != (written > 0.5))):4d}                    {np.max(np.abs(est - written)):.3f}", flush=True)
 
 
+def read_by_peak():
+    """H94: reading by the peak itself. Asked after H93: the waves meet and pile up at one point, like
+    rings in water running together; can the reading check for that property? In H93 (a) a written
+    cell answered in proportion to the field reaching it, and the answers of all the other written
+    cells, each small, added up with one sign and drowned the reading. Let the written cells answer
+    to the peak instead. Three kinds of answer are compared, the cables aiming at one cell at a time:
+    in proportion (H93 (a) again); as the square of the field, sent back at twice the frequency and
+    collected with the timing for that frequency; and only where the field's square exceeds one half
+    (a threshold, as in the writing of H92). Predictions, written before the run: in proportion fails
+    beyond 1 % written (known); the square works with half the cells written, the strays now having
+    both signs and falling faster with distance, about 0.06 of the signal in the root mean square (our
+    estimate: the sum of 1 / (pi k d)^3 over the written cells); the threshold reads every cell right
+    at any share written from 60 cables on, and fails where the writing failed (20 cables)."""
+    from scipy.special import hankel1
+    lam = 1.0
+    k = 2 * np.pi / lam
+    R = 60.0 / k
+    cx = np.arange(-R, R, lam / 2)
+    CX, CY = np.meshgrid(cx, cx, indexing="ij")
+    cm = CX ** 2 + CY ** 2 < (0.8 * R) ** 2
+    cells = np.stack([CX[cm], CY[cm]], 1)
+    M = len(cells)
+    rng = np.random.default_rng(83)
+    def aim(N, kk):
+        ang = np.linspace(0, 2 * np.pi, N, endpoint=False)
+        src = R * np.stack([np.cos(ang), np.sin(ang)], 1)
+        Gc = hankel1(0, kk * np.linalg.norm(cells[:, None, :] - src[None, :, :], axis=2))
+        return Gc @ (np.conj(Gc) / np.sum(np.abs(Gc) ** 2, axis=1, keepdims=True)).T   # [c', c]: the field at c' when aiming at c
+    print(f"{M} cells half a wavelength apart; wrong readings of {M} (mean of 5 patterns), and in brackets the largest stray signal at an empty cell and the smallest signal at a written one")
+    print("cables N   answer              1 % written           5 %                   20 %                  50 %")
+    for N in (20, 30, 60, 120):
+        F1, F2 = aim(N, k), aim(N, 2 * k)
+        kinds = (("in proportion      ", F1 * F1),
+                 ("square, at twice f ", F1 * F1 * F2),
+                 ("above a threshold  ", np.where(np.abs(F1) ** 2 > 0.5, F1 * F1, 0.0)))
+        for name, K in kinds:
+            row = []
+            for share in (0.01, 0.05, 0.2, 0.5):
+                wrong, stray, least = 0, 0.0, 9.0
+                for trial in range(5):
+                    written = rng.random(M) < share
+                    sig = np.abs(K[written, :].sum(0))
+                    wrong += np.sum((sig > 0.5) != written)
+                    stray = max(stray, sig[~written].max())
+                    least = min(least, sig[written].min())
+                row.append(f"{wrong / 5:6.1f} ({stray:.2f}, {least:.2f})")
+            print(f"{N:4d}       {name} " + "  ".join(row), flush=True)
+        if N == 60:
+            written = rng.random(M) < 0.5
+            K = F1 * F1 * F2
+            s = K[written, :].sum(0) - written
+            print(f"           square, half written: strays' root mean square {np.sqrt(np.mean(np.abs(s) ** 2)):.3f}; mean of their real part {s.real.mean():+.3f}")
+
+
+def few_cables():
+    """H95: two or three cables. Asked after H92: with two or three cables and the right shift of phase,
+    can the meeting place be timed to reach the whole plate? Predictions, written before the run:
+    (a) with one frequency, two cables are in step along bands that cover half the plate, and three
+    along a lattice of spots; shifting the phases moves the pattern over every point, but always many
+    places at once: no cell is written alone; (b) with one short pulse from each cable instead (many
+    frequencies), two pulses meet along a curve, but three meet in one point only (two differences of
+    arrival time fix a point in a plane), so with a threshold between two pulses and three, three
+    cables write most cells alone; the spot is as wide as the pulse; near a cable its own pulse alone
+    is above the threshold, so a zone by the rim is lost.
+    The pulse is taken to keep its shape and fall as 1 / sqrt(distance) (in a plane a pulse also
+    leaves a wake behind it, left out here); each cable's size is set so that all arrive equal."""
+    from scipy.special import hankel1
+    lam = 1.0
+    k = 2 * np.pi / lam
+    R = 60.0 / k
+    gx = np.arange(-R, R + 1e-9, 0.1)
+    X, Y = np.meshgrid(gx, gx, indexing="ij")
+    rr = np.sqrt(X ** 2 + Y ** 2)
+    pin = np.stack([X[rr < 0.8 * R], Y[rr < 0.8 * R]], 1)
+    prim = np.stack([X[(rr >= 0.8 * R) & (rr < 0.97 * R)], Y[(rr >= 0.8 * R) & (rr < 0.97 * R)]], 1)
+    cx = np.arange(-R, R, 0.5)
+    CX, CY = np.meshgrid(cx, cx, indexing="ij")
+    cm = CX ** 2 + CY ** 2 < (0.8 * R) ** 2
+    cells = np.stack([CX[cm], CY[cm]], 1)
+    def cables(N):
+        ang = np.pi / 2 + np.linspace(0, 2 * np.pi, N, endpoint=False)
+        return R * np.stack([np.cos(ang), np.sin(ang)], 1)
+    print(f"(a) one frequency, aimed at the centre (plate of radius {R:.2f} wavelengths):")
+    print("    cables   share of the plate above half the peak   separate patches above half   cells written alone, of 737")
+    from scipy.ndimage import label
+    for N in (2, 3, 4, 6):
+        src = cables(N)
+        G = hankel1(0, k * np.sqrt((X[..., None] - src[:, 0]) ** 2 + (Y[..., None] - src[:, 1]) ** 2))
+        g0 = hankel1(0, k * np.linalg.norm(src, axis=1))
+        I = np.abs(G @ np.conj(g0) / np.sum(np.abs(g0) ** 2)) ** 2
+        m = (I > 0.5) & (rr < 0.8 * R)
+        Gp = hankel1(0, k * np.linalg.norm(pin[:, None, :] - src[None, :, :], axis=2))
+        Gc = hankel1(0, k * np.linalg.norm(cells[:, None, :] - src[None, :, :], axis=2))
+        ok = 0
+        for c in range(0, len(cells), 7):
+            Ic = np.abs(Gp @ (np.conj(Gc[c]) / np.sum(np.abs(Gc[c]) ** 2))) ** 2
+            wr = pin[Ic > 0.5]
+            ok += len(wr) > 0 and np.all(np.linalg.norm(wr - cells[c], axis=1) < 0.45)
+        print(f"    {N}        {m.sum() / (rr < 0.8 * R).sum():.3f}                                    {label(m)[1]:5d}                         {ok} of {len(cells[::7])} tried")
+    print("(b) one short pulse from each cable, timed to arrive together; threshold between N - 1 pulses and N:")
+    print("    cables   pulse width   cells written alone (inner plate), of 737   mean width of the written spot   targets for which the rim zone is also written")
+    def peak(P, src, tgt, w, fall=True):
+        d = np.linalg.norm(P[:, None, :] - src[None, :, :], axis=2)            # distance from each cable
+        dt_ = np.linalg.norm(tgt[None, :] - src, axis=1)
+        a = np.sqrt(dt_[None, :] / np.maximum(d, 0.05)) if fall else np.ones_like(d)   # sizes on arrival (1 at the target)
+        tau = d - dt_[None, :]                                                  # arrival times (0 at the target)
+        N = src.shape[0]
+        cand = [tau[:, j] for j in range(N)]
+        for i in range(N):
+            for j in range(i + 1, N):
+                cand.append((tau[:, i] + tau[:, j]) / 2)
+                cand.append((a[:, i] * tau[:, i] + a[:, j] * tau[:, j]) / (a[:, i] + a[:, j]))
+        cand.append((a * tau).sum(1) / a.sum(1))
+        cand.append(np.zeros(len(P)))
+        best = np.zeros(len(P))
+        for t in cand:
+            best = np.maximum(best, (a * np.exp(-(t[:, None] - tau) ** 2 / (2 * w * w))).sum(1))
+        return best
+    for N in (2, 3, 4, 6):
+        src = cables(N)
+        for w in (0.1, 0.2, 0.4):
+            thr = N - 0.5
+            ok, size, rim = 0, [], 0
+            for c in range(len(cells)):
+                b = peak(pin, src, cells[c], w)
+                wr = pin[b > thr]
+                alone = len(wr) > 0 and np.all(np.linalg.norm(wr - cells[c], axis=1) < 0.45)
+                ok += alone
+                if alone:
+                    size.append(2 * np.sqrt(len(wr) * 0.01 / np.pi))
+                rim += np.any(peak(prim, src, cells[c], w) > thr)
+            print(f"    {N}        {w:.1f}           {ok:4d}                                        {np.mean(size) if size else float('nan'):.2f}                             {rim} of {len(cells)}", flush=True)
+    # check of the shortcut for the largest value in time, on a full grid of times
+    src = cables(3); w = 0.2; worst = 0.0
+    for c in (0, 200, 400, 700):
+        d = np.linalg.norm(pin[::9, None, :] - src[None, :, :], axis=2)
+        dt_ = np.linalg.norm(cells[c][None, :] - src, axis=1)
+        a = np.sqrt(dt_[None, :] / np.maximum(d, 0.05)); tau = d - dt_[None, :]
+        full = np.zeros(len(d))
+        for t in np.arange(tau.min() - 1, tau.max() + 1, 0.02):
+            full = np.maximum(full, (a * np.exp(-(t - tau) ** 2 / (2 * w * w))).sum(1))
+        worst = max(worst, np.max(np.abs(full - peak(pin[::9], src, cells[c], w))))
+    print(f"    the shortcut for the largest value in time against a full scan of times (4 targets, 3 cables): largest difference {worst:.3f}")
+    # added after the run: why three cables reach only the cells near the middle
+    src = cables(3); w = 0.2
+    ok_flat, two, lone = 0, 0, 0
+    for c in range(len(cells)):
+        wr = pin[peak(pin, src, cells[c], w, fall=False) > 2.5]
+        ok_flat += len(wr) > 0 and np.all(np.linalg.norm(wr - cells[c], axis=1) < 0.45)
+        d = np.linalg.norm(pin[:, None, :] - src[None, :, :], axis=2)
+        a = np.sqrt(np.linalg.norm(cells[c][None, :] - src, axis=1)[None, :] / np.maximum(d, 0.05))
+        lone += np.any(a.max(1) > 2.5)
+        far = np.linalg.norm(pin - cells[c], axis=1) > 0.45
+        two += np.any((np.sort(a, axis=1)[:, 1:].sum(1) > 2.5) & far & (peak(pin, src, cells[c], w) > 2.5))
+    print(f"    three cables, pulses that do not weaken with distance: {ok_flat} of {len(cells)} cells written alone")
+    print(f"    three cables, weakening as 1 / sqrt(distance): a single pulse is above the threshold somewhere in the inner plate for {lone} targets; two pulses meeting away from the target are for {two}")
+    # (c) added after the question "can this give a billion cells?": the real wave in a plane. A pulse from a point leaves a
+    # wake: u(r, t) = (1 / pi) * integral_0^inf s(t - r - z^2) dz / sqrt(z^2 + 2 r) for the source s (the plane's own answer to
+    # a point source, from memory; checked below against the wave equation).
+    from scipy.ndimage import map_coordinates
+    w = 0.2
+    rg = np.arange(0.1, 2 * R + 0.5, 0.02)
+    tg = np.arange(-1.5, 2 * R + 2.0, 0.04)
+    zg = np.arange(0.0, np.sqrt(tg[-1] + 2.0), 0.002)
+    def table(src_fn):
+        U = np.zeros((len(rg), len(tg)))
+        for a_ in range(0, len(tg), 25):
+            arg = tg[a_:a_ + 25, None] - zg[None, :] ** 2
+            sv = src_fn(arg)
+            U[:, a_:a_ + 25] = (sv[None, :, :] / np.sqrt(zg[None, None, :] ** 2 + 2 * rg[:, None, None])).sum(2) * 0.002 / np.pi
+        return U
+    kinds = (("one-sided pulse (leaves a long wake)", lambda t: np.exp(-t * t / (2 * w * w))),
+             ("pulse with as much below as above  ", lambda t: -t / w * np.exp(-t * t / (2 * w * w))))
+    print(f"(c) the real wave in the plane (pulse width {w}); threshold between N - 1 pulses and N; cells written alone of 737:")
+    for name, fn in kinds:
+        U = table(fn)
+        ir, it = 400, np.argmax(np.abs(U[400]))
+        lap = (U[ir + 1, it - 1:it + 2] - 2 * U[ir, it - 1:it + 2] + U[ir - 1, it - 1:it + 2]) / 0.02 ** 2
+        # in the variables (r, tau = t - r): u_tt = U_tautau, u_r = U_r - U_tau, u_rr = U_rr - 2 U_rtau + U_tautau
+        Ut = (U[:, 2:] - U[:, :-2]) / 0.08
+        Urt = (Ut[ir + 1, it - 1] - Ut[ir - 1, it - 1]) / 0.04
+        Ur = (U[ir + 1, it] - U[ir - 1, it]) / 0.04
+        Urr = (U[ir + 1, it] - 2 * U[ir, it] + U[ir - 1, it]) / 0.02 ** 2
+        resid = -(Urr - 2 * Urt) - (Ur - Ut[ir, it - 1]) / rg[ir]
+        scale = abs((U[ir, it + 1] - 2 * U[ir, it] + U[ir, it - 1]) / 0.04 ** 2)
+        pk = np.abs(U).max(1)
+        late = np.abs(U[400, np.argmin(np.abs(tg - 20 * w))]) / pk[400]
+        print(f"    {name}: left over in the wave equation {abs(resid) / scale:.3f} of the largest term; the wake 20 pulse widths behind the front is {late:.3f} of the peak")
+        tpk = tg[np.argmax(np.abs(U), axis=1)]
+        sgn = np.sign(U[np.arange(len(rg)), np.argmax(np.abs(U), axis=1)])
+        def field(d, t):                                             # the field at the distance d at the time t - d after the front
+            return map_coordinates(U, [(d - rg[0]) / 0.02, (t - tg[0]) / 0.04], order=1, mode="nearest") * (t > tg[0])
+        for N in (3, 4, 6):
+            src = cables(N)
+            dp = np.linalg.norm(pin[:, None, :] - src[None, :, :], axis=2)
+            ok = 0
+            for c in range(len(cells)):
+                dc = np.linalg.norm(cells[c][None, :] - src, axis=1)
+                A = sgn[np.round((dc - rg[0]) / 0.02).astype(int)] / np.interp(dc, rg, pk)
+                T0 = np.interp(dc, rg, tpk)                          # each cable's peak comes to the target at the time 0
+                arr = dp - dc[None, :]                               # when each cable's peak comes to each point
+                cand = [arr[:, a_] for a_ in range(N)] + [np.zeros(len(pin))]
+                for a_ in range(N):
+                    for b_ in range(a_ + 1, N):
+                        cand.append((arr[:, a_] + arr[:, b_]) / 2)
+                best = np.zeros(len(pin))
+                for t in cand:
+                    tot = np.zeros(len(pin))
+                    for a_ in range(N):
+                        tot += A[a_] * field(dp[:, a_], t - arr[:, a_] + T0[a_])
+                    best = np.maximum(best, np.abs(tot))
+                wr = pin[best > N - 0.5]
+                ok += len(wr) > 0 and np.all(np.linalg.norm(wr - cells[c], axis=1) < 0.45)
+            print(f"        {N} cables: {ok}", flush=True)
+    # (d) shorter pulses on the same plate (the pulse keeping its shape, as in (b)); 4 cables; 40 targets spread over the plate
+    print("(d) shorter pulses, 4 cables: targets written alone (all that is written lies within 3 pulse widths), of 40; width of the spot; cells of two pulse widths that fit")
+    src = cables(4)
+    for w in (0.1, 0.05, 0.025):
+        g2 = np.arange(-0.8 * R, 0.8 * R, w / 2)
+        X2, Y2 = np.meshgrid(g2, g2, indexing="ij")
+        m2 = X2 ** 2 + Y2 ** 2 < (0.8 * R) ** 2
+        P2 = np.stack([X2[m2], Y2[m2]], 1)
+        ok, size = 0, []
+        for c in range(0, len(cells), 19)[:40]:
+            b = np.concatenate([peak(P2[q:q + 200000], src, cells[c], w) for q in range(0, len(P2), 200000)])
+            wr = P2[b > 3.5]
+            al = len(wr) > 0 and np.all(np.linalg.norm(wr - cells[c], axis=1) < 3 * w)
+            ok += al
+            if al:
+                size.append(2 * np.sqrt(len(wr) * (w / 2) ** 2 / np.pi))
+        print(f"    pulse width {w:5.3f}: {ok} of 40; spot {np.mean(size) if size else float('nan'):.3f}; cells that fit: {np.pi * (0.8 * R) ** 2 / (2 * w) ** 2:.0f}", flush=True)
+    # (e) how well the pulses must be timed and sized
+    rng = np.random.default_rng(89)
+    print("(e) 4 cables, errors in timing (in pulse widths) and in size: share of the writes that reach the threshold at the target")
+    for jit in (0.1, 0.2, 0.3, 0.5, 1.0):
+        row = []
+        for amp in (0.0, 0.05, 0.1):
+            tot = ((1 + amp * rng.normal(size=(20000, 4))) * np.exp(-(jit * rng.normal(size=(20000, 4))) ** 2 / 2)).sum(1)
+            row.append(f"{np.mean(tot > 3.5):.3f}")
+        print(f"    timing error {jit:.1f}: " + "  ".join(row) + "   (size error 0, 5 %, 10 %)")
+
+
+def isotope_effect():
+    """H96: the isotope effect, and where it goes missing. In H73 the electrons attract each other (by
+    way of the lattice) within w_D of the Fermi level, and T_c is w_D times a function of the
+    attraction alone. The lattice's frequency goes as 1 / sqrt(M) (masses on springs), so
+    T_c ~ M^(-a) with a = 1/2 exactly. Now add what H73 left out: the electrons also repel each other,
+    with the strength mu, over the whole band, out to W >> w_D, and W does not know the ions' mass.
+    The gap then has one value within w_D and another (of the other sign) outside, and T_c is where
+    the two linear equations for them first have a solution. Predictions (derived here from those two
+    equations, not taken from a book): the repulsion counts only as mu* = mu / (1 + mu ln(W / w_D)),
+    less than mu because it is spread over a band the attraction does not reach; T_c = 1.13 w_D
+    exp(-1 / (lam - mu*)); a metal can be a superconductor although mu > lam; and since mu* itself
+    depends on w_D, a = (1/2) (1 - (mu* / (lam - mu*))^2): below 1/2, zero when mu* is half of lam, and
+    negative beyond. Measured: mercury, read off the figure in HyperPhysics (Maxwell 1950; Reynolds
+    et al. 1950)."""
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+    def I(T, lo, hi):
+        f = lambda x: np.tanh(x / (2 * T)) / x
+        pts = sorted(p for p in (2 * T, 20 * T) if lo < p < hi)
+        if lo == 0:
+            return quad(f, 0, hi, points=pts or None, limit=400)[0]
+        return quad(lambda y: np.tanh(np.exp(y) / (2 * T)), np.log(lo), np.log(hi), limit=400)[0]
+    def Tc(lam, mu, wD, W):
+        g = lambda T: I(T, 0, wD) * (lam - mu / (1 + mu * I(T, wD, W))) - 1
+        if g(1e-12 * wD) < 0:
+            return 0.0
+        return brentq(g, 1e-12 * wD, 5 * wD, xtol=1e-18, rtol=1e-12)
+    print("attraction lam   repulsion mu   W / w_D   mu*      T_c / w_D     1.13 exp(-1 / (lam - mu*))   a from T_c(M)   (1/2)(1 - (mu* / (lam - mu*))^2)")
+    for lam, mu, W in ((0.3, 0.0, 100), (0.3, 0.1, 100), (0.3, 0.2, 100), (0.3, 0.3, 100), (0.3, 0.5, 100), (0.3, 1.0, 100),
+                       (0.3, 0.3, 10), (0.3, 0.3, 1000), (0.4, 0.3, 100), (0.2, 0.3, 100), (0.2, 0.5, 1000)):
+        ms = mu / (1 + mu * np.log(W))
+        t0 = Tc(lam, mu, 1.0, W)
+        if t0 == 0:
+            print(f"{lam:5.2f}            {mu:4.2f}           {W:5d}     {ms:.4f}   no superconductor")
+            continue
+        e = 0.02
+        a = 0.5 * (np.log(Tc(lam, mu, 1 + e, W)) - np.log(Tc(lam, mu, 1 - e, W))) / (np.log(1 + e) - np.log(1 - e))
+        print(f"{lam:5.2f}            {mu:4.2f}           {W:5d}     {ms:.4f}   {t0:.4e}    {2 * np.exp(np.euler_gamma) / np.pi * np.exp(-1 / (lam - ms)):.4e}                   {a:+.4f}          {0.5 * (1 - (ms / (lam - ms)) ** 2):+.4f}", flush=True)
+    A = np.array([198.0, 199.7, 200.6, 200.7, 202.0, 203.4])
+    T = np.array([4.177, 4.161, 4.156, 4.150, 4.143, 4.126])          # read off the figure by eye, to about 0.002 K
+    sl, ic = np.polyfit(np.log(A), np.log(T), 1)
+    res = np.log(T) - (sl * np.log(A) + ic)
+    err = np.sqrt(np.sum(res ** 2) / (len(A) - 2) / np.sum((np.log(A) - np.log(A).mean()) ** 2))
+    print(f"mercury, six samples of mean mass 198 to 203.4: T_c from {T[0]} to {T[-1]} K; a = {-sl:.2f} +- {err:.2f} (straight-line fit of ln T_c against ln M)")
+    r = np.sqrt(1 - 2 * (-sl)) if -sl < 0.5 else 0.0
+    print(f"    in the model that a means mu* / (lam - mu*) = {r:.2f}")
+
+
+def anomalous_moment():
+    """H97: the electron's extra magnetism, alpha / 2 pi. A Dirac electron has g = 2 exactly (H46's
+    equation). The electron that is measured has g = 2 (1 + a) with a = 0.00116: it sends out and
+    takes back a quantum of its own field while the magnet acts on it. The rules for that give one
+    integral over the loop's momentum. Here the matrix algebra is done numerically with the Dirac
+    matrices themselves (no trace or contraction identities), and the momentum integral with the three
+    denominators combined in the usual way (weights x, y, z that add up to 1; from memory, as is the
+    integral of 1 / (l^2 - D)^3 = -i / (32 pi^2 D), which is checked below). The part of the result
+    that looks like sigma^{mu nu} q_nu / 2m is picked out by a fit, at a small momentum transfer q.
+    Predictions: that part is alpha / 2 pi times 1.0000 (Schwinger's number), the same for any mass
+    (nothing in it knows the mass: the muon gets the same number); it is 0.15 % above the measured
+    value for the electron, the rest being two and more quanta at a time."""
+    from scipy import constants as C
+    from scipy.integrate import quad
+    alpha = C.alpha
+    s0 = np.eye(2); sx = np.array([[0, 1], [1, 0]], complex); sy = np.array([[0, -1j], [1j, 0]]); sz = np.diag([1.0 + 0j, -1.0])
+    Z = np.zeros((2, 2))
+    g = [np.block([[s0, Z], [Z, -s0]]).astype(complex)] + [np.block([[Z, s_], [-s_, Z]]) for s_ in (sx, sy, sz)]
+    eta = np.array([1.0, -1.0, -1.0, -1.0])
+    for a_ in range(4):
+        for b_ in range(4):
+            assert np.allclose(g[a_] @ g[b_] + g[b_] @ g[a_], 2 * (eta[a_] if a_ == b_ else 0) * np.eye(4))
+    slash = lambda v: sum(eta[m_] * v[m_] * g[m_] for m_ in range(4))
+    sig = [[0.5j * (g[a_] @ g[b_] - g[b_] @ g[a_]) for b_ in range(4)] for a_ in range(4)]
+    # the loop integral, turned to four ordinary dimensions: 2 pi^2 l^3 dl / (2 pi)^4 / (l^2 + D)^3 = 1 / (32 pi^2 D)
+    chk = quad(lambda l: 2 * np.pi ** 2 * l ** 3 / (2 * np.pi) ** 4 / (l * l + 1.7) ** 3, 0, np.inf)[0]
+    print(f"the loop integral for D = 1.7: {chk:.8f}; 1 / (32 pi^2 D) = {1 / (32 * np.pi ** 2 * 1.7):.8f}")
+    zn, zw = np.polynomial.legendre.leggauss(48)
+    zn, zw = (zn + 1) / 2, zw / 2
+    def F2(m, qz):
+        E = np.sqrt(m * m + qz * qz / 4)
+        p = np.array([E, 0, 0, -qz / 2]); pp = np.array([E, 0, 0, qz / 2]); q = pp - p
+        q2 = -qz * qz
+        us = [(slash(p) + m * np.eye(4)) @ np.eye(4)[:, s_] for s_ in (0, 1)]
+        ubs = [((slash(pp) + m * np.eye(4)) @ np.eye(4)[:, s_]).conj() @ g[0] for s_ in (0, 1)]
+        sand = lambda M: np.array([ub @ M @ u for ub in ubs for u in us])
+        b1 = np.concatenate([sand(g[m_]) for m_ in range(4)])
+        b2 = np.concatenate([sand(sum(1j * sig[m_][n_] * eta[n_] * q[n_] for n_ in range(4)) / (2 * m)) for m_ in range(4)])
+        b3 = np.concatenate([q[m_] * sand(np.eye(4)) for m_ in range(4)])
+        B = np.stack([b1, b2, b3], 1)
+        tot, worst = 0.0, 0.0
+        for z, wz in zip(zn, zw):                                   # z: the photon's weight
+            for t, wt in zip(zn, zw):
+                x, y = (1 - z) * t, (1 - z) * (1 - t)
+                a1 = -y * q + z * p                                 # the electron's momentum before the magnet acts, after the shift
+                a2 = (1 - y) * q + z * p                            # and after
+                N = [sum(eta[n_] * g[n_] @ (slash(a2) + m * np.eye(4)) @ g[m_] @ (slash(a1) + m * np.eye(4)) @ g[n_] for n_ in range(4)) for m_ in range(4)]
+                rhs = np.concatenate([sand(N[m_]) for m_ in range(4)])
+                co, *_ = np.linalg.lstsq(B, rhs, rcond=None)
+                worst = max(worst, np.linalg.norm(B @ co - rhs) / np.linalg.norm(rhs))
+                D = (1 - z) ** 2 * m * m - x * y * q2
+                tot += wz * wt * (1 - z) * co[1].real / D
+        return -alpha / (4 * np.pi) * tot, worst
+    print("mass      momentum transfer / mass   part like sigma q / 2m, over alpha / 2 pi   worst misfit of the three forms")
+    for m, qz in ((1.0, 0.001), (1.0, 0.1), (1.0, 1.0), (1.0, 3.0), (206.768, 0.2068), (0.01, 0.00001)):
+        f, wst = F2(m, qz)
+        print(f"{m:8.3f}  {qz / m:8.4f}                   {f / (alpha / (2 * np.pi)):.6f}                                   {wst:.1e}", flush=True)
+    ae, amu = C.physical_constants["electron mag. mom. anomaly"], C.physical_constants["muon mag. mom. anomaly"]
+    a1 = alpha / (2 * np.pi)
+    print(f"alpha / 2 pi = {a1:.10f}")
+    print(f"measured, electron: {ae[0]:.10f} (CODATA, from scipy): alpha / 2 pi is {(a1 / ae[0] - 1) * 100:+.3f} % off")
+    print(f"measured, muon:     {amu[0]:.10f}: alpha / 2 pi is {(a1 / amu[0] - 1) * 100:+.3f} % off")
+    a2 = a1 - 0.328478965 * (alpha / np.pi) ** 2
+    print(f"with the next term, -0.328479 (alpha / pi)^2 (the coefficient from memory, not computed here): {a2:.10f}, {(a2 / ae[0] - 1) * 1e6:+.1f} parts in a million off the electron's")
+
+
+def block_3d():
+    """H98: the same in a block. Asked after H95: what about a square block of steel or aluminium, in
+    three dimensions? In a metal the wave has to be sound (the metal screens electric fields out). In
+    space a pulse from a point is a shell that keeps its shape exactly (no wake, unlike the plane) and
+    falls as 1 / distance. Predictions, written before the run: four shells meet in one point (three
+    differences of arrival time fix a point in space), so four senders are the least and, as the
+    plane needed one more than the least (H95), five or six write every cell alone, with a threshold
+    between N - 1 pulses and N; the number of cells is the volume over the pulse's width cubed; the
+    block's own faces send the shells back, and those echoes spoil some of the writing unless they are
+    absorbed or counted in.
+    Senders on the block's surface; each one's size set so that all arrive equal at the target."""
+    L, w = 10.0, 0.2
+    h = L / 2
+    corners = np.array([[sx, sy, sz] for sx in (-h, h) for sy in (-h, h) for sz in (-h, h)])
+    faces = np.array([[h, 0, 0], [-h, 0, 0], [0, h, 0], [0, -h, 0], [0, 0, h], [0, 0, -h]])
+    sets = {"3 (corners)": corners[[0, 3, 5]], "4 (every other corner)": corners[[0, 3, 5, 6]], "5 (those and one face)": np.vstack([corners[[0, 3, 5, 6]], faces[:1]]),
+            "6 (the faces' middles)": faces, "8 (all corners)": corners}
+    rng = np.random.default_rng(97)
+    targets = rng.uniform(-0.35 * L, 0.35 * L, size=(40, 3))
+    def peak(P, src, tgt, w, mirror=False):
+        dt_ = np.linalg.norm(tgt[None, :] - src, axis=1)
+        S, A0, T0 = [src], [dt_], [dt_]
+        if mirror:                                                   # each face sends every shell back once: a sender behind the mirror
+            for ax in range(3):
+                for sgn in (-1, 1):
+                    im = src.copy(); im[:, ax] = 2 * sgn * h - im[:, ax]
+                    keep = np.abs(src[:, ax] - sgn * h) > 1e-9       # a sender on that face is its own image there
+                    S.append(im[keep]); A0.append(dt_[keep]); T0.append(dt_[keep])
+        S, A0, T0 = np.vstack(S), np.concatenate(A0), np.concatenate(T0)
+        d = np.linalg.norm(P[:, None, :] - S[None, :, :], axis=2)
+        a = A0[None, :] / np.maximum(d, 0.05)
+        tau = d - T0[None, :]
+        N = len(src)
+        cand = [tau[:, j] for j in range(tau.shape[1])] + [np.zeros(len(P))]
+        if not mirror:
+            for i in range(N):
+                for j in range(i + 1, N):
+                    cand.append((tau[:, i] + tau[:, j]) / 2)
+                    cand.append((a[:, i] * tau[:, i] + a[:, j] * tau[:, j]) / (a[:, i] + a[:, j]))
+            cand.append((a * tau).sum(1) / a.sum(1))
+        best = np.zeros(len(P))
+        for t in cand:
+            best = np.maximum(best, (a * np.exp(-(t[:, None] - tau) ** 2 / (2 * w * w))).sum(1))
+        return best
+    def scan(src, step, w, mirror):
+        g1 = np.arange(-0.4 * L, 0.4 * L + 1e-9, step)
+        P = np.stack(np.meshgrid(g1, g1, g1, indexing="ij"), -1).reshape(-1, 3)
+        ok, size = 0, []
+        for tgt in targets:
+            Pt = np.vstack([P, tgt[None, :] + step / 4 * np.stack(np.meshgrid(*[np.arange(-8, 9)] * 3, indexing="ij"), -1).reshape(-1, 3)])
+            b = np.concatenate([peak(Pt[q:q + 60000], src, tgt, w, mirror) for q in range(0, len(Pt), 60000)])
+            wr = Pt[b > len(src) - 0.5]
+            al = len(wr) > 0 and np.all(np.linalg.norm(wr - tgt, axis=1) < 0.45)
+            ok += al
+            if al:
+                fine = wr[np.linalg.norm(wr - tgt, axis=1) < 0.45]
+                size.append(2 * np.max(np.linalg.norm(fine - tgt, axis=1)))
+        return ok, (np.mean(size) if size else float("nan"))
+    print(f"block of side {L}, pulse width {w}; 40 targets at random in the inner part; threshold between N - 1 pulses and N")
+    print("senders                  targets written alone, faces that swallow   width of the spot   with each face sending the shells back once")
+    for name, src in sets.items():
+        ok, sz = scan(src, 0.1, w, False)
+        okm, _ = scan(src, 0.2, 0.3, True) if len(src) >= 4 else (float("nan"), 0)
+        print(f"{name:24s} {ok:3d} of 40                                   {sz:.2f}                {okm} of 40 (pulse width 0.3, coarser grid)", flush=True)
+    print(f"cells of two pulse widths in the inner part: {(0.8 * L / (2 * w)) ** 3:.0f}; a block of 1000 such cells on each side holds 10^9")
+    for name, c, pulse in (("steel", 5900.0, None), ("aluminium", 6300.0, None)):
+        p = 0.1 / 1000                                               # cells of 0.1 mm in a block of 10 cm
+        print(f"    {name}: sound at {c:.0f} m/s (from memory); cells of 0.1 mm need pulses of {p / 2 / c * 1e9:.0f} ns and timing to about {p / 2 / c * 1e9 * 0.3:.0f} ns; one crossing of 10 cm takes {0.1 / c * 1e6:.0f} microseconds")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -4574,7 +5005,9 @@ def main():
                  "pairing_gap", "pairs_on_a_ring", "grover", "ghz", "two_turns", "aharonov_bohm", "casimir",
                  "qubit_limits", "two_alike", "plate_memory", "atom_and_field", "localisation_length",
                  "hall_plateau", "condensation", "delay_line_memory", "plate_channels", "pass_through", "two_junctions",
-                 "coincidence_memory", "focus_by_timing", "read_by_focus"):
+                 "coincidence_memory", "focus_by_timing", "read_by_focus",
+                 "read_by_peak", "few_cables", "isotope_effect",
+                 "anomalous_moment", "block_3d"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
