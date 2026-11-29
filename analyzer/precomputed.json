@@ -4564,6 +4564,35 @@
     ]
    }
   },
+  "H102_drain_the_pool": {
+   "status": "holds in kind; formula rough (factor 0.3 to 1.6)",
+   "drain_length": [
+    0,
+    0.1,
+    0.3,
+    0.9,
+    1.8,
+    3.64
+   ],
+   "tau_measured": [
+    null,
+    38.45,
+    13.761,
+    2.408,
+    1.088,
+    0.206
+   ],
+   "tau_formula": [
+    null,
+    25.124,
+    8.375,
+    2.792,
+    1.396,
+    0.69
+   ],
+   "energy_kept_all_earthed": 1.0004,
+   "alpha_2d": 0.95
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

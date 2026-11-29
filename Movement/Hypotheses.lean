@@ -1188,4 +1188,11 @@ theorem earthed_sends_all_back {Z : ℝ} (hZ : Z ≠ 0) : (0 - Z) / (0 + Z) = -1
 theorem matched_swallows (Z : ℝ) : (Z - Z) / (Z + Z) = 0 := by
   simp
 
+/-! ### H102: emptying the pool -/
+
+/-- **A tenth of the drain, ten times the wait (H102).** -/
+theorem tenth_of_the_drain {A c a D : ℝ} (hc : c ≠ 0) (ha : a ≠ 0) (hD : D ≠ 0) :
+    Real.pi * A / (c * a * (D / 10)) = 10 * (Real.pi * A / (c * a * D)) := by
+  field_simp <;> ring
+
 end Movement

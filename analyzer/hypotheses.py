@@ -109,6 +109,7 @@
     hypotheses.py waves_in_metal H99: electric pulses inside a conductor seep in and die near the surface; skin depths of real metals
     hypotheses.py one_cable_echoes H100: one cable and a closed plate's own echoes: the recording played backwards piles up at the target
     hypotheses.py matched_walls H101: an earthed wall sends everything back; a matched one swallows what comes straight at it; how weak the block's echoes must be
+    hypotheses.py drain_the_pool H102: what is left sloshes like waves in a pool; matched drains on part of the edge empty it as exp(-t / tau), tau = pi A / (c a D)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5182,6 +5183,73 @@ def matched_walls():
         print(f"    {name:24s}         " + "     ".join(f"{r_:2d}" for r_ in row))
 
 
+def drain_the_pool():
+    """H102: emptying the pool. Asked after H101: what is left after the pulses have met sloshes about
+    like waves in a pool; can it be emptied to earth? An earthed wall sends everything back (H101),
+    so the drain has to be a matched one (earth through a resistance equal to the wave's own).
+    Predictions, written before the run: with the whole edge earthed the energy stays for ever; with
+    matched drains along the length D of the edge it dies as exp(-t / tau), tau = pi A / (c a D),
+    where A is the plate's area and a the share a matched wall swallows averaged over the angles at
+    which waves in a pool meet a wall (computed below from H101's formula); so a tenth of the edge
+    empties the pool ten times more slowly than the whole edge, and the wait between two writes is a
+    few tau. (The rule is the one for the dying of sound in a room, in two dimensions; derived here:
+    a wave in a pool meets the edge c P / (pi A) times a second.)"""
+    from scipy.integrate import quad
+    dx = 0.005
+    dt = 0.5 * dx
+    nx, ny = 200, 166
+    X, Y = np.meshgrid(np.arange(nx) * dx, np.arange(ny) * dx, indexing="ij")
+    hole = (X - 0.62) ** 2 + (Y - 0.33) ** 2 < 0.15 ** 2
+    area = (~hole).sum() * dx * dx
+    alpha = quad(lambda th: (1 - ((1 - np.cos(th)) / (1 + np.cos(th))) ** 2) * np.cos(th), 0, np.pi / 2)[0]
+    print(f"plate 1.00 by 0.83 with a round hole, area {area:.3f}, edge {2 * (nx + ny) * dx:.2f}; a matched wall swallows {alpha:.3f} of what meets it, averaged over the angles")
+    w = 0.012
+    mur = (dt - dx) / (dt + dx)
+    # the edge as one line of cells, in order round the plate
+    edge = [(i, 0) for i in range(nx)] + [(nx - 1, j) for j in range(ny)] + [(i, ny - 1) for i in range(nx - 1, -1, -1)] + [(0, j) for j in range(ny - 1, -1, -1)]
+    print("share of the edge with drains   tau measured   pi A / (c a D)   time until the echoes are below 0.3 of their size")
+    for share, T in ((0.0, 12.0), (0.05, 60.0), (0.1, 40.0), (0.25, 20.0), (0.5, 12.0), (1.0, 8.0)):
+        drain = np.zeros((nx, ny), bool)
+        if share > 0:
+            seg = 20
+            for q, (i, j) in enumerate(edge):
+                if ((q // seg) * share) % 1.0 + share > 1.0 - 1e-9 or share == 1.0:
+                    drain[i, j] = True
+        D = drain.sum() * dx
+        u, uo = np.zeros((nx, ny)), np.zeros((nx, ny))
+        ts, Es = [], []
+        for k in range(int(T / dt)):
+            t = k * dt
+            un = 2 * u - uo
+            un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+            if k < 400:
+                un[40, 100] += -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+            un[hole] = 0.0
+            b0, b1, b2, b3 = un[0, :].copy(), un[-1, :].copy(), un[:, 0].copy(), un[:, -1].copy()
+            m0 = u[1, :] + mur * (un[1, :] - u[0, :]); m1 = u[-2, :] + mur * (un[-2, :] - u[-1, :])
+            m2 = u[:, 1] + mur * (un[:, 1] - u[:, 0]); m3 = u[:, -2] + mur * (un[:, -2] - u[:, -1])
+            un[0, :] = np.where(drain[0, :], m0, 0.0); un[-1, :] = np.where(drain[-1, :], m1, 0.0)
+            un[:, 0] = np.where(drain[:, 0], m2, 0.0); un[:, -1] = np.where(drain[:, -1], m3, 0.0)
+            if k % 40 == 0 and k > 400:
+                E = np.sum(((un - u) / dt) ** 2) + np.sum(((un[1:, :] - un[:-1, :]) / dx) ** 2) + np.sum(((un[:, 1:] - un[:, :-1]) / dx) ** 2)
+                ts.append(t); Es.append(E)
+            uo, u = u, un
+        ts, Es = np.array(ts), np.array(Es)
+        if share == 0:
+            print(f"    0 (all earthed)             energy at the end / at the start: {Es[-1] / Es[0]:.4f}")
+            continue
+        m = (ts > 1.0) & (Es > 1e-6 * Es[0])
+        sl = np.polyfit(ts[m], np.log(Es[m]), 1)[0]
+        tau = -1 / sl
+        print(f"    {share:4.2f} (length {D:.2f})          {tau:6.3f}         {np.pi * area / (alpha * D):6.3f}           {tau * 2 * np.log(1 / 0.3):.2f} crossings", flush=True)
+    a3 = quad(lambda th: (1 - ((1 - np.cos(th)) / (1 + np.cos(th))) ** 2) * np.cos(th) * np.sin(th), 0, np.pi / 2)[0] * 2
+    for name, c in (("aluminium", 6300.0),):
+        V, S = 1e-3, 0.06
+        for sh in (1.0, 0.1):
+            tau3 = 4 * V / (c * a3 * S * sh)
+            print(f"a block of {name} 10 cm on a side, sound at {c:.0f} m/s (from memory), matched backing on {sh:.0%} of its faces: tau = 4 V / (c a S) = {tau3 * 1e6:.0f} microseconds (the rule for a room, from memory; a = {a3:.3f}); echoes below 0.3 after {tau3 * 2 * np.log(1 / 0.3) * 1e6:.0f} microseconds, so {1 / (tau3 * 2 * np.log(1 / 0.3)):.0f} writes a second")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5215,7 +5283,7 @@ def main():
                  "coincidence_memory", "focus_by_timing", "read_by_focus",
                  "read_by_peak", "few_cables", "isotope_effect",
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
-                 "matched_walls"):
+                 "matched_walls", "drain_the_pool"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
