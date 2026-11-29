@@ -1465,4 +1465,19 @@ over states of `|⟨n|∇²ψ₀⟩|²/(E_n − E₀)` is `4·(1/2)`, and `c2 = 
 theorem standing_part_far_apart : ((1 : ℝ) / 4) ^ 2 * (4 * (1 / 2)) = 1 / 8 := by
   norm_num
 
+/-! ### H136: the lag's denominators -/
+
+/-- **The first correction is on the safe side (H136).** For a gap `g > 0`
+and the nuclei's energy `k ≥ 0`, `1/(g + k)` is at least `1/g − k/g²`: the
+first correction never takes away too much. -/
+theorem denominators_first_correction (g k : ℝ) (hg : 0 < g) (hk : 0 ≤ k) :
+    1 / g - k / g ^ 2 ≤ 1 / (g + k) := by
+  have hgk : 0 < g + k := by linarith
+  have h : 1 / (g + k) - (1 / g - k / g ^ 2) = k ^ 2 / (g ^ 2 * (g + k)) := by
+    field_simp
+    ring
+  have h2 : 0 ≤ k ^ 2 / (g ^ 2 * (g + k)) :=
+    div_nonneg (sq_nonneg k) (mul_pos (pow_pos hg 2) hgk).le
+  linarith
+
 end Movement

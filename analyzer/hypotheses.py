@@ -143,6 +143,7 @@
     hypotheses.py reduced_mass_first H133: the light particle's reduced mass first (prints H122's tables, then its own)
     hypotheses.py lag_of_the_cloud H134: the cloud's lag behind the nuclei computed from the light particle's other states (prints H122 and H133 first)
     hypotheses.py second_order_whole H135: the standing and mixed parts of the second order (prints H122, H133, H134 first)
+    hypotheses.py lag_denominators H136: the nuclei's energy in the lag's denominators, first correction (prints H122, H133 to H135 first)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6386,6 +6387,23 @@ def second_order_whole():
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
+def lag_denominators():
+    """H136: the nuclei's energy in the lag's denominators. H135 was left with +311, +79, +35
+    micro-units for the muonic ions (+0.025 (m/M)^2) when all three parts of the second order were
+    counted, and named a missing term of that order and sign: the lag was computed with the
+    electronic gap alone below the line, and the nuclei's own energy in the in-between states makes
+    the gap larger. Exactly, the denominator is gap(R) + K with K the vibration's own operator on
+    the lowest curve less its energy (K u = 0); to first order in K the lag is smaller by
+        (4 / M^2) sum_n < f_n u' | K | f_n u' >,   f_n = <n| psi_0'> / gap_n.
+    Taking the f_n as slowly changing beside the vibration (their own slopes left out), this is
+        (4 / M^2) * sum over R of a2(R) [ u''^2 / M + (U(R) - E) u'^2 ],   a2 = sum_n <n|psi_0'>^2 / gap_n^2.
+    Predictions, written before the run (from the rough figure in H135: vibration's quantum over
+    the mean gap): +95 micro-units for pp-mu, +28 for dd-mu, +13 for tt-mu, each within a factor
+    1.5; so about a third of what H135 left, and the account stays open by about +200, +50, +20.
+    For H2+ and D2+ under 0.05 micro-units."""
+    adiabatic_coefficient(third=True, lag=True, whole=True)
+
+
 def adiabatic_coefficient(third=False, lag=False, whole=False):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
@@ -6546,7 +6564,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
                 Sn = D2 - 2 * Ly2 / R ** 2                                        # L_perp^2 = 2 L_y^2 on a cloud round the axis
                 gap = e[1:] - e[0]
                 return (float(np.sum(proj[1:] ** 2 / gap)), float(np.sum(proj[1:] ** 2)), float(e[1] - e[0]),
-                        float(np.sum(Sn[1:] ** 2 / gap)), float(np.sum(Sn[1:] * proj[1:] / gap)), float(np.sum(D2[1:] ** 2 / gap)), float(np.sum((2 * Ly2[1:] / R ** 2) ** 2 / gap)))
+                        float(np.sum(Sn[1:] ** 2 / gap)), float(np.sum(Sn[1:] * proj[1:] / gap)), float(np.sum(D2[1:] ** 2 / gap)), float(np.sum((2 * Ly2[1:] / R ** 2) ** 2 / gap)),
+                        float(np.sum(proj[1:] ** 2 / gap ** 2)))
             return float(np.sum(proj[1:] ** 2 / (e[1:] - e[0]))), float(np.sum(proj[1:] ** 2)), float(e[1] - e[0])
         print("H134, the cloud's lag:")
         lg = np.array([lag_a(R) for R in grid])
@@ -6587,6 +6606,21 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
                 mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rr[:-1] + hh / 2) * 0.5 * (v_[:-1] + v_[1:]) * np.diff(v_))) / hh
                 left = pub - e_h133 - lag_e
                 print(f"{name:6s}   v = {lev}   {1e6 * left:+9.2f}                    {1e6 * stand:+9.2f}           {1e6 * mixed:+8.2f}         {1e6 * (stand + mixed):+9.2f}   {1e6 * (left - stand - mixed):+8.2f}           {float(np.sum(C2_f(rr) * v_ * v_)):.4f}", flush=True)
+            A2_s = CubicSpline(grid, lg[:, 7])
+            A2_f = lambda r: np.where(r > 12.0, lg[-1, 7], A2_s(np.clip(r, 0.3, 12.0)))
+            print("H136, the nuclei's energy in the lag's denominators (first correction):")
+            print("a2(R) at R = 1, 2, 3, 4: " + ", ".join(f"{lg[int(np.argmin(np.abs(grid - R_))), 7]:.4f}" for R_ in (1.0, 2.0, 3.0, 4.0)) + "; a / a2 at R = 2 (the mean gap): " + f"{lg[int(np.argmin(np.abs(grid - 2.0))), 0] / lg[int(np.argmin(np.abs(grid - 2.0))), 7]:.3f}")
+            print("system   level   the lag (micro-units)   its first correction   as a share of the lag   what H135 left with all three parts   left now   left now with the standing part but not the mixed")
+            for name, lev, M, sc, Me, pub, e_h133, lag_e, v_, rr, hh in rows_whole:
+                stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
+                mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rr[:-1] + hh / 2) * 0.5 * (v_[:-1] + v_[1:]) * np.diff(v_))) / hh
+                d1 = np.diff(v_) / hh
+                d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh * hh)
+                eps = e_h133 / sc
+                rm = rr[:-1] + hh / 2
+                nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - eps) * d1 * d1)))
+                left3 = pub - e_h133 - lag_e - stand - mixed
+                print(f"{name:6s}   v = {lev}   {1e6 * lag_e:+9.2f}               {1e6 * nc:+8.2f}               {-nc / lag_e:.3f}                    {1e6 * left3:+8.2f}                              {1e6 * (left3 - nc):+8.2f}   {1e6 * (left3 + mixed - nc):+8.2f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7452,7 +7486,7 @@ def main():
                  "whole_chain_with_grains", "strays_by_senders_and_places",
                  "reading_again", "sound_needed", "lasting_stream_many_places",
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
-                 "second_order_whole"):
+                 "second_order_whole", "lag_denominators"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

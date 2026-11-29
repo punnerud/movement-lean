@@ -7621,6 +7621,88 @@
     ]
    }
   },
+  "H136_lag_denominators": {
+   "status": "the term is there, about 1.5 times the rough figure; half of what H135 left; the standing part's lone fit in H135 was an accident",
+   "a2": {
+    "R": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "a2": [
+     0.0559,
+     0.0884,
+     0.1431,
+     0.2313
+    ]
+   },
+   "mean_gap_at_bond_length": 0.98,
+   "muonic": {
+    "lag": [
+     -1034.89,
+     -430.47,
+     -248.56
+    ],
+    "first_correction": [
+     141.71,
+     43.32,
+     21.01
+    ],
+    "share_of_lag": [
+     0.137,
+     0.101,
+     0.085
+    ],
+    "left_by_H135": [
+     311.02,
+     79.17,
+     35.0
+    ],
+    "left_now": [
+     169.31,
+     35.85,
+     13.99
+    ],
+    "left_with_standing_not_mixed": [
+     -126.74,
+     -46.47,
+     -23.21
+    ]
+   },
+   "chain_micro_units": {
+    "at_rest_then_vibration": [
+     44510,
+     23746,
+     16275
+    ],
+    "H122": [
+     6015,
+     1707,
+     823
+    ],
+    "H133": [
+     2149,
+     724,
+     381
+    ],
+    "H134": [
+     1114,
+     294,
+     133
+    ],
+    "H135": [
+     -311,
+     -79,
+     -35
+    ],
+    "H136": [
+     -169,
+     -36,
+     -14
+    ]
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
