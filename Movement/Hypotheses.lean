@@ -1292,4 +1292,11 @@ theorem swings_shrink {n : ℝ} (hn : 0 < n) : Real.sqrt n / n = 1 / Real.sqrt n
   rw [div_eq_div_iff (ne_of_gt hn) (ne_of_gt h), one_mul]
   exact Real.mul_self_sqrt (le_of_lt hn)
 
+/-! ### H116: echoes -/
+
+/-- **The mirror image of the mirror image is the sender (H116).** A face at
+`f`, a sender at `x`: its image is at `2f − x`. -/
+theorem mirror_twice (f x : ℝ) : 2 * f - (2 * f - x) = x := by
+  ring
+
 end Movement

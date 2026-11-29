@@ -5987,6 +5987,68 @@
     }
    }
   },
+  "H116_echoes_in_the_stream": {
+   "status": "holds; full echo better than predicted; the first trial (a burst) was not a fair one",
+   "burst_40_writes": {
+    "echo": [
+     0,
+     0.1,
+     0.3,
+     1.0
+    ],
+    "targets_written_of_40": [
+     40,
+     40,
+     40,
+     40
+    ],
+    "stray_percent": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "largest_stray_field": [
+     48.52,
+     48.08,
+     47.32,
+     49.77
+    ]
+   },
+   "lasting_stream_160_writes_spacing_0.03": {
+    "echo": [
+     0,
+     0.3,
+     1.0
+    ],
+    "targets_written_of_160": [
+     160,
+     160,
+     158
+    ],
+    "stray_percent": [
+     0,
+     0,
+     0
+    ],
+    "largest_stray_field": [
+     44.67,
+     44.47,
+     55.62
+    ],
+    "threshold": 58.8
+   },
+   "independent_check_26_senders": {
+    "echo": [
+     0,
+     1.0
+    ],
+    "largest_field": [
+     18.52,
+     17.68
+    ]
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
