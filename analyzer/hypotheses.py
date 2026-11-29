@@ -137,6 +137,7 @@
     hypotheses.py whole_chain_with_grains H127: write, read, erase and read again with magnetic grains in one block
     hypotheses.py strays_by_senders_and_places H128: the worst stray with ten times the places, and with 218 senders
     hypotheses.py reading_again H129: misreads cured by reading in three orders, or by reads further apart
+    hypotheses.py sound_needed  H130 (estimate): stress, energy and speed for two magnetostrictive alloys
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7058,6 +7059,39 @@ def reading_again(seeds=(129, 8)):
             print(f"{seed:3d}   {name}   {int(ok[0].sum())}, {int(ok[1].sum())}, {int(ok[2].sum())};  {int(maj.sum())} of 40;  {int(mean.sum())} of 40;  {int((np.sum(~ok, axis=0) >= 2).sum())}                 {int(((a2 > line) == ~bits).sum())} of 40      {int(((a4 > line) == ~bits).sum())} of 40      {changed + c2 + c4}", flush=True)
 
 
+def sound_needed():
+    """H130 (an estimate, not a test): how strong the sound must be. H120 named this the weak point
+    and guessed 100 MPa. The strain's effect on a grain's hold is (3/2) lambda sigma against the
+    hold K = B_k M_s / (2 mu_0) (lambda the magnetostriction, sigma the stress, B_k the anisotropy
+    field, M_s the magnetisation in tesla), and the stream asks for 0.667 of K where the pulses
+    meet (H121): sigma = 0.667 K / (1.5 lambda). B_k is a choice of grain (shape, alloy); it also
+    sets the grain's time unit 1 / (gamma B_k), so the pulse length, the cell and the stress go
+    together. Values looked up (29 Nov 2026): Terfenol-D lambda 800 to 1200 parts in a million,
+    speed of sound 1640 to 1940 m/s, modulus 25 to 35 GPa (maker's data sheet, by a copy);
+    Galfenol 200 to 250 parts in a million as cast, 400 as crystal, M_s 1.7 T. From memory, not
+    looked up: Terfenol-D's density 9250 kg/m^3 (with 1800 m/s it gives the modulus 30 GPa, inside
+    the sheet's range) and M_s 1.0 T; Galfenol's density 7800 and speed of sound 2800 m/s.
+    Written before the run (our arithmetic by hand): Terfenol-D at B_k = 0.1 T needs 10 to 30 MPa
+    where the pulses meet and 1 to 100 pJ a write; Galfenol 5 to 10 times the stress.
+    The block is that of H115 to H129: a hundred pulse lengths across, 98 senders, a target about
+    60 pulse lengths from a sender, pulses 10 time units wide, twenty writes in flight (H128)."""
+    from scipy import constants as C
+    gam = C.physical_constants["electron gyromag. ratio"][0]
+    N, in_flight = 98, 20
+    print("material     B_k (T)   hold K (J/m^3)   stress where the pulses meet (MPa)   strain   from one sender there (MPa)   pulse (ns)   pulse length (um)   cell (um)   block (um)   energy a write (pJ)   writes a second   steady field (T)   grain that stands heat (nm)")
+    for name, lam, Ms, rho, c in (("Terfenol-D", 1000e-6, 1.0, 9250.0, 1800.0), ("Galfenol  ", 250e-6, 1.7, 7800.0, 2800.0)):
+        for Bk in (0.1, 0.03, 0.01):
+            K = Bk * Ms / (2 * C.mu_0)
+            sig = (0.4 / 0.6) * K / (1.5 * lam)
+            tau = 10 / (gam * Bk)                                     # the pulse's width in seconds
+            Lp = c * tau                                              # its length
+            r = 60 * Lp
+            energy = 4 * np.pi * r * r * sig ** 2 * 2.41 * tau / (N * rho * c)   # 98 round pulses, each sig / 98 at the target; 2.41 = time sum of the shape's square in widths
+            cross = 120 * tau                                         # the time a write's pulses are in the block (1.2 block sides)
+            side = (40.4 * C.k * 300.0 * 553 / 40.4 / (0.1331 * 2 * K)) ** (1 / 3)   # the grain with hump / kT = 553, the safe grain of H125
+            print(f"{name}   {Bk:5.2f}     {K:8.0f}         {sig / 1e6:7.2f}                              {sig / (rho * c * c):.1e}   {sig / N / 1e6:.3f}                        {tau * 1e9:6.2f}       {Lp * 1e6:6.2f}              {Lp / 2 * 1e6:5.2f}       {100 * Lp * 1e6:6.0f}       {energy * 1e12:8.2f}              {in_flight / cross:.1e}           {0.3 * Bk:.3f}             {side * 1e9:.0f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -7101,7 +7135,7 @@ def main():
                  "adiabatic_coefficient", "reading_the_grains",
                  "push_without_pull", "grains_and_heat", "cells_of_many_grains",
                  "whole_chain_with_grains", "strays_by_senders_and_places",
-                 "reading_again"):
+                 "reading_again", "sound_needed"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

@@ -1408,4 +1408,13 @@ theorem majority_errs_less :
     3 * (1 / 20 : ℝ) ^ 2 - 2 * (1 / 20 : ℝ) ^ 3 < 1 / 100 := by
   norm_num
 
+/-! ### H130: the sound needed -/
+
+/-- **The stress needed (H130).** If the strain's effect `(3/2)·λ·σ` is to be
+the share `e` of the hold `K`, then `σ = 2·e·K/(3·λ)`. -/
+theorem stress_needed (e K lam sig : ℝ) (hl : lam ≠ 0)
+    (h : e * K = 3 / 2 * lam * sig) : sig = 2 * e * K / (3 * lam) := by
+  field_simp
+  linarith
+
 end Movement

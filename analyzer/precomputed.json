@@ -7028,6 +7028,127 @@
    ],
    "grains_changed": 0
   },
+  "H130_sound_needed": {
+   "status": "estimate, not a test; came out as estimated by hand",
+   "looked_up": {
+    "Terfenol-D": {
+     "lambda_ppm": "800-1200",
+     "sound_speed_m_s": "1640-1940",
+     "modulus_GPa": "25-35"
+    },
+    "Galfenol": {
+     "lambda_ppm": "200-250 as cast, about 400 as crystal",
+     "Ms_T": 1.7
+    }
+   },
+   "from_memory": {
+    "Terfenol-D": {
+     "density": 9250,
+     "Ms_T": 1.0
+    },
+    "Galfenol": {
+     "density": 7800,
+     "sound_speed_m_s": 2800
+    }
+   },
+   "rows": {
+    "columns": [
+     "B_k_T",
+     "stress_MPa",
+     "strain",
+     "per_sender_MPa",
+     "pulse_ns",
+     "cell_um",
+     "block_um",
+     "energy_pJ",
+     "writes_per_s",
+     "steady_field_T",
+     "heat_grain_nm"
+    ],
+    "Terfenol-D": [
+     [
+      0.1,
+      17.68,
+      0.00059,
+      0.18,
+      0.57,
+      0.51,
+      102,
+      12.4,
+      290000000.0,
+      0.03,
+      60
+     ],
+     [
+      0.03,
+      5.31,
+      0.00018,
+      0.054,
+      1.89,
+      1.7,
+      341,
+      41.33,
+      88000000.0,
+      0.009,
+      90
+     ],
+     [
+      0.01,
+      1.77,
+      5.9e-05,
+      0.018,
+      5.68,
+      5.11,
+      1022,
+      124.0,
+      29000000.0,
+      0.003,
+      129
+     ]
+    ],
+    "Galfenol": [
+     [
+      0.1,
+      120.25,
+      0.002,
+      1.227,
+      0.57,
+      0.8,
+      159,
+      1057.71,
+      290000000.0,
+      0.03,
+      50
+     ],
+     [
+      0.03,
+      36.08,
+      0.00059,
+      0.368,
+      1.89,
+      2.65,
+      530,
+      3525.69,
+      88000000.0,
+      0.009,
+      75
+     ],
+     [
+      0.01,
+      12.03,
+      0.0002,
+      0.123,
+      5.68,
+      7.95,
+      1590,
+      10577.08,
+      29000000.0,
+      0.003,
+      108
+     ]
+    ]
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
