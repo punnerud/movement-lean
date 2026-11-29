@@ -485,7 +485,7 @@ def energy(guess, electrons, tau, walkers=3000, duration=150.0, seed=1):
 
 
 def particles_energy(masses, charges, pairs, tau, length=1.0, time_unit=1.0, walkers=3000, duration=150.0, seed=1,
-                     linear=None, odd=None, shared=None):
+                     linear=None, odd=None, shared=None, series=False):
     """Lowest energy of particles with the given masses and charges, nothing held fixed. The
     force between a pair is charge_i charge_j / r plus linear[(i, j)] r. With odd=(i, j) the
     guess is multiplied by z_i - z_j: the lowest state odd under reflection (a P state). pairs[(i, j)] = (a, b, c) gives the guess
@@ -519,6 +519,8 @@ def particles_energy(masses, charges, pairs, tau, length=1.0, time_unit=1.0, wal
         lib.walk_shared(-1, 0.0, 0.0, 1.0)
     if failed:
         raise ValueError("two to eight particles")
+    if series:                                                   # also the energy at every step
+        return (*_blocks(out), alone.value, out)
     return (*_blocks(out), alone.value)
 
 

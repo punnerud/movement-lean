@@ -1671,5 +1671,120 @@
     ]
    ]
   }
+ },
+ "hypotheses": {
+  "_source": "analyzer/hypotheses.py; see HYPOTHESES.md",
+  "H1_masses": {
+   "ratio_published_minus_at_rest_times_M": {
+    "ppmu": 0.395,
+    "ddmu": 0.421,
+    "ttmu": 0.432,
+    "H2+": 0.425,
+    "D2+": 0.379
+   },
+   "H2+_D2+_joint": {
+    "coefficient": 0.471,
+    "curve_offset_micro": 24.9,
+    "curve_lowest_implied": -0.6026337
+   }
+  },
+  "H4_darwin": {
+   "alpha2_coefficients": {
+    "1s1/2": {
+     "mass_velocity": -0.623966,
+     "klein_gordon": -0.623966,
+     "dirac": -0.124997
+    },
+    "2s1/2": {
+     "mass_velocity": -0.101433,
+     "klein_gordon": -0.101433,
+     "dirac": -0.039062
+    },
+    "2p1/2": {
+     "mass_velocity": -0.018229,
+     "klein_gordon": -0.018229,
+     "dirac": -0.039062
+    },
+    "2p3/2": {
+     "mass_velocity": -0.018229,
+     "klein_gordon": -0.018229,
+     "dirac": -0.007812
+    }
+   },
+   "pauli_a": [
+    0.0,
+    -0.5,
+    -0.25,
+    0.25,
+    0.5
+   ],
+   "contact_2s_ratio": [
+    1.0,
+    2.0,
+    1.5,
+    0.5,
+    0.0
+   ],
+   "splitting_2p_ratio": [
+    1.0,
+    2.0,
+    1.5,
+    0.5,
+    0.0
+   ]
+  },
+  "H5_ring": {
+   "lags": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    40
+   ],
+   "ring_equal": [
+    0.734,
+    0.517,
+    0.077,
+    -0.23,
+    0.03,
+    -0.015
+   ],
+   "ring_two_masses": [
+    0.762,
+    0.513,
+    0.06,
+    -0.213,
+    -0.102,
+    -0.072
+   ],
+   "fresh_rho_j": [
+    0.905,
+    0.819,
+    0.606,
+    0.368,
+    0.135,
+    0.018
+   ],
+   "fresh_rate_weighted": [
+    0.819,
+    0.67,
+    0.367,
+    0.135,
+    0.019,
+    -0.001
+   ],
+   "heavy_energy": {
+    "equal": [
+     0.3218,
+     0.3223
+    ],
+    "two_masses": [
+     0.3605,
+     0.3603
+    ],
+    "_note": "measured, predicted with fixed total momentum"
+   }
+  }
  }
 }

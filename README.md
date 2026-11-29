@@ -13,6 +13,9 @@ The proofs are in [`Movement/`](Movement): [`Basic.lean`](Movement/Basic.lean) (
 
 ---
 
+
+Hypotheses raised along the way, with their tests and outcomes, are listed in [HYPOTHESES.md](HYPOTHESES.md).
+
 ## 1. Constant bearing, decreasing range ⇔ collision
 
 ![Constant bearing vs drifting bearing](img/cbdr.svg)
