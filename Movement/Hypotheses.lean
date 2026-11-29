@@ -1425,4 +1425,10 @@ every 3, forty. -/
 theorem writes_in_flight : (120 : ℝ) / 6 = 20 ∧ (120 : ℝ) / 3 = 40 := by
   constructor <;> norm_num
 
+/-! ### H132: a listener who knows -/
+
+/-- **Knowing reads better (H132).** 475 of 480 bits against 464 of 480. -/
+theorem knowing_reads_better : (464 : ℝ) / 480 < 475 / 480 := by
+  norm_num
+
 end Movement

@@ -7190,7 +7190,7 @@ def sound_needed():
             print(f"{name}   {Bk:5.2f}     {K:8.0f}         {sig / 1e6:7.2f}                              {sig / (rho * c * c):.1e}   {sig / N / 1e6:.3f}                        {tau * 1e9:6.2f}       {Lp * 1e6:6.2f}              {Lp / 2 * 1e6:5.2f}       {100 * Lp * 1e6:6.0f}       {energy * 1e12:8.2f}              {in_flight / cross:.1e}           {0.3 * Bk:.3f}             {side * 1e9:.0f}", flush=True)
 
 
-def lasting_stream_many_places(seeds=(131, 9), places=5000):
+def lasting_stream_many_places(seeds=(131, 9), places=5000, spacings=(6.0, 3.0)):
     """H131: the lasting stream against many places. H130's 290 million writes a second took
     "twenty in flight" from bursts of twenty (H128); in a lasting stream the number in flight is
     the time a write's pulses spend in the block (about 1.2 block sides, 120 pulse lengths) over
@@ -7210,7 +7210,10 @@ def lasting_stream_many_places(seeds=(131, 9), places=5000):
     dtg = w / 5
     k_ = np.arange(48)                                               # a pulse is laid on 48 grid points, from 6 widths before its moment to 3.6 after
     print("a write every (pulse lengths)   set   weakest target   worst of the places   past 0.4 (of 5000)   past 0.36   largest lowering: half below, 9 in 10, 99 in 100, 999 in 1000   typical field   laid-on field against the plain sum (largest difference)")
-    for spacing in (6.0, 3.0):
+    # Second part (spacings 5, 4, 3 with four further sets), added after the first: where is the edge, and how often is a
+    # target lost? Predicted before it: a write every 5 and every 4 pulse lengths: no place of 5000 past 0.4 and no target
+    # under 0.4, in four sets each; every 3: 1 to 4 targets of 640 lost in four further sets, no place past 0.4.
+    for spacing in spacings:
         for seed in seeds:
             rng = np.random.default_rng(seed)
             T = 0.25 + 0.5 * rng.random((nw, 3))
@@ -7240,7 +7243,7 @@ def lasting_stream_many_places(seeds=(131, 9), places=5000):
             top *= full / N
             a, b = top[:nw], top[nw:]
             q = np.quantile(b, [0.5, 0.9, 0.99, 0.999])
-            print(f"   {spacing:.0f}                            {seed:3d}   {a.min():.3f}            {b.max():.3f}                 {int((b >= 0.4).sum()):3d}                  {int((b >= 0.36).sum()):3d}         {q[0]:.3f}, {q[1]:.3f}, {q[2]:.3f}, {q[3]:.3f}                         {full / N * np.sqrt(acc / cnt):.4f}          {worst_diff * full / N:.1e}", flush=True)
+            print(f"   {spacing:.0f}                            {seed:3d}   {a.min():.3f} ({int((a < 0.4).sum())} under 0.4)            {b.max():.3f}                 {int((b >= 0.4).sum()):3d}                  {int((b >= 0.36).sum()):3d}         {q[0]:.3f}, {q[1]:.3f}, {q[2]:.3f}, {q[3]:.3f}                         {full / N * np.sqrt(acc / cnt):.4f}          {worst_diff * full / N:.1e}", flush=True)
 
 
 def main():

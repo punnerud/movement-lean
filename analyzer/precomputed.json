@@ -7226,7 +7226,143 @@
      0.0623
     ]
    },
-   "laid_on_against_plain_sum_max": 4.8e-05
+   "laid_on_against_plain_sum_max": 4.8e-05,
+   "second_part_four_sets": {
+    "every_5": {
+     "weakest_target": [
+      0.525,
+      0.569,
+      0.544,
+      0.553
+     ],
+     "worst_place": [
+      0.299,
+      0.342,
+      0.316,
+      0.332
+     ],
+     "past_0.4": 0,
+     "targets_under_0.4": 0,
+     "typical": 0.05
+    },
+    "every_4": {
+     "weakest_target": [
+      0.541,
+      0.496,
+      0.55,
+      0.509
+     ],
+     "worst_place": [
+      0.344,
+      0.333,
+      0.335,
+      0.349
+     ],
+     "past_0.4": 0,
+     "targets_under_0.4": 0,
+     "typical": 0.055
+    },
+    "every_3": {
+     "weakest_target": [
+      0.481,
+      0.415,
+      0.425,
+      0.523
+     ],
+     "worst_place": [
+      0.366,
+      0.389,
+      0.37,
+      0.372
+     ],
+     "past_0.4": 0,
+     "targets_under_0.4": 0,
+     "typical": 0.063
+    }
+   }
+  },
+  "H132_listener_who_knows": {
+   "status": "better, not faultless: 475 of 480 against 464 of 480",
+   "cases": [
+    "set 1 random",
+    "set 1 empty",
+    "set 2 random",
+    "set 2 empty"
+   ],
+   "plain_right": [
+    [
+     39,
+     40,
+     38
+    ],
+    [
+     38,
+     40,
+     38
+    ],
+    [
+     37,
+     39,
+     39
+    ],
+    [
+     40,
+     39,
+     37
+    ]
+   ],
+   "knowing_right": [
+    [
+     40,
+     40,
+     40
+    ],
+    [
+     40,
+     40,
+     40
+    ],
+    [
+     39,
+     39,
+     39
+    ],
+    [
+     40,
+     39,
+     39
+    ]
+   ],
+   "knowing_shares_down": [
+    [
+     -0.24,
+     0.5
+    ],
+    null,
+    [
+     -0.22,
+     0.88
+    ],
+    null
+   ],
+   "knowing_shares_up": [
+    [
+     0.79,
+     1.79
+    ],
+    [
+     0.51,
+     1.99
+    ],
+    [
+     0.43,
+     1.55
+    ],
+    [
+     0.3,
+     2.06
+    ]
+   ]
   },
   "coincidences": {
    "koide_Q": [
