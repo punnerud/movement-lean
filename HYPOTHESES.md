@@ -107,6 +107,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H97 | The electron's extra magnetism from one quantum of its own field: the part of the loop that looks like `σq/2m` is `α/2π`, for any mass | **holds**: 1.000000 times α/2π at small momentum transfer, for masses 0.01, 1 and 206.768 (the matrix algebra done numerically); α/2π is 0.152 % above the measured electron value and 0.387 % below the muon's |
 | H98 | Timed pulses of sound in a block: four shells meet in a point, five or six senders write every cell alone; cells = volume/width³; echoes from the faces spoil some | **holds in the middle half of the block**: targets written alone 0, 30, 40, 39, 40 of 40 for 3, 4, 5, 6, 8 senders; with each face sending the shells back once 9, 32, 21, 34 of 40; a first run over the inner 0.8 wrote none alone (the nearest sender's pulse alone passes the threshold round it) |
 | H99 | Electric pulses inside a conductor do not meet as waves: beyond `gL/c` of a few (g = conductivity/ε₀) the middle is the weakest place and the surface the strongest | **holds**: middle over its neighbour 2.000, 1.903, 1.726, 1.250, 0.997, 0.991 for gL/c = 0, 1, 3, 10, 30, 100; copper has gL/c = 2·10⁹ for 10 cm and lets a gigahertz in by 2 micrometres |
+| H100 | One cable and a closed plate's own echoes: the recording of a pulse from the target, played backwards from the cable, piles up at the target; the peak over the rest grows as √(recording time); an irregular plate does better | **holds in the main, two parts wrong**: peak over the field elsewhere at that moment 6.7, 13.0, 20.6, 22.7 for 2, 8, 32, 96 crossings (√ at first, then it levels off, which we had not predicted); all 4 targets written alone with one cable from 32 crossings; the plain rectangle does as well as the irregular plate (25.2) |
 
 ## Tested earlier
 
@@ -1597,3 +1598,24 @@ On a billion cells: in this model nothing but the pulse's width sets the count. 
 | with each face sending the shells back once (pulse width 0.3, coarser grid) | – | 9 | 32 | 21 | 34 |
 
 **Holds in the middle half of the block; the zone near the senders is lost, which we had not predicted.** Three senders write nothing alone, four write 30 of 40, five and eight all 40. The faces' echoes do spoil it: 34 of 40 at best, and only the first echo of each face was counted; a real block of aluminium rings for a long time (from memory), so the echoes have to die out between writes, be swallowed at the faces, or be counted in and used (H100). In numbers: sound in steel 5900 m/s and in aluminium 6300 m/s (from memory); cells of 0.1 mm need pulses of 8 ns timed to 2–3 ns, which is ordinary electronics, and one crossing of 10 cm takes 16–17 microseconds; the middle half of a 20 cm block then holds 10⁹ such cells. What is left out: a solid carries two kinds of sound at two speeds, and each turns partly into the other at a face; sound of 60 MHz is damped in metals over a distance we have not looked up; and nothing in a plain block of metal has a threshold and keeps a state when the pulses have passed (in steel, magnetisation that answers to stress might; from memory, untested).
+
+## H100. One cable and the plate's own echoes
+
+*Statement:* H95 needed four cables because each sends one pulse. If the plate's edges send everything back (a closed plate, nothing swallowed), one cable's signal reaches every point by thousands of paths. Send a pulse from the target, record at the cable what arrives over a time T, and play that recording backwards from the cable: every path is then retraced and all arrive at the target together (the idea is from memory: time reversal, done with sound in a silicon wafer by Fink and others; nothing fetched). Predictions: the played-back signal piles up at the target at one moment, in a spot half a wavelength across; the height of that peak over the field elsewhere grows as the square root of the recording time (more paths, each adding in step at the target and out of step elsewhere, `out_of_step_share`), so a long enough recording writes one cell alone with one cable; an irregular plate does better than a regular one.
+*Test:* `python3 analyzer/hypotheses.py one_cable_echoes` (the wave equation on a grid of 200 × 166, a plate 1 by 0.83 with or without a round hole, edges that send everything back; wavelength about 0.075; 4 targets; a target counts as written alone when the largest field anywhere else at any time, outside 0.05 of the target and 0.1 of the cable, stays below 0.75 of the peak).
+*Result:*
+
+| plate | recording time (crossings) | peak / largest field elsewhere at any time | peak / root mean square elsewhere at that moment | width of the spot (wavelengths) | written alone |
+|---|---|---|---|---|---|
+| with the round hole | 2 | 1.06 | 6.7 | 0.99 | 0 of 4 |
+| | 8 | 1.32 | 13.0 | 0.56 | 1 of 4 |
+| | 32 | 1.54 | 20.6 | 0.60 | 4 of 4 |
+| | 96 | 1.58 | 22.7 | 0.60 | 4 of 4 |
+| plain rectangle | 2 | 1.12 | 6.3 | 1.03 | 0 of 4 |
+| | 8 | 1.43 | 11.5 | 0.55 | 2 of 4 |
+| | 32 | 1.57 | 19.1 | 0.53 | 4 of 4 |
+| | 96 | 1.67 | 25.2 | 0.53 | 4 of 4 |
+
+**Holds in the main; two parts of the prediction were wrong.** One cable does write one cell alone: with a recording of 32 crossings or more the peak at the target stands 1.5 to 1.7 times above the largest field anywhere else at any time, in a spot 0.5 to 0.6 wavelengths across. The growth is as √T at first (6.7 to 13.0 for four times the time) and then levels off (20.6, 22.7), which we had not predicted. Found afterwards: a closed plate has only so many notes within the pulse's range of frequencies, and once the recording is long enough to tell them all apart there is nothing more to gain; that time is the plate's area times the frequency, about 70 crossings here (the count of notes from memory: area·k²/4π), which is where the levelling off falls. And the irregular plate does not do better: the plain rectangle reaches 25.2 against 22.7. Only four targets were tried, so the differences between the two plates are within what chance could give.
+
+What it costs: the recording must be made first, with a sender at each target (or computed from the plate's shape), one recording for each cell; each write takes the whole recording time; and the margin, 1.5 to 1.7, is thinner than the four cables' (H95), where everything else stays below 3 pulses of 4. What it buys: the echoes that spoiled H98 are here the means, and one sender is enough. More cables add their peaks in step: N cables should give N times the peak and √N times the rest (not run).

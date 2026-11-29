@@ -4441,6 +4441,67 @@
     "1.0": 0.116
    }
   },
+  "H100_one_cable_echoes": {
+   "status": "holds in the main; growth levels off (not predicted); irregular plate not better (prediction wrong)",
+   "recording_time_crossings": [
+    2,
+    8,
+    32,
+    96
+   ],
+   "with_hole": {
+    "peak_over_largest_elsewhere": [
+     1.06,
+     1.32,
+     1.54,
+     1.58
+    ],
+    "peak_over_rms": [
+     6.7,
+     13.0,
+     20.6,
+     22.7
+    ],
+    "spot_width_wavelengths": [
+     0.99,
+     0.56,
+     0.6,
+     0.6
+    ],
+    "written_alone_of_4": [
+     0,
+     1,
+     4,
+     4
+    ]
+   },
+   "rectangle": {
+    "peak_over_largest_elsewhere": [
+     1.12,
+     1.43,
+     1.57,
+     1.67
+    ],
+    "peak_over_rms": [
+     6.3,
+     11.5,
+     19.1,
+     25.2
+    ],
+    "spot_width_wavelengths": [
+     1.03,
+     0.55,
+     0.53,
+     0.53
+    ],
+    "written_alone_of_4": [
+     0,
+     2,
+     4,
+     4
+    ]
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
