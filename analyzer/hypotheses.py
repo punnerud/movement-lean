@@ -144,6 +144,7 @@
     hypotheses.py lag_of_the_cloud H134: the cloud's lag behind the nuclei computed from the light particle's other states (prints H122 and H133 first)
     hypotheses.py second_order_whole H135: the standing and mixed parts of the second order (prints H122, H133, H134 first)
     hypotheses.py lag_denominators H136: the nuclei's energy in the lag's denominators, first correction (prints H122, H133 to H135 first)
+    hypotheses.py tritium_ion_foretold H137: the T2+ levels foretold from the whole chain (prints H122, H133 to H136 first)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6387,6 +6388,19 @@ def second_order_whole():
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
+def tritium_ion_foretold():
+    """H137: a level foretold. With the curve, the reduced mass, the cloud's change, its lag, the
+    standing and mixed second order and the denominators' first correction, the four published
+    levels of H2+ and D2+ differ from the computed ones by -0.92, -1.07 (H2+, v = 0, 1) and -0.90,
+    -1.02 (D2+): the error of our curve, the same for both ions. The same chain is run for T2+
+    (two tritons and an electron, triton mass 5496.92158 electron masses as in our table), whose
+    published energy we have not looked up. Foretold, before looking: the published lowest level
+    of T2+ is the computed one less 0.91 micro-units, within 0.05; and the first excited level the
+    computed one less 1.00, within 0.08. The numbers are printed, and then a published value is
+    looked for."""
+    adiabatic_coefficient(third=True, lag=True, whole=True)
+
+
 def lag_denominators():
     """H136: the nuclei's energy in the lag's denominators. H135 was left with +311, +79, +35
     micro-units for the muonic ions (+0.025 (m/M)^2) when all three parts of the second order were
@@ -6621,6 +6635,25 @@ def adiabatic_coefficient(third=False, lag=False, whole=False):
                 nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - eps) * d1 * d1)))
                 left3 = pub - e_h133 - lag_e - stand - mixed
                 print(f"{name:6s}   v = {lev}   {1e6 * lag_e:+9.2f}               {1e6 * nc:+8.2f}               {-nc / lag_e:.3f}                    {1e6 * left3:+8.2f}                              {1e6 * (left3 - nc):+8.2f}   {1e6 * (left3 + mixed - nc):+8.2f}", flush=True)
+            print("H137, a level foretold: T2+ (triton mass", tb.M_T, "electron masses)")
+            for name, M in (("H2+", tb.M_P), ("D2+", tb.M_D), ("T2+", tb.M_T)):
+                sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                points = 28000
+                hh = 14.0 / (points + 1)
+                rr = hh * np.arange(1, points + 1)
+                ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, 1))
+                for lev in (0, 1):
+                    v_ = vv[:, lev]
+                    d1 = np.diff(v_) / hh
+                    d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh * hh)
+                    rm = rr[:-1] + hh / 2
+                    lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1))
+                    stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
+                    mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
+                    nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
+                    total = sc * ev[lev] + lag_e + stand + mixed + nc
+                    shift = -0.91e-6 if lev == 0 else -1.00e-6
+                    print(f"{name}   v = {lev}   computed by the whole chain {total:+.10f}   (lag {1e6 * lag_e:+.3f}, standing {1e6 * stand:+.3f}, mixed {1e6 * mixed:+.3f}, denominators {1e6 * nc:+.3f} micro-units)   foretold published value {total + shift:+.9f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7486,7 +7519,7 @@ def main():
                  "whole_chain_with_grains", "strays_by_senders_and_places",
                  "reading_again", "sound_needed", "lasting_stream_many_places",
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
-                 "second_order_whole", "lag_denominators"):
+                 "second_order_whole", "lag_denominators", "tritium_ion_foretold"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

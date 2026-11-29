@@ -1480,4 +1480,13 @@ theorem denominators_first_correction (g k : ℝ) (hg : 0 < g) (hk : 0 ≤ k) :
     div_nonneg (sq_nonneg k) (mul_pos (pow_pos hg 2) hgk).le
   linarith
 
+/-! ### H137: a level foretold -/
+
+/-- **Foretold within the stated bounds (H137).** The published T₂⁺ levels
+lie 0.891 and 0.986 micro-units below the computed ones; 0.91 (within 0.05)
+and 1.00 (within 0.08) were foretold. -/
+theorem foretold_within :
+    |(-0.891 : ℝ) - (-0.91)| < 0.05 ∧ |(-0.986 : ℝ) - (-1.00)| < 0.08 := by
+  constructor <;> norm_num [abs_lt]
+
 end Movement

@@ -7703,6 +7703,33 @@
     ]
    }
   },
+  "H137_tritium_ion_foretold": {
+   "status": "holds: both levels within 0.02 micro-units of the foretold values",
+   "triton_mass": 5496.92158,
+   "v0": {
+    "computed": -0.5995060187,
+    "foretold": -0.599506929,
+    "published": -0.5995069101115,
+    "published_minus_foretold_micro": 0.019,
+    "published_minus_computed_micro": -0.891
+   },
+   "v1": {
+    "computed": -0.5935889415,
+    "foretold": -0.593589941,
+    "published": -0.593589927776,
+    "published_minus_foretold_micro": 0.013,
+    "published_minus_computed_micro": -0.986
+   },
+   "sources": [
+    "Olivares Pilon, arXiv:1404.6468",
+    "Aznabayev, Zhomartova, Bekbaev, Korobov, arXiv:2507.12243, table III"
+   ],
+   "curve_lowest_point": {
+    "published_resting_nuclei": -0.602634619,
+    "ours": -0.6026337,
+    "our_error_micro": 0.92
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
