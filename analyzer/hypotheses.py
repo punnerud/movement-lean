@@ -5883,7 +5883,7 @@ def wake_in_a_block():
     print(f"    sqrt(w / time):                                                                           " + "   ".join(f"{np.sqrt(w / tau):+.3f}" for tau in (0.05, 0.13, 0.30)))
 
 
-def stream_in_a_block(many=False, seed=113, edge=None):
+def stream_in_a_block(many=False, seed=113, edge=None, writes=12, spacings=None, only=None, share=0.875):
     """H113: a stream of writes in the block. In three dimensions a pulse from a point is the push
     itself, delayed and weakened as 1 / distance, with no wake (H112), so the field of any number of
     pulses is a plain sum and no grid is needed. A cube of side 1 with eight senders at its corners,
@@ -5911,16 +5911,16 @@ def stream_in_a_block(many=False, seed=113, edge=None):
     0.05."""
     rng = np.random.default_rng(seed)
     S = np.array([[x_, y_, z_] for x_ in (0, 1) for y_ in (0, 1) for z_ in (0, 1)], float)
-    w, nw, thr = 0.01, 12, 7.0
+    w, nw, thr = 0.01, writes, 7.0
     if many:
         S = np.array([[x_, y_, z_] for x_ in (0, 0.5, 1) for y_ in (0, 0.5, 1) for z_ in (0, 0.5, 1) if (x_, y_, z_) != (0.5, 0.5, 0.5)], float)
         thr = 0.875 * len(S)
     if edge:
         g_ = np.linspace(0, 1, edge)
         S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
-        thr = 0.875 * len(S)
+        thr = share * len(S)
     T = 0.25 + 0.5 * rng.random((nw, 3))
-    pts = 0.25 + 0.5 * rng.random((300 if edge else 1000 if many else 3000, 3))
+    pts = 0.25 + 0.5 * rng.random((100 if writes > 12 else 300 if edge else 1000 if many else 3000, 3))
     pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
     dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)             # write, sender
     shapes = (("push only", lambda x: np.exp(-x * x / 2)), ("push and pull", lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)))
@@ -5931,17 +5931,20 @@ def stream_in_a_block(many=False, seed=113, edge=None):
         amp = dT[which][None] / dP[:, None, :]
         arr, amp = arr.reshape(len(P), -1), amp.reshape(len(P), -1)
         out = np.zeros(len(P))
-        ch = 6 if edge else 20 if many else 200
+        ch = 1 if writes > 12 else 6 if edge else 20 if many else 200
+        stride = max(1, arr.shape[1] // 2000)                        # with very many pulses, every few arrival times only
         for i0 in range(0, len(P), ch):
             a_, m_ = arr[i0:i0 + ch], amp[i0:i0 + ch]
-            cand = (a_ if edge else np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1)) if own is None else np.stack([own[i0:i0 + ch] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
+            cand = (a_[:, ::stride] if edge else np.concatenate([a_, a_ - w / 2, a_ + w / 2], axis=1)) if own is None else np.stack([own[i0:i0 + ch] + e_ for e_ in (-w / 2, 0.0, w / 2)], axis=1)
             f = np.sum(m_[:, None, :] * shape((cand[:, :, None] - a_[:, None, :]) / w), axis=2)
             out[i0:i0 + ch] = f.max(axis=1)
         return out
     print(f"points tried away from the targets: {len(pts)}")
-    print("pulse           spacing between the writes   targets written, of 12   share of the points written by mistake   largest field at such a point (threshold " + f"{thr:g}, a target {len(S)})")
+    print(f"pulse           spacing between the writes   targets written, of {nw}   share of the points written by mistake   largest field at such a point (threshold {thr:g}, a target {len(S)})")
     for name, shape in shapes:
-        for dt_ in ((0.13, 0.05, 0.02, 0.01) if edge else (None, 0.37, 0.13, 0.05, 0.02)):
+        if only and name != only:
+            continue
+        for dt_ in (spacings or ((0.13, 0.05, 0.02, 0.01) if edge else (None, 0.37, 0.13, 0.05, 0.02))):
             if dt_ is None:
                 tk = np.full(nw, 2.0)
                 hit = np.array([top(T[k:k + 1], tk, [k], shape, own=tk[k:k + 1])[0] for k in range(nw)])
@@ -5970,6 +5973,12 @@ def senders_like_an_array():
     for seed in (113, 1):
         print(f"set of targets and points (seed {seed}):")
         stream_in_a_block(edge=5, seed=seed)
+    # added after the run: more writes in the block at once, two-signed pulses, one pulse length apart
+    for nw_ in (40, 80):
+        print(f"{nw_} writes at the spacing 0.01:")
+        stream_in_a_block(edge=5, writes=nw_, spacings=(0.01,), only="push and pull")
+        print(f"{nw_} writes at the spacing 0.01, the threshold at 0.6 of the sum:")
+        stream_in_a_block(edge=5, writes=nw_, spacings=(0.01,), only="push and pull", share=0.6)
 
 
 def main():

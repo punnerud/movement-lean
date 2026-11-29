@@ -5829,6 +5829,36 @@
       34.9
      ]
     ]
+   },
+   "many_writes_at_once_two_signed_spacing_0.01": {
+    "writes": [
+     40,
+     80
+    ],
+    "share_0.875": {
+     "targets_written": [
+      34,
+      57
+     ],
+     "stray_percent": [
+      0,
+      0
+     ],
+     "largest_stray_field": [
+      48.52,
+      66.79
+     ]
+    },
+    "share_0.6": {
+     "targets_written": [
+      40,
+      79
+     ],
+     "stray_percent": [
+      0,
+      1.43
+     ]
+    }
    }
   },
   "coincidences": {
