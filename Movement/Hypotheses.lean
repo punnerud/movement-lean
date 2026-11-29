@@ -1277,4 +1277,10 @@ theorem wake_share : (0.18 : ℝ) < Real.sqrt (0.012 / 0.37) := by
   rw [Real.lt_sqrt (by norm_num)]
   norm_num
 
+/-! ### H113: a stream of writes in the block -/
+
+/-- **Passing pulses that swing one way only cannot take from a write (H113).** -/
+theorem passers_only_add {own others : ℝ} (h : 0 ≤ others) : own ≤ own + others := by
+  linarith
+
 end Movement

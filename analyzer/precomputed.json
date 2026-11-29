@@ -5315,6 +5315,63 @@
    ],
    "note": "0.05 is 1.7 pulse widths after the top, inside the pulse itself"
   },
+  "H113_stream_in_a_block": {
+   "status": "mostly holds; two-signed pulses lose targets already at 0.13",
+   "spacing": [
+    "quiet",
+    0.37,
+    0.13,
+    0.05,
+    0.02
+   ],
+   "push_only": {
+    "targets_written_of_12": [
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
+    "share_written_by_mistake": [
+     0.0,
+     0.0,
+     0.0307,
+     0.4549,
+     0.8697
+    ],
+    "largest_stray_field": [
+     5.2,
+     6.02,
+     9.09,
+     11.88,
+     14.82
+    ]
+   },
+   "push_and_pull": {
+    "targets_written_of_12": [
+     12,
+     12,
+     10,
+     9,
+     8
+    ],
+    "share_written_by_mistake": [
+     0.0,
+     0.0,
+     0.0042,
+     0.0181,
+     0.0404
+    ],
+    "largest_stray_field": [
+     5.18,
+     5.97,
+     8.19,
+     9.3,
+     10.06
+    ]
+   },
+   "points_tried": 2871
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
