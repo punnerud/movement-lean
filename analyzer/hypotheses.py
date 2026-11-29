@@ -20,6 +20,12 @@
     hypotheses.py zeno          H21: a driven two-level system checked N times stays put (Zeno)
     hypotheses.py echo          H22: a flip at tau gathers spread-out spins again at 2 tau (spin echo)
     hypotheses.py zeno_atom     H23: checks during a slow change of the nucleus keep the electron in place
+    hypotheses.py landau_zener  H24: levels crossing at rate v: jump with exp(-2 pi g^2 / v)
+    hypotheses.py anti_zeno     H25: checks at the right rate speed decay up (anti-Zeno)
+    hypotheses.py rydberg       H26: a Rydberg wave packet orbits, spreads, splits and comes back
+    hypotheses.py echo_diffusion H27: the echo of diffusing spins falls as exp(-(2/3) D k^2 tau^3)
+    hypotheses.py zeno_tunnel   H28: checks stop tunnelling in a double well
+    hypotheses.py fermi_ulam    H29: a ball between a fixed and a shaking wall: bounded or not
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -1018,6 +1024,161 @@ def zeno_atom():
         print(f"{N:6d}     {kept:.4f}               {final:.4f}                         {kept * final:.4f}", flush=True)
 
 
+def landau_zener():
+    """H24: two levels whose energies cross at the rate v (H = (v t / 2) sigma_z + g sigma_x), started in
+    one of them long before the crossing. Prediction: it is still in the same (crossing) level long after
+    with probability exp(-2 pi g^2 / v): fast passage jumps across the gap, slow passage follows it."""
+    from scipy.integrate import solve_ivp
+    g = 0.5
+    print("crossing rate v   jumped across (stayed in the crossing level)   exp(-2 pi g^2 / v)")
+    for v in (0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0):
+        T = max(60.0 / v, 60.0 * g / v) * 4
+        def rhs(t, y):
+            psi = y[:2] + 1j * y[2:]
+            d = -1j * np.array([v * t / 2 * psi[0] + g * psi[1], g * psi[0] - v * t / 2 * psi[1]])
+            return np.concatenate([d.real, d.imag])
+        sol = solve_ivp(rhs, (-T, T), [1, 0, 0, 0], rtol=1e-9, atol=1e-11, max_step=0.05)
+        p = sol.y[0, -1] ** 2 + sol.y[2, -1] ** 2
+        print(f"{v:6.1f}            {p:.4f}                                         {np.exp(-2 * np.pi * g * g / v):.4f}", flush=True)
+
+
+def anti_zeno():
+    """H25: one level coupled to a band of 400 close levels (band 1 to 3, coupling 0.02 to each), checked
+    every tau. The decay rate with checks is -ln(survival over tau) / tau. Prediction: for a band away from
+    the level, rare checks hardly let it decay, checks at tau ~ 1 / (distance to the band) make it decay
+    fastest (anti-Zeno) and very frequent checks stop it (Zeno); for a band around the level only the
+    Zeno side appears, the rate rising to the golden-rule value 2 pi c^2 rho."""
+    M, c = 400, 0.02
+    for label, lo, hi in (("band 1 to 3 (away from the level)", 1.0, 3.0), ("band -1 to 1 (around the level)", -1.0, 1.0)):
+        e = np.linspace(lo, hi, M)
+        H = np.diag(np.concatenate([[0.0], e]))
+        H[0, 1:] = H[1:, 0] = c
+        w, V = np.linalg.eigh(H)
+        golden = 2 * np.pi * c * c * M / (hi - lo)
+        rates = []
+        for tau in (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0):
+            amp = np.sum(V[0] ** 2 * np.exp(-1j * w * tau))
+            rates.append((tau, -np.log(abs(amp) ** 2) / tau))
+        print(f"{label}: golden-rule rate if resonant {golden:.4f}; rate with checks every tau: " +
+              ", ".join(f"{t:g}: {r:.4f}" for t, r in rates), flush=True)
+
+
+def rydberg(n0=30, sigma=1.2):
+    """H26: a wave packet of s states around n0 = 30 (weights exp(-(n-n0)^2 / 2 sigma^2), sigma = 1.2).
+    Prediction from the level spacing: it comes back to its start every Kepler period 2 pi n0^3 (the
+    Bohr orbit), spreads within a few orbits, splits into two at a quarter of the revival time
+    T_rev = 4 pi n0^4 / 3 (return every half orbit), is whole again but half an orbit late at T_rev/2,
+    and fully back at T_rev. Measured by the return probability |<psi(0)|psi(t)>|^2 with the grid's levels.
+    (At n0 = 15 the third-order part of the levels, 2 k^3 / n^5, smears the fractional revivals.)"""
+    from scipy.linalg import eigh_tridiagonal
+    h, R = 0.25, 3.5 * (n0 + 6) ** 2
+    r = h * np.arange(1, int(R / h))
+    lo, hi = n0 - 6, n0 + 6
+    e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r, np.full(len(r) - 1, -0.5 / h ** 2), select="i", select_range=(lo - 1, hi - 1))
+    n = np.arange(lo, hi + 1)
+    w = np.exp(-0.5 * ((n - n0) / sigma) ** 2)
+    w /= w.sum()
+    print(f"energies n = {n0 - 1}, {n0}, {n0 + 1} from the grid: " + ", ".join(f"{x:.8f}" for x in e[5:8]) + "  (-1/2n^2: " +
+          ", ".join(f"{-0.5 / k ** 2:.8f}" for k in (n0 - 1, n0, n0 + 1)) + ")")
+    T_cl, T_rev = 2 * np.pi * n0 ** 3, 4 * np.pi * n0 ** 4 / 3
+    A = lambda ts: np.abs(np.exp(-1j * np.outer(ts, e)) @ w) ** 2
+    print("window (two Kepler periods from t)   highest return   returns at (in Kepler periods after t)")
+    for label, t0 in (("1 orbit", T_cl * 0.5), ("4 orbits", 3.5 * T_cl), ("T_rev/4", T_rev / 4 - T_cl), ("T_rev/2", T_rev / 2 - T_cl),
+                      ("T_rev", T_rev - T_cl)):
+        ts = t0 + np.linspace(0, 2 * T_cl, 8001)
+        a = A(ts)
+        peaks = [k for k in range(1, len(a) - 1) if a[k] > a[k - 1] and a[k] >= a[k + 1] and a[k] > 0.3 * a.max()]
+        print(f"{label:8s} ({t0:7.0f})               {a.max():.3f}            " + ", ".join(f"{(ts[k] - t0) / T_cl:.2f}" for k in peaks), flush=True)
+
+
+def echo_diffusion():
+    """H27: walkers diffusing (D = 0.5) in a field that grows along x (phase rate k x); a flip at tau.
+    Prediction: the echo at 2 tau is exp(-(2/3) D k^2 tau^3), falling with the cube of the time; the slope
+    of -ln(echo) against tau^3 gives D back."""
+    rng = np.random.default_rng(81)
+    D, k, n, dt = 0.5, 0.2, 20000, 0.01
+    rows = []
+    for tau in (1.0, 2.0, 3.0, 4.0, 5.0):
+        steps = int(round(tau / dt))
+        x = np.zeros(n)
+        phase = np.zeros(n)
+        for s_ in range(2 * steps):
+            sign = 1.0 if s_ < steps else -1.0
+            x_new = x + np.sqrt(2 * D * dt) * rng.normal(size=n)
+            phase += sign * k * 0.5 * (x + x_new) * dt
+            x = x_new
+        echo = abs(np.mean(np.exp(1j * phase)))
+        rows.append((tau, echo))
+        print(f"tau {tau:.0f}: echo {echo:.4f}   exp(-(2/3) D k^2 tau^3) = {np.exp(-(2 / 3) * D * k * k * tau ** 3):.4f}", flush=True)
+    t3 = np.array([r[0] ** 3 for r in rows])
+    y = -np.log([r[1] for r in rows])
+    slope = np.sum(t3 * y) / np.sum(t3 * t3)
+    print(f"D from the slope of -ln(echo) against tau^3: {slope / ((2 / 3) * k * k):.4f} (set: {D})")
+
+
+def zeno_tunnel(steps=4000, Ns=(0, 1, 3, 10, 30, 100, 300), soft=0.0):
+    """H28: a particle in a double well, V = (x^2 - b^2)^2, starts in the left well and tunnels to the right
+    in half a tunnelling period. Checked N times on the way for being on the left (x < 0), it should stay."""
+    from scipy.linalg import solve_banded, eigh_tridiagonal
+    b, h = 1.5, 0.01
+    x = np.arange(-4, 4 + h / 2, h)
+    V = (x * x - b * b) ** 2
+    off = np.full(len(x) - 1, -0.5 / h ** 2)
+    e, v = eigh_tridiagonal(1 / h ** 2 + V, off, select="i", select_range=(0, 1))
+    half = np.pi / (e[1] - e[0])
+    left0 = (v[:, 0] + v[:, 1]) / np.sqrt(2)
+    if np.sum(left0[x < 0] ** 2) < 0.5:
+        left0 = (v[:, 0] - v[:, 1]) / np.sqrt(2)
+    print(f"lowest two levels {e[0]:.5f}, {e[1]:.5f}; half a tunnelling period {half:.1f}")
+    dt = half / steps
+    d = 1 / h ** 2 + V
+    ab = np.zeros((3, len(x)), complex)
+    ab[0, 1:] = 0.5j * dt * off
+    ab[1] = 1 + 0.5j * dt * d
+    ab[2, :-1] = 0.5j * dt * off
+    print("checks N   kept by the checks   on the left at the end   together")
+    mask = (x < 0).astype(float) if soft <= 0 else 0.5 * (1 - np.tanh(x / soft))   # a sharp or a smooth "left?"
+    for N in Ns:
+        psi = left0.astype(complex)
+        kept = 1.0
+        checks = set(int(round(j * steps / (N + 1))) for j in range(1, N + 1))
+        for s_ in range(steps):
+            rhs = (1 - 0.5j * dt * d) * psi
+            rhs[:-1] -= 0.5j * dt * off * psi[1:]
+            rhs[1:] -= 0.5j * dt * off * psi[:-1]
+            psi = solve_banded((1, 1), ab, rhs)
+            if s_ + 1 in checks and soft < 0:                              # "is it in the left-well state?"
+                amp = left0 @ psi
+                kept *= abs(amp) ** 2
+                psi = left0.astype(complex) * amp / abs(amp)
+            elif s_ + 1 in checks:
+                psi = psi * np.sqrt(mask)
+                p = np.sum(np.abs(psi) ** 2)
+                kept *= p
+                psi /= np.sqrt(p)
+        left = np.sum(np.abs(psi[x < 0]) ** 2)
+        print(f"{N:6d}     {kept:.4f}               {left:.4f}                   {kept * left:.4f}", flush=True)
+
+
+def fermi_ulam():
+    """H29: a ball between a fixed wall and a shaking one (the simplified Fermi-Ulam map: each hit adds
+    U sin(phase) to the speed, the phase moves on by K / speed until the next hit). Prediction: with the
+    wall shaking regularly the speed stays bounded; with the phase at random at each hit the mean square
+    speed grows by U^2/2 per hit, without limit."""
+    rng = np.random.default_rng(91)
+    U, K, n = 1.0, 100.0, 5000
+    v = np.full(n, 2.0) + 0.1 * rng.random(n)
+    vr = v.copy()
+    ph = 2 * np.pi * rng.random(n)
+    print("hits      regular wall: mean v^2   largest v      random phases: mean v^2   4 + hits U^2/2")
+    for hit in range(1, 100001):
+        v = np.abs(v + U * np.sin(ph))
+        ph = (ph + K / np.maximum(v, 1e-9)) % (2 * np.pi)
+        vr = np.abs(vr + U * np.sin(2 * np.pi * rng.random(n)))
+        if hit in (10, 100, 1000, 10000, 100000):
+            print(f"{hit:6d}    {np.mean(v * v):10.2f}              {v.max():8.2f}       {np.mean(vr * vr):10.2f}               {4 + hit * U * U / 2:.1f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -1034,7 +1195,8 @@ def main():
         lamb()
     elif arg == "stop":
         stop()
-    elif arg in ("timing", "kick", "spin_turn", "zeno", "echo", "zeno_atom"):
+    elif arg in ("timing", "kick", "spin_turn", "zeno", "echo", "zeno_atom", "landau_zener", "anti_zeno", "rydberg",
+                 "echo_diffusion", "zeno_tunnel", "fermi_ulam"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

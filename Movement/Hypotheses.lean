@@ -305,4 +305,46 @@ the flip; the flip reverses that, and by `2τ` it has turned back by the same
 amount: the phase is zero for every `δ`, so all spins meet again. -/
 theorem echo_phase (δ τ : ℝ) : -(δ * τ) + δ * (2 * τ - τ) = 0 := by ring
 
+/-! ### H24, H26, H27: crossing levels, orbiting packets, echoes of diffusing spins -/
+
+/-- **Fast crossing jumps (H24).** The Landau–Zener probability of staying in
+the crossing level, `exp(−c/v)` with `c = 2πg²/ħ`, tends to 1 as the crossing
+rate `v` grows: a fast passage jumps across the gap. -/
+theorem landau_zener_fast (c : ℝ) : Tendsto (fun v : ℝ => Real.exp (-c / v)) atTop (𝓝 1) := by
+  have h : Tendsto (fun v : ℝ => -c / v) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
+  have := (Real.continuous_exp.tendsto 0).comp h
+  rw [Real.exp_zero] at this
+  exact this
+
+/-- **Slow crossing follows (H24).** The same probability tends to 0 as `v`
+goes to 0 from above: a slow passage follows the level and never jumps. -/
+theorem landau_zener_slow {c : ℝ} (hc : 0 < c) :
+    Tendsto (fun v : ℝ => Real.exp (-c / v)) (𝓝[>] 0) (𝓝 0) := by
+  have h1 : Tendsto (fun v : ℝ => c * v⁻¹) (𝓝[>] 0) atTop := Tendsto.const_mul_atTop hc tendsto_inv_nhdsGT_zero
+  have h2 : Tendsto (fun v : ℝ => -c / v) (𝓝[>] 0) atBot := by
+    refine (tendsto_neg_atTop_atBot.comp h1).congr (fun v => ?_)
+    simp [div_eq_mul_inv]
+  exact Real.tendsto_exp_atBot.comp h2
+
+/-- **The orbit in the levels (H26).** Neighbouring hydrogen levels
+`−1/2n²` are `(2n + 1)/(2n²(n + 1)²)` apart, `≈ 1/n³`: a packet of them
+returns every `2π n³`, the Kepler period of the Bohr orbit. -/
+theorem rydberg_spacing {n : ℝ} (hn : 0 < n) :
+    -(1 / (2 * (n + 1) ^ 2)) - -(1 / (2 * n ^ 2)) = (2 * n + 1) / (2 * n ^ 2 * (n + 1) ^ 2) := by
+  have h1 : n + 1 ≠ 0 := by positivity
+  field_simp
+  ring
+
+/-- **The echo of diffusing spins falls with the cube of the time (H27).** A
+walker with diffusion constant `D` in a field gradient `k`, flipped at `τ`,
+collects a phase whose variance is `2Dk² ∫₀^{2τ} G(s)² ds`, where `G` is
+`−s` before the flip and `−(2τ − s)` after; that is `(4/3) D k² τ³`, and the
+echo `exp(−variance/2)` is `exp(−(2/3) D k² τ³)`. -/
+theorem echo_cube (D k τ : ℝ) :
+    2 * D * k ^ 2 * ((∫ s in (0 : ℝ)..τ, s ^ 2) + ∫ s in τ..2 * τ, (2 * τ - s) ^ 2)
+      = 4 / 3 * D * k ^ 2 * τ ^ 3 := by
+  have h := intervalIntegral.integral_comp_sub_left (fun s : ℝ => s ^ 2) (2 * τ) (a := τ) (b := 2 * τ)
+  rw [h, show 2 * τ - 2 * τ = 0 by ring, show 2 * τ - τ = τ by ring, integral_pow]
+  ring
+
 end Movement

@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -31,6 +31,12 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H21 | A driven system checked often enough stays put (Zeno) | **holds**: 0 → 0.9975 from 1 to 1000 checks; Lean `zeno_limit` |
 | H22 | A flip at `τ` gathers spins with spread-out frequencies again at `2τ` (spin echo) | **holds**: 1.000 for fixed frequencies, 0.90 and 0.02 when they wander; Lean |
 | H23 | Checks during a slow change of the nucleus keep the electron in the lowest state | **holds**: 0.87 without checks, 0.996 with 100 |
+| H24 | Levels crossing at rate `v`: jump with `exp(−2πg²/v)` (Landau–Zener) | **holds**: to 0.002–0.004 over v = 0.2 to 30; Lean limits |
+| H25 | Checks at the right rate speed a decay up (anti-Zeno) | **holds** for a band away from the level: rate 0.112 at τ = 1 against 0.005 and 0.003 at τ = 0.03 and 30 |
+| H26 | A Rydberg packet returns every Kepler period `2πn³`, splits in two at `T_rev/4`, is whole but half an orbit late at `T_rev/2`, back at `T_rev` | **holds** at n = 30 (returns 1 % early, from the third-order part of the levels); smeared at n = 15; Lean `rydberg_spacing` |
+| H27 | The echo of diffusing spins falls as `exp(−(2/3)Dk²τ³)` | **holds**: D = 0.494 back from the slope (set 0.5); Lean `echo_cube` |
+| H28 | Checks stop tunnelling in a double well | **holds for checks of the well state** (0.996 with 1000); **reverses for sharp position checks** (0.87 at 30, 0.44 at 300) |
+| H29 | A ball between a fixed and a shaking wall: bounded if the shaking is regular, growing without limit if random | **holds**: largest speed 10.6 after 10⁵ hits; random mean v² 52 015 against 50 004 |
 
 ## Tested earlier
 
@@ -312,3 +318,56 @@ The direction matters for 2p and the small-kick rule holds where it should (0.95
 | together | 0.8705 | 0.8733 | 0.9195 | 0.9672 | 0.9880 | 0.9963 |
 
 **Holds.** Frequent checks hold the electron in the lowest state of the moment and so carry it through a change that would otherwise make it jump. Note what "those that did not jump" means: before a check, the electron is in a mixture of all outcomes; only a check (a measurement) sorts it, and after it the ones found in the lowest state are exactly there.
+
+## H24. Landau–Zener
+
+*Statement:* two levels crossing at the rate `v` with coupling `g` (`H = (vt/2)σ_z + gσ_x`): the system stays in the crossing level (jumps the gap) with probability `exp(−2πg²/v)`. One formula for the whole passage from slow (follow, H16/H20) to fast (jump, H17).
+*Test:* `python3 analyzer/hypotheses.py landau_zener` (g = 0.5, from long before to long after the crossing).
+*Result:* v = 0.2, 0.5, 1, 2, 5, 10, 30: 0.0006, 0.0418, 0.2080, 0.4579, 0.7338, 0.8517, 0.9506 against 0.0004, 0.0432, 0.2079, 0.4559, 0.7304, 0.8546, 0.9490 (the remainder is the finite start and end times). **Holds.** Lean: `landau_zener_fast` (→ 1 as v → ∞), `landau_zener_slow` (→ 0 as v → 0⁺).
+
+## H25. Anti-Zeno
+
+*Statement:* a level coupled to a band of 400 close levels (coupling 0.02 each), checked every `τ`; the rate is `−ln(survival)/τ`. For a band away from the level (1 to 3), checks at `τ ~ 1/distance` should make it decay fastest, with very frequent checks freezing it (Zeno) and rare ones letting it barely decay.
+*Test:* `python3 analyzer/hypotheses.py anti_zeno`.
+*Result:* band away: τ = 0.03, 0.1, 0.3, 1, 3, 10, 30 gives 0.0048, 0.0159, 0.0466, **0.1118**, 0.0325, 0.0085, 0.0032: a clear maximum at τ = 1, 35 times the rate left alone. Band around the level (−1 to 1): 0.0048, 0.0160, 0.0480, 0.160, 0.463, 0.640, 0.305, rising to the golden-rule value 0.50 (overshooting to 0.64; the fall at 30 is the long-time tail of a finite band, since the coupling is a quarter of the band width). **Holds** for the band away from the level; whether checks freeze or speed up depends on how fast they come compared with the distance to what the state can decay into.
+
+## H26. An electron that goes round
+
+*Statement:* a packet of s states around `n₀` (weights `exp(−(n − n₀)²/2σ²)`) returns to its start every Kepler period `2πn₀³` (`rydberg_spacing`: the levels are `≈ 1/n³` apart), spreads in a few orbits, splits into two at a quarter of the revival time `T_rev = 4πn₀⁴/3` (returns every half orbit), is whole again but half an orbit late at `T_rev/2`, and is back at `T_rev`.
+*Test:* `python3 analyzer/hypotheses.py rydberg` (levels from the radial grid, h = 0.25; return probability `|⟨ψ(0)|ψ(t)⟩|²` over windows of two Kepler periods).
+*Result:* n₀ = 30, σ = 1.2 (grid levels to 1 part in 10⁵ of `−1/2n²`; windows start one orbit before the predicted moment):
+
+| window | highest return | returns at (orbits into the window) | predicted |
+|---|---|---|---|
+| around 1 orbit | 0.742 | 0.49, 1.49 | 0.5, 1.5 |
+| around `T_rev/4` | 0.472 | 0.01, 0.48, 0.96, 1.45, 1.97 | every 0.5 |
+| around `T_rev/2` | 0.846 | 0.44, 1.44 | 0.5, 1.5 (half an orbit late) |
+| around `T_rev` | 0.794 | 0.89, 1.89 | 1.0 |
+
+**Holds.** The returns drift early (0.06 orbit at `T_rev/2`, 0.11 at `T_rev`): the packet's period is about 1 % shorter than `2πn₀³`, which is the third-order part of the levels averaged over the packet, `6σ²/n₀²` = 1 %. At n₀ = 15 that part (`2k³/n⁵`) is 8 times larger and smears the fractional revivals (returns 0.84 at `T_rev`, but no clean halves). The electron behaves as a particle in an orbit for a few turns, then as a wave whose parts interfere, then as a particle again.
+
+## H27. Echo of diffusing spins
+
+*Statement:* walkers diffusing with `D` in a field growing along x (phase rate `kx`), flipped at `τ`: the echo at `2τ` is `exp(−(2/3)Dk²τ³)` (`echo_cube`), falling with the cube of the time, and the slope of `−ln(echo)` against `τ³` gives D back. This measures diffusion with an echo instead of a spreading.
+*Test:* `python3 analyzer/hypotheses.py echo_diffusion` (20 000 walkers, D = 0.5, k = 0.2, dt = 0.01).
+*Result:* τ = 1–5: 0.9866, 0.8986, 0.6994, 0.4242, 0.1943 against 0.9868, 0.8988, 0.6977, 0.4260, 0.1889; D from the slope **0.494** (set 0.5). **Holds.**
+
+## H28. Zeno against tunnelling
+
+*Statement:* a particle in a double well `(x² − b²)²` (b = 1.5) tunnels from left to right in half a tunnelling period (75.1). Checked N times on the way, it should stay on the left.
+*Test:* `python3 analyzer/hypotheses.py zeno_tunnel` (Crank–Nicolson, h = 0.01; two kinds of check).
+*Result:* together (kept by the checks × on the left at the end):
+
+| checks | 0 | 1 | 3 | 10 | 30 | 100 | 300 | 1000 |
+|---|---|---|---|---|---|---|---|---|
+| "is it in the left-well state?" | 0.002 | 0.250 | 0.530 | 0.797 | 0.922 | 0.974 | 0.990 | 0.996 |
+| "is it at x < 0?" (sharp) | 0.002 | 0.248 | 0.523 | 0.772 | 0.871 | 0.632 | 0.444 | |
+| "is it at x < 0?" (edge 0.3 wide) | | | | 0.742 | 0.790 | 0.529 | 0.217 | 0.029 |
+
+The well-state check follows the two-level formula `cos(π/2(N+1))^(2(N+1))` to the third digit (0.9975 at 1000). The position check freezes up to about 30 checks and then reverses: unchanged with half the time step, so it is not the numerics. A sharp cut gives the wave function an unbounded energy spread; just after a cut the leak grows as `√Δt`, not `Δt²`, so many checks leak more (anti-Zeno). **Holds for checks gentle compared with the energies they stir up; reverses for sharp ones.** The softer edge is worse, since each check also removes amplitude from inside the barrier.
+
+## H29. Shaking walls (Fermi acceleration)
+
+*Statement:* a ball between a fixed wall and a shaking one (the simplified Fermi–Ulam map: each hit adds `U sin(phase)`, the phase moves on by `K/v`). With regular shaking the speed stays bounded; with the phase at random at each hit the mean square speed grows by `U²/2` per hit, without limit.
+*Test:* `python3 analyzer/hypotheses.py fermi_ulam` (5000 balls, U = 1, K = 100, 10⁵ hits).
+*Result:* regular wall: mean v² 8.3, 20.8, 26.6, 29.2, 29.7 after 10, 10², 10³, 10⁴, 10⁵ hits, largest speed 10.6 (stuck below about √K = 10); random phases: 9.2, 54.6, 495, 5122, 52 015 against 4 + hits/2 = 9, 54, 504, 5004, 50 004 (scatter of the same 5000 balls, ±2–4 %). **Holds.** Regular motion shares out no energy in the long run (H15's exact invariant survives as a barrier); randomness heats.
