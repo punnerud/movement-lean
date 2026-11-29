@@ -5978,7 +5978,13 @@
     "stray_percent": 0,
     "largest_stray_field": 44.67,
     "threshold": 58.8,
-    "note": "every seventh arrival time as candidate time; one set of targets"
+    "note": "every seventh arrival time as candidate time; one set of targets",
+    "second_set": {
+     "targets_written": 160,
+     "points_tried": 49,
+     "stray_percent": 0,
+     "largest_stray_field": 39.19
+    }
    }
   },
   "coincidences": {
