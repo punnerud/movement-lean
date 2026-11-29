@@ -1195,4 +1195,20 @@ theorem tenth_of_the_drain {A c a D : ℝ} (hc : c ≠ 0) (ha : a ≠ 0) (hD : D
     Real.pi * A / (c * a * (D / 10)) = 10 * (Real.pi * A / (c * a * D)) := by
   field_simp <;> ring
 
+/-! ### H103–H104: a funnel; the whole chain -/
+
+/-- **A funnel takes its narrow end's worth (H103).** Of waves from all
+sides a funnel of mouth `M` and narrow end `W` passes those within
+`sin(angle) < W/M` of straight on; that share of what meets the mouth is
+`M·(W/M) = W`. -/
+theorem funnel_takes_its_narrow_end {M W : ℝ} (hM : M ≠ 0) : M * (W / M) = W := by
+  field_simp
+
+/-- **Reading stays below the writing threshold (H104).** Four pulses at
+0.8 of the strength stay below the writing threshold 3.5 and above the
+answering threshold 2.6; three of them stay below that one too. -/
+theorem reading_stays_below :
+    (0.8 : ℝ) * 4 < 3.5 ∧ (2.6 : ℝ) < 0.8 * 4 ∧ (0.8 : ℝ) * 3 < 2.6 := by
+  norm_num
+
 end Movement

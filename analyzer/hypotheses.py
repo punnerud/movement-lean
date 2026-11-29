@@ -110,6 +110,8 @@
     hypotheses.py one_cable_echoes H100: one cable and a closed plate's own echoes: the recording played backwards piles up at the target
     hypotheses.py matched_walls H101: an earthed wall sends everything back; a matched one swallows what comes straight at it; how weak the block's echoes must be
     hypotheses.py drain_the_pool H102: what is left sloshes like waves in a pool; matched drains on part of the edge empty it as exp(-t / tau), tau = pi A / (c a D)
+    hypotheses.py funnel        H103: a funnel into a cable: passes a wave that comes straight in if it narrows gently; does not squeeze sloshing waves into a narrow cable
+    hypotheses.py plate_memory_demo H104: the whole chain with real waves: sixteen cells written by four timed pulses and read back by the peak
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5250,6 +5252,186 @@ def drain_the_pool():
             print(f"a block of {name} 10 cm on a side, sound at {c:.0f} m/s (from memory), matched backing on {sh:.0%} of its faces: tau = 4 V / (c a S) = {tau3 * 1e6:.0f} microseconds (the rule for a room, from memory; a = {a3:.3f}); echoes below 0.3 after {tau3 * 2 * np.log(1 / 0.3) * 1e6:.0f} microseconds, so {1 / (tau3 * 2 * np.log(1 / 0.3)):.0f} writes a second")
 
 
+def funnel():
+    """H103: walls shaped as a funnel into a cable that leads away. Asked after H102. Predictions,
+    written before the run: (a) for a wave that comes straight down a wide channel, a sudden narrowing
+    to a fifth of the width sends most of it back (at most the 39 % of the wave's energy that lies in
+    the middle fifth can pass); a funnel that narrows over ten wavelengths lets nearly all of it into
+    the narrow channel (less than 5 % back); and if the narrow channel is under half a wavelength wide
+    (its walls earthed) nothing passes however gentle the funnel; (b) for the waves that slosh about
+    in the closed plate of H102, coming from all sides, a funnel with a mouth of 0.5 leading into a
+    channel of 0.1 empties the pool no faster than a plain drain of 0.1 would, and far more slowly
+    than a drain of 0.5: only waves within sin(angle) < 0.1 / 0.5 of straight on can be squeezed into
+    the narrow channel, the rest are turned round inside the funnel and come out again."""
+    dx = 0.005
+    dt = 0.5 * dx
+    mur = (dt - dx) / (dt + dx)
+    lam = 0.075
+    kx = 2 * np.pi / lam
+    print(f"(a) a wave straight down a channel 0.5 wide (wavelength {lam}); share of its energy that comes back")
+    print("    narrow channel   funnel's length (wavelengths)   energy sent back   energy in or through the narrow channel")
+    nx, ny = 800, 104
+    xg = np.arange(nx) * dx
+    yg = (np.arange(ny) - ny // 2) * dx
+    Xa, Ya = np.meshgrid(xg, yg, indexing="ij")
+    def energy(un, u, m):
+        return (np.sum(((un - u) / dt) ** 2 * m) + np.sum((((un[1:, :] - un[:-1, :]) / dx) ** 2) * m[1:, :]) + np.sum((((un[:, 1:] - un[:, :-1]) / dx) ** 2) * m[:, 1:]))
+    for W1, Lt in ((0.1, 0.0), (0.1, 1.0), (0.1, 3.0), (0.1, 10.0), (0.1, 20.0), (0.03, 10.0)):
+        Ltx = Lt * lam
+        half = np.where(Xa < 2.0, 0.25, np.where(Xa < 2.0 + Ltx, 0.25 - (0.25 - W1 / 2) * (Xa - 2.0) / max(Ltx, 1e-9), W1 / 2))
+        inside = np.abs(Ya) < half
+        om = np.sqrt(kx ** 2 + (np.pi / 0.5) ** 2)
+        vg = kx / om
+        f = lambda t: np.exp(-(Xa - 1.0 - vg * t) ** 2 / (2 * 0.15 ** 2)) * np.cos(kx * Xa - om * t) * np.cos(np.pi * Ya / 0.5) * inside
+        u, uo = f(0.0), f(-dt)
+        left = (Xa < 1.95)
+        E0 = None
+        steps = int((2.2 + Ltx) / dt)
+        for k in range(steps):
+            un = 2 * u - uo
+            un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+            un[-1, :] = u[-2, :] + mur * (un[-2, :] - u[-1, :])
+            un[0, :] = u[1, :] + mur * (un[1, :] - u[0, :])
+            un[~inside] = 0.0
+            if k == 0:
+                E0 = energy(un, u, np.ones_like(u))
+            if k == steps - 1:
+                Eb = energy(un, u, left * 1.0)
+            uo, u = u, un
+        print(f"    {W1:.2f}             {Lt:5.1f}                           {Eb / E0:.3f}              {1 - Eb / E0:.3f}", flush=True)
+    print("(b) the closed plate of H102, earthed all round but for one opening in the right-hand wall; time for the pool to empty")
+    print("    opening                                              tau measured (crossings)")
+    nx0, ny = 200, 166
+    ext = 130
+    nx = nx0 + ext
+    X, Y = np.meshgrid(np.arange(nx) * dx, np.arange(ny) * dx, indexing="ij")
+    hole = (X - 0.62) ** 2 + (Y - 0.33) ** 2 < 0.15 ** 2
+    w = 0.012
+    for name, M, W1, Lt, T in (("plain drain 0.1 wide", 0.1, 0.1, 0.0, 80.0), ("plain drain 0.5 wide", 0.5, 0.5, 0.0, 16.0),
+                               ("funnel, mouth 0.5 into a channel 0.1, length 0.4", 0.5, 0.1, 0.4, 80.0), ("funnel, mouth 0.5 into a channel 0.1, length 0.1", 0.5, 0.1, 0.1, 80.0),
+                               ("funnel, mouth 0.5 into a channel 0.25, length 0.4", 0.5, 0.25, 0.4, 40.0)):
+        x1 = (nx0 - 1) * dx
+        half = np.where(X <= x1 + Lt, M / 2 - (M / 2 - W1 / 2) * np.clip((X - x1) / max(Lt, 1e-9), 0, 1), W1 / 2)
+        iend = nx0 + int(round((Lt + 0.05) / dx))
+        inside = ((X < x1) & (X > 0) & (Y > 0) & (Y < (ny - 1) * dx) & ~hole) | ((X >= x1 - 1e-9) & (np.abs(Y - 0.5) < half) & (np.arange(nx)[:, None] <= iend))
+        u, uo = np.zeros((nx, ny)), np.zeros((nx, ny))
+        plate = (np.arange(nx)[:, None] < nx0) * np.ones((1, ny))
+        ts, Es = [], []
+        for k in range(int(T / dt)):
+            t = k * dt
+            un = 2 * u - uo
+            un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+            if k < 400:
+                un[40, 100] += -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+            un[~inside] = 0.0
+            un[iend, :] = np.where(inside[iend, :], u[iend - 1, :] + mur * (un[iend - 1, :] - u[iend, :]), 0.0)
+            if k % 40 == 0 and k > 400:
+                ts.append(t); Es.append(energy(un, u, plate))
+            uo, u = u, un
+        ts, Es = np.array(ts), np.array(Es)
+        m = (ts > 1.0) & (Es > 1e-6 * Es[0])
+        print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
+
+
+def plate_memory_demo():
+    """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
+    (H101) and four cables, one at the middle of each side. The plate's material stores charge where
+    the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
+    charge answers, when the field at it exceeds a lower threshold, by sending out a little wave of
+    its own (H94). Sixteen cells in a 4 x 4 square, 0.1 apart (the wavelength is 0.075). Write: for
+    each cell that is to hold a 1, the four cables each send one pulse, timed and sized so that the
+    four arrive together and equal at that cell. Read: for each of the sixteen cells in turn the same
+    four pulses are sent at 0.8 of the strength (four of them stay below the writing threshold, three
+    of them below the answering one), and the cables listen for an answer. Predictions: charge is
+    left at the cells written and nowhere else; all sixteen bits are read back right; the reading
+    writes nothing. Nothing here is put in by formula: the pulses' sizes and arrival times come from
+    one trial run with a single cable, and everything else is the wave equation on the grid.
+    (A first run gave the whole plate the storing material. Next to each cable its own pulse is far
+    above the threshold, so charge was left all round the cables (1295 units against 0.06 in a cell),
+    and in the reading those places answered and fed themselves until the numbers overflowed. As H95
+    said, the zone by the cables is lost: the storing material is now only in the middle, a square
+    0.6 on a side.)"""
+    dx = 0.005
+    dt = 0.5 * dx
+    n = 300
+    mur = (dt - dx) / (dt + dx)
+    w = 0.012
+    src = [(10, 150), (289, 150), (150, 10), (150, 289)]
+    sfn = lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+    X, Y = np.meshgrid(np.arange(n) * dx, np.arange(n) * dx, indexing="ij")
+    region = (np.abs(X - 0.75) < 0.3) & (np.abs(Y - 0.75) < 0.3)   # where the plate's material stores and answers
+    def run(fire, T, thr2=None, q=None, emit=None, thr_r=None, kappa=0.0, listen=False, line=False):
+        """fire: list of (cable, time, size). Returns what was asked for."""
+        u, uo = np.zeros((n, n)), np.zeros((n, n))
+        rec = np.zeros((int(T / dt), len(src))) if listen else None
+        pk, tp = (np.zeros(n), np.zeros(n)) if line else (None, None)
+        top = 0.0
+        for k in range(int(T / dt)):
+            t = k * dt
+            un = 2 * u - uo
+            un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+            for (j, t0, a) in fire:
+                if 0 <= t - t0 < 10 * w:
+                    un[src[j]] += a * sfn(t - t0)
+            if emit is not None:
+                v = u[emit]
+                un[emit] += kappa * np.maximum(np.abs(v) - thr_r, 0.0) * np.sign(v)
+            un[0, :] = u[1, :] + mur * (un[1, :] - u[0, :]); un[-1, :] = u[-2, :] + mur * (un[-2, :] - u[-1, :])
+            un[:, 0] = u[:, 1] + mur * (un[:, 1] - u[:, 0]); un[:, -1] = u[:, -2] + mur * (un[:, -2] - u[:, -1])
+            uo, u = u, un
+            if q is not None:
+                q += dt * np.maximum(u * u - thr2, 0.0) * region
+            if listen:
+                rec[k] = [u[s_] for s_ in src]
+            if line:
+                row = u[:, 150]
+                better = row > pk
+                pk[better] = row[better]; tp[better] = t + dt
+        return rec, pk, tp
+    # one trial run with one cable: how large the pulse's top is at each distance, and when it comes
+    _, pk, tp = run([(0, 0.0, 1.0)], 1.6, line=True)
+    dist = (np.arange(n) - 10) * dx
+    ok = (dist > 0.05) & (dist < 1.38)
+    P = lambda d: np.interp(d, dist[ok], pk[ok])
+    TP = lambda d: np.interp(d, dist[ok], tp[ok])
+    print(f"trial run: the pulse's top at the distances 0.2, 0.4, 0.8: {P(0.2):.4f}, {P(0.4):.4f}, {P(0.8):.4f} (times sqrt(distance): {P(0.2) * np.sqrt(0.2):.4f}, {P(0.4) * np.sqrt(0.4):.4f}, {P(0.8) * np.sqrt(0.8):.4f})")
+    cells = [(150 - 30 + 20 * a, 150 - 30 + 20 * b) for a in range(4) for b in range(4)]
+    rng = np.random.default_rng(107)
+    bits = rng.integers(0, 2, 16)
+    def aim(c, strength):
+        d = [np.hypot((c[0] - s_[0]) * dx, (c[1] - s_[1]) * dx) for s_ in src]
+        tarr = max(TP(x_) for x_ in d) + 0.02
+        return [(j, tarr - TP(d[j]), strength / P(d[j])) for j in range(4)]
+    q = np.zeros((n, n))
+    for c, b in zip(cells, bits):
+        if b:
+            run(aim(c, 1.0), 2.4, thr2=3.5 ** 2, q=q)
+    near = lambda c: (np.abs(X - c[0] * dx) < 0.03) & (np.abs(Y - c[1] * dx) < 0.03)
+    print("written (1 = a pulse quartet was aimed at the cell) and the charge found within 0.03 of each cell:")
+    for a in range(4):
+        print("    " + "   ".join(f"{bits[4 * a + b]} {q[near(cells[4 * a + b])].sum() * dx * dx * 1e4:7.3f}" for b in range(4)))
+    allc = np.zeros((n, n), bool)
+    for c in cells:
+        allc |= near(c)
+    print(f"    charge in the storing square outside the sixteen cells: {q[~allc].sum() * dx * dx * 1e4:.3f}; cells with charge: {sum(q[near(c)].sum() > 0 for c in cells)}, cells meant to have it: {bits.sum()}")
+    spot = [np.sqrt((q[near(c)] > 0).sum()) * dx for c, b in zip(cells, bits) if b and q[near(c)].sum() > 0]
+    print(f"    width of a written spot: {np.mean(spot) if spot else float('nan'):.3f} (wavelength 0.075)")
+    emit = q > 0
+    q2 = q.copy()
+    sig = []
+    for c in cells:
+        base, _, _ = run(aim(c, 0.8), 2.6, listen=True)
+        ans, _, _ = run(aim(c, 0.8), 2.6, thr2=3.5 ** 2, q=q2, emit=emit, thr_r=2.6, kappa=0.02, listen=True)
+        sig.append(np.sum((ans - base) ** 2))
+    sig = np.array(sig)
+    ref = sig.max() if sig.max() > 0 else 1.0
+    print("read: the answer heard at the cables when each cell is aimed at (largest = 1), and the bit read:")
+    got = (sig > 0.25 * ref).astype(int)
+    for a in range(4):
+        print("    " + "   ".join(f"{sig[4 * a + b] / ref:6.3f} -> {got[4 * a + b]}" for b in range(4)))
+    print(f"bits read right: {int(np.sum(got == bits))} of 16; charge added by the sixteen readings: {(q2 - q).sum() * dx * dx * 1e4:.4f}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5283,7 +5465,8 @@ def main():
                  "coincidence_memory", "focus_by_timing", "read_by_focus",
                  "read_by_peak", "few_cables", "isotope_effect",
                  "anomalous_moment", "block_3d", "waves_in_metal", "one_cable_echoes",
-                 "matched_walls", "drain_the_pool"):
+                 "matched_walls", "drain_the_pool", "funnel",
+                 "plate_memory_demo"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
