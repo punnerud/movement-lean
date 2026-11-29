@@ -33,6 +33,17 @@
     hypotheses.py bragg         H35: sheets of electrons half a wavelength apart turn light back
     hypotheses.py faraday       H36: a magnetic field along the beam turns the polarisation
     hypotheses.py harmonics     H37: stiffening springs give light at 3 omega and an index that depends on the light
+    hypotheses.py orbit_timing  H18b: the charge drops while an orbiting packet is near or far: torn loose or not
+    hypotheses.py zeno_leak     H28b: the leak after one check: sqrt(dt) for a sharp cut, dt^2 for a well-state check
+    hypotheses.py massive_light H38: light in a sea of free electrons behaves as a particle of mass wp
+    hypotheses.py vacuum_light  H39: the vacuum as a medium (Euler-Heisenberg): head-on light 4x a static field, same-way light nothing
+    hypotheses.py resampling    the population redrawn every step (old) against systematic resampling (new)
+    hypotheses.py light_on_light H40: light on light in the vacuum: head-on a phase shift, the same way none
+    hypotheses.py disorder      H44: sheets at random spacings stop light at every frequency (Anderson)
+    hypotheses.py mass_ramp     H41: light in a plasma ramp turns like a ball rolling up a hill (mass that grows with x)
+    hypotheses.py freed_energy  H42: the energy of the torn-loose part depends on where in the orbit the change came
+    hypotheses.py bloch         H43: an electron in a crystal pushed by a constant force swings instead of speeding up
+    hypotheses.py resampling_scaling H45: the old rule's bias against walkers and step (1000 walkers)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -45,6 +56,7 @@ from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
 import diffusion_mc
+import mesh_ci
 import three_body as tb
 
 D2_PUBLISHED = -0.5987887843308   # D2+ (v = 0, N = 0), Taylor, Yan, Dalgarno and Babb 1998 (arXiv:physics/9811043), table 2
@@ -1318,13 +1330,13 @@ def front():
     print(f"light speed: 24.00; phase velocity (n = {n:.4f}): {4 + 20 * n:.2f}; group velocity (n_g = {ng:.4f}): {4 + 20 * ng:.2f}")
 
 
-def slow_light(widths=(25.0, 60.0)):
+def slow_light(widths=(25.0, 60.0), omegas=(1.0, 1.5, 1.8)):
     """H33: a pulse (envelope width 25 in time) near the spring frequency moves at c / n_g with
     n_g = n + omega dn/domega, much slower than c / n. Measured from the energy's centre of arrival at
     x = 15 and 35, inside the medium."""
     i1, i2 = int(15 / 0.02), int(35 / 0.02)
     print("omega   n        n_g predicted   n_g measured (from the pulse's arrival), pulse widths " + ", ".join(f"{s_:g}" for s_ in widths))
-    for w in (1.0, 1.5, 1.8):
+    for w in omegas:
         n = _n_lorentz(w)
         ng = n + w * w / (n * (4 - w * w) ** 2)
         got = []
@@ -1445,6 +1457,448 @@ def harmonics():
     print(f"the 3 omega light grows as the field to the power {s:.3f} (predicted 3)")
 
 
+def orbit_timing(n0=30, sigma=2.5, Z1=0.8):
+    """H18b: does it matter where in its orbit the electron is when the nucleus changes? A packet of s states
+    around n0 = 30 swings in and out between the nucleus and its outer turning point (Kepler period
+    2 pi n0^3); the charge drops suddenly from 1 to 0.8 (as when a nucleus loses charge in a decay).
+    Classically the electron is torn loose only if it is closer than r = 0.4 n0^2 = 360 when the change
+    comes (its energy -1/2n0^2 + 0.2/r is then above 0), which a radial orbit spends 4.0 % of its time.
+    Prediction: the share torn loose is large when the packet is at the nucleus and near 0 when it is far
+    out, and a stationary state (pure n = 30) gives the orbit average."""
+    from scipy.linalg import eigh_tridiagonal
+    h = 0.25
+    lo, hi = n0 - 8, n0 + 8
+    R = 3.5 * hi ** 2
+    r = h * np.arange(1, int(R / h))
+    off = np.full(len(r) - 1, -0.5 / h ** 2)
+    e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r, off, select="i", select_range=(lo - 1, hi - 1))
+    eb, vb = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(-10.0, 0.0))
+    B = vb.T @ v                                                   # overlaps with the bound states of charge Z1
+    Rm = (v * r[:, None]).T @ v
+    n = np.arange(lo, hi + 1)
+    c = np.exp(-0.5 * ((n - n0) / sigma) ** 2); c /= np.linalg.norm(c)
+    T = 2 * np.pi * n0 ** 3
+    a = n0 ** 2 * 1.0
+    eta = np.linspace(0, 2 * np.pi, 200001)
+    tcl = np.sqrt(a ** 3) * (eta - np.sin(eta)); rcl = a * (1 - np.cos(eta))
+    frac = np.mean((rcl[:-1] < (Z1 - 1 + 1) * 0 + (1 - Z1) * 2 * n0 ** 2) * np.diff(tcl)) / np.mean(np.diff(tcl))
+    pure = 1 - np.sum(B[:, n0 - lo] ** 2)
+    print(f"{len(eb)} bound states of charge {Z1} on the grid; classical share of time inside r = {(1 - Z1) * 2 * n0 ** 2:.0f}: {frac:.4f}")
+    print(f"pure n = {n0} (no position in the orbit): torn loose {pure:.4f}")
+    print("time / Kepler period   mean r of the packet   torn loose")
+    rows = []
+    for f in list(np.linspace(0, 1, 17)) + [3.0, 6.0, 1e9]:
+        if f > 1e8:
+            continue
+        t = f * T
+        psi = c * np.exp(-1j * e * t)
+        loose = 1 - np.sum(np.abs(B @ psi) ** 2)
+        mr = np.real(psi.conj() @ Rm @ psi)
+        rows.append((f, mr, loose))
+        print(f"{f:8.4f}               {mr:8.1f}               {loose:.4f}", flush=True)
+    return rows
+
+
+def zeno_leak():
+    """H28b: the leak after one check, against the time to the next. The left-well state of H28, checked
+    sharply (cut at x = 0) or checked for being in that state; then left alone for dt (exact evolution
+    from the grid's eigenstates). Prediction: the sharp cut leaves a step in the wave function, which leaks
+    as sqrt(dt) at short times; the well-state check leaks as dt^2 (so N checks lose N (T/N)^2 -> 0)."""
+    b, h = 1.5, 0.01
+    x = np.arange(-4, 4 + h / 2, h)
+    V = (x * x - b * b) ** 2
+    Hm = np.diag(1 / h ** 2 + V) + np.diag(np.full(len(x) - 1, -0.5 / h ** 2), 1) + np.diag(np.full(len(x) - 1, -0.5 / h ** 2), -1)
+    E, U = np.linalg.eigh(Hm)
+    left = (U[:, 0] + U[:, 1]) / np.sqrt(2)
+    if np.sum(left[x < 0] ** 2) < 0.5:
+        left = (U[:, 0] - U[:, 1]) / np.sqrt(2)
+    cut = np.where(x < 0, left, 0.0); cut /= np.linalg.norm(cut)
+    print(f"step left at x = 0 by the cut: {abs(cut[np.argmin(abs(x)) - 1]):.2e} (wave function peak {abs(cut).max():.2f})")
+    ev = lambda psi, t: U @ (np.exp(-1j * E * t) * (U.T @ psi))
+    print("dt          leak, sharp check    leak, well-state check")
+    dts = np.logspace(-3, 1, 13)
+    ls, lw = [], []
+    for dt in dts:
+        p1 = ev(cut, dt); p2 = ev(left.astype(complex), dt)
+        ls.append(np.sum(np.abs(p1[x >= 0]) ** 2)); lw.append(1 - abs(left @ p2) ** 2)
+        print(f"{dt:8.4f}    {ls[-1]:.3e}            {lw[-1]:.3e}", flush=True)
+    for lo_, hi_ in ((1e-3, 1e-2), (1e-2, 1e-1), (1e-1, 1.0)):
+        m = (dts >= lo_ * 0.99) & (dts <= hi_ * 1.01)
+        print(f"slope of log(leak) against log(dt) for dt {lo_:g}-{hi_:g}: sharp {np.polyfit(np.log(dts[m]), np.log(ls)[m] if False else np.log(np.array(ls)[m]), 1)[0]:.3f}, "
+              f"well state {np.polyfit(np.log(dts[m]), np.log(np.array(lw)[m]), 1)[0]:.3f}")
+
+
+def ddmu_study():
+    """Why was ddμ 2.7 errors high (+2.06 +- 0.76 milli-units at step 0.02, 3000 walkers, one seed)?
+    The walker energy has two known upward shifts: the time step (falling to 0 with the step) and the fixed
+    population (falling as 1/walkers). Three seeds per setting; the three muonic ions at steps 0.02 and
+    0.01, ddμ also at 0.04 and 0.005 and with 10 000 walkers."""
+    U, spline = tb.curve()
+    runs = [(nm, st, 3000) for nm in ("ppμ", "ddμ", "ttμ") for st in (0.02, 0.01)]
+    runs += [("ddμ", 0.04, 3000), ("ddμ", 0.005, 3000), ("ddμ", 0.02, 10000)]
+    print("system   step    walkers   energy - published (milli-units), seeds 21, 22, 23    mean")
+    for name, step, walkers in runs:
+        _, M, published, _ = tb.SYSTEMS[name]
+        _, r0, sigma = tb.vibration(U, M)
+        got = []
+        for seed in (21, 22, 23):
+            e, err = diffusion_mc.particles_energy((M, M, 1.0), (1, 1, -1), tb.guess(M, r0, sigma, 1.05, toward=0.15), step, 1.5, 5.0,
+                                                   walkers=walkers, duration=400.0, seed=seed, shared=(0, 1, 2, 1.05))[:2]
+            got.append((1e3 * (e - published), 1e3 * err))
+        m = np.mean([g[0] for g in got]); se = np.sqrt(np.sum([g[1] ** 2 for g in got])) / 3
+        print(f"{name:5s}   {step:.3f}   {walkers:6d}    " + "   ".join(f"{g[0]:+.2f}({g[1]:.2f})" for g in got) + f"    {m:+.2f}({se:.2f})", flush=True)
+
+
+def anti_zeno_weak():
+    """H25b: in H25 the band around the level gave a rate up to 0.64, above the golden-rule value 0.50, and
+    falling again at long intervals. Suspected cause: the coupling (rate 0.5) is a quarter of the band
+    width (2), so the decay is not a clean exponential. Prediction: with weaker coupling the rate at
+    intervals between the band's own time (~1/width) and the decay time approaches the golden rule from
+    below, without the overshoot."""
+    M = 400
+    e = np.linspace(-1.0, 1.0, M)
+    for c in (0.02, 0.01, 0.005):
+        H = np.diag(np.concatenate([[0.0], e]))
+        H[0, 1:] = H[1:, 0] = c
+        w, V = np.linalg.eigh(H)
+        golden = 2 * np.pi * c * c * M / 2.0
+        out = []
+        for tau in (0.3, 1, 3, 10, 30, 100, 300):
+            amp = np.sum(V[0] ** 2 * np.exp(-1j * w * tau))
+            out.append(-np.log(abs(amp) ** 2) / tau / golden)
+        print(f"coupling {c}: golden rate {golden:.4f} (= {golden / 2:.3f} of the band width); rate / golden rate at tau = 0.3, 1, 3, 10, 30, 100, 300: " +
+              ", ".join(f"{r:.3f}" for r in out), flush=True)
+
+
+def massive_light():
+    """H38: mass from a field that fills space. Light in a sea of free electrons (springs of strength 0:
+    a plasma with frequency wp = 1) should behave exactly as a particle of mass wp: omega^2 = k^2 + wp^2
+    (E^2 = p^2 c^2 + m^2 c^4 with hbar = c = 1), a pulse moving at k / omega < c (as a massive particle at
+    momentum p and energy E, v = p c^2 / E), and nothing below omega = wp (not enough energy for the rest
+    mass). The same form as a particle that gets its mass from the Higgs field."""
+    i1, i2 = int(15 / 0.02), int(35 / 0.02)
+    print("omega (energy)   k (momentum) measured   omega^2 - k^2 (mass^2)   pulse speed measured   k / omega")
+    for w in (1.1, 1.3, 1.6, 2.0, 3.0):
+        n = light_in_matter(w, w0=0.0, wp=1.0, gamma=0.002)[0]
+        k = n * w
+        wid = 60.0
+        t0 = 4 * wid
+        x, sE, _, _, _, _, dt = _fdtd(lambda t: np.exp(-0.5 * ((t - t0) / wid) ** 2) * np.sin(w * t),
+                                      lambda x: (x >= 10).astype(float), T=t0 + 4 * wid + 30 / max(n, 0.2) + 20, w0=0.0, gamma=0.002, rec=[i1, i2])
+        t = dt * np.arange(len(sE))
+        c1, c2 = [np.sum(t * sE[:, j] ** 2) / np.sum(sE[:, j] ** 2) for j in (0, 1)]
+        print(f"{w:4.1f}             {k:.4f}                  {w * w - k * k:.4f}                   {20 / (c2 - c1):.4f}                 {k / w:.4f}", flush=True)
+    _, a, _ = light_in_matter(0.8, w0=0.0, wp=1.0, gamma=0.002, fit=(10.2, 12.0))
+    print(f"omega 0.8, below the mass: the field dies away inside by {a:.3f} per unit length (sqrt(wp^2 - omega^2) = {np.sqrt(1 - 0.64):.3f})")
+
+
+def vacuum_light():
+    """H39: empty space as a medium. To lowest order the vacuum of quantum electrodynamics adds
+    (2 alpha^2 / 45 m^4) [(E^2 - B^2)^2 + 7 (E.B)^2] to the Lagrangian (Heaviside-Lorentz, hbar = c = 1;
+    coefficient checked against the Wikipedia article "Euler-Heisenberg Lagrangian"). With fields in units
+    of the critical field E_c = m^2 / e this is a (E^2 - B^2)^2 + 7a (E.B)^2 with a = alpha / 90 pi. A weak
+    probe along x on a strong background: D and H linearised, Maxwell's equations n x x dH = -dD solved for
+    the two polarisations. Predictions: in a static field across the beam n - 1 = (4 or 7) a B^2 / 2 per
+    polarisation...; head-on against a light beam four times the static value; a beam moving the same way
+    changes nothing, and a single beam never acts on itself (both invariants E^2 - B^2 and E.B are zero)."""
+    from scipy import constants as C
+    alpha = C.fine_structure
+    def shifts(E0, B0):
+        xh = np.array([1.0, 0, 0])
+        F0 = 0.5 * (E0 @ E0 - B0 @ B0); G0 = E0 @ B0
+        def M(a):
+            cols = []
+            for e in (np.array([0, 1.0, 0]), np.array([0, 0, 1.0])):
+                b = np.cross(xh, e)                                          # n = 1
+                dF = E0 @ e - B0 @ b; dG = E0 @ b + B0 @ e
+                dD = (1 + 8 * a * F0) * e + 8 * a * dF * E0 + 14 * a * (dG * B0 + G0 * b)
+                dH = (1 + 8 * a * F0) * b + 8 * a * dF * B0 - 14 * a * (dG * E0 + G0 * e)
+                cols.append((np.cross(xh, dH) + dD)[1:])
+            return np.array(cols).T
+        M1 = (M(1e-3) - M(0.0)) / 1e-3                                       # M(n=1) is linear in a
+        lam = np.linalg.eigvalsh(0.5 * (M1 + M1.T))
+        return lam / 2                                                       # n - 1 = a lambda / 2 (B0 = 1)
+    cases = (("static magnetic field across the beam", np.zeros(3), np.array([0, 0, 1.0])),
+             ("light beam head-on (moving -x)", np.array([0, 1.0, 0]), np.array([0, 0, -1.0])),
+             ("light beam moving the same way (+x)", np.array([0, 1.0, 0]), np.array([0, 0, 1.0])))
+    print("background (field 1 in units of E_c)        (n - 1) / (alpha/90pi), the two polarisations")
+    for label, E0, B0 in cases:
+        print(f"{label:44s} {shifts(E0, B0)[0]:.4f}, {shifts(E0, B0)[1]:.4f}")
+    m, e, hbar, c = C.m_e, C.e, C.hbar, C.c
+    Ec = m * m * c ** 3 / (e * hbar)
+    print(f"critical fields: E_c = {Ec:.3e} V/m, B_c = {Ec / c:.3e} T")
+    a = alpha / (90 * np.pi)
+    lam = 0.8e-6
+    for I in (1e22, 1e23):
+        E0 = np.sqrt(2 * I * 1e4 / (c * C.epsilon_0))
+        dn = shifts(np.array([0, 1.0, 0]), np.array([0, 0, -1.0]))[1] * a * (E0 / Ec) ** 2
+        print(f"laser {I:.0e} W/cm^2 (peak field {E0:.2e} V/m = {E0 / Ec:.1e} E_c): head-on n - 1 = {dn:.2e}; "
+              f"phase shift pi after {lam / (2 * dn):.2e} m")
+    for B in (2.5, 1e9, 1e11):
+        d = shifts(np.zeros(3), np.array([0, 0, 1.0])) * a * (B * c / Ec) ** 2
+        print(f"magnetic field {B:.1e} T: n - 1 = {d[0]:.2e} and {d[1]:.2e}" + ("  (beyond the weak-field form)" if B * c / Ec > 0.3 else ""))
+
+
+def resampling():
+    """The walkers held at a fixed number by redrawing the whole population with replacement nearly every
+    step (the original rule in walk.rs) lose variety at a rate set by the number of steps, not by the
+    time: a population bias that grows as the step shrinks (ddμ: +0.45, +1.27, +2.53 milli at steps 0.04,
+    0.02, 0.01). Prediction: systematic resampling (one shared offset, exactly the right number, each
+    walker's count its weight rounded) removes the growth with 1/step; positronium with a too narrow guess
+    (slope -1.0, exact -1/4) loses most of its bias at 300 walkers."""
+    lib = mesh_ci.kernel()
+    U, spline = tb.curve()
+    _, M, published, _ = tb.SYSTEMS["ddμ"]
+    _, r0, sigma = tb.vibration(U, M)
+    for mode, label in ((1, "systematic"), (0, "original")):
+        lib.walk_resample(mode)
+        for step in (0.04, 0.02, 0.01):
+            if mode == 0 and step != 0.01:
+                continue                                             # the original rule is in ddmu_study
+            got = []
+            for seed in (21, 22, 23):
+                e, err = diffusion_mc.particles_energy((M, M, 1.0), (1, 1, -1), tb.guess(M, r0, sigma, 1.05, toward=0.15), step, 1.5, 5.0,
+                                                       walkers=3000, duration=400.0, seed=seed, shared=(0, 1, 2, 1.05))[:2]
+                got.append((1e3 * (e - published), 1e3 * err))
+            m = np.mean([g[0] for g in got]); se = np.sqrt(np.sum([g[1] ** 2 for g in got])) / 3
+            print(f"{label:10s} ddμ step {step:.3f}: " + "   ".join(f"{g[0]:+.2f}({g[1]:.2f})" for g in got) + f"    mean {m:+.2f}({se:.2f}) milli", flush=True)
+        for walkers in (3000, 300):
+            e, err, _ = diffusion_mc.particles_energy((1, 1), (-1, 1), {(0, 1): (-0.5, 1.0, -1.0)}, 0.02, 2.0, 4.0, walkers=walkers,
+                                                      duration=400.0 if walkers == 3000 else 4000.0, seed=3)
+            print(f"{label:10s} positronium, guess too narrow, {walkers} walkers: {1e3 * (e + 0.25):+.2f} ± {1e3 * err:.2f} milli", flush=True)
+    lib.walk_resample(1)
+
+
+def _eh_run(pulses, a, L=80.0, dx=0.02, T=40.0, probe_at=None):
+    # (dx can be halved to check the grid)
+    """1D light with the Euler-Heisenberg term for one polarisation (E along y, B along z, so E.B = 0):
+    D = E (1 + 4a (E^2 - B^2)), H = B (1 + 4a (E^2 - B^2)), dB/dt = -dE/dx, dD/dt = -dH/dx. `pulses` is a
+    list of (shape(x), direction +1/-1). Returns the E field recorded at x = probe_at over time."""
+    dt = 0.5 * dx
+    x = dx * np.arange(int(L / dx)); xh = x[:-1] + dx / 2
+    E = np.zeros_like(x); B = np.zeros_like(xh)
+    for f, d in pulses:
+        E += f(x)
+        B += d * f(xh + d * dt / 2)                 # B half a step behind, moving with the pulse
+    D = E * (1 + 4 * a * (E ** 2 - np.interp(x, xh, B) ** 2))
+    ip = int(probe_at / dx)
+    rec = np.zeros(int(T / dt))
+    for s in range(len(rec)):
+        Eh = 0.5 * (E[1:] + E[:-1])
+        B -= dt / dx * (E[1:] - E[:-1])
+        Hh = B * (1 + 4 * a * (Eh ** 2 - B ** 2))
+        D[1:-1] -= dt / dx * (Hh[1:] - Hh[:-1])
+        Bi = np.interp(x, xh, B)
+        for _ in range(4):
+            E = D / (1 + 4 * a * (E ** 2 - Bi ** 2))
+        rec[s] = E[ip]
+    return rec, dt
+
+
+def light_on_light():
+    """H40: a weak probe (omega = 10) and a strong unipolar pump pulse in the vacuum of H39, with the
+    coefficient blown up (a = 1e-3) so that the effect is visible. Prediction: head-on the probe is
+    delayed in phase by 8 a omega int E_pump^2 dx (n - 1 = 16 a E^2 for the probe polarised along the pump,
+    the pump passing it at twice the speed of light), proportional to the pump's intensity; moving the same
+    way, overlapping all the time, nothing; and the pump alone keeps its shape (it does not act on itself)."""
+    a, w, A0 = 1e-3, 10.0, 1e-3
+    probe = lambda x0: (lambda x: A0 * np.exp(-0.5 * ((x - x0) / 3.0) ** 2) * np.sin(w * (x - x0)))
+    pump = lambda x0, A: (lambda x: A * np.exp(-0.5 * ((x - x0) / 2.0) ** 2))
+    T = 40.0
+    ref, dt = _eh_run([(probe(20), +1)], a, T=T, probe_at=55)
+    t = dt * np.arange(len(ref))
+    def phase(sig):
+        win = np.exp(-0.5 * ((t - t[np.argmax(np.abs(ref))]) / 3.0) ** 2)
+        return np.angle(np.sum(win * sig * np.exp(-1j * w * t)))
+    print("case                                 pump size   phase delay of the probe   predicted")
+    for A in (1.0, 2.0):
+        both, _ = _eh_run([(probe(20), +1), (pump(45, A), -1)], a, T=T, probe_at=55)
+        alone, _ = _eh_run([(pump(45, A), -1)], a, T=T, probe_at=55)
+        d = -(phase(both - alone) - phase(ref))
+        pred = 8 * a * w * A * A * 2.0 * np.sqrt(np.pi)
+        print(f"head-on                              {A:.1f}         {d:+.5f}                   {pred:+.5f}", flush=True)
+    for A in (1.0, 2.0):
+        both, _ = _eh_run([(probe(20), +1), (pump(20, A), +1)], a, T=T, probe_at=55)
+        alone, _ = _eh_run([(pump(20, A), +1)], a, T=T, probe_at=55)
+        d = -(phase(both - alone) - phase(ref))
+        print(f"same way, overlapping all the time   {A:.1f}         {d:+.5f}                   +0.00000", flush=True)
+    alone, _ = _eh_run([(pump(20, 2.0), +1)], a, T=T, probe_at=55)
+    lin, _ = _eh_run([(pump(20, 2.0), +1)], 0.0, T=T, probe_at=55)
+    print(f"the pump alone after 35 units, largest change against no vacuum term: {np.max(np.abs(alone - lin)):.2e} (pump size 2)")
+
+
+def disorder(trials=400):
+    """H44: the sheets of H35 (40 of them, stiff springs) at random spacings (uniform 0.5 to 1.5, mean 1)
+    instead of 1 apart. Prediction: in one dimension the light is damped exponentially with the number of
+    sheets at every frequency, also where the ordered stack is clear; with phases fully random between
+    sheets, <ln T> per sheet = ln T1 of one sheet (the random-phase rule, from memory). The grid checks the
+    transfer matrix for one random stack."""
+    A, w0, dx = 84.0, 20.0, 0.02
+    rng = np.random.default_rng(5)
+    def tm(w, pos):
+        alpha = A / (w0 * w0 - w * w)
+        M = np.eye(2, dtype=complex)
+        for j, p in enumerate(pos):
+            M = np.array([[1, 0], [-w * w * alpha, 1]]) @ M
+            if j < len(pos) - 1:
+                d = pos[j + 1] - p
+                M = np.array([[np.cos(w * d), np.sin(w * d) / w], [-w * np.sin(w * d), np.cos(w * d)]]) @ M
+        den = 1j * w * (M[0, 0] + M[1, 1]) + M[1, 0] - w * w * M[0, 1]     # t = 2ik / den (det M = 1)
+        return 4 * w * w / abs(den) ** 2
+    pos = 10.0 + np.concatenate([[0], np.cumsum(rng.uniform(0.5, 1.5, 39))])
+    idx = np.round(pos / dx).astype(int)
+    def wp2(x):
+        m = np.zeros_like(x); m[idx] = A / dx; return m
+    print("one random stack of 40, grid against transfer matrix (transmitted power):")
+    for w in (1.0, 4.0):
+        T = 150.0 + 40 * 2 * np.pi / w
+        amp = []
+        for m in (wp2, lambda x: 0 * x):
+            x, _, _, accE, _, _, _ = _fdtd(lambda t: np.sin(w * t), m, L=80.0, T=T, w0=w0, gamma=0.0, lock=(w,), lock_from=T - 20 * 2 * np.pi / w)
+            amp.append(abs(accE[w][0, int(62 / dx)]))
+        print(f"   omega {w}: grid {(amp[0] / amp[1]) ** 2:.4f}, matrix {tm(w, pos):.4f}", flush=True)
+    print("omega   one sheet ln T1   <ln T> per sheet, random (N = 10, 20, 40, 80)        ordered, N = 80")
+    for w in (1.0, 2.0, 4.0, 5.0):
+        lnT1 = np.log(tm(w, [0.0]))
+        per = []
+        for N in (10, 20, 40, 80):
+            vals = [np.log(tm(w, np.concatenate([[0], np.cumsum(rng.uniform(0.5, 1.5, N - 1))]))) for _ in range(trials)]
+            per.append(np.mean(vals) / N)
+        print(f"{w:4.1f}    {lnT1:+.5f}          " + "  ".join(f"{p:+.5f}" for p in per) + f"      T = {tm(w, np.arange(80.0)):.4f}", flush=True)
+
+
+def mass_ramp():
+    """H41: light in a plasma whose density rises along x (wp^2 = (x - 10) / 20 from x = 10) is a particle
+    whose mass grows with x. Like a ball rolling up a hill it slows and turns where omega = wp(x), at
+    x = 10 + 20 omega^2, and comes back after the delay 2 int omega / k dx = 80 omega^2 (plus 4 for the
+    vacuum legs to x = 8 and back), the time a particle with energy omega and that mass takes."""
+    i8 = int(8 / 0.02)
+    print("omega   turning point   delay of the echo at x = 8 measured   particle")
+    for w in (0.6, 0.8, 1.0):
+        wid = 15.0
+        t0 = 4 * wid
+        x, sE, sP, _, _, _, dt = _fdtd(lambda t: np.exp(-0.5 * ((t - t0) / wid) ** 2) * np.sin(w * t),
+                                       lambda x: np.clip((x - 10) / 20, 0, None), T=t0 + 8 * wid + 90 * w * w + 20, w0=0.0, gamma=0.0, rec=[i8])
+        t = dt * np.arange(len(sE))
+        e2 = sE[:, 0] ** 2
+        split = t0 + 2 + 40 * w * w + 2                             # between the pulse going in and its echo
+        c_in = np.sum((t * e2)[t < split]) / np.sum(e2[t < split])
+        c_out = np.sum((t * e2)[t >= split]) / np.sum(e2[t >= split])
+        print(f"{w:4.1f}    {10 + 20 * w * w:5.1f}           {c_out - c_in:7.2f}                               {4 + 80 * w * w:7.2f}", flush=True)
+
+
+def freed_energy(n0=30, sigma=2.5, Z1=0.8):
+    """H42: the part of the electron torn loose in H18b: its energy depends on where in the orbit the change
+    came. Prediction (sudden change, each piece of the cloud keeping its place): a piece at r ends with the
+    energy E0 + (1 - Z1)/r, so the freed part's mean energy is the average of that over the cloud inside
+    r = 360, largest when the packet is at the nucleus."""
+    from scipy.linalg import eigh_tridiagonal
+    h = 0.25
+    lo, hi = n0 - 8, n0 + 8
+    R = 3.5 * hi ** 2
+    r = h * np.arange(1, int(R / h))
+    off = np.full(len(r) - 1, -0.5 / h ** 2)
+    e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r, off, select="i", select_range=(lo - 1, hi - 1))
+    ef, vf = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(0.0, 0.02))
+    F = vf.T @ v
+    n = np.arange(lo, hi + 1)
+    c = np.exp(-0.5 * ((n - n0) / sigma) ** 2); c /= np.linalg.norm(c)
+    E0 = float(np.sum(c ** 2 * e))
+    T = 2 * np.pi * n0 ** 3
+    print(f"{len(ef)} free states up to 0.02 on the grid")
+    print("time / Kepler period   freed share   mean energy of the freed part (x 1e4)   each piece keeps its place (x 1e4)")
+    for f in (0.375, 0.4375, 0.5, 0.5625, 0.625):
+        psi_n = c * np.exp(-1j * e * f * T)
+        amp = F @ psi_n
+        p = np.abs(amp) ** 2
+        cloud = np.abs(v @ psi_n) ** 2
+        Ein = E0 + (1 - Z1) / r
+        m = Ein > 0
+        cl = np.sum(cloud[m] * Ein[m]) / np.sum(cloud[m])
+        print(f"{f:7.4f}                {p.sum():.4f}        {1e4 * np.sum(p * ef) / p.sum():7.3f}                                {1e4 * cl:7.3f}", flush=True)
+
+
+def bloch():
+    """H43: an electron in a crystal (V = V0 cos 2 pi x, V0 = 2, spacing 1) pushed by a constant force F.
+    Prediction: instead of speeding up it swings back and forth with the period 2 pi / F (h / F a) and a
+    peak-to-peak swing of W / F, W the width of its energy band, because it is Bragg-reflected (H35) when
+    its momentum reaches the edge of the zone."""
+    from scipy.linalg import solve_banded, eigh
+    V0, F = 2.0, 0.05
+    hc = 1 / 64
+    xc = hc * np.arange(64)
+    band = []
+    for q in np.linspace(-np.pi, np.pi, 33):
+        Hq = np.diag(1 / hc ** 2 + V0 * np.cos(2 * np.pi * xc)).astype(complex)
+        for i in range(64):
+            j = (i + 1) % 64
+            ph = np.exp(1j * q * hc) if j == 0 else 1.0
+            Hq[i, j] += -0.5 / hc ** 2 * (np.exp(1j * q) if j == 0 else 1.0)
+            Hq[j, i] += -0.5 / hc ** 2 * (np.exp(-1j * q) if j == 0 else 1.0)
+        band.append(np.linalg.eigvalsh(Hq)[0])
+    W = max(band) - min(band)
+    h = 0.02
+    x = np.arange(-200, 200, h)
+    V = V0 * np.cos(2 * np.pi * x) - F * x
+    n = len(x)
+    Hc = np.diag(1 / h ** 2 + V0 * np.cos(2 * np.pi * x[(x > -0.5) & (x < 0.5)]))
+    cell = ((x >= -0.5) & (x < 0.5))
+    m = cell.sum()
+    Hcell = np.diag(1 / h ** 2 + V0 * np.cos(2 * np.pi * x[cell])) - 0.5 / h ** 2 * (np.eye(m, k=1) + np.eye(m, k=-1))
+    Hcell[0, -1] = Hcell[-1, 0] = -0.5 / h ** 2
+    u0 = np.linalg.eigh(Hcell)[1][:, 0]
+    u0 *= np.sign(u0.sum())
+    u = np.tile(u0, n // m + 1)[:n]
+    start = np.argmin(np.abs(x - x[cell][0]))
+    u = np.roll(np.tile(u0, n // m + 2), start % m)[:n]
+    psi = (u * np.exp(-0.5 * (x / 20.0) ** 2)).astype(complex)
+    psi /= np.linalg.norm(psi)
+    dt = 0.02
+    off = np.full(n - 1, -0.5 / h ** 2)
+    ab = np.zeros((3, n), complex)
+    ab[0, 1:] = 0.5j * dt * off; ab[1] = 1 + 0.5j * dt * (1 / h ** 2 + V); ab[2, :-1] = 0.5j * dt * off
+    TB = 2 * np.pi / F
+    steps = int(2 * TB / dt)
+    xs = []
+    for s_ in range(steps + 1):
+        if s_ % 50 == 0:
+            xs.append((s_ * dt, float(np.sum(x * np.abs(psi) ** 2))))
+        rhs = (1 - 0.5j * dt * (1 / h ** 2 + V)) * psi
+        rhs[:-1] -= 0.5j * dt * off * psi[1:]
+        rhs[1:] -= 0.5j * dt * off * psi[:-1]
+        psi = solve_banded((1, 1), ab, rhs)
+    ts, xm = np.array(xs).T
+    xm -= xm[0]
+    first = ts < TB * 1.0
+    k_back = np.argmin(np.abs(xm[ts > 0.5 * TB]))
+    print(f"band width W = {W:.4f}; predicted period {TB:.2f}, swing W/F = {W / F:.2f}")
+    print(f"measured: largest distance from the start {np.max(np.abs(xm)):.2f}, back at the start after {ts[ts > 0.5 * TB][np.argmin(np.abs(xm[(ts > 0.5 * TB) & (ts < 1.5 * TB)]))]:.2f}; "
+          f"after two periods {xm[-1]:+.2f} from the start; a free electron would have gone {0.5 * F * (2 * TB) ** 2:.0f}")
+    print("t:      " + "  ".join(f"{t:6.1f}" for t in ts[::8]))
+    print("<x>-x0: " + "  ".join(f"{v:6.2f}" for v in xm[::8]))
+
+
+def resampling_scaling():
+    """H45: the bias of the original resampling should follow redraws per unit time divided by walkers,
+    ~ 1 / (N tau); the systematic rule should be flat in tau. ddμ with 1000 walkers, both rules, steps 0.02
+    and 0.01 (3000 and 10 000 walkers are in ddmu_study and resampling)."""
+    lib = mesh_ci.kernel()
+    U, spline = tb.curve()
+    _, M, published, _ = tb.SYSTEMS["ddμ"]
+    _, r0, sigma = tb.vibration(U, M)
+    for mode, label in ((0, "original"), (1, "systematic")):
+        lib.walk_resample(mode)
+        for step in (0.02, 0.01):
+            got = []
+            for seed in (21, 22, 23):
+                e, err = diffusion_mc.particles_energy((M, M, 1.0), (1, 1, -1), tb.guess(M, r0, sigma, 1.05, toward=0.15), step, 1.5, 5.0,
+                                                       walkers=1000, duration=400.0, seed=seed, shared=(0, 1, 2, 1.05))[:2]
+                got.append((1e3 * (e - published), 1e3 * err))
+            m = np.mean([g[0] for g in got]); se = np.sqrt(np.sum([g[1] ** 2 for g in got])) / 3
+            print(f"{label:10s} 1000 walkers, step {step:.3f}: " + "   ".join(f"{g[0]:+.2f}({g[1]:.2f})" for g in got) + f"    mean {m:+.2f}({se:.2f}) milli", flush=True)
+    lib.walk_resample(1)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -1463,7 +1917,10 @@ def main():
         stop()
     elif arg in ("timing", "kick", "spin_turn", "zeno", "echo", "zeno_atom", "landau_zener", "anti_zeno", "rydberg",
                  "echo_diffusion", "zeno_tunnel", "fermi_ulam", "refraction",
-                 "front", "slow_light", "kramers_kronig", "bragg", "faraday", "harmonics"):
+                 "front", "slow_light", "kramers_kronig", "bragg", "faraday", "harmonics",
+                 "orbit_timing", "zeno_leak", "ddmu_study", "anti_zeno_weak",
+                 "massive_light", "vacuum_light", "resampling",
+                 "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

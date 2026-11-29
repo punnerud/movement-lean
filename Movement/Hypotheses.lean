@@ -456,4 +456,35 @@ theorem cube_harmonics (x : ℝ) : Real.cos x ^ 3 = (3 * Real.cos x + Real.cos (
   rw [Real.cos_three_mul]
   ring
 
+/-! ### H38–H39: mass from a filled space, light on light -/
+
+/-- **Light in a plasma has a mass (H38).** With `n² = 1 − ωp²/ω²` and `k = nω`,
+`ω² − k² = ωp²`: the energy–momentum relation of a particle of mass `ωp`. -/
+theorem plasma_mass {ω ωp n k : ℝ} (hω : ω ≠ 0) (hn : n ^ 2 = 1 - ωp ^ 2 / ω ^ 2) (hk : k = n * ω) :
+    ω ^ 2 - k ^ 2 = ωp ^ 2 := by
+  rw [hk, mul_pow, hn]
+  field_simp
+  ring
+
+/-- **A massive particle moves at `p/E` (H38).** For `E(p) = √(p² + m²)`,
+`dE/dp = p/E`: below light speed for any `m ≠ 0`. -/
+theorem massive_group_velocity {m p : ℝ} (hm : m ≠ 0) :
+    HasDerivAt (fun q => Real.sqrt (q ^ 2 + m ^ 2)) (p / Real.sqrt (p ^ 2 + m ^ 2)) p := by
+  have hpos : 0 < p ^ 2 + m ^ 2 := by positivity
+  have h := ((hasDerivAt_pow 2 p).add_const (m ^ 2)).sqrt hpos.ne'
+  convert h using 1
+  field_simp
+  ring
+
+/-- **A single beam does not act on itself (H39).** For a plane wave, `B` is `E`
+turned by a right angle about the direction of travel, with the same size:
+both invariants of the field vanish, and so does every vacuum correction built
+from them. -/
+theorem plane_wave_invariants (e₂ e₃ : ℝ) :
+    let E : Fin 3 → ℝ := ![0, e₂, e₃]
+    let B : Fin 3 → ℝ := ![0, -e₃, e₂]
+    (∑ i, E i ^ 2) - (∑ i, B i ^ 2) = 0 ∧ ∑ i, E i * B i = 0 := by
+  simp [Fin.sum_univ_three]
+  constructor <;> ring
+
 end Movement

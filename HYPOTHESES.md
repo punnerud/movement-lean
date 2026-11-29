@@ -45,6 +45,13 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H35 | Sheets of electrons half a wavelength apart turn light back, with nothing resonating | **holds**: transmission below 0.003 from ω = 2.7 to 3.0, centred where half a wavelength = spacing; transfer matrix to 0.005 outside; Lean `bragg_in_step` |
 | H36 | A magnetic field along the beam turns the polarisation (Faraday) | **holds**: 0.5534 against 0.5535 degrees per unit length; Lean `faraday_split` |
 | H37 | Stiffening springs give light at 3ω (∝ field³) and an index that falls with the light's strength (Kerr) | **holds**: power 2.93; n to 0.00002; Lean `cube_harmonics` |
+| H38 | Light in a sea of free electrons behaves as a particle of mass ωp (`ω² = k² + ωp²`), as a particle that gets its mass from a field filling space | **holds**: mass² 0.999–1.000, pulse speed = k/ω to 3–4 digits, no wave below ωp |
+| H39 | The vacuum as a medium (Euler–Heisenberg): light meeting a light beam head-on is slowed 4 times as much as by a static field of the same size; light moving the same way is not touched | **holds** (derived): 16 and 28 against 4 and 7, 0 for the same way; a 10²³ W/cm² laser gives `n − 1` = 3·10⁻¹⁰ |
+| H40 | Light on light in the vacuum: a probe meeting a pulse head-on is delayed by `8aω∫E²dx`; moving the same way, nothing | **holds**: 0.2829 / 1.1325 against 0.2836 / 1.1344; same way 0.043 → 0.009 as the grid is halved (a grid error going to 0) |
+| H41 | Light in a plasma ramp turns like a ball rolling up a hill (a mass that grows with x) | **holds**: echo delay 84.24 / 56.37 against 84.00 / 55.20 |
+| H42 | The torn-loose part of H18b is most energetic when the change comes at the nucleus | **refuted**: its mean energy falls steadily through the passage (11.8 → 6.3·10⁻⁴), the classical estimate stays at 11·10⁻⁴; not understood |
+| H43 | An electron in a crystal pushed by a constant force swings instead of speeding up (Bloch) | **holds**: swing 80.12 against W/F = 80.20, period 126 against 125.7 |
+| H44 | Sheets at random spacings damp light exponentially at every frequency (Anderson) | **holds**: damping per sheet constant from 10 to 80 sheets; ordered stacks clear at the same frequencies |
 
 ## Tested earlier
 
@@ -450,3 +457,97 @@ At ω = 2.1 the field dies away just inside the surface by 2.50 per unit length 
 *Statement:* springs that stiffen when stretched (force `−ω₀²P − bP³`, b = 0.1), driven at ω = 0.6: since `cos³ = (3 cos + cos 3)/4` (`cube_harmonics`), the electrons radiate at 3ω, growing as the cube of the field, and the part at ω stiffens the spring by `(3/4)bP₀²` on average, so the index falls as the light gets stronger (the Kerr effect).
 *Test:* `python3 analyzer/hypotheses.py harmonics` (four source strengths; lock-in with a Hann window at ω and 3ω at x = 12; n from the phase between 14 and 30).
 *Result:* field 0.47, 0.93, 1.87, 3.73 gives light at 3ω of 7.8·10⁻⁵, 6.2·10⁻⁴, 4.8·10⁻³, 3.4·10⁻² (ratio to field³ 7.7, 7.6, 7.4, 6.5·10⁻⁴: constant while weak), power **2.93**; n = 1.12901, 1.12889, 1.12841, 1.12656 against the Kerr prediction 1.12900, 1.12887, 1.12839, 1.12656 (linear 1.12904). **Holds.** (A plain lock-in leaked enough of the main wave into the 3ω reading to spoil the weakest point; the Hann window removes it.)
+
+## Deeper analyses (second round)
+
+### H18b. Where in the orbit the nucleus changes
+
+*Statement (the original idea: the jump depends on where the electron is in its orbit):* a packet of s states around n₀ = 30 (σ = 2.5) swings between the nucleus and its outer turning point; the charge drops suddenly from 1 to 0.8 (as when a decay leaves the nucleus with less charge). Classically the electron is torn loose only if it is closer than `r = 0.4n₀²` = 360 when the change comes, which a radial orbit spends 4.05 % of its time.
+*Test:* `python3 analyzer/hypotheses.py orbit_timing` (the packet from the radial grid, h = 0.25; the share left outside the 56 bound states of charge 0.8).
+*Result:*
+
+| time / Kepler period | 0 | 0.25 | 0.375 | 0.4375 | **0.5** | 0.5625 | 0.625 | 0.75 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| mean r of the packet | 1797 | 1484 | 1038 | 828 | **754** | 835 | 1012 | 1382 | 1650 |
+| torn loose | 0.0000 | 0.0005 | 0.052 | 0.125 | **0.169** | 0.150 | 0.097 | 0.022 | 0.003 |
+
+Pure n = 30, which has no place in the orbit: 0.0417, against the classical 0.0405; the mean of the sixteen moments over one orbit is 0.043. **Holds.** When the change comes while the electron is near the nucleus, 17 % is torn loose; when it is far out, none. A stationary state gives the orbit average. The packet's width in time (it is wider than the classical 4 % window) smears the peak from 1 to 0.17.
+
+### H28b. Why sharp checks leak
+
+*Statement:* after a sharp check (cut at x = 0) the wave function has a step, and a step leaks as `√Δt` at short times; a check for the left-well state leaks as `Δt²`. Then `N` checks over a fixed time lose `N·(T/N)^½`, which grows with `N` (anti-Zeno), against `N·(T/N)²` → 0 (Zeno).
+*Test:* `python3 analyzer/hypotheses.py zeno_leak` (exact evolution from the grid's eigenstates).
+*Result:* slope of log(leak) against log(Δt): sharp 0.56, 0.62, 0.59 for Δt in 0.001–0.01, 0.01–0.1, 0.1–1; well state 2.000 in all three. **Holds roughly** for the sharp check (0.6 against ½; the grid, h = 0.01, rounds the step) and exactly for the well state. From the single-check leak, 100 checks should keep about 0.67; H28 measured 0.63.
+
+### H25b. The overshoot above the golden rule
+
+*Statement:* in H25 the band around the level gave a rate up to 1.27 times the golden rule; suspected cause: the coupling (rate 0.5) is a quarter of the band width.
+*Test:* `python3 analyzer/hypotheses.py anti_zeno_weak` (couplings 0.02, 0.01, 0.005).
+*Result:* largest rate / golden rate 1.273, 1.045, 1.006; with the weakest coupling the rate climbs from 0.095 (τ = 0.3) to 1.001–1.006 (τ = 100–300). **Explained**: the overshoot is the strong coupling, and goes away with it. (The fall at the longest intervals for the stronger couplings is the survival reaching the limit of the finite band, or machine precision.)
+
+### H33b. Slow light at the resonance
+
+*Result:* pulse widths 25, 60, 150, 400 at ω = 1.8: n_g = 4.79, 5.11, 5.17, 5.18. The prediction used in H33 left out the damping; with damping 0.02, `n_g = Re d(ωn)/dω` = 5.187. **Holds** to 0.1 % for long pulses.
+
+### H14a revisited
+
+The string's tip speed stayed 2–7 % above `ρ^(−1/4)` = 5.62: 5.87, 5.84, 6.00 for tapers 3, 10, 30. The cutoff of an exponential taper (`κc/2`) was suspected and is **not** the cause (longer tapers do not come closer). Halving the grid spacing at taper 10 gives 5.84 → 5.73, and the pulse width moves it by ±0.03: part of the excess is the grid. Not resolved.
+
+### H1 revisited
+
+The coefficients 0.40–0.47 (ppμ to ttμ) against 0.48 are not a discrepancy: the fit of H6, `c = 0.4842 − 0.2650·√(m/M)`, accounts for them (0.395 for ppμ). What sets 0.4842 itself (the adiabatic correction to the picture with nuclei at rest, which could be computed from our own electron solutions) has not been worked out.
+
+### Orbital frequency 1/n³ with the walkers
+
+Not possible with the walker engine as it stands: it finds the lowest state of each symmetry (1s, and with a node the lowest P state), not the high states whose spacing gives the `1/n³` orbit; H26 tested the orbit with the radial grid instead.
+
+## H38. Mass from a field filling space
+
+*Statement:* light in a sea of free electrons (springs of strength 0, plasma frequency ωp = 1) obeys `ω² = k² + ωp²`, the relation `E² = p²c² + m²c⁴` of a particle with mass ωp: a pulse moves at `k/ω < c` and nothing passes below `ω = ωp`. This is the mechanism by which a field filling space (for the electron and muon: the Higgs field) gives a particle mass, which was first understood for light in plasmas and superconductors. Why the electron and the muon couple with different strengths is not explained by the Standard Model and is not tested here.
+*Test:* `python3 analyzer/hypotheses.py massive_light` (the grid of H30 with `ω₀` = 0, damping 0.002).
+*Result:*
+
+| ω (energy) | 1.1 | 1.3 | 1.6 | 2.0 | 3.0 |
+|---|---|---|---|---|---|
+| k (momentum) measured | 0.4591 | 0.8307 | 1.2490 | 1.7321 | 2.8287 |
+| `ω² − k²` (mass²) | 0.9992 | 0.9999 | 1.0000 | 0.9998 | 0.9986 |
+| pulse speed measured | 0.4171 | 0.6423 | 0.7805 | 0.8659 | 0.9425 |
+| `k/ω` | 0.4174 | 0.6390 | 0.7806 | 0.8660 | 0.9429 |
+
+At ω = 0.8 the field dies away inside by 0.600 per unit length, `√(ωp² − ω²)` = 0.600. **Holds.** The light in the plasma is a particle with mass: at rest it oscillates at `ω = m` (de Broglie's clock, H16), and moving it has `k = p`.
+
+## H39. The vacuum as a medium
+
+*Statement:* to lowest order the vacuum of quantum electrodynamics adds `(2α²/45m⁴)[(E² − B²)² + 7(E·B)²]` to the Lagrangian (Heaviside–Lorentz, ħ = c = 1; the coefficient checked against the Wikipedia article on the Euler–Heisenberg Lagrangian). A weak probe on a strong background sees an index; predictions: in a static field across the beam `n − 1 = (4 or 7)·(α/90π)(B/B_c)²` for the two polarisations; head-on against a light beam four times that; a beam moving the same way changes nothing, and a single beam never acts on itself, since for it both `E² − B²` and `E·B` are zero.
+*Test:* `python3 analyzer/hypotheses.py vacuum_light` (D and H linearised around the background, Maxwell's equations solved for the two polarisations; constants from `scipy.constants`).
+*Result:* `(n − 1)/(α/90π)` with field 1 in units of `E_c`: static field 4.0000, 7.0000; head-on beam 16.0000, 28.0000; same-way beam 0.0000, 0.0000. `E_c` = 1.323·10¹⁸ V/m, `B_c` = 4.414·10⁹ T. A laser of 10²³ W/cm² (peak field 6.6·10⁻⁴ `E_c`) gives head-on `n − 1` = 3.1·10⁻¹⁰, a phase shift of π only after 1.3 km, while a focus is micrometres long; a 2.5 T laboratory magnet gives 3·10⁻²³ and 6·10⁻²³; 10⁹ T (a magnetar) 5·10⁻⁶ and 9·10⁻⁶. **Holds** (derived; it agrees with the known birefringence factors 4 and 7, which we had from memory). For the earlier question: light cannot steepen itself in vacuum at all, and light-on-light needs beams that meet; that is why the vacuum's nonlinearity is so hard to see.
+
+## H40. Light on light
+
+*Statement:* in the vacuum of H39, for one polarisation (E along y, B along z, so `E·B = 0`), `D = E(1 + 4a(E² − B²))` and `H = B(1 + 4a(E² − B²))`. A weak probe meeting a strong pulse head-on sees `n − 1 = 16aE²` for the time the pulse takes to pass it at twice the speed of light, a phase delay of `8aω∫E²dx`, proportional to the pulse's intensity. A probe moving the same way, overlapping the pulse all the time, is not touched, and a pulse does not act on itself (`plane_wave_invariants`).
+*Test:* `python3 analyzer/hypotheses.py light_on_light` (the nonlinear Maxwell equations on a staggered grid, E recovered from D by iteration; the coefficient blown up to a = 10⁻³ so that the effect is visible; probe ω = 10, pump a unipolar pulse; the probe's phase from a run with the pump minus a run with the pump alone, against a run with the probe alone).
+*Result:* head-on, pump 1 and 2: phase delay 0.28289 and 1.13246 against 0.28359 and 1.13437 (×4 for twice the field, as predicted). The same way: 0.00979 and 0.04290 on the grid of 0.02; halving the grid gives 0.00945 for pump 2 (a factor 4.5 smaller, as a grid error of order dx²); on the grid of 0.005 the iteration broke down (not followed up). The pump alone changed by 2.8·10⁻³ of 2 in 35 units, also a grid effect. **Holds.** Light moving the same way does not collide; head-on it does.
+
+## H41. A mass that grows along the way
+
+*Statement:* light in a plasma whose density rises along x (`ωp² = (x − 10)/20`) is a particle whose mass grows with x (H38). It slows and turns where `ω = ωp(x)`, at `x = 10 + 20ω²`, and comes back after `2∫ω/k dx = 80ω²`, plus 4 for the vacuum legs: the delay of a particle with energy ω rolling up that hill.
+*Test:* `python3 analyzer/hypotheses.py mass_ramp` (pulse width 15, the centres of the energy going in and coming back at x = 8).
+*Result:* ω = 1.0: 84.24 against 84.00; ω = 0.8: 56.37 against 55.20; ω = 0.6: 30.74 against 32.80, where the pulse and its echo overlap at x = 8 and the split is not clean. **Holds** where the measurement is clean.
+
+## H42. The energy of the freed part
+
+*Statement:* in H18b, a piece of the cloud at r ends, when the charge drops suddenly, with the energy `E₀ + (1 − Z₁)/r`; so the freed part's mean energy should be largest when the packet is at the nucleus.
+*Test:* `python3 analyzer/hypotheses.py freed_energy` (the freed part split over the 274 free states below 0.02 on the grid).
+*Result:* at 0.375, 0.4375, 0.5, 0.5625, 0.625 of the Kepler period: freed share 0.052, 0.124, 0.168, 0.149, 0.097; mean energy 11.8, 9.5, 8.0, 7.0, 6.3 ·10⁻⁴; the place-keeping estimate 10.8, 11.0, 11.1, 11.1, 11.1 ·10⁻⁴. **Refuted.** The energies are of the right size, but they fall steadily as the packet passes the nucleus: electrons torn loose while the packet falls in come out faster than those torn loose as it leaves, which the picture of pieces keeping their place cannot give (it depends only on where the cloud is). Not understood; the momentum of the cloud, which that picture ignores, is the obvious suspect.
+
+## H43. Bloch oscillations
+
+*Statement:* an electron in a crystal (`V = 2 cos 2πx`, spacing 1) pushed by a constant force F = 0.05 does not speed up: it is Bragg-reflected (as light by the sheets of H35) when its momentum reaches the edge of the zone, and swings back and forth with the period `2π/F` and a swing of `W/F`, W the width of its energy band.
+*Test:* `python3 analyzer/hypotheses.py bloch` (band from the periodic cell; a wide packet in the lowest band evolved with Crank–Nicolson for two periods).
+*Result:* W = 4.010; swing 80.12 against 80.20; back at the start after 126.0 against 125.7 (sampled every 1.0) and again after two periods (+0.00); a free electron would have gone 1579. **Holds.**
+
+## H44. Disorder stops light
+
+*Statement:* the 40 sheets of H35 at random spacings (uniform 0.5 to 1.5) instead of 1 apart. In one dimension the light should be damped exponentially with the number of sheets at every frequency, also where the ordered stack is clear; with fully random phases between sheets, `⟨ln T⟩` per sheet should be `ln T₁` of one sheet (a rule we had from memory).
+*Test:* `python3 analyzer/hypotheses.py disorder` (the grid against the transfer matrix for one stack, then 400 random stacks per size by transfer matrix).
+*Result:* the grid and the matrix agree for one stack (0.9436 / 0.9492 at ω = 1; 0.0000 / 0.0000 at ω = 4). `⟨ln T⟩` per sheet for 10, 20, 40, 80 sheets: ω = 1: −0.0021, −0.0014, −0.0015, −0.0012 (ln T₁ = −0.011); ω = 2: −0.030, −0.028, −0.024, −0.025 (−0.044); ω = 4: −0.204, −0.228, −0.230, −0.227 (−0.175); ω = 5: −0.264, −0.261, −0.252, −0.255 (−0.273). The ordered stack of 80 lets through 0.9994, 0.951, 0.850, 0.510. **Holds**: the damping per sheet settles to a constant, so the light dies exponentially at every frequency; at ω = 4, 80 random sheets let through about 10⁻⁸ where 80 ordered ones let through 0.85. The random-phase rule holds only at ω = 5, where the spread of spacings turns the phase by ±2.5 rad; at ω = 1 and 2 the phases are not random enough and the damping is 2 to 8 times weaker.

@@ -445,6 +445,16 @@ pub extern "C" fn walk_options(clamp: f64, react_rejected: i32) {
     REACT_REJECTED.store(react_rejected != 0, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// How the population is held at its size: 1 (default) systematic resampling with one shared offset,
+/// 0 the original rule (independent rounding, then a full redraw with replacement whenever the total
+/// misses, which made the energy rise as the time step shrank; see HYPOTHESES.md, ddμ).
+static SYSTEMATIC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+#[no_mangle]
+pub extern "C" fn walk_resample(mode: i32) {
+    SYSTEMATIC.store(mode != 0, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// The shared factor of the particle guess (see `PairGuess`), for the runs that follow:
 /// `code` is -1 for none or (i * 8 + j) * 8 + k.
 static SHARED: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(-1);
@@ -492,6 +502,7 @@ where
     let clamp = f64::from_bits(CLAMP.load(std::sync::atomic::Ordering::Relaxed));
     let react_rejected = REACT_REJECTED.load(std::sync::atomic::Ordering::Relaxed);
     let limit = if clamp > 0.0 { clamp * (particles as f64 / tau).sqrt() } else { f64::INFINITY };
+    let systematic = SYSTEMATIC.load(std::sync::atomic::Ordering::Relaxed);
     let mut next = Vec::with_capacity(walkers + walkers / 4);
     for step in 0..warm + steps {
         let react = step >= react_from;
@@ -547,17 +558,42 @@ where
         }
         // hold the population at its size
         next.clear();
-        for w in pop.iter() {
-            let copies = (w.weight * walkers as f64 / total + rng.uniform()).floor() as usize;
-            for _ in 0..copies {
-                next.push(*w);
+        if systematic {
+            // one shared offset: walker i gets floor(C_i + u) - floor(C_{i-1} + u) copies, C the running sum of
+            // weight * walkers / total; always exactly `walkers` in all, and each count is its weight rounded up
+            // or down, so a walker with weight near 1 is kept once (no extra noise per step)
+            let u = rng.uniform();
+            let mut cum = 0.0;
+            let mut before = u.floor() as i64;
+            for w in pop.iter() {
+                cum += w.weight * walkers as f64 / total;
+                let after = (cum + u).floor() as i64;
+                for _ in before..after {
+                    next.push(*w);
+                }
+                before = after;
             }
-        }
-        if next.len() == walkers {
+            next.truncate(walkers);
+            while next.len() < walkers {
+                let w = next[(rng.next() % next.len() as u64) as usize];   // rounding at the very end only
+                next.push(w);
+            }
             std::mem::swap(&mut pop, &mut next);
         } else {
-            for w in pop.iter_mut() {
-                *w = next[(rng.next() % next.len() as u64) as usize];
+            // the original rule: independent rounding per walker; when the total misses `walkers` (almost every
+            // step) the whole population is redrawn with replacement, which adds noise of order 1 per walker per step
+            for w in pop.iter() {
+                let copies = (w.weight * walkers as f64 / total + rng.uniform()).floor() as usize;
+                for _ in 0..copies {
+                    next.push(*w);
+                }
+            }
+            if next.len() == walkers {
+                std::mem::swap(&mut pop, &mut next);
+            } else {
+                for w in pop.iter_mut() {
+                    *w = next[(rng.next() % next.len() as u64) as usize];
+                }
             }
         }
     }
