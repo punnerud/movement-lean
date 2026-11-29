@@ -16,6 +16,8 @@ Bohr radius, its hartree):
      they swing), not from any reference value.
 
     python3 analyzer/three_body.py [quick] [limit] [plain | following] [name ...]   # simpler shapes of the guess, for comparison
+    python3 analyzer/three_body.py study [quick]      # why H2+ came out too high: one thing changed at a time
+    python3 analyzer/three_body.py population         # positronium with too narrow and too wide guesses, 3000 and 300 walkers
 """
 import sys
 import time
@@ -97,8 +99,50 @@ def guess(M, r0, sigma, kappa, extra=0.0, reach=1.0, toward=0.0):
     return {(0, 1): nuclei, (0, 2): light, (1, 2): light}
 
 
+def study():
+    """Why did H2+ come out 0.58 milli-units too high with the drawn-in guess? One step (0.02; the
+    three steps agreed), 20000 walkers, one thing changed at a time: the width of the nuclear part
+    of the guess, the old limit on the rate, a longer warm-up, the bare form of the guess."""
+    import mesh_ci
+    lib = mesh_ci.kernel()
+    quick = "quick" in sys.argv
+    U, spline = curve()
+    light, M, published, _ = SYSTEMS["H2+"]
+    _, r0, sigma = vibration(U, M)
+    unit = 0.3 / np.sqrt(float(spline(float(spline.derivative().roots()[0]), 2)) / (M / 2))
+    drawn = lambda width: (guess(M, r0, sigma * width, 1.05, toward=0.15), (0, 1, 2, 1.05))
+    bare = (guess(M, r0, sigma, 1.2), (0, 1, 2, 1.2))
+    for label, (pairs, shared), limit, warm in (("drawn in, width 0.4", drawn(0.4), 0.0, 1), ("drawn in, width 0.7 (as in the long run)", drawn(0.7), 0.0, 1), ("drawn in, width 1.0", drawn(1.0), 0.0, 1),
+                                                ("drawn in, width 1.4", drawn(1.4), 0.0, 1), ("drawn in, width 2.0", drawn(2.0), 0.0, 1),
+                                                ("drawn in, width 0.7, the old limit on the rate", drawn(0.7), 0.2, 1),
+                                                ("drawn in, width 0.7, three times the warm-up", drawn(0.7), 0.0, 3), ("bare exponentials, width 1.0", bare, 0.0, 1)):
+        t0 = time.time()
+        lib.walk_options(limit, 0)
+        kw = dict(walkers=3000, duration=40.0 / warm) if quick else dict(walkers=20000, duration=250.0 / warm)
+        e, err, alone = diffusion_mc.particles_energy((M, M, 1.0), (1, 1, -1), pairs, 0.02, 1.5, unit * warm, seed=5, shared=shared, **kw)
+        lib.walk_options(0.0, 0)
+        print(f"{label}: {e:.5f} ± {err:.5f}   difference from published {1e3 * (e - published):+.3f} ± {1e3 * err:.3f} milli-units   "
+              f"(the guess alone {alone:.5f})   ({time.time() - t0:.0f} s)", flush=True)
+
+
+def population():
+    """Does the shape of the guess shift the walkers' energy? Positronium, exact -1/4, with the
+    right slope at contact and a slope far away that is too steep (guess too narrow), exact (-0.5)
+    or too gentle (too wide), with 3000 walkers and with 300 for ten times as long."""
+    for far in (-1.5, -1.0, -0.7, -0.5, -0.35, -0.25):
+        for walkers in (3000, 300):
+            e, err, alone = diffusion_mc.particles_energy((1, 1), (-1, 1), {(0, 1): (-0.5, 1.0, far)}, 0.02, 2.0, 4.0, walkers=walkers,
+                                                          duration=400.0 if walkers == 3000 else 4000.0, seed=3)
+            print(f"slope far away {far:+.2f}, {walkers} walkers: {e:.5f} ± {err:.5f}   difference {1e3 * (e + 0.25):+.2f} ± {1e3 * err:.2f} milli   "
+                  f"(the guess alone {alone:.4f})", flush=True)
+
+
 def main():
     args = sys.argv[1:]
+    if "study" in args:
+        return study()
+    if "population" in args:
+        return population()
     quick = "quick" in args
     if "limit" in args:                                          # the old limit on the reaction rate (see diffusion_mc.py steps)
         import mesh_ci
@@ -127,7 +171,9 @@ def main():
         elif "following" in args:                                # the constant follows the distance between the nuclei
             shapes = [(M / (1 + M), c, d, 0.0, 1.0) for c in (0.5, 1.0, 1.5) for d in (1.0, 1.5, 2.5)]
         else:                                                    # drawn in between the nuclei
-            shapes = [(f, 0.0, 1.0, q, w) for f in (0.7, 0.85, 1.05) for q in (0.15, 0.3) for w in (0.7, 1.0)]
+            # the width of the nuclear part stays as step 2 gave it: a narrower one looked better by the energy of the guess
+            # alone, but that number is not settled for heavy nuclei, and a too narrow guess raises the walkers' energy
+            shapes = [(f, 0.0, 1.0, q, 1.0) for f in (0.7, 0.85, 1.05) for q in (0.15, 0.3)]
         build = lambda f: guess(M, r0, sigma * f[4], f[0], f[1], f[2], f[3])
         alone = [diffusion_mc.particles_energy((M, M, 1.0), (1, 1, -1), build(f), 0.02, 1.5, unit, walkers=3000, duration=10.0, seed=7,
                                                shared=(0, 1, 2) + f[:3])[2] for f in shapes]

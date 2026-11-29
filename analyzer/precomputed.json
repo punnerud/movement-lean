@@ -1606,6 +1606,70 @@
      -0.597
     ]
    }
+  },
+  "guess_shape_and_population": {
+   "command": "python3 analyzer/three_body.py population",
+   "note": "positronium, exact -1/4; difference in milli-hartree with its error, for 3000 and for 300 walkers; slope of the guess far away (exact -0.5; steeper is a narrower guess)",
+   "-1.5": [
+    [
+     28.04,
+     4.13
+    ],
+    [
+     85.19,
+     2.82
+    ]
+   ],
+   "-1.0": [
+    [
+     4.48,
+     2.98
+    ],
+    [
+     22.76,
+     1.6
+    ]
+   ],
+   "-0.7": [
+    [
+     1.86,
+     0.96
+    ],
+    [
+     1.8,
+     0.75
+    ]
+   ],
+   "-0.5": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "-0.35": [
+    [
+     1.04,
+     1.14
+    ],
+    [
+     2.36,
+     0.44
+    ]
+   ],
+   "-0.25": [
+    [
+     1.68,
+     1.06
+    ],
+    [
+     5.85,
+     1.4
+    ]
+   ]
   }
  }
 }
