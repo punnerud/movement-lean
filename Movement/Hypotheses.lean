@@ -17,6 +17,8 @@ statements under them.
   speed × gap, exactly;
 * H16: a sudden pull on a pendulum does not keep energy over frequency;
   de Broglie's clock keeps step with its wave, which gives `λ = h/p`;
+* H20–H22: a spin left behind flips with `sin²(θ/2)`; frequent checks
+  freeze a driven system (Zeno); a flip at `τ` brings all spins back at `2τ`;
 * H10: the spreading of a walk is a double sum of the velocity correlation
   (Green–Kubo, discrete), so each new step adds `C 0 + 2 Σ C (k+1)`.
 -/
@@ -241,5 +243,66 @@ theorem de_broglie_wavelength {h m v c γ : ℝ} (hh : h ≠ 0) (hm : m ≠ 0) (
     (hc : c ≠ 0) (hγ : γ ≠ 0) :
     (c ^ 2 / v) / (γ * (m * c ^ 2 / h)) = h / (γ * m * v) := by
   field_simp <;> ring
+
+/-! ### H20–H22: spin turned fast, checks that freeze, echoes -/
+
+/-- **A spin left behind (H20).** A spin along a field that is turned suddenly
+by `θ` points at `θ` to it; the probability of finding it flipped is
+`(1 − cos θ)/2 = sin²(θ/2)`. -/
+theorem spin_flip_half_angle (θ : ℝ) : (1 - Real.cos θ) / 2 = Real.sin (θ / 2) ^ 2 := by
+  have h := Real.cos_two_mul (θ / 2)
+  rw [show 2 * (θ / 2) = θ by ring] at h
+  have h2 := Real.sin_sq_add_cos_sq (θ / 2)
+  linarith
+
+/-- **The Zeno limit (H21).** Driven for a fixed time and checked `N` times, a
+two-level system stays put with probability `cos(a/N)^(2N)` (`a = ΩT/2`), and
+this tends to 1: frequent checks freeze it. (The same kind of limit as
+`walk_mode_tendsto`, where the steps were `1/√n` and the limit `e^(−k²/2)`.) -/
+theorem zeno_limit (a : ℝ) :
+    Tendsto (fun N : ℕ => Real.cos (a / N) ^ (2 * N)) atTop (𝓝 1) := by
+  have lower : ∀ᶠ N : ℕ in atTop, 1 - 2 * a ^ 2 / N ≤ Real.cos (a / N) ^ (2 * N) := by
+    filter_upwards [eventually_ge_atTop (⌈a ^ 2⌉₊ + 1)] with N hN
+    have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast le_trans (Nat.le_add_left 1 _) hN
+    have hN0 : (0 : ℝ) < N := by linarith
+    have ha2 : a ^ 2 ≤ N := le_trans (Nat.le_ceil _) (by exact_mod_cast le_trans (Nat.le_succ _) hN)
+    set x := a / (N : ℝ) with hxdef
+    have hx2 : x ^ 2 = a ^ 2 / N ^ 2 := by rw [hxdef, div_pow]
+    have hx2le : x ^ 2 ≤ 1 / N := by
+      rw [hx2, div_le_div_iff₀ (by positivity) hN0]
+      nlinarith [mul_le_mul_of_nonneg_right ha2 hN0.le]
+    have hsq : x ^ 2 ≤ 1 := le_trans hx2le (by rw [div_le_one hN0]; exact hN1)
+    have hx : |x| ≤ 1 := by
+      rw [← sq_le_one_iff_abs_le_one]
+      exact hsq
+    have hc := Real.cos_bound hx
+    have h4 : |x| ^ 4 = (x ^ 2) ^ 2 := by
+      calc |x| ^ 4 = (|x| ^ 2) ^ 2 := by ring
+        _ = (x ^ 2) ^ 2 := by rw [sq_abs]
+    rw [h4] at hc
+    have hcx : 1 - x ^ 2 ≤ Real.cos x := by
+      have := (abs_le.mp hc).1
+      nlinarith [sq_nonneg x, mul_le_mul_of_nonneg_left hsq (sq_nonneg x)]
+    have hbase : (-2 : ℝ) ≤ -x ^ 2 := by linarith
+    have hb := one_add_mul_le_pow hbase (2 * N)
+    have hpos : (0 : ℝ) ≤ 1 + -x ^ 2 := by linarith
+    have e : (2 : ℝ) * N * (a ^ 2 / N ^ 2) = 2 * a ^ 2 / N := by field_simp <;> ring
+    calc 1 - 2 * a ^ 2 / N ≤ 1 + ((2 * N : ℕ) : ℝ) * (-x ^ 2) := by
+          rw [hx2]; push_cast; linarith
+      _ ≤ (1 + -x ^ 2) ^ (2 * N) := hb
+      _ ≤ Real.cos x ^ (2 * N) := pow_le_pow_left₀ hpos (by linarith) _
+  have upper : ∀ᶠ N : ℕ in atTop, Real.cos (a / N) ^ (2 * N) ≤ 1 := by
+    filter_upwards with N
+    rw [pow_mul]
+    exact pow_le_one₀ (sq_nonneg _) (Real.cos_sq_le_one _)
+  have hl : Tendsto (fun N : ℕ => 1 - 2 * a ^ 2 / (N : ℝ)) atTop (𝓝 1) := by
+    have := (tendsto_const_div_atTop_nhds_zero_nat (2 * a ^ 2)).const_sub (1 : ℝ)
+    simpa using this
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds lower upper
+
+/-- **The echo (H22).** A spin with frequency offset `δ` has turned by `δτ` at
+the flip; the flip reverses that, and by `2τ` it has turned back by the same
+amount: the phase is zero for every `δ`, so all spins meet again. -/
+theorem echo_phase (δ τ : ℝ) : -(δ * τ) + δ * (2 * τ - τ) = 0 := by ring
 
 end Movement

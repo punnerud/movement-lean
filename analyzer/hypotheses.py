@@ -14,6 +14,12 @@
     hypotheses.py squeeze       H15: light and a ball squeezed between two walls: frequency x length kept
     hypotheses.py shorten       H16: a pendulum whose string is pulled in: energy over frequency kept if slow
     hypotheses.py jumps         H17: the nuclear charge changed suddenly or slowly: jump, shake-off, or stay
+    hypotheses.py timing        H18: the moment of a sudden change matters only if the electron moves (1s + 2s)
+    hypotheses.py kick          H19: a kick to the nucleus: the direction matters for 2p, not for 1s
+    hypotheses.py spin_turn     H20: a field turned fast flips the spin with sin^2(theta/2), slowly not at all
+    hypotheses.py zeno          H21: a driven two-level system checked N times stays put (Zeno)
+    hypotheses.py echo          H22: a flip at tau gathers spread-out spins again at 2 tau (spin echo)
+    hypotheses.py zeno_atom     H23: checks during a slow change of the nucleus keep the electron in place
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -871,6 +877,147 @@ def jumps():
     print(f"overlap formula for a sudden change: {(8 * 2 ** 1.5 / 27) ** 2:.4f}")
 
 
+def _radial(Z, h=0.05, R=300.0, count=1):
+    from scipy.linalg import eigh_tridiagonal
+    r = h * np.arange(1, int(R / h))
+    e, v = eigh_tridiagonal(1 / h ** 2 - Z / r, np.full(len(r) - 1, -0.5 / h ** 2), select="i", select_range=(0, count - 1))
+    return r, e, v
+
+
+def timing():
+    """H18: an electron in (1s + 2s)/sqrt 2 around charge 1 swells and shrinks with the period 2 pi / (E2 - E1);
+    the charge jumps to 2 after a wait. Prediction: the share left in the new lowest state swings with that
+    period; from pure 1s it is the same whenever the jump comes (0.7023)."""
+    r, e, v = _radial(1.0, count=2)
+    _, _, g = _radial(2.0)
+    a, b = g[:, 0] @ v[:, 0], g[:, 0] @ v[:, 1]
+    period = 2 * np.pi / (e[1] - e[0])
+    print(f"1s-2s period around charge 1: {period:.2f}; share left in the new lowest state after a wait t:")
+    print("wait / period      from (1s+2s)/sqrt2     from pure 1s     formula |a + b e^(-i dE t)|^2 / 2")
+    for frac in np.linspace(0, 1, 9):
+        t = frac * period
+        psi = (v[:, 0] * np.exp(-1j * e[0] * t) + v[:, 1] * np.exp(-1j * e[1] * t)) / np.sqrt(2)
+        p_mix = abs(g[:, 0] @ psi) ** 2
+        p_pure = abs(g[:, 0] @ (v[:, 0] * np.exp(-1j * e[0] * t))) ** 2
+        print(f"{frac:6.3f}             {p_mix:.4f}                 {p_pure:.4f}           {abs(a + b * np.exp(-1j * (e[1] - e[0]) * t)) ** 2 / 2:.4f}", flush=True)
+
+
+def kick():
+    """H19: the nucleus gets a sudden kick (as in a recoil); in the electron's frame every point gets the
+    momentum q, and it stays in its state with |<psi| e^{i q.r} |psi>|^2. For 1s that cannot depend on the
+    direction; for 2p_z it does: the density is f(r) cos^2 theta = f (1/3 + (2/3) P2(cos theta)), so the
+    overlap is 4 pi int f r^2 [j0(qr)/3 - (2/3) j2(qr) P2(cos alpha)] dr for a kick at angle alpha to the axis.
+    For small q: 1 - q^2 <(q.r)^2> = 1 - 18 q^2 along the axis, 1 - 6 q^2 across."""
+    from scipy.integrate import quad
+    from scipy.special import spherical_jn
+    f2p = lambda r: (r * np.exp(-r / 2)) ** 2 / (32 * np.pi)          # |psi_2p_z|^2 = f(r) cos^2 theta
+    f1s = lambda r: np.exp(-2 * r) / np.pi
+    norm2p = 4 * np.pi * quad(lambda r: f2p(r) * r * r / 3, 0, np.inf)[0]
+    print(f"(norm of 2p: {norm2p:.6f})")
+    print("kick q (a.u.)   1s (any direction)   2p_z, kick along the axis   2p_z, kick across   small-q rule along / across")
+    for q in (0.05, 0.1, 0.2, 0.3, 0.5):
+        j0 = lambda r: spherical_jn(0, q * r)
+        j2 = lambda r: spherical_jn(2, q * r)
+        s1 = abs(4 * np.pi * quad(lambda r: f1s(r) * r * r * j0(r), 0, np.inf, limit=200)[0]) ** 2
+        F = lambda P2: abs(4 * np.pi * quad(lambda r: f2p(r) * r * r * (j0(r) / 3 - (2 / 3) * j2(r) * P2), 0, np.inf, limit=200)[0]) ** 2
+        print(f"{q:5.2f}           {s1:.4f}               {F(1.0):.4f}                      {F(-0.5):.4f}              "
+              f"{max(1 - 18 * q * q, 0):.4f} / {max(1 - 6 * q * q, 0):.4f}", flush=True)
+
+
+def spin_turn():
+    """H20: a spin along a field of strength omega (Larmor frequency) while the field turns by theta over the
+    time T. Prediction: turned fast, the spin is left behind and is flipped with probability sin^2(theta/2);
+    turned slowly, it follows and is not flipped."""
+    from scipy.integrate import solve_ivp
+    theta, omega = 2 * np.pi / 3, 1.0
+    print(f"field turned by {np.degrees(theta):.0f} degrees; sin^2(theta/2) = {np.sin(theta / 2) ** 2:.4f}")
+    print("time of the turn (Larmor periods)   probability of a flip")
+    for k in (0.001, 0.01, 0.1, 0.5, 1, 3, 10, 30):
+        T = k * 2 * np.pi / omega
+        B = lambda t: np.array([np.sin(theta * min(t / T, 1)), 0.0, np.cos(theta * min(t / T, 1))])
+        sol = solve_ivp(lambda t, S: omega * np.cross(B(t), S), (0, T), [0.0, 0.0, 1.0], rtol=1e-10, atol=1e-12, max_step=T / 200)
+        S = sol.y[:, -1]
+        print(f"{k:8.3f}                            {(1 - S @ B(T)) / 2:.4f}", flush=True)
+
+
+def zeno():
+    """H21: a two-level system driven out of its state at the Rabi frequency Omega for the time T (pi / Omega:
+    left alone it ends fully in the other state), checked N times on the way. Prediction: it is still in its
+    state with probability cos(Omega T / 2N)^(2N), which tends to 1 (Lean: zeno_limit)."""
+    from scipy.linalg import expm
+    Omega, T = 1.0, np.pi
+    H = 0.5 * Omega * np.array([[0, 1], [1, 0]], complex)
+    print("checks N   still in the first state (stepped)   cos(Omega T / 2N)^(2N)")
+    for N in (1, 2, 5, 10, 30, 100, 1000):
+        U = expm(-1j * H * T / N)
+        psi, keep = np.array([1, 0], complex), 1.0
+        for _ in range(N):
+            psi = U @ psi
+            p = abs(psi[0]) ** 2
+            keep *= p
+            psi = np.array([1, 0], complex)                     # the check found it in the first state
+        print(f"{N:6d}     {keep:.4f}                                {np.cos(Omega * T / (2 * N)) ** (2 * N):.4f}", flush=True)
+
+
+def echo():
+    """H22: 2000 spins with spread-out precession frequencies (spread sigma = 1) lose step; a flip (a turn by
+    180 degrees about x) at tau brings them back together at 2 tau, however wide the spread. Spins whose
+    frequencies also wander at random lose part of the echo."""
+    rng = np.random.default_rng(71)
+    n, tau, dt = 2000, 5.0, 0.01
+    for wander in (0.0, 0.05, 0.3):
+        delta = rng.normal(size=n)
+        S = np.tile([1.0, 0.0, 0.0], (n, 1))                    # all along x after a first pulse
+        rows = []
+        for step in range(int(2.5 * tau / dt) + 1):
+            t = step * dt
+            if abs(t - tau) < dt / 2:
+                S[:, 1] *= -1; S[:, 2] *= -1                     # 180 degrees about x
+            if any(abs(t - c) < dt / 2 for c in (0.0, 0.5 * tau, tau - dt, 1.5 * tau, 2 * tau, 2.5 * tau)):
+                rows.append((t, np.hypot(S[:, 0].mean(), S[:, 1].mean())))
+            c, s = np.cos(delta * dt), np.sin(delta * dt)        # precession about z
+            S[:, 0], S[:, 1] = c * S[:, 0] - s * S[:, 1], s * S[:, 0] + c * S[:, 1]
+            delta += wander * np.sqrt(dt) * rng.normal(size=n)
+        print(f"frequencies wandering {wander}: coherence at t = " + ", ".join(f"{t:.1f}: {m:.3f}" for t, m in rows) +
+              f"   (no flip: exp(-t^2/2) at 2 tau = {np.exp(-(2 * tau) ** 2 / 2):.1e})", flush=True)
+
+
+def zeno_atom():
+    """H23: the charge of H17 raised from 1 to 2 over the time 3 (left alone, 0.87 end in the lowest state),
+    now checked N times on the way for being in the lowest state of the charge at that moment. Prediction:
+    the more checks, the more stay: the checks drag the electron along."""
+    from scipy.linalg import solve_banded
+    h, R, dt, ramp = 0.05, 300.0, 0.005, 3.0
+    r, _, v0 = _radial(1.0)
+    n = len(r)
+    off = np.full(n - 1, -0.5 / h ** 2)
+    steps = int(round(ramp / dt))
+    print("checks N   kept by the checks   then in the new lowest state   together")
+    for N in (0, 1, 3, 10, 30, 100):
+        psi = v0[:, 0].astype(complex)
+        check_at = set(int(round(k * steps / (N + 1))) for k in range(1, N + 1)) if N else set()
+        kept = 1.0
+        for s_ in range(steps):
+            Z = 1.0 + (s_ + 0.5) / steps
+            d = 1 / h ** 2 - Z / r
+            ab = np.zeros((3, n), complex)
+            ab[0, 1:] = 0.5j * dt * off
+            ab[1] = 1 + 0.5j * dt * d
+            ab[2, :-1] = 0.5j * dt * off
+            rhs = (1 - 0.5j * dt * d) * psi
+            rhs[:-1] -= 0.5j * dt * off * psi[1:]
+            rhs[1:] -= 0.5j * dt * off * psi[:-1]
+            psi = solve_banded((1, 1), ab, rhs)
+            if s_ + 1 in check_at:
+                g = _radial(1.0 + (s_ + 1) / steps)[2][:, 0]
+                amp = g @ psi
+                kept *= abs(amp) ** 2
+                psi = g.astype(complex) * amp / abs(amp)          # found in the lowest state
+        g2 = _radial(2.0)[2][:, 0]
+        final = abs(g2 @ psi) ** 2
+        print(f"{N:6d}     {kept:.4f}               {final:.4f}                         {kept * final:.4f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -887,6 +1034,8 @@ def main():
         lamb()
     elif arg == "stop":
         stop()
+    elif arg in ("timing", "kick", "spin_turn", "zeno", "echo", "zeno_atom"):
+        globals()[arg]()
     elif arg == "jumps":
         jumps()
     elif arg == "shorten":

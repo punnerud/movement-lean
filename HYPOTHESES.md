@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -25,6 +25,12 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H15 | Squeezing light (or a ball) between walls keeps frequency × length (speed × length) if done slowly, and gives more if done fast | **holds, and more strongly**: kept exactly at any speed; Lean |
 | H16 | A pendulum whose string is pulled in keeps energy/frequency if pulled slowly, not if fast; de Broglie's clock gives `λ = h/p` | **holds**: 1.000 ± 0.003 slowly, 0.14 to 8.0 fast; Lean |
 | H17 | A sudden change of the nucleus sends the electron to other states (bound: a jump; free: shaken off) by the overlaps; a slow change keeps it | **holds**: 0.7032 against 512/729 = 0.7023; slowly 0.997 |
+| H18 | The moment of a sudden change matters only when the electron moves (a 1s + 2s mixture), not in a stationary state | **holds**: 0.20 to 0.54 with the 1s–2s period; 0.7032 at every moment from 1s |
+| H19 | The direction of a kick to the nucleus matters for an orbital with an axis (2p), not for 1s | **holds**: 0.47 along the axis against 0.79 across at q = 0.2 |
+| H20 | A field turned fast flips the spin with `sin²(θ/2)`; turned slowly, the spin follows | **holds**: 0.7500 fast, 0.0000 slowly; Lean |
+| H21 | A driven system checked often enough stays put (Zeno) | **holds**: 0 → 0.9975 from 1 to 1000 checks; Lean `zeno_limit` |
+| H22 | A flip at `τ` gathers spins with spread-out frequencies again at `2τ` (spin echo) | **holds**: 1.000 for fixed frequencies, 0.90 and 0.02 when they wander; Lean |
+| H23 | Checks during a slow change of the nucleus keep the electron in the lowest state | **holds**: 0.87 without checks, 0.996 with 100 |
 
 ## Tested earlier
 
@@ -254,3 +260,55 @@ Slowly, energy over frequency is kept to 0.3 % and the amplitude grows by 2.828 
 | shaken off (free) | 0.0261 | 0.0256 | 0.0199 | 0.0117 | 0.0017 | 0.0011 | 0.0002 |
 
 The sudden change gives 0.7032 against the overlap formula's 0.7023 (the grid's error), with 27 % jumping to higher bound states and 2.6 % leaving the atom. As the change gets slower than the atom's own period, both fall away and the electron stays put. **Holds.** The shake-off falls faster than the jumps, since leaving needs the most energy. This is the atom's version of H16: a quantum jump is what a sudden change does to a state, and the electron flying off is the same thing ending in a free state.
+
+## H18. When the jump comes
+
+*Statement:* the stationary 1s state has no position in an orbit, so a sudden change gives the same result whenever it comes. An electron in a mixture of 1s and 2s swells and shrinks with the period `2π/(E₂ − E₁)`, and then the moment matters, as the phase of the swing did for the pendulum (H16).
+*Test:* `python3 analyzer/hypotheses.py timing` (charge 1 → 2 suddenly after a wait; states from the radial solver of H17).
+*Result:* from (1s + 2s)/√2 the share left in the new lowest state goes 0.2008, 0.2511, 0.3726, 0.4940, 0.5443 and back over one period (16.77); from pure 1s it is 0.7032 at every moment. **Holds** (it is the overlap rule of H17 with the phases of the mixture; the formula `|a + b e^(−iΔEt)|²/2` gives the same digits).
+
+## H19. Which way the kick goes
+
+*Statement:* a sudden kick to the nucleus gives every point of the electron's cloud the momentum `q` in the nucleus's frame; the electron stays in its state with `|⟨ψ|e^(iq·r)|ψ⟩|²`. A round 1s cloud cannot care about the direction; a 2p_z cloud has an axis, and for small `q` the rule is `1 − q²⟨(q̂·r)²⟩`, `1 − 18q²` along the axis and `1 − 6q²` across.
+*Test:* `python3 analyzer/hypotheses.py kick` (the overlap from the density's two parts, `j₀` and `j₂` Bessel functions, by quadrature).
+*Result:*
+
+| kick `q` | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|---|
+| 1s, any direction | 0.9975 | 0.9901 | 0.9610 | 0.9148 | 0.7847 |
+| 2p_z, along the axis | 0.9559 | 0.8334 | 0.4676 | 0.1518 | 0.0105 |
+| 2p_z, across | 0.9851 | 0.9420 | 0.7903 | 0.5963 | 0.2621 |
+
+The direction matters for 2p and the small-kick rule holds where it should (0.9550 and 0.9850 at `q` = 0.05). **Holds.** A kick along the axis of the orbital dislodges it most, because the cloud is longest that way.
+
+## H20. A spin left behind
+
+*Statement:* a spin along a field that turns by `θ` follows it if the turn is slow compared with its precession, and is left behind if the turn is fast; then it is flipped with probability `sin²(θ/2)` (`spin_flip_half_angle`). H16 for spin.
+*Test:* `python3 analyzer/hypotheses.py spin_turn` (the precession equation, field turned by 120° over times from 0.001 to 30 Larmor periods).
+*Result:* flip probability 0.7500, 0.7497, 0.7237, 0.2778, 0.0029, 0.0000, 0.0000, 0.0000 (`sin²(60°)` = 0.75). **Holds.** The angle of the spin matters exactly when the change acts on the spin; a change of the nuclear charge (H17) does not, so there it played no part.
+
+## H21. Checks that freeze (Zeno)
+
+*Statement:* a two-level system driven fully into its other state over the time `T` (`ΩT = π`), but checked `N` times on the way, is found where it started with probability `cos(ΩT/2N)^(2N)`, which tends to 1 (`zeno_limit`): each short stretch moves it only by an amount that grows as the square of the time.
+*Test:* `python3 analyzer/hypotheses.py zeno` (the 2 × 2 evolution stepped, with the checks).
+*Result:* for 1, 2, 5, 10, 30, 100, 1000 checks: 0.0000, 0.2500, 0.6054, 0.7805, 0.9210, 0.9756, 0.9975, equal to the formula (the stepping is the formula here; the content is the Lean limit). **Holds.**
+
+## H22. The echo
+
+*Statement:* spins with spread-out frequencies lose step; a flip at `τ` turns each spin's lead into a lag of the same size, so at `2τ` all meet again, whatever the spread (`echo_phase`). If the frequencies also wander, the echo is partly lost; that loss is what echo experiments measure.
+*Test:* `python3 analyzer/hypotheses.py echo` (2000 spins, frequency spread 1, flip at `τ` = 5).
+*Result:* coherence at `t` = 0, 2.5, 5, 7.5, 10, 12.5: fixed frequencies 1.000, 0.085, 0.011, 0.085, **1.000**, 0.085; wandering by 0.05: 0.903 at `2τ`; wandering by 0.3: 0.022. Without the flip the coherence at 10 would be `e^(−50)`. **Holds.** A precise new motion gathers all the spins in the same place again, as long as nothing has disturbed them at random in between.
+
+## H23. Checks during a slow change
+
+*Statement:* the charge of H17 raised from 1 to 2 over the time 3 leaves 13 % outside the new lowest state. Checking the electron `N` times on the way for being in the lowest state of the charge at that moment should drag it along: the more checks, the more stay.
+*Test:* `python3 analyzer/hypotheses.py zeno_atom`.
+*Result:*
+
+| checks | 0 | 1 | 3 | 10 | 30 | 100 |
+|---|---|---|---|---|---|---|
+| kept by the checks | 1 | 0.9045 | 0.9292 | 0.9687 | 0.9882 | 0.9963 |
+| then in the new lowest state | 0.8705 | 0.9656 | 0.9896 | 0.9984 | 0.9998 | 1.0000 |
+| together | 0.8705 | 0.8733 | 0.9195 | 0.9672 | 0.9880 | 0.9963 |
+
+**Holds.** Frequent checks hold the electron in the lowest state of the moment and so carry it through a change that would otherwise make it jump. Note what "those that did not jump" means: before a check, the electron is in a mixture of all outcomes; only a check (a measurement) sorts it, and after it the ones found in the lowest state are exactly there.
