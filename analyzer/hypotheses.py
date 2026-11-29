@@ -130,6 +130,9 @@
     hypotheses.py sound_and_a_bias_field H120: strain pulses lower a magnetic grain's threshold, a weak steady field chooses the direction
     hypotheses.py grains_in_the_stream H121: magnetic grains following their equation of motion in the stream of H115
     hypotheses.py adiabatic_coefficient H122: what sets 0.4842: the cloud following the nuclei, from the electron's wave function in H2+
+    hypotheses.py reading_the_grains H123: reading magnetic grains in a stream: a grain against the field leans further and answers with sound
+    hypotheses.py push_without_pull H124: a sender that ends at rest sends as much pull as push; a large sender spreads the pull thin
+    hypotheses.py grains_and_heat H125: heat against the grains: the hump in the steady field, crossing rates, grain size for keeping, reading and writing
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6418,6 +6421,261 @@ def adiabatic_coefficient():
         print(f"{name:6s}  {M:9.3f}   {published:+.9f}     {e0:+.9f}                     {(published - e0) * M:.4f}                    {avg:.4f}                                     {1e6 * (published - e0 - avg / M):+9.2f}                                        {1e6 * (published - e1):+9.2f}", flush=True)
 
 
+def reading_the_grains(seeds=(123, 2)):
+    """H123: reading real grains. In the steady field of H120 a grain that stands against the field
+    (not written, "up") is nearer its threshold than one that stands with it (written, "down"), so
+    a strain pulse too weak to turn anything makes the up grain lean much further. The lean changes
+    m_z^2, and by the same coupling that lets strain act on the grain, a change of m_z^2 strains the
+    material: the grain answers with sound, and the array listens the way it sends (H118). The
+    reading stream is the stream of H121 at reduced strength: the full sum lowers the hold by 0.2
+    or 0.3 (the threshold is 0.4). Forty cells with random bits, 86 other points (all up), pulses
+    10 of the grain's time units wide, reads one pulse length apart.
+    Predictions, written before the run. (a) One grain on a quiet block: the dip of m_z^2 of an up
+    grain is 4 to 8 times that of a down grain at the strength 0.3 and 2 to 4 times at 0.2; both
+    grains are back in their state afterwards. (b) The stream of forty reads at the strength 0.3:
+    at least 36 of 40 bits read right, and at most 2 up grains turned by the reading itself (the
+    passing pulses lift the sum at a cell toward the threshold). At 0.2: no grain turned, and at
+    least 30 of 40 bits right (less contrast).
+    Added after the first run, in which the stream read 20 to 29 of 40 right: each grain alone
+    answered rightly (39 and 40 of 40 by its own dip), but the dips of all the other grains, all
+    of one sign and each lasting longer than a pulse, pile up at the listener into a slowly
+    changing level as large as the dip looked for. Taking the lowest level was the fault. A small
+    sender's sound carries no level in any case (H124), so the listener must go by the shape: the
+    heard signal around each cell's moment is fitted with the quiet up grain's answer plus a level
+    and a slope, and the bit is read from how much of the quiet answer is there (the line halfway
+    between the quiet up grain's 1 and the quiet down grain's share)."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, width = len(S), 0.01, 10.0
+    scale, dt, rec = width / w, 0.05, 10
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    tt = np.arange(0.9, 3.6, w / 5)
+    def follow(E, up):
+        m = np.where(up[:, None], 1.0, -1.0) * np.tile([1e-3, 0.0, 1.0], (len(up), 1)) / np.sqrt(1 + 1e-6)
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / (w / 5)
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out, rest = [], None
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 100.0) / dt)):
+            tau = k * dt
+            if tau >= 60.0 and rest is None:
+                rest = m[:, 2] ** 2
+            if rest is not None and k % rec == 0:
+                out.append(m[:, 2] ** 2 - rest)
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        s = np.array(out).T
+        return m[:, 2], s, tt[0] + (60.0 + dt * rec * np.arange(s.shape[1]) - 60.0) / scale
+    off = np.linspace(-3 * w, 4 * w, 71)
+    print("(a) one grain on a quiet block")
+    ref = {}
+    for full in (0.2, 0.3, 0.35):
+        E = np.tile(full * shape((tt - 2.0) / w), (2, 1))
+        mz, s, ts = follow(E, np.array([True, False]))
+        tmpl, tdn = np.interp(2.0 + off, ts, s[0]), np.interp(2.0 + off, ts, s[1])
+        X = np.stack([tmpl, np.ones(len(off)), off / w], axis=1)
+        ref[full] = (s[0].min(), s[1].min(), X, float(np.linalg.lstsq(X, tdn, rcond=None)[0][0]))
+        print(f"    strength {full}: dip of m_z^2, up grain {s[0].min():+.4f}, down grain {s[1].min():+.4f}, ratio {s[0].min() / s[1].min():.1f}; m_z afterwards {mz[0]:+.3f}, {mz[1]:+.3f}", flush=True)
+    print("(b) the stream of forty reads, heard by the array listening the way it sends")
+    print("    strength   set   up cells   by the lowest level: bits right; up cells' answers; down cells' answers; the line   by the fit to the quiet answer: bits right; up cells' shares; down cells' shares; the line   largest lowering of the hold at a cell   cells turned by the reading   other points turned, of 86")
+    for full in (0.2, 0.3):
+        thr = (ref[full][0] + ref[full][1]) / 2
+        X, line = ref[full][2], 0.5 * (1 + ref[full][3])
+        for seed in seeds + (3,):
+            rng = np.random.default_rng(seed)
+            T = 0.25 + 0.5 * rng.random((40, 3))
+            pts = 0.25 + 0.5 * rng.random((100, 3))
+            pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
+            bits = rng.integers(0, 2, 40).astype(bool)               # True: written, the grain is down
+            P = np.concatenate([T, pts])
+            up = np.concatenate([~bits, np.ones(len(pts), bool)])
+            dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+            dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+            tk = 2.0 + 0.01 * np.arange(40)
+            arr = ((tk[:, None] - dT)[None] + dP[:, None, :]).reshape(len(P), -1)
+            amp = (dT[None] / dP[:, None, :]).reshape(len(P), -1)
+            E = np.zeros((len(P), len(tt)))
+            for p in range(len(P)):
+                for i0 in range(0, len(tt), 300):
+                    E[p, i0:i0 + 300] = np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+            E *= full / N
+            mz, s, ts = follow(E, up)
+            ans, share = np.zeros(40), np.zeros(40)
+            for k in range(40):
+                taus = tk[k] + off
+                tot = np.zeros(len(off))
+                for p in range(len(P)):
+                    tot += np.sum(np.interp(taus[:, None] + dT[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1)
+                tot /= np.sum(1 / dT[k])
+                ans[k] = tot[10:51].min()                            # the lowest level within two pulse lengths of the moment
+                share[k] = np.linalg.lstsq(X, tot, rcond=None)[0][0]
+            a_up, a_dn, f_up, f_dn = ans[~bits], ans[bits], share[~bits], share[bits]
+            turned = (mz[:40] < 0) & ~bits
+            print(f"    {full}        {seed:3d}   {int((~bits).sum()):2d}         {int(((ans < thr) == ~bits).sum()):2d} of 40; {a_up.max():+.3f} to {a_up.min():+.3f}; {a_dn.max():+.3f} to {a_dn.min():+.3f}; {thr:+.3f}          "
+                  f"{int(((share > line) == ~bits).sum()):2d} of 40; {f_up.min():+.3f} to {f_up.max():+.3f}; {f_dn.min():+.3f} to {f_dn.max():+.3f}; {line:.3f}          {E[:40].max():.3f}              {int(turned.sum())}                {int((mz[40:] < 0).sum())}", flush=True)
+
+
+def push_without_pull():
+    """H124: can a sender in a solid push without pulling? (Open in the queue since H113: the
+    one-signed pulses that kept a stream clean with few senders need it.) A sender is a ball of
+    radius a whose surface moves in and out; outside it the pressure is g(t - (r - a)) / r (speed
+    of sound 1, density 1). Claim: for every motion that ends at rest the pressure far away adds up
+    to nothing over time, push and pull of equal area, whatever the size of the ball; so no sender
+    pushes without pulling. What a sender can do is spread the pull thin: the surface condition
+    gives g' + g / a = a u'(t), u the surface's speed, so a ball much larger than the pulse length,
+    pushed out and left out, sends a push shaped like u and a pull that lasts the time a, the time
+    sound takes to cross it: weaker than the push by about (pulse length) / a.
+    Predictions, written before the run. For balls of radius 0.2, 1, 5 and 25 pulse lengths and the
+    two motions "out and stay" and "out and back": the time sum of the far pressure is under 1 % of
+    the time sum of its size, in every case. The largest pull against the largest push: out and
+    stay, over 0.9 for the ball of 0.2 and under 0.1 for the ball of 25; out and back, over 0.5 at
+    every size. The pressure is found by stepping the wave equation outward from the moving
+    surface on a grid, and compared with the solution of g' + g / a = a u'."""
+    w = 1.0                                                           # pulse length
+    stay = lambda t: np.exp(-(t - 5 * w) ** 2 / (2 * w * w))          # the surface's speed: out, and stays out
+    back = lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w)) * np.exp(0.5)   # out and back again
+    print("ball's radius (pulse lengths)   motion         time sum of the far pressure / time sum of its size   largest pull / largest push   (from g' + g/a = a u')   the grid against that solution, largest difference / largest push")
+    for a in (0.2, 1.0, 5.0, 25.0):
+        for name, u in (("out and stay", stay), ("out and back", back)):
+            h = 0.02
+            T = 10 * w + 12 * a + 20.0
+            L = T + 2.0                                               # nothing comes back from the far end in the time T
+            r = a + h * np.arange(int(L / h) + 1)
+            dtt = h / 2
+            # r p = f obeys f_tt = f_rr; at the surface p_r = -u'(t), so f_r = f / a - a u'(t)
+            f0 = np.zeros(len(r)); f1 = np.zeros(len(r))
+            i_obs = int(1.0 / h)                                      # watched one unit outside the surface
+            rec = []
+            du = lambda t: (u(t + 1e-4) - u(t - 1e-4)) / 2e-4
+            for k in range(int(T / dtt)):
+                t = k * dtt
+                f2 = np.empty_like(f1)
+                f2[1:-1] = 2 * f1[1:-1] - f0[1:-1] + (dtt / h) ** 2 * (f1[2:] - 2 * f1[1:-1] + f1[:-2])
+                f2[-1] = 0.0
+                ghost = f1[1] - 2 * h * (f1[0] / a - a * du(t))        # the surface condition, centred
+                f2[0] = 2 * f1[0] - f0[0] + (dtt / h) ** 2 * (f1[1] - 2 * f1[0] + ghost)
+                f0, f1 = f1, f2
+                rec.append(f1[i_obs])
+            g_grid = np.array(rec)
+            tg = dtt * (np.arange(len(rec)) + 1) - r[i_obs] + a       # the time at the surface
+            # the surface equation, stepped finely
+            ts = np.arange(0.0, T, 0.002)
+            g = np.zeros(len(ts))
+            for i in range(1, len(ts)):
+                tm = ts[i - 1] + 0.001
+                k1 = -g[i - 1] / a + a * du(ts[i - 1])
+                k2 = -(g[i - 1] + 0.002 * k1 / 2) / a + a * du(tm)
+                g[i] = g[i - 1] + 0.002 * k2
+            keep = tg > 0
+            diff = np.max(np.abs(g_grid[keep] - np.interp(tg[keep], ts, g))) / np.max(g)
+            print(f"   {a:5.1f}                         {name}   {np.sum(g_grid) / np.sum(np.abs(g_grid)):+.4f}                                              {-g_grid.min() / g_grid.max():.3f}                        {-g.min() / g.max():.3f}                 {diff:.4f}", flush=True)
+
+
+def grains_and_heat(seed=125):
+    """H125: do the grains stand heat? H119 to H123 left heat out. A grain that stands against the
+    steady field of 0.3 is held by a lower hump than the 0.5 of a grain in no field (energies in
+    units of the grain's anisotropy field times its moment, 2 K V), and heat takes it over the hump
+    at the rate f0 exp(-hump / eps), eps the heat energy kT in the same unit. Reading and the
+    strays of writing lower the hump further for the length of a pulse.
+    Predictions, written before the run. (1) The hump of the grain against the field is between
+    0.11 and 0.14 (the rule 0.5 (1 - h / threshold)^1.5 gives 0.126; rule from memory), and that of
+    the grain with the field is over 0.7. (2) Our noise is right: in no field the mean of m_z^2 at
+    eps = 0.1 is within 1 % of the Boltzmann value. (3) Grains against the field cross at rates
+    that follow exp(-hump / eps) for hump / eps from 3 to 6 (slope between -0.85 and -1.15), with
+    f0 between 0.01 and 1 per time unit. (4) What follows, with f0 from (3): ten years' keeping
+    needs hump / eps near 40, a grain of about 25 nm for an anisotropy field of 0.1 tesla and a
+    magnetisation of 1 tesla (typical values, from memory); for that grain a read at strength 0.3
+    turns of the order of one grain in a thousand, and the worst stray of a write (hold lowered by
+    0.37) turns more than one in ten; a grain of 60 nm brings both under one in a million."""
+    from scipy.optimize import minimize_scalar, brentq
+    from scipy.integrate import quad
+    from scipy import constants as C
+    rng = np.random.default_rng(seed)
+    alpha = 0.1
+    def hump(k, h=0.3, against=True):
+        # in the plane of the axis and the field: energy -k/2 cos^2 + h cos(theta + 45 deg); theta = 0 is "up", against the field
+        e_ = lambda th: -k / 2 * np.cos(th) ** 2 + h * np.cos(th + np.pi / 4)
+        th = np.linspace(-np.pi, np.pi, 20001)
+        v = e_(th)
+        mins = [i for i in range(1, len(th) - 1) if v[i] < v[i - 1] and v[i] <= v[i + 1]]
+        maxs = [i for i in range(1, len(th) - 1) if v[i] > v[i - 1] and v[i] >= v[i + 1]]
+        if len(mins) < 2:
+            return 0.0
+        i_up = min(mins, key=lambda i: abs(th[i]))                    # the well near theta = 0
+        i_dn = max(mins, key=lambda i: abs(th[i]))
+        low = min(v[i] for i in maxs)                                 # the lower of the two humps
+        return float(low - v[i_up]) if against else float(low - v[i_dn])
+    print("(1) the hump (zero field: 0.5)")
+    for k_ in (1.0, 0.8, 0.7, 0.63):
+        print(f"    hold {k_:.2f}: grain against the field {hump(k_):.4f} (rule {0.5 * k_ * max(1 - 0.3 / (0.5 * k_), 0) ** 1.5:.4f}), grain with the field {hump(k_, against=False):.4f}", flush=True)
+    def step(m, k, h, eps, dt):
+        hT = np.sqrt(2 * alpha * eps / dt) * rng.standard_normal(m.shape)
+        def f(m_):
+            H = h[None] + hT
+            H = H + np.stack([0 * m_[:, 2], 0 * m_[:, 2], k * m_[:, 2]], axis=1)
+            a = np.stack([m_[:, 1] * H[:, 2] - m_[:, 2] * H[:, 1], m_[:, 2] * H[:, 0] - m_[:, 0] * H[:, 2], m_[:, 0] * H[:, 1] - m_[:, 1] * H[:, 0]], axis=1)
+            b = np.stack([m_[:, 1] * a[:, 2] - m_[:, 2] * a[:, 1], m_[:, 2] * a[:, 0] - m_[:, 0] * a[:, 2], m_[:, 0] * a[:, 1] - m_[:, 1] * a[:, 0]], axis=1)
+            return -(a + alpha * b) / (1 + alpha * alpha)
+        f1 = f(m)
+        mp = m + dt * f1
+        mp /= np.linalg.norm(mp, axis=1)[:, None]
+        m = m + dt / 2 * (f1 + f(mp))
+        return m / np.linalg.norm(m, axis=1)[:, None]
+    n = 3000
+    m = np.tile([0.0, 0.0, 1.0], (n, 1))
+    acc, cnt = 0.0, 0
+    for i in range(int(400 / 0.02)):
+        m = step(m, 1.0, np.zeros(3), 0.1, 0.02)
+        if i * 0.02 > 100 and i % 10 == 0:
+            acc += np.mean(m[:, 2] ** 2); cnt += 1
+    boltz = quad(lambda x: x * x * np.exp((x * x - 1) / 0.2), -1, 1)[0] / quad(lambda x: np.exp((x * x - 1) / 0.2), -1, 1)[0]
+    print(f"(2) no field, eps = 0.1: mean of m_z^2 {acc / cnt:.4f}, Boltzmann {boltz:.4f}", flush=True)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    hb = hump(1.0)
+    th0 = minimize_scalar(lambda th: -0.5 * np.cos(th) ** 2 + 0.3 * np.cos(th + np.pi / 4), bounds=(-1.0, 0.5), method="bounded").x
+    print("(3) grains against the field, crossing by heat")
+    print("    hump / eps   crossed, of 3000   in the time   rate per time unit   rate / exp(-hump / eps)")
+    xs, ys = [], []
+    for ratio, T in ((3.0, 300.0), (4.0, 600.0), (5.0, 1200.0), (6.0, 2400.0)):
+        eps = hb / ratio
+        m = np.tile([np.sin(th0), 0.0, np.cos(th0)], (n, 1))
+        crossed = np.zeros(n, bool)
+        for i in range(int(T / 0.02)):
+            m = step(m, 1.0, 0.3 * d45, eps, 0.02)
+            if i % 25 == 0:
+                crossed |= m[:, 2] < -0.5
+        rate = -np.log(1 - crossed.mean()) / T
+        xs.append(ratio); ys.append(np.log(rate))
+        print(f"    {ratio:.0f}            {int(crossed.sum()):4d}               {T:.0f}          {rate:.5f}             {rate * np.exp(ratio):.3f}", flush=True)
+    slope, lnf0 = np.polyfit(xs, ys, 1)
+    f0 = float(np.exp(lnf0))
+    print(f"    slope of ln(rate) against hump / eps: {slope:.3f}; f0 = {f0:.3f} per time unit")
+    print("(4) what follows (anisotropy field 0.1 T and magnetisation 1 T assumed, room temperature 300 K; f0 from (3), the slope taken as -1)")
+    Bk, Bs = 0.1, 1.0
+    unit_t = 1 / (C.physical_constants["electron gyromag. ratio"][0] * Bk)
+    unit_E = lambda side: Bk * Bs / C.mu_0 * side ** 3              # 2 K V, joule
+    kT = C.k * 300.0
+    f0s = f0 / unit_t
+    need = np.log(f0s * 10 * 365.25 * 86400)
+    side10 = (need * kT / (hb * Bk * Bs / C.mu_0)) ** (1 / 3)
+    print(f"    time unit {unit_t * 1e12:.1f} ps; f0 = {f0s:.2e} per second; ten years' keeping (one chance in e) needs hump / kT = {need:.1f}: a grain of side {side10 * 1e9:.1f} nm")
+    pulse = 10 * unit_t
+    print("    grain's side (nm)   hump / kT at rest   years to cross at rest   chance of turning in one read at 0.2   at 0.3   in the worst stray of a write (0.37)")
+    for side in (side10, 40e-9, 60e-9, 100e-9):
+        e_ = kT / unit_E(side)
+        ch = lambda k_: 1 - np.exp(-f0s * np.exp(-hump(k_) / e_) * pulse)
+        yrs = np.exp(hb / e_) / f0s / (365.25 * 86400)
+        print(f"    {side * 1e9:6.1f}              {hb / e_:7.1f}             {yrs:.1e}                 {ch(0.8):.1e}                              {ch(0.7):.1e}  {ch(0.63):.1e}", flush=True)
+    print(f"    grains of side 60 nm in a cell of side 1.7 micrometres (half a pulse length of sound, H119): {(1.7e-6 / 60e-9) ** 3:.0f}")
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -6458,7 +6716,8 @@ def main():
                  "stream_in_a_block", "stream_with_many_senders", "senders_like_an_array",
                  "echoes_in_the_stream", "plate_threshold_share", "reading_in_a_stream",
                  "magnet_as_the_element", "sound_and_a_bias_field", "grains_in_the_stream",
-                 "adiabatic_coefficient"):
+                 "adiabatic_coefficient", "reading_the_grains",
+                 "push_without_pull", "grains_and_heat"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

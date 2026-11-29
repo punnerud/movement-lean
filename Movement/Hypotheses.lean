@@ -1342,4 +1342,25 @@ moves half as far as the distance between the nuclei changes, so
 theorem cloud_dragged_all_the_way (k : ℝ) : (1 / 2 : ℝ) ^ 2 * k + 1 / 4 * k = 1 / 2 * k := by
   ring
 
+/-! ### H124: push without pull -/
+
+/-- **Pull equals push (H124).** The surface equation `g' + g/a = a·u'`
+summed over time reads `(g_T − g_0) + I/a = a·(u_T − u_0)` with `I` the time
+sum of `g`. If the sender and the pressure start and end at the same values,
+`I = 0`: as much pull as push, for every radius. -/
+theorem pull_equals_push (a I g0 gT u0 uT : ℝ) (ha : a ≠ 0)
+    (h : (gT - g0) + I / a = a * (uT - u0)) (hg : gT = g0) (hu : uT = u0) : I = 0 := by
+  rw [hg, hu, sub_self, sub_self, mul_zero, zero_add] at h
+  rcases div_eq_zero_iff.mp h with h | h
+  · exact h
+  · exact absurd h ha
+
+/-! ### H123: reading the grains -/
+
+/-- **The answers stand apart (H123).** At the reading strengths 0.2 and 0.3
+the dip of the grain against the field is more than five times that of the
+grain with it. -/
+theorem answers_apart : (5 : ℝ) * 0.0135 < 0.0720 ∧ (5 : ℝ) * 0.0239 < 0.1775 := by
+  constructor <;> norm_num
+
 end Movement

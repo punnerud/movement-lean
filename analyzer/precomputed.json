@@ -6512,6 +6512,106 @@
    },
    "columns": "(published - at rest) M/m, bracket averaged over the vibration, published - (at rest + average m/M) in micro-units"
   },
+  "H124_push_without_pull": {
+   "status": "holds",
+   "radius_in_pulse_lengths": [
+    0.2,
+    1.0,
+    5.0,
+    25.0
+   ],
+   "out_and_stay": {
+    "time_sum_over_sum_of_size": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "largest_pull_over_largest_push": [
+     0.991,
+     0.797,
+     0.34,
+     0.09
+    ]
+   },
+   "out_and_back": {
+    "time_sum_over_sum_of_size": [
+     0.0,
+     0.0,
+     0.0,
+     -0.0002
+    ],
+    "largest_pull_over_largest_push": [
+     2.221,
+     1.904,
+     1.328,
+     1.077
+    ]
+   },
+   "grid_against_surface_equation_max": 0.0002
+  },
+  "H123_reading_the_grains": {
+   "status": "the grain's answer holds; the stream is refuted with a listener taking the lowest level and holds with one that goes by shape",
+   "quiet": {
+    "strength": [
+     0.2,
+     0.3,
+     0.35
+    ],
+    "dip_up": [
+     -0.072,
+     -0.1775,
+     -0.2844
+    ],
+    "dip_down": [
+     -0.0135,
+     -0.0239,
+     -0.0307
+    ],
+    "ratio": [
+     5.3,
+     7.4,
+     9.3
+    ]
+   },
+   "stream_of_40": {
+    "strength_0.2": {
+     "right_by_lowest_level": [
+      24,
+      27,
+      21
+     ],
+     "right_by_fit": [
+      40,
+      40,
+      38
+     ],
+     "largest_lowering_at_a_cell": [
+      0.264,
+      0.279,
+      0.258
+     ]
+    },
+    "strength_0.3": {
+     "right_by_lowest_level": [
+      29,
+      20,
+      23
+     ],
+     "right_by_fit": [
+      40,
+      39,
+      38
+     ],
+     "largest_lowering_at_a_cell": [
+      0.395,
+      0.419,
+      0.387
+     ]
+    },
+    "grains_turned_by_reading": 0
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
