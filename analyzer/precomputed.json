@@ -5971,6 +5971,14 @@
       ]
      ]
     }
+   },
+   "lasting_stream_160_writes_spacing_0.03_share_0.6": {
+    "targets_written": 160,
+    "points_tried": 52,
+    "stray_percent": 0,
+    "largest_stray_field": 44.67,
+    "threshold": 58.8,
+    "note": "every seventh arrival time as candidate time; one set of targets"
    }
   },
   "coincidences": {

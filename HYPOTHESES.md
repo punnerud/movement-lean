@@ -1076,7 +1076,7 @@ Asked for on 29 November: properties that are well documented, strange, and bear
 | The measured gaps of real superconductors against 3.528 (H73), directly | how far real metals are from weak attraction | compared through the critical field in H108 (eight metals); a table of gaps measured by tunnelling is still not fetched (the one found was an image). One metal from the text of the HyperPhysics page: vanadium, T_c = 5.38 K, for which 3.528·k·T_c = 1.64 meV (our arithmetic); the page gives 1.3 meV from the slope of the heat capacity (2.8 k·T_c) and says the value by other methods is close to 1.6 |
 | The whole chain of H104 in the block (storing material, reading, echoes from the faces) with many senders and many writes at once | whether the forty writes at once of H115 survive a real storing element and the reading | open; H113 to H115 count the writing only |
 | The threshold's share with many cables in the plate | H115 found 0.6 of the sum far better than 0.875 with 98 senders in the block, and H114's addition the same with 26; the plate of H110 was run at 0.875 only (there the reading at 0.8 of the strength would have to be lowered too) | open for the plate |
-| A lasting stream (hundreds of writes) with 98 or more senders | H115 went to eighty writes at once, with every few arrival times only as candidate times | open |
+| A lasting stream (hundreds of writes) with 98 or more senders | H115 went to eighty writes at once and to 160 writes at the spacing 0.03 (all written, no strays among 52 points), with every few arrival times only as candidate times and one set of targets | begun; a full time scan and more sets are open |
 | Whether a sender in a solid can push without pulling | H114 found one-signed pulses the better with 26 senders; the model does not ask what the sender leaves behind | open |
 
 ## H64. Pendulums on a movable plate
@@ -1989,5 +1989,7 @@ The estimate was wrong, and in an instructive way: with the threshold at 0.875 t
 | points written by mistake | 0 | 0 | 0 | 0 |
 
 The prediction was too hopeful: one target in forty is lost at 0.2 and four at 0.5. A timing error lowers the target's own sum (to about three quarters at 0.5, by our estimate), and the passing pulses then need a smaller dip to take it under. Nothing is written by mistake at any error. Two other sets of targets gave 40 and 40 of 40 at 0.2, and 39 and 37 at 0.5; so over the three sets 119 of 120 targets are written at 0.2 and 112 of 120 at 0.5.
+
+A lasting stream, tried last of all: 160 writes at the spacing 0.03, about 57 in the block at once, the threshold at 0.6 (predicted before the run: at most 2 of 160 lost and at most one point written by mistake). Result: 160 of 160 written and none of 52 points written by mistake, the largest field at such a point 44.7 against the threshold 58.8. With so many pulses only every seventh arrival time was tried as a candidate time at each point, so the largest stray field may be somewhat understated; one set of targets, no errors in timing.
 
 Not in the model: the storing material, the reading, echoes from the faces, and whether the storing material can tell 0.6 of the sum from the passing swings as sharply as assumed.
