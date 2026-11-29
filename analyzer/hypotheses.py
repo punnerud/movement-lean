@@ -118,6 +118,7 @@
     hypotheses.py critical_field H108: the critical field from the gap's entropy, B_c^2 / (mu_0 gamma T_c^2) = 0.473, against eight metals
     hypotheses.py writes_in_a_stream H109: the writes of H104 sent as a stream, the quartets following each other in the plate
     hypotheses.py stream_with_more_cables H110: what spoils the stream (three strong pulses), and eight or twelve cables with the threshold at the same share
+    hypotheses.py one_signed_pulses H111: the stream of H110 with pulses that swing one way only
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -5361,7 +5362,7 @@ def funnel():
         print(f"    {name:52s} {-1 / np.polyfit(ts[m], np.log(Es[m]), 1)[0]:6.2f}", flush=True)
 
 
-def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False):
+def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None, cables=4, drop=None, kappa=0.02, exact=False, one_sign=False):
     """H104: the whole chain at once, with real waves. A square plate, 1.5 on a side, with matched edges
     (H101) and four cables, one at the middle of each side. The plate's material stores charge where
     the field squared exceeds a threshold between three pulses and four (H95), and a spot that holds
@@ -5387,6 +5388,8 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
     w = 0.012
     src = [(10, 150), (289, 150), (150, 10), (150, 289)]
     sfn = lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
+    if one_sign:                                                     # H111: a push one way only; the wave it makes is positive everywhere, with a long wake
+        sfn = lambda t: np.exp(-(t - 5 * w) ** 2 / (2 * w * w))
     X, Y = np.meshgrid(np.arange(n) * dx, np.arange(n) * dx, indexing="ij")
     region = (np.abs(X - 0.75) < 0.3) & (np.abs(Y - 0.75) < 0.3)   # where the plate's material stores and answers
     def run(fire, T, thr2=None, q=None, emit=None, thr_r=None, kappa=0.0, listen=False, line=False, grid=False):
@@ -5504,6 +5507,7 @@ def plate_memory_demo(pitch=20, jitter=0.0, quiet=False, stream=None, limit=None
             wrt |= near(c)
     say(f"    of the charge added by the readings: at the written cells {(q2 - q)[wrt].sum() * dx * dx * 1e4:.4f}, at the empty cells {(q2 - q)[allc & ~wrt].sum() * dx * dx * 1e4:.4f}, outside the cells {(q2 - q)[~allc].sum() * dx * dx * 1e4:.4f}")
     plate_memory_demo.added = (q2 - q).sum() * dx * dx * 1e4
+    plate_memory_demo.span = tuple(f_([q[near(c)].sum() for c, b in zip(cells, bits) if b]) * dx * dx * 1e4 for f_ in (min, max))
     plate_memory_demo.cell = float(np.mean([q[near(c)].sum() for c, b in zip(cells, bits) if b])) * dx * dx * 1e4
     any_answer = (sig > 1e-4 * ref).astype(int)
     weakest = min([sig[k_] / ref for k_ in range(16) if bits[k_]] + [1.0])
@@ -5794,6 +5798,50 @@ def stream_with_more_cables():
         print(f"{name}: one write each {per:.3g} s, {1 / per:.3g} writes a second, a billion cells in {1e9 * per:.3g} s")
 
 
+def _wake_behind_pulse():
+    """H111: what one cable's pulse leaves behind it at a fixed place, for a push and pull and for a push only."""
+    dx = 0.005; dt = 0.5 * dx; n = 300; mur = (dt - dx) / (dt + dx); w = 0.012
+    for name, sfn in (("push and pull", lambda t: -(t - 5 * w) / w * np.exp(-(t - 5 * w) ** 2 / (2 * w * w))), ("push only", lambda t: np.exp(-(t - 5 * w) ** 2 / (2 * w * w)))):
+        u, uo = np.zeros((n, n)), np.zeros((n, n))
+        rec = []
+        for k in range(int(2.2 / dt)):
+            t = k * dt
+            un = 2 * u - uo
+            un[1:-1, 1:-1] += dt * dt / dx ** 2 * (u[2:, 1:-1] + u[:-2, 1:-1] + u[1:-1, 2:] + u[1:-1, :-2] - 4 * u[1:-1, 1:-1])
+            if 0 <= t < 10 * w:
+                un[10, 150] += sfn(t)
+            un[0, :] = u[1, :] + mur * (un[1, :] - u[0, :]); un[-1, :] = u[-2, :] + mur * (un[-2, :] - u[-1, :])
+            un[:, 0] = u[:, 1] + mur * (un[:, 1] - u[:, 0]); un[:, -1] = u[:, -2] + mur * (un[:, -2] - u[:, -1])
+            uo, u = u, un
+            rec.append(u[150, 150])
+        rec = np.array(rec); kp = int(np.argmax(rec)); top = rec[kp]
+        print(name + ": the field at the distance 0.7, as a share of the pulse's top, at the times after the top " + ", ".join(f"{tau}: {rec[kp + int(tau / dt)] / top:+.3f}" for tau in (0.05, 0.13, 0.37, 0.74, 1.1)) + f";   sqrt(w / time) at 0.37: {np.sqrt(w / 0.37):.3f}")
+
+
+def one_signed_pulses():
+    """H111: pulses that swing one way only. In H110 a written cell was left empty at the spacing 0.13
+    because the other writes' pulses, passing through at its moment, took from its sum: a pulse made by
+    a push and a pull swings both ways. A cable that only pushes makes a wave that is positive
+    everywhere (in a plate, a hump with a long shallow wake behind it). Predictions, written before the
+    run, for eight cables: (1) with one-signed pulses no written cell is left empty at 0.13, and every
+    written cell holds at least the charge it gets on a quiet plate, since passers-by can only add;
+    (2) the price is stray charge at 0.13, where the two-signed pulses left none: the wakes of all the
+    pulses in the plate lift the field everywhere; (3) at 0.37 still none.
+    (Result: (1) holds, emptily; (2) far worse than predicted and (3) refuted: the whole storing
+    square is written at both spacings.)"""
+    print("eight cables   spacing between the writes   cells with the right charge   least and greatest charge in a written cell (quiet plate = 1)   charge outside the cells, in cells' charges   bits read right")
+    for sign, name in ((False, "push and pull"), (True, "push only")):
+        cell = None
+        for dt_ in (None, 0.37, 0.13):
+            wr, rd, out, rd2, wk = plate_memory_demo(quiet=True, stream=dt_, cables=8, exact=True, one_sign=sign)
+            if dt_ is None:
+                cell = plate_memory_demo.cell
+            lo, hi = plate_memory_demo.span
+            print(f"    {name:14s} {'none' if dt_ is None else format(dt_, '.2f')}        {wr:2d} of 16        {lo / cell:.2f} to {hi / cell:.2f}        {out / cell:8.2f}        {rd:2d} of 16", flush=True)
+    # added after the run: the wake itself
+    _wake_behind_pulse()
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -5830,7 +5878,7 @@ def main():
                  "matched_walls", "drain_the_pool", "funnel",
                  "plate_memory_demo", "plate_memory_limits", "two_state_element",
                  "stretched_pulses", "critical_field", "writes_in_a_stream",
-                 "stream_with_more_cables"):
+                 "stream_with_more_cables", "one_signed_pulses"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

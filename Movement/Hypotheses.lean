@@ -1269,4 +1269,12 @@ theorem three_ordinary_pulses {a b c : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) (hc : 
     a + b + c < 7 / 2 := by
   linarith
 
+/-! ### H111: the wake of a one-signed pulse -/
+
+/-- **The wake's share by the rough estimate (H111).** A pulse of width
+0.012, at the time 0.37 after its top: `√(w / time)` is more than 0.18. -/
+theorem wake_share : (0.18 : ℝ) < Real.sqrt (0.012 / 0.37) := by
+  rw [Real.lt_sqrt (by norm_num)]
+  norm_num
+
 end Movement
