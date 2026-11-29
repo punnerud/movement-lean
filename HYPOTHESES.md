@@ -1,6 +1,6 @@
 # Hypotheses
 
-Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
+Ideas raised while working on this repository, each with what it predicts, how it is tested here, and what came out. "Known" means the idea is established physics or mathematics that we test again, not a discovery. The exact parts are proved in Lean in `Movement/Hypotheses.lean` (H1 `recoil_limit`; H4 and H7 `contact_term_factor`, `spin_orbit_factor`, `lamb_anomalous_part`; H5 `fixed_momentum_share`; H10 `green_kubo_step`, `green_kubo_sum`; H13 `whip_link`, `whip_energy_share`; H15 `squeeze_light_gap`, `squeeze_light_cycle`, `squeeze_ball_cycle`; H16 `sudden_pull_kinetic`, `sudden_pull_potential`, `de_broglie_clock`, `de_broglie_wavelength`; H20 `spin_flip_half_angle`; H21 `zeno_limit`; H22 `echo_phase`; H24 `landau_zener_fast`, `landau_zener_slow`; H26 `rydberg_spacing`; H27 `echo_cube`; H30 `driven_swing`, `index_above_one`, `index_below_one`, `index_stop_band`; H31 `stiffer_smaller_index`; H38 `plasma_mass`, `massive_group_velocity`; H39 `plane_wave_invariants`; H46 `velocity_triangle`, `orbit_share`; H47 `right_minus_left`, `two_photon_mass`; H48 `critical_field_work`; H49 `plasma_energy_split`; H50 `kink_below_wave_speed`; H51 `dirac_crossing_exponent`, `schwinger_exponent`; H52 `wave_virial`; H53 `moving_clock_rate`, `rest_energy_invariant`; H54 `light_bob_slower`; H55/H57 `rotation_draws_in`; H58 `london_depth`; H42 `freed_energy_scales`; H56 `dicke_exponent_nonneg`, `dicke_diffusion_width`, `jolt_rate_nonneg`; Koide `koide_range`, `koide_is_45_degrees`, `three_cosines`, `koide_from_angle`; H32 `lightcone`; H33 `group_index`; H35 `bragg_in_step`; H36 `faraday_split`; H37 `cube_harmonics`). Commands are run from the repository root; the numbers are filled in from the runs and recorded in `analyzer/precomputed.json` under `hypotheses`.
 
 | | Hypothesis | Status |
 |---|---|---|
@@ -65,6 +65,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H55 | The atom's "same arm, same frequency": orbits of one energy take one time whatever their shape; off the `1/r` force they do not | **holds**: period 6.28319 for all four shapes, closed; spring π for every shape and energy; off `1/r` 5.446–5.553, not closed; levels independent of l to 2·10⁻⁷, split by l off `1/r` |
 | H56 | Collisions and the line: the Doppler line of a colliding atom has the coherence `exp(−(ks/g)²(gt − 1 + e^(−gt)))`, narrowing to the diffusion width `Dk²` with many collisions; jolts to the swing's own phase broaden and shift it | **holds**: time to 1/e within 0.2 % over collision rates 0.01 to 100 (1.418 → 99.9); decay 0.0443, 0.460 against 0.0447, 0.460; shift 0.296, 0.835 against 0.296, 0.841; Lean |
 | H57 | The distance from the nucleus is set by the shell (n²) and the orbital rotation (`(3n² − l(l+1))/2`); the electron's own spin moves it by a part of order α² | **holds**: ten states to 10⁻⁴; 2p with spin with or against the orbit differ by `1.6875α²` in distance (1.8·10⁻⁵ of it) and `α²/32` in energy |
+| H58 | Light with mass in real metals: the alkali metals turn transparent in the ultraviolet at `2πc/ωp`; a magnetic field reaches `c/ωp` into a superconductor (nothing fitted; ωp from density and atomic weight) | **half holds**: alkalis measured/predicted 1.00 (Na), 1.10, 1.12, 1.23, 1.32 (Li); superconductors 1.28 (Al) but 2.5 (Sn, Pb) and 6.3 (Cd): right order, free-electron count too generous for the heavy metals |
 
 ## Tested earlier
 
@@ -821,3 +822,41 @@ Expected: the pattern washes out. It does for the narrow, well-measured particle
 *Statement:* three rotations, three sizes of effect. (a) The wave has to fit round the nucleus: the shell number sets the scale n². (b) The orbital rotation l moves the electron within the shell: mean distance `(3n² − l(l + 1))/2` (`rotation_draws_in`): the more it goes round, the less it swings in and out, and the circular orbit `l = n − 1` is most often found at exactly n², Bohr's orbit. (c) The electron's own spin moves it by a part of order α²: 2p with the spin against the orbit (j = ½) and with it (j = 3/2) differ in energy by `α²/32`. (The spin's large effect is indirect: two electrons of opposite spin share an orbit and the third must go to the next shell.)
 *Test:* `python3 analyzer/hypotheses.py what_sets_distance` (radial grid; the Dirac solver of H4 for 2p₁/₂ and 2p₃/₂, the mean distance integrated along with the solution).
 *Result:* mean distances 1.5001, 6.0001, 4.9999, 13.5001, 12.4999, 10.5000, 24.0001, 22.9998, 21.0000, 18.0000 against 1.5, 6, 5, 13.5, 12.5, 10.5, 24, 23, 21, 18; the circular orbits peak at 1.00, 4.00, 9.00, 16.00. Spin: mean distance 4.999884 (j = ½) and 4.999973 (j = 3/2), a difference of `1.6875α²` (= 27/16 to four digits, the same at α = 0.05 and 0.1), 1.8·10⁻⁵ of the distance; energy gap `0.03125α²` = `α²/32`. **Holds.**
+
+## H58. Light with mass in real metals
+
+*Statement:* the outer electrons of a metal are a sea of free charges with `ωp² = ne²/(ε₀m)`, n from the density and the atomic weight alone. (a) Light below ωp cannot enter and light above passes (H38), so the alkali metals (one outer electron per atom) should turn transparent in the ultraviolet at the wavelength `2πc/ωp`. (b) In a superconductor the sea moves without friction even for a steady field, and a magnetic field dies away inside over `c/ωp` (`london_depth`): the range of a force carried by a particle of mass `ħωp/c²` (H48). This is the first place a force carrier was found to get a mass from a medium, and the model for the Higgs mechanism. Nothing is fitted; the model ignores the inner electrons and the lattice's hold on the outer ones.
+*Test:* `python3 analyzer/hypotheses.py metals` (atomic weights and densities from PubChem; the onset of transparency of thin alkali films from R. W. Wood, 1933, as quoted in Nature 132, 968; penetration depths from the HyperPhysics table attributed to Meservey and Schwartz; all fetched).
+*Result:*
+
+| metal | `ħωp` (eV) | edge predicted (nm) | measured (nm) | measured / predicted |
+|---|---|---|---|---|
+| Li | 7.96 | 155.8 | 205 | 1.32 |
+| Na | 5.92 | 209.5 | 210 | 1.00 |
+| K | 4.35 | 285.2 | 315 | 1.10 |
+| Rb | 3.86 | 321.6 | 360 | 1.12 |
+| Cs | 3.47 | 357.0 | 440 | 1.23 |
+
+| superconductor | outer electrons | `c/ωp` predicted (nm) | measured (nm) | measured / predicted |
+|---|---|---|---|---|
+| Al | 3 | 12.5 | 16 | 1.28 |
+| Sn | 4 | 13.8 | 34 | 2.46 |
+| Pb | 4 | 14.6 | 37 | 2.53 |
+| Cd | 2 | 17.4 | 110 | 6.3 |
+
+**Half holds.** For the alkali metals the bare count gives the edge to 0–32 %, sodium exactly; the trend (heavier metal, longer wavelength) is right and every measured edge is at or beyond the predicted one, as the inner electrons' polarisation would make it. For the superconductors only aluminium is within the expected tens of per cent; in tin, lead and cadmium the field reaches 2.5 to 6 times deeper than if all outer electrons took part as free particles: the square of the ratio (6 to 40) is the factor by which the lattice makes them heavier or fewer. In sodium the light's mass is `ħωp/c²` = 1.2·10⁻⁵ electron masses. The electrons themselves are slow: the fastest in the sea move at 0.0035c (Na) to 0.0068c (Al), a share `(v/c)²` of a few times 10⁻⁵ of their c, and a current of 10¹⁰ A/m² is a drift of 0.4–2.5 m/s. What is special in a superconductor is not speed: the electrons pair with opposite spins and all pairs share one wave.
+
+## H42 again: the sorting of the packet
+
+*Statement:* the freed part's energy fell through the passage (11.8 → 6.3·10⁻⁴), which pieces keeping their place could not give. Suspect: the packet is sorted. A classical ensemble with the packet's spread (radial orbits, n around 30 with spread `σ/√2`, starting angle around the far turning point with spread `1/(2·that)`, the least the uncertainty allows) and the same sudden drop of the charge.
+*Test:* `python3 analyzer/hypotheses.py freed_ensemble` (400 000 orbits).
+*Result:*
+
+| time / period | 0.25 | 0.375 | 0.4375 | 0.5 | 0.5625 | 0.625 | 0.75 |
+|---|---|---|---|---|---|---|---|
+| mean r, ensemble (waves) | 1484 (1484) | 1041 (1038) | 830 (828) | 753 (754) | 833 (835) | 1009 (1012) | 1382 (1382) |
+| freed share, ensemble (waves) | 0.001 (0.0005) | 0.063 (0.052) | 0.133 (0.125) | 0.163 (0.169) | 0.134 (0.150) | 0.083 (0.097) | 0.016 (0.022) |
+| freed energy ·10⁴, ensemble (waves) | | 9.00 (11.8) | 8.52 (9.5) | 8.09 (8.0) | 7.70 (7.0) | 7.40 (6.3) | |
+| mean n of the freed | 25.2 | 27.9 | 29.1 | 30.1 | 31.0 | 31.9 | 33.3 |
+
+**Partly explained.** The ensemble follows the packet's place to 0.3 % and its freed share to within 0.02, and its freed energy falls too: orbits of low n have short periods and reach the nucleus first (the mean n of the freed climbs from 28 to 32 through the passage), and everything about an orbit scales with `1/n²`, the energy it comes loose with included (`freed_energy_scales`; energy × n² stays at 0.70–0.75). Our earlier guess that the momentum was the cause was wrong, and so was the expectation behind H42: where the cloud is does not decide the energy, which orbits are there does. But the ensemble's fall (9.0 → 7.4) is 40 % of the waves' (11.8 → 6.3); a narrower or wider starting angle does not close the gap (9.4 → 7.2 at most). The rest is in the waves and is not understood.

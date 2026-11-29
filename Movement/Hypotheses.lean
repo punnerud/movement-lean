@@ -697,4 +697,19 @@ of a swing whose phase is jolted by `η` at the rate `ν` is never negative. -/
 theorem jolt_rate_nonneg {ν η : ℝ} (hν : 0 ≤ ν) : 0 ≤ ν * (1 - Real.cos η) :=
   mul_nonneg hν (by linarith [Real.cos_le_one η])
 
+/-! ### H58, H42: light's range in a metal; the scaling of the freed energy -/
+
+/-- **The depth a field reaches into a superconductor (H58).** Light of mass
+`ħωp/c²` carries a force of range `ħ/(mc)` (H48), which is `c/ωp`. -/
+theorem london_depth {ħ ωp c : ℝ} (hh : ħ ≠ 0) (hw : ωp ≠ 0) (hc : c ≠ 0) :
+    ħ / (ħ * ωp / c ^ 2 * c) = c / ωp := by
+  field_simp
+
+/-- **Everything about an orbit scales with `1/n²` (H42).** An electron at
+`r = n²ρ` on the orbit of energy `−1/(2n²)`, when the charge drops by `q`,
+is left with `(−1/2 + q/ρ)/n²`: orbits of low `n` come loose with more energy. -/
+theorem freed_energy_scales {n ρ q : ℝ} (hn : n ≠ 0) (hρ : ρ ≠ 0) :
+    -1 / (2 * n ^ 2) + q / (n ^ 2 * ρ) = (-1 / 2 + q / ρ) / n ^ 2 := by
+  field_simp <;> ring
+
 end Movement

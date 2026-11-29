@@ -63,6 +63,9 @@
     hypotheses.py same_energy_same_period  H55: orbits of one energy take one time, whatever their shape
     hypotheses.py collision_lines  H56: collisions narrow the Doppler line (D k^2) and broaden the swing's own
     hypotheses.py what_sets_distance  H57: the shell and the orbital rotation set the distance; the spin barely
+    hypotheses.py metals        H58: light with mass in real metals: ultraviolet edge of the alkalis, depth in superconductors
+    hypotheses.py freed_ensemble H42 again: a classical ensemble for the freed part's energy
+    hypotheses.py critical_charge H59: the charge at which the Dirac ground state reaches -mc^2
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -2799,6 +2802,138 @@ def what_sets_distance():
     print(f"    at the real alpha the two distances differ by {abs(r3 - r1) and abs(mean_r(2, -2, C.fine_structure)[1] - mean_r(2, 1, C.fine_structure)[1]) / 5:.1e} of the distance")
 
 
+# Atomic weight and density (g/cm^3) from PubChem's periodic table (https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON);
+# wavelength (nm) where thin films of the alkali metals begin to let ultraviolet light through, R. W. Wood 1933 (as quoted
+# with Zener's free-electron values in Nature 132, 968); London penetration depths (nm) from HyperPhysics
+# (hyperphysics.gsu.edu/hbase/solids/chrlen.html, attributed to Meservey and Schwartz). All fetched 2026-11-29.
+METALS = {"Li": (7.0, 0.534), "Na": (22.9897693, 0.97), "K": (39.0983, 0.89), "Rb": (85.468, 1.53), "Cs": (132.905452, 1.93),
+          "Al": (26.981538, 2.70), "Sn": (118.71, 7.287), "Pb": (207.0, 11.342), "Cd": (112.41, 8.69)}
+WOOD_EDGE_NM = {"Li": 205.0, "Na": 210.0, "K": 315.0, "Rb": 360.0, "Cs": 440.0}
+LONDON_NM = {"Al": (16.0, 3), "Sn": (34.0, 4), "Pb": (37.0, 4), "Cd": (110.0, 2)}   # measured depth, outer electrons per atom
+
+
+def metals():
+    """H58: light with mass in real metals (H38 and H48 against measurements). The outer electrons of a
+    metal are a sea of free charges with wp^2 = n e^2 / (eps0 m), n from the density and the atomic weight
+    alone. (a) Alkali metals (one outer electron): light below wp cannot enter, light above passes:
+    they should turn transparent in the ultraviolet at the wavelength 2 pi c / wp. (b) In a superconductor
+    the sea moves without friction even for a steady field, and a magnetic field dies away inside over
+    c / wp (the range of a force carried by a particle of mass hbar wp / c^2, H48), counting all outer
+    electrons. Nothing is fitted; the model ignores the inner electrons and the lattice's hold on the
+    outer ones, so tens of per cent are expected."""
+    from scipy import constants as C
+    def wp(sym, per_atom):
+        A, rho = METALS[sym]
+        n = per_atom * rho * 1e6 / A * C.N_A
+        return np.sqrt(n * C.e ** 2 / (C.epsilon_0 * C.m_e)), n
+    print("(a) metal   electrons / m^3   hbar wp (eV) = the light's rest energy inside   edge predicted (nm)   measured (nm)   measured / predicted")
+    for sym, edge in WOOD_EDGE_NM.items():
+        w, n = wp(sym, 1)
+        lam = 2 * np.pi * C.c / w * 1e9
+        print(f"    {sym:2s}      {n:.3e}        {C.hbar * w / C.e:.2f}                                          {lam:6.1f}                {edge:5.0f}           {edge / lam:.2f}")
+    print("(b) metal   outer electrons   c / wp predicted (nm)   measured (nm)   measured / predicted   (ratio)^2 = effective mass / share of the electrons")
+    for sym, (lam_m, z) in LONDON_NM.items():
+        w, n = wp(sym, z)
+        lam = C.c / w * 1e9
+        print(f"    {sym:2s}      {z}                 {lam:5.1f}                   {lam_m:5.0f}           {lam_m / lam:.2f}                   {(lam_m / lam) ** 2:.1f}")
+    print("(c) how fast the electrons themselves go (fastest electrons of the free sea, hbar (3 pi^2 n)^(1/3) / m):")
+    for sym, z in (("Na", 1), ("Al", 3), ("Sn", 4), ("Pb", 4)):
+        _, n = wp(sym, z)
+        vF = C.hbar * (3 * np.pi ** 2 * n) ** (1 / 3) / C.m_e
+        print(f"    {sym:2s}: {vF:.3e} m/s = {vF / C.c:.4f} c; share of c in this motion (v/c)^2 = {(vF / C.c) ** 2:.1e}; "
+              f"a current of 1e10 A/m^2 is a drift of {1e10 / (n * C.e):.2f} m/s")
+    w, _ = wp("Na", 1)
+    print(f"    in sodium the light's mass is hbar wp / c^2 = {C.hbar * w / C.c ** 2 / C.m_e:.2e} electron masses")
+
+
+def freed_ensemble(n0=30, sigma=2.5, Z1=0.8, N=400000):
+    """H42 again: why the freed part's energy falls through the passage. Suspect: the packet is sorted.
+    A classical ensemble with the packet's spread: radial orbits with n drawn around 30 (spread
+    sigma / sqrt 2, the packet's) and a starting angle around the far turning point (spread 1 / (2 x that),
+    the least the uncertainty allows); the same sudden drop of the charge. If the ensemble shows the fall,
+    the cause is the sorting: orbits of low n have short periods and arrive first, and everything about
+    them is scaled by 1 / n^2, the energy they come loose with included."""
+    rng = np.random.default_rng(5)
+    sn = sigma / np.sqrt(2)
+    n = rng.normal(n0, sn, N)
+    phi0 = rng.normal(np.pi, 1 / (2 * sn), N)
+    T = 2 * np.pi * n0 ** 3
+    def kepler(M):
+        M = np.mod(M, 2 * np.pi)
+        lo, hi = np.zeros_like(M), np.full_like(M, 2 * np.pi)
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            g = mid - np.sin(mid) - M
+            lo, hi = np.where(g < 0, mid, lo), np.where(g < 0, hi, mid)
+        return 0.5 * (lo + hi)
+    quantum = {0.0: (1797, 0.0000, None), 0.25: (1484, 0.0005, None), 0.375: (1038, 0.052, 11.8), 0.4375: (828, 0.125, 9.5),
+               0.5: (754, 0.169, 8.0), 0.5625: (835, 0.150, 7.0), 0.625: (1012, 0.097, 6.3), 0.75: (1382, 0.022, None)}
+    print("time / period   mean r: ensemble (waves)   freed share: ensemble (waves)   freed energy x 1e4: ensemble (waves)   mean n of the freed   their mean r   energy x n^2")
+    for f, (qr, qs, qe) in quantum.items():
+        eta = kepler(phi0 + f * T / n ** 3)
+        r = n ** 2 * (1 - np.cos(eta))
+        E = -0.5 / n ** 2 + (1 - Z1) / np.maximum(r, 1e-9)
+        free = E > 0
+        cut = free & (E < 0.02)                                    # the wave calculation counted free states up to 0.02
+        en = f"{1e4 * E[cut].mean():5.2f} ({qe})" if qe else "   -"
+        tail = f"{n[free].mean():.2f}                 {r[free].mean():6.1f}         {E[cut].mean() * n[free].mean() ** 2:.3f}" if free.sum() > 100 else ""
+        print(f"{f:6.4f}          {r.mean():7.1f} ({qr})           {free.mean():.4f} ({qs:.4f})               {en:22s}               {tail}", flush=True)
+
+
+def critical_charge():
+    """H59: where the Dirac ground state ends. For a point nucleus the 1s energy sqrt(1 - (Z alpha)^2)
+    reaches 0 at Z = 137 and the solution stops (H46: the orbit takes all of c). A nucleus with a size
+    keeps the state alive; its energy goes on falling and reaches -mc^2 at a critical charge, beyond
+    which the empty state lies in the sea of negative energies and the field makes pairs by itself (H51
+    without the push). Our solver with a uniformly charged nucleus of radius 1.2 A^(1/3) fm, A = 2.5 Z (both
+    rules from memory; the answer is tried against other radii). The literature's value, about 170, we
+    also had only from memory."""
+    global X0
+    from scipy import constants as C
+    lam = C.physical_constants["reduced Compton wavelength"][0] * 1e15          # fm
+    def energy(Z, scale=1.0):
+        global X0
+        za = Z * C.fine_structure
+        old = X0
+        X0 = scale * 1.2 * (2.5 * Z) ** (1 / 3) / lam * za
+        x_end = 400.0
+        def rhs(xx, y, w):
+            V, _ = pot(xx)
+            return [(1 / xx) * y[0] + (1 + 0.5 * za ** 2 * (w - V)) * y[1], -(1 / xx) * y[1] - 2 * (w - V) * y[0]]
+        def end(w):
+            kap = np.sqrt(max(-w * (2 + za * za * w), 1e-12))
+            return [1e-12, -1e-12 * (kap + 1 / x_end) / (1 + 0.5 * za ** 2 * (w + 1 / x_end))]
+        g = lambda w: _match(rhs, [1e-6, 0.0], (x_end, end), 1.0, w)
+        ws = np.linspace(-2 / za ** 2 * 0.998, -0.02, 240)          # from just above -mc^2 upward: the first root is 1s
+        out, prev = np.nan, g(ws[0])
+        for j in range(1, len(ws)):
+            cur = g(ws[j])
+            if np.sign(cur) != np.sign(prev):
+                out = 1 + za * za * brentq(g, ws[j - 1], ws[j], xtol=1e-13)
+                break
+            prev = cur
+        X0 = old
+        return out
+    def crossing(Zlist, scale=1.0):
+        Es = []
+        for Z in Zlist:
+            E = energy(Z, scale)
+            if Es and not E < Es[-1]:                              # the 1s state has left the range: what is found is 2s
+                break
+            Es.append(E)
+        Zk = np.array(Zlist[:len(Es)], float)
+        return Zk, np.array(Es), np.polyval(np.polyfit(Es[-3:], Zk[-3:], 2), -1.0)
+    print("Z      Z alpha   nucleus (fm)   E(1s) / mc^2   point nucleus sqrt(1 - (Z alpha)^2)")
+    Zk, Es, Zc = crossing([82, 100, 120, 137, 150, 160, 164, 166, 168, 169, 170, 171, 172])
+    for Z, E in zip(Zk, Es):
+        za = Z * C.fine_structure
+        print(f"{int(Z):4d}   {za:.4f}    {1.2 * (2.5 * Z) ** (1 / 3):5.2f}          {E:+.4f}        {np.sqrt(1 - za * za) if za < 1 else float('nan'):.4f}", flush=True)
+    print(f"the 1s energy reaches -mc^2 at Z = {Zc:.1f} (curve through the last three; beyond it the lowest state found is 2s)")
+    for scale in (0.8, 1.25):
+        Zk, Es, Zc = crossing(list(range(160, 184, 2)), scale)
+        print(f"with the nucleus {scale} times as large: " + "  ".join(f"{int(z)}: {e:+.3f}" for z, e in zip(Zk[-4:], Es[-4:])) + f"; reaches -mc^2 at Z = {Zc:.1f}", flush=True)
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "masses":
@@ -2823,7 +2958,7 @@ def main():
                  "light_on_light", "disorder", "mass_ramp", "freed_energy", "bloch", "resampling_scaling",
                  "zitter", "dirac_budget", "mass_numerology", "chirality", "yukawa", "parked_energy", "kink", "pair_creation", "wave_virial", "koide", "proton_radius", "nambu_all",
                  "dead_or_alive", "breather_clock", "zeno_leak_fine", "mass_free",
-                 "same_energy_same_period", "collision_lines", "what_sets_distance"):
+                 "same_energy_same_period", "collision_lines", "what_sets_distance", "metals", "freed_ensemble", "critical_charge"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
