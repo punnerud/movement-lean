@@ -170,6 +170,9 @@
     hypotheses.py mass_ladder   H152: made-up heavier nuclei: the chain's excess over the direct solution against 1 / M
     hypotheses.py like_remainders H153: what the chain is left with for like nuclei (pp-mu, dd-mu, tt-mu): the direct solution taken apart
     hypotheses.py first_order_stage H154: why the chain's first-order stage and the direct solution's lowest state alone differ (pp-mu, dd-mu, tt-mu)
+    hypotheses.py stiffness_from_the_grains H155: the grains make the block softer, unlike for written and unwritten: what it does to the timed pulses
+    hypotheses.py size_of_the_spot H156: how large a spot one write turns with the threshold at 0.6 of the sum: ideal threshold and real grains
+    hypotheses.py spot_in_the_stream [seeds] H156, second run: the spot round all forty targets in streams with a write every 1, 3 and 6 pulse lengths
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7381,6 +7384,385 @@ def first_order_stage():
     return out
 
 
+def stiffness_from_the_grains(seeds=(155, 11), widths=(10.0, 30.0), per_width=32, nt=2 ** 13):
+    """H155: the grains act back on the sound. The coupling that lets a strain lower a grain's
+    hold (H120) and lets a leaning grain answer with sound (H123) also makes the block softer
+    where there are grains: when the hold is lowered by e the grain leans, m_z^2 changes by
+    -chi e, and by the magnetostriction the material gives way a little more. With sigma the
+    stress, e = (3/2) lambda sigma / K and the grain's own strain (3/2) lambda (m_z^2 - 1/3) in a
+    share f of the volume, the compliance is 1 / C times 1 + g chi, with
+        g = kappa f,   kappa = ((3/2) lambda)^2 C / K
+    (C the modulus; kappa is also 0.667 times (3/2) lambda over the strain where the pulses meet,
+    H130): the sound's speed is c / sqrt(1 + g chi(omega)). chi differs between a grain standing
+    against the steady field (not written, "up") and one standing with it (written), so the
+    speed depends on what is stored; it depends on the frequency (the grain has its own
+    frequency), so the pulses change shape; and the grain's friction (0.1) takes sound away.
+    The whole in one scalar wave, as everywhere in H98 to H132; directions are left out.
+    (a) chi(omega) of the two grains in the steady field 0.3 at 45 degrees, two ways: from the
+    equation of motion made linear about rest, and from the full equation driven by a small
+    short pulse (two sizes). (b) The block of H115 (98 senders, forty targets in the middle
+    half, two sets): every sender's pulse at a target after its path through the block with
+    grains, the senders timing for a speed they take to be right; the largest sum at the target
+    over time, as a share of the sum in a block without grains. Pulses 10 and 30 of the grain's
+    time units wide.
+    Predictions, written before the run (by hand). (a) chi at rest: 0.19 for the grain against
+    the field, 0.05 for the grain with it; own frequencies 0.74 and 1.20; with the field off
+    nothing (the grain stands on its axis and m_z^2 does not answer in first order). (b) Timed
+    for the block as it is with the field off (speed c), block empty (all against the field),
+    field on: the sound is slower by 0.097 g, and a tenth of the sum is lost at g between 0.1
+    and 0.4. (c) Timed for the empty block's speed at slow swings, block empty: what is left is
+    the change of shape and the loss; a tenth lost at g between 0.3 and 1.5 for the width 10,
+    and at a g at least 5 times that for the width 30. (d) Timed for the empty block, the block
+    half written (every cell written or not at random; the mean taken): a tenth lost at g
+    between 0.2 and 0.8; wholly written: at about half that g. (e) With one grain to a cell
+    (f about 0.002, g about 0.003 for Terfenol-D with B_k = 0.1 T) every loss is under 1 %."""
+    from scipy import constants as C_
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    alpha = 0.1
+    def rhs(m, e, h0):
+        h = h0 * d45 + np.array([0.0, 0.0, (1 - e) * m[2]])
+        mxh = np.cross(m, h)
+        return -(mxh + alpha * np.cross(m, mxh)) / (1 + alpha * alpha)
+    def rest(sign, h0, e=0.0):
+        m = np.array([0.05, 0.0, sign * 1.0]); m /= np.linalg.norm(m)
+        for _ in range(40000):                                       # let it settle (the friction made strong)
+            mxh = np.cross(m, h0 * d45 + np.array([0.0, 0.0, (1 - e) * m[2]]))
+            m = m - 0.05 * np.cross(m, mxh)
+            m /= np.linalg.norm(m)
+        return m
+    def chi_linear(m0, h0, om):
+        J, d = np.zeros((3, 3)), 1e-6
+        for i in range(3):
+            dm = np.zeros(3); dm[i] = d
+            J[:, i] = (rhs(m0 + dm, 0.0, h0) - rhs(m0 - dm, 0.0, h0)) / (2 * d)
+        b = (rhs(m0, d, h0) - rhs(m0, -d, h0)) / (2 * d)
+        e1 = np.cross(m0, [0.0, 1.0, 0.0]); e1 /= np.linalg.norm(e1)   # the arrow keeps its length: only the two directions across it
+        E = np.stack([e1, np.cross(m0, e1)], axis=1)
+        J2, b2 = E.T @ J @ E, E.T @ b
+        return np.array([-2 * m0[2] * (E @ np.linalg.solve(1j * o * np.eye(2) - J2, b2))[2] for o in om])
+    def chi_pulse(m0, h0, size, T=1200.0, dt=0.02):
+        n = int(T / dt)
+        t = dt * np.arange(n)
+        ef = lambda tau: size * np.exp(-(tau - 20.0) ** 2 / (2 * 1.5 ** 2))
+        m, out = m0.copy(), np.zeros(n)
+        for k in range(n):
+            out[k] = m[2] ** 2 - m0[2] ** 2
+            tau = t[k]
+            k1 = rhs(m, ef(tau), h0); k2 = rhs(m + dt / 2 * k1, ef(tau + dt / 2), h0); k3 = rhs(m + dt / 2 * k2, ef(tau + dt / 2), h0); k4 = rhs(m + dt * k3, ef(tau + dt), h0)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m)
+        om = 2 * np.pi * np.fft.rfftfreq(n, dt)
+        keep = om < 2.0                                              # beyond, the short pulse has too little to divide by
+        return om[keep], -np.fft.rfft(out)[keep] / np.fft.rfft(ef(t))[keep]
+    print("(a) how much a grain's m_z^2 gives when its hold is lowered: chi(omega), steady field 0.3 at 45 degrees")
+    grains = {}
+    for name, sign in (("against the field (not written)", 1.0), ("with the field (written)", -1.0)):
+        m0 = rest(sign, 0.3)
+        ms = [rest(sign, 0.3, e_)[2] ** 2 for e_ in (-1e-4, 1e-4)]
+        om_p, c1 = chi_pulse(m0, 0.3, 1e-3)
+        _, c2 = chi_pulse(m0, 0.3, 2e-3)
+        sel = om_p < 2.0
+        cl = chi_linear(m0, 0.3, om_p[sel])
+        own = om_p[sel][np.argmax(np.abs(cl))]
+        peak = np.max(np.abs(cl))
+        grains[name] = m0
+        print(f"    {name}: m_z at rest {m0[2]:+.4f}; chi at rest, from two rests {-(ms[1] - ms[0]) / 2e-4:.4f}, linear {chi_linear(m0, 0.3, [0.0])[0].real:.4f}, pulse {c1[0].real:.4f}; own frequency (largest |chi|) {own:.3f}")
+        print(f"        the two ways apart (omega below 2): {np.max(np.abs(c1[sel] - cl)):.1e} (largest |chi| {peak:.2f});  the two sizes of pulse apart: {np.max(np.abs(c1[sel] - c2[sel])):.1e}")
+        print("        omega:            " + "   ".join(f"{o:7.2f}" for o in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5)))
+        cc = chi_linear(m0, 0.3, [0.0, 0.05, 0.1, 0.2, 0.3, 0.5])
+        print("        chi, in step:     " + "   ".join(f"{v.real:7.4f}" for v in cc))
+        print("        chi, lagging:     " + "   ".join(f"{-v.imag:7.4f}" for v in cc), flush=True)
+    m_off = np.array([0.0, 0.0, 1.0])
+    print(f"    field off: chi at rest {abs(chi_linear(m_off, 0.0, [0.0])[0]):.1e}, at omega 0.1 {abs(chi_linear(m_off, 0.0, [0.1])[0]):.1e}")
+    m_up, m_dn = grains["against the field (not written)"], grains["with the field (written)"]
+    # (b) the block
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    w = 0.01
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    gs = 10.0 ** np.linspace(-3, 0.75, 31)
+    cases = (("(b) timed for the block with the field off; empty", 0.0, None),
+             ("(c) timed for the empty block (slow swings); empty", 0.0, 0.0),
+             ("(d) timed for the empty block; half written", 0.5, 0.0),
+             ("(d) timed for the empty block; wholly written", 1.0, 0.0),
+             ("    timed for the block as it is, half written", 0.5, 0.5),
+             ("    the best single speed, half written", 0.5, "best"))
+    tenth = {}
+    for W in widths:
+        dtg = W / per_width
+        t = dtg * (np.arange(nt) - nt // 2)
+        om = 2 * np.pi * np.fft.fftfreq(nt, dtg)
+        Sp = np.fft.fft(np.fft.ifftshift(shape(t / W)))
+        aom = np.abs(om)
+        use = aom < 8.0 / W                                          # beyond this the pulse has nothing (1e-12)
+        cu, cd = np.zeros(nt, complex), np.zeros(nt, complex)
+        cu[use] = chi_linear(m_up, 0.3, aom[use]); cd[use] = chi_linear(m_dn, 0.3, aom[use])
+        neg = om < 0
+        cu[neg] = np.conj(cu[neg]); cd[neg] = np.conj(cd[neg])
+        cu0, cd0 = chi_linear(m_up, 0.3, [0.0])[0].real, chi_linear(m_dn, 0.3, [0.0])[0].real
+        print(f"pulse width {W:g} of the grain's time units: largest sum at a target over time, share of the sum without grains (mean of the targets; weakest), two sets together")
+        print("    g:                                                      " + "   ".join(f"{g:6.3f}" for g in gs[::5]) + "    a tenth lost at g")
+        D = []
+        for seed in seeds:
+            rng = np.random.default_rng(seed)
+            T = 0.25 + 0.5 * rng.random((40, 3))
+            D.append(np.linalg.norm(T[:, None, :] - S[None], axis=2) / w * W)   # the paths in the grain's time units
+        D = np.concatenate(D)
+        def sums(g, p, pcal):
+            n = np.sqrt(1 + g * ((1 - p) * cu + p * cd))
+            def with_speed(nc):
+                out = np.zeros(len(D))
+                ph = -1j * om[use] * (n[use] - nc)
+                for k in range(len(D)):                              # one target at a time
+                    F = np.zeros(nt, complex)
+                    F[use] = Sp[use] * np.mean(np.exp(D[k][:, None] * ph[None]), axis=0)
+                    f = np.fft.ifft(F).real
+                    i = int(np.argmax(f))
+                    a, b, c = f[i - 1], f[i], f[(i + 1) % nt]
+                    out[k] = b - (c - a) ** 2 / (8 * (a - 2 * b + c))  # the top between the points of the time grid
+                return out
+            if pcal is None:
+                return with_speed(1.0)
+            if pcal == "best":
+                n0 = np.sqrt(1 + g * ((1 - p) * cu0 + p * cd0))
+                best = None
+                for nc in n0 + (n0 - 1) * np.linspace(-0.1, 0.4, 26):
+                    r = with_speed(nc)
+                    if best is None or r.mean() > best.mean():
+                        best = r
+                return best
+            return with_speed(np.sqrt(1 + g * ((1 - pcal) * cu0 + pcal * cd0)))
+        for name, p, pcal in cases:
+            if pcal == "best" and W != widths[0]:
+                continue
+            res = np.array([[r.mean(), r.min()] for r in (sums(g, p, pcal) for g in gs)])
+            below = np.flatnonzero(res[:, 0] < 0.9)
+            if len(below) and below[0] > 0:
+                i = below[0]
+                gt = gs[i - 1] * (gs[i] / gs[i - 1]) ** ((res[i - 1, 0] - 0.9) / (res[i - 1, 0] - res[i, 0]))
+            else:
+                gt = float("nan")
+            tenth[(name, W)] = gt
+            print(f"    {name:54s}  " + "   ".join(f"{a:.3f}" for a in res[::5, 0]) + f"    {gt:.3f}")
+            print(f"    {'        weakest target':54s}  " + "   ".join(f"{a:.3f}" for a in res[::5, 1]), flush=True)
+        print(f"    paths from sender to target, in pulse widths: {D.min() / W:.1f} to {D.max() / W:.1f}, mean {D.mean() / W:.1f}, spread at a target (rms) {np.mean(D.std(axis=1)) / W:.1f}")
+        print(f"    slower than without grains by (share of the speed, empty block): {0.5 * cu0:.4f} g;  written less empty: {0.5 * (cd0 - cu0):+.4f} g")
+        print(f"    so a tenth is lost when the speed is off by {0.5 * cu0 * tenth[(cases[0][0], W)]:.4f} (from b), {0.5 * (cu0 - cd0) * tenth[(cases[3][0], W)]:.4f} (from d, wholly written)")
+        one = sums(0.003, 0.5, 0.0)
+        print(f"    (e) g = 0.003, half written, timed for the empty block: mean {one.mean():.5f}, weakest {one.min():.5f};  timed with the field off: mean {sums(0.003, 0.0, None).mean():.5f}", flush=True)
+    print("what g is: kappa = ((3/2) lambda)^2 C / K, and the share of the volume that is grain at which a tenth is lost")
+    print("material     B_k (T)   kappa    one grain to a cell: f, g       f for a tenth lost: (b) field off -> on    (c) shape and loss, width 10    (d) half written    (d) wholly written")
+    for name, lam, Ms, rho, c, sides in (("Terfenol-D", 1000e-6, 1.0, 9250.0, 1800.0, (60, 90, 129)), ("Galfenol  ", 250e-6, 1.7, 7800.0, 2800.0, (50, 75, 108))):
+        for Bk, side in zip((0.1, 0.03, 0.01), sides):
+            K = Bk * Ms / (2 * C_.mu_0)
+            kap = (1.5 * lam) ** 2 * rho * c * c / K
+            cell = c * 10 / (C_.physical_constants["electron gyromag. ratio"][0] * Bk) / 2
+            f1 = (side * 1e-9 / cell) ** 3
+            W0 = widths[0]
+            print(f"{name}   {Bk:5.2f}    {kap:6.3f}   {f1:.1e}, {kap * f1:.1e}             " + "                   ".join(f"{min(tenth[(cases[i][0], W0)] / kap, 9.99):6.3f}" for i in (0, 1, 2, 3)))
+
+
+def size_of_the_spot(seeds=(156, 12), radii=(0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0)):
+    """H156: how large is the spot that one write turns? H98 counted a cell to every pulse width
+    cubed, with one-signed pulses and the threshold between N - 1 and N pulses, and looked on a
+    grid half a width apart. Since H115 and H117 the threshold stands at 0.6 of the sum (the
+    stream needs that), with pulses that swing both ways, and since H121 every other place we
+    followed lay five widths or more from a target. The count of cells (a million in a block a
+    hundred pulse lengths across, H130; the table there even has cells half a pulse length
+    across) was never tried at this threshold. Here: 98 senders, targets in the middle half, and
+    places at the distance r from a target in 14 directions (along the axes and the diagonals).
+    (1) The largest sum over time at such a place as a share of the sum at the target, one write
+    on a quiet block: the spot of an ideal threshold. (2) Grains following their equation of
+    motion at those places (steady field 0.3, the full sum lowering the hold by 0.667), pulses
+    10 and 30 of the grain's time units wide. (3) The same places round the first six targets in
+    the stream of forty writes one pulse length apart, and (added after the first run, which had
+    only that stream) in a stream with a write every three pulse lengths.
+    Predictions, written before the run (by hand, senders taken as evenly spread round the
+    target: the pulse averaged over shifts from -r to r). (1) The share at r = 0.5, 1, 1.5, 2
+    widths is 0.92, 0.73, 0.54, 0.41, each within 0.05; an ideal threshold at 0.6 of the sum
+    turns everything within 1.2 to 1.5 widths, one at 0.875 (H98's) within 0.5 to 0.7. (2) The
+    grains with the width 30 turn out to the ideal radius or 0.25 short of it; with the width 10
+    they stop 0.25 to 0.5 short. (3) In the stream the spot is uneven: of the places at 1 width
+    over 0.8 are turned and of those at 2 widths under 0.1, and at 1.25 and 1.5 it is a matter
+    of the place. So cells one width apart cannot be written one at a time at this threshold."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, full = len(S), 0.01, 0.4 / 0.6
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    dirs = np.array([v for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)) ]
+                    + [(a, b, c) for a in (1, -1) for b in (1, -1) for c in (1, -1)], float)
+    dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+    radii = np.array(radii)
+    def places(T):                                                   # (targets, radii, directions, 3)
+        return T[:, None, None, :] + w * radii[None, :, None, None] * dirs[None, None, :, :]
+    def field(P, T, tk, tt):
+        dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        arr = ((tk[:, None] - dT)[None] + dP[:, None, :]).reshape(len(P), -1)
+        amp = (dT[None] / dP[:, None, :]).reshape(len(P), -1)
+        E = np.zeros((len(P), len(tt)))
+        for p in range(len(P)):
+            for i0 in range(0, len(tt), 300):
+                E[p, i0:i0 + 300] = np.sum(amp[p][None] * shape((tt[i0:i0 + 300, None] - arr[p][None]) / w), axis=1)
+        return E / N
+    def follow(E, tt, width):
+        scale, dt = width / w, 0.05
+        m = np.tile([1e-3, 0.0, 1.0], (len(E), 1)) / np.sqrt(1 + 1e-6)
+        step = tt[1] - tt[0]
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / step
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = full * ((1 - f) * E[:, i] + f * E[:, i + 1]) if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 150.0) / dt)):
+            tau = k * dt
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        return m[:, 2] < 0
+    xs = np.linspace(-6, 6, 2401)
+    by_hand = [max(np.mean(shape(x0 + np.linspace(-r, r, 801))) for x0 in xs[::8]) for r in radii]
+    cross = lambda r_, v_, lev: float(np.interp(-lev, -np.asarray(v_), r_))
+    print("r, in pulse widths:                                      " + "   ".join(f"{r:5.2f}" for r in radii))
+    print("by hand (senders evenly round the target):               " + "   ".join(f"{v:5.3f}" for v in by_hand) + f"     0.6 at r = {cross(radii, by_hand, 0.6):.2f}, 0.875 at {cross(radii, by_hand, 0.875):.2f}")
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T_all = 0.25 + 0.5 * rng.random((40, 3))
+        # (1) and (2): one write on a quiet block, twelve targets one at a time
+        nt_ = 12
+        tt1 = np.arange(-8 * w, 8 * w, w / 10)
+        share = np.zeros((nt_, len(radii), len(dirs)))
+        turned = {10.0: np.zeros(share.shape, bool), 30.0: np.zeros(share.shape, bool)}
+        centre = {10.0: 0, 30.0: 0}
+        for k in range(nt_):
+            P = np.concatenate([T_all[k:k + 1], places(T_all[k:k + 1]).reshape(-1, 3)])
+            E = field(P, T_all[k:k + 1], np.array([0.0]), tt1)
+            share[k] = (E[1:].max(axis=1) / E[0].max()).reshape(len(radii), len(dirs))
+            for width in turned:
+                t_ = follow(E, tt1, width)
+                centre[width] += int(t_[0])
+                turned[width][k] = t_[1:].reshape(len(radii), len(dirs))
+        mean = share.mean(axis=(0, 2))
+        print(f"set {seed}: one write on a quiet block, {nt_} targets, {len(dirs)} directions")
+        print("    (1) share of the sum, mean:                          " + "   ".join(f"{v:5.3f}" for v in mean) + f"     0.6 at r = {cross(radii, mean, 0.6):.2f}, 0.875 at {cross(radii, mean, 0.875):.2f}")
+        print("        smallest:                                        " + "   ".join(f"{v:5.3f}" for v in share.min(axis=(0, 2))))
+        print("        largest:                                         " + "   ".join(f"{v:5.3f}" for v in share.max(axis=(0, 2))))
+        print("        places past 0.6 of the sum (ideal threshold):    " + "   ".join(f"{v:5.3f}" for v in (share >= 0.6).mean(axis=(0, 2))))
+        for width in turned:
+            print(f"    (2) grains turned, pulse width {width:2.0f}:                   " + "   ".join(f"{v:5.3f}" for v in turned[width].mean(axis=(0, 2))) + f"     targets themselves turned: {centre[width]} of {nt_}", flush=True)
+        # (3) the stream of forty
+        ns, per = 6, len(radii) * len(dirs)
+        P = np.concatenate([T_all, places(T_all[:ns]).reshape(-1, 3)])
+        own = np.concatenate([field(P[40 + i * per:40 + (i + 1) * per], T_all[i:i + 1], np.array([0.0]), tt1).max(axis=1) for i in range(ns)])
+        for apart in (1.0, 3.0):
+            tt = np.arange(0.9, 3.6 + 40 * w * (apart - 1), w / 5)
+            E = field(P, T_all, 2.0 + w * apart * np.arange(40), tt)
+            ideal = (full * E.max(axis=1) >= 0.4)
+            t_ = follow(E, tt, 10.0)
+            sh = lambda a: a[40:].reshape(ns, len(radii), len(dirs)).mean(axis=(0, 2))
+            more = (E[40:].max(axis=1) - own).reshape(ns, len(radii), len(dirs))
+            print(f"    (3) the stream of forty writes {apart:g} pulse lengths apart, places round the first {ns} targets")
+            print("        places past the ideal threshold:                 " + "   ".join(f"{v:5.3f}" for v in sh(ideal)) + f"     targets past it: {int(ideal[:40].sum())} of 40")
+            print("        grains turned, pulse width 10:                   " + "   ".join(f"{v:5.3f}" for v in sh(t_)) + f"     targets turned: {int(t_[:40].sum())} of 40")
+            print("        the other writes add to the largest sum, mean:   " + "   ".join(f"{v:5.3f}" for v in more.mean(axis=(0, 2))))
+            print("        the most they add:                               " + "   ".join(f"{v:5.3f}" for v in more.max(axis=(0, 2))), flush=True)
+
+
+def spot_in_the_stream(seeds=(156, 12), radii=(0.5, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0, 6.0), aparts=(1.0, 3.0, 6.0), far=1000):
+    """H156, second run: the spot in a stream, round all forty targets. The first run
+    (size_of_the_spot) followed the places round six targets a set and its two sets disagreed in
+    the stream with a write every three pulse lengths (at one width 0.92 of the grains turned in
+    one set and 0.62 in the other; at two widths 0.06 and none): six targets are too few. Here the
+    places at the distance r in 14 directions round every one of the forty targets, the streams
+    with a write every 1, 3 and 6 pulse lengths, and a thousand places 8 widths or more from every
+    target for comparison; grains with pulses 10 time units wide and the ideal threshold. The
+    field is built by laying each pulse onto the time grid (as in H131); it is checked against the
+    plain sum at the first places.
+    Predictions, written before this run and after the first (share of the grains turned): a write
+    every pulse length: 0.85 to 0.95 at 1 width, 0.40 to 0.55 at 1.5, 0.15 to 0.25 at 2, under
+    0.03 at 3, under 0.02 at 4, and at 6 as far away (under 0.005). Every 3: 0.6 to 0.95 at 1,
+    0.08 to 0.25 at 1.5, under 0.07 at 2, under 0.02 at 3. Every 6: over 0.9 at 1, 0.05 to 0.2 at
+    1.5, under 0.03 at 2, none at 3 or beyond. Far places: under 0.003 in every stream.
+    Seeds can be given on the command line (one run a set, to run the sets side by side)."""
+    if len(sys.argv) > 2 and sys.argv[1] == "spot_in_the_stream":
+        seeds = tuple(int(a) for a in sys.argv[2:])
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, full = len(S), 0.01, 0.4 / 0.6
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    dirs = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)] + [(a, b, c) for a in (1, -1) for b in (1, -1) for c in (1, -1)], float)
+    dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+    radii = np.array(radii)
+    step = w / 5
+    win = np.arange(int(round(15 * w / step)) + 1)                   # a pulse is laid on from 8 widths before its top to 7 after
+    def field(P, T, tk, tt, plain=False):
+        dT = np.linalg.norm(T[:, None, :] - S[None], axis=2)
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        E = np.zeros((len(P), len(tt)))
+        for p in range(len(P)):
+            arr = ((tk[:, None] - dT) + dP[p][None]).ravel()
+            amp = (dT / dP[p][None]).ravel()
+            if plain:
+                for i0 in range(0, len(tt), 300):
+                    E[p, i0:i0 + 300] = np.sum(amp[None] * shape((tt[i0:i0 + 300, None] - arr[None]) / w), axis=1)
+                continue
+            i0 = np.floor((arr - 8 * w - tt[0]) / step).astype(int)
+            idx = i0[:, None] + win[None]
+            val = amp[:, None] * shape((tt[0] + step * idx - arr[:, None]) / w)
+            ok = (idx >= 0) & (idx < len(tt))
+            E[p] = np.bincount(idx[ok], weights=val[ok], minlength=len(tt))
+        return E / N
+    def follow(E, tt, width=10.0):
+        scale, dt = width / w, 0.05
+        m = np.tile([1e-3, 0.0, 1.0], (len(E), 1)) / np.sqrt(1 + 1e-6)
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / step
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = full * ((1 - f) * E[:, i] + f * E[:, i + 1]) if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 150.0) / dt)):
+            tau = k * dt
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        return m[:, 2] < 0
+    print("r, in pulse widths:                                 " + "   ".join(f"{r:5.2f}" for r in radii) + "     far places   targets")
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((40, 3))
+        near = (T[:, None, None, :] + w * radii[None, :, None, None] * dirs[None, None, :, :]).reshape(-1, 3)
+        pts = 0.25 + 0.5 * rng.random((6 * far, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 8 * w][:far]
+        other = np.linalg.norm(near[:, None, :] - T[None], axis=2)
+        alone = (np.sort(other, axis=1)[:, 1] > 8 * w).reshape(40, len(radii), len(dirs))   # no second target within 8 widths
+        P = np.concatenate([T, near, pts])
+        n_near = len(near)
+        for apart in aparts:
+            tt = np.arange(0.9, 3.6 + 40 * w * (apart - 1), step)
+            tk = 2.0 + w * apart * np.arange(40)
+            E = field(P, T, tk, tt)
+            off = float(np.max(np.abs(E[:60] - field(P[:60], T, tk, tt, plain=True))))
+            ideal = full * E.max(axis=1) >= 0.4
+            t_ = follow(E, tt)
+            sh = lambda a: (a[40:40 + n_near].reshape(40, len(radii), len(dirs)) & alone).sum(axis=(0, 2)) / alone.sum(axis=(0, 2))
+            print(f"set {seed}, a write every {apart:g} pulse lengths ({int(alone[:, 0].sum())} to {int(alone[:, -1].sum())} places a radius; laid-on field less plain sum at most {off:.0e})")
+            print("    places past the ideal threshold:                " + "   ".join(f"{v:5.3f}" for v in sh(ideal)) + f"     {ideal[40 + n_near:].mean():.4f}       {int(ideal[:40].sum())} of 40")
+            print("    grains turned, pulse width 10:                  " + "   ".join(f"{v:5.3f}" for v in sh(t_)) + f"     {t_[40 + n_near:].mean():.4f}       {int(t_[:40].sum())} of 40", flush=True)
+            whole = alone.all(axis=(1, 2))                           # targets with every place counted
+            per_target = t_[40:40 + n_near].reshape(40, len(radii), len(dirs))[whole].mean(axis=2)
+            print(f"    from target to target ({int(whole.sum())} targets with no other within 8 widths of any place), grains turned:")
+            print("                                          smallest  " + "   ".join(f"{v:5.3f}" for v in per_target.min(axis=0)))
+            print("                                          largest   " + "   ".join(f"{v:5.3f}" for v in per_target.max(axis=0)), flush=True)
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -8999,7 +9381,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

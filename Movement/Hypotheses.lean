@@ -1776,4 +1776,63 @@ theorem first_stage_account :
     (-0.005 : ℝ) < -0.200 - 0.277 - 0.192 - 0.066 - 0.027 - (-0.763) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H155: the grains make the block softer -/
+
+/-- **One coupling, two ways (H155).** If lowering the hold by `e` takes the
+stress `σ = C·ε` with `e·K = (3/2)·λ·σ` (H130), then the number that says how
+much softer the grains make the block, `((3/2)λ)²·C/K`, is `e` times the
+grain's own strain `(3/2)λ` over the sound's strain `ε`: what the sound must
+be to move the grains fixes how much the grains move the sound. -/
+theorem coupling_two_ways (lam K C e eps : ℝ) (hK : K ≠ 0) (he : eps ≠ 0)
+    (h : e * K = 3 / 2 * lam * (C * eps)) :
+    (3 / 2 * lam) ^ 2 * C / K = e * (3 / 2 * lam) / eps := by
+  rw [div_eq_div_iff hK he]
+  linear_combination (-(3 / 2 * lam)) * h
+
+/-- **A softer block is slower, by at most half the softening (H155).** With
+the compliance `1 + x` times what it was (`x = g·χ ≥ 0`), the time the sound
+takes grows by the factor `√(1 + x)`, between 1 and `1 + x/2`. -/
+theorem soft_block_is_slow (x : ℝ) (hx : 0 ≤ x) :
+    1 ≤ Real.sqrt (1 + x) ∧ Real.sqrt (1 + x) ≤ 1 + x / 2 := by
+  constructor
+  · calc (1 : ℝ) = Real.sqrt 1 := Real.sqrt_one.symm
+      _ ≤ Real.sqrt (1 + x) := Real.sqrt_le_sqrt (by linarith)
+  · calc Real.sqrt (1 + x) ≤ Real.sqrt ((1 + x / 2) ^ 2) :=
+          Real.sqrt_le_sqrt (by nlinarith [sq_nonneg x])
+      _ = 1 + x / 2 := Real.sqrt_sq (by linarith)
+
+/-- **The speed must be right to under two parts in a hundred (H155).** Half
+the two grains' answers at rest, 0.1944 and 0.0498, are the slowing 0.0972·g
+of the empty block and 0.0249·g of the written one, 0.0723·g apart; a tenth
+of the sum is lost at g = 0.187 when the field is turned on after the timing
+and at g = 0.265 when the block is written full after it: both are a speed
+off by between 0.018 and 0.0195. -/
+theorem speed_tolerance_account :
+    (0.1944 : ℝ) / 2 = 0.0972 ∧ (0.0498 : ℝ) / 2 = 0.0249 ∧
+    (0.0972 : ℝ) - 0.0249 = 0.0723 ∧
+    (0.018 : ℝ) < 0.0972 * 0.187 ∧ (0.0972 : ℝ) * 0.187 < 0.0195 ∧
+    (0.018 : ℝ) < 0.0723 * 0.265 ∧ (0.0723 : ℝ) * 0.265 < 0.0195 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! ### H156: the size of the spot -/
+
+/-- **Cells by their spacing (H156).** A block a hundred pulse widths across
+holds a million cells one width apart, 125 000 at two widths, about 37 000
+at three and 15 625 at four. -/
+theorem cells_by_spacing :
+    (100 : ℝ) ^ 3 = 1000000 ∧ ((100 : ℝ) / 2) ^ 3 = 125000 ∧
+    (37037 : ℝ) < ((100 : ℝ) / 3) ^ 3 ∧ ((100 : ℝ) / 3) ^ 3 < 37038 ∧
+    ((100 : ℝ) / 4) ^ 3 = 15625 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- **The spot from the pulse's top (H156).** Near its top the pulse is
+`1 - x²` (x in pulse widths), and at the distance `r` from the target the
+pulses arrive shifted by amounts spread evenly from `-r` to `r`, mean square
+`r²/3`: the sum there is about `1 - r²/3`, which is still over 0.6 at one
+width and over 0.875 only inside 0.61 widths. -/
+theorem spot_from_the_top (r : ℝ) :
+    (r ^ 2 / 3 < 0.4 ↔ r ^ 2 < 1.2) ∧ (1 - (1 : ℝ) ^ 2 / 3 > 0.6) ∧
+    (1 - (0.61 : ℝ) ^ 2 / 3 > 0.875) ∧ (1 - (0.62 : ℝ) ^ 2 / 3 < 0.875) := by
+  refine ⟨⟨fun h => by linarith, fun h => by linarith⟩, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
