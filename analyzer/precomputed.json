@@ -9174,7 +9174,37 @@
     "correction": 2e-05,
     "whole": -0.07665
    },
-   "limit_1e-11": "every figure the same to the last digit given"
+   "limit_1e-11": "every figure the same to the last digit given",
+   "like_remainder_needed_to_close": {
+    "ions": [
+     "pd\u03bc",
+     "pt\u03bc",
+     "dt\u03bc"
+    ],
+    "mass_2mu": [
+     11.8384,
+     13.3134,
+     21.2884
+    ],
+    "needed": [
+     279.5,
+     383.0,
+     26.9
+    ],
+    "like_ions_left_with": {
+     "mass": [
+      8.8802,
+      17.7517,
+      26.5849
+     ],
+     "left": [
+      127.45,
+      21.02,
+      6.32
+     ]
+    },
+    "reading": "each would need more than its lighter like neighbour is left with; the reading between three ions cannot be what is wrong unless the like remainder is not monotone in mass"
+   }
   },
   "H150_two_curves_dt": {
    "status": "holds: the two curves and the count differ by 0.0002 to 0.0006; all 13 DT+ levels within 0.0010 micro-units of the line at the limit 1e-12 and within 0.0018 at 1e-11 (a consistency check)",

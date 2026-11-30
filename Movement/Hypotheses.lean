@@ -1644,4 +1644,13 @@ theorem dt_ladder_two_curves :
     (0.0010 : ℝ) < 0.004 ∧ (0.1184 : ℝ) - 0.1178 < 0.002 := by
   constructor <;> norm_num
 
+/-- **The like remainder cannot close the account (H149).** For the computed
+unlike effects of pdμ, ptμ, dtμ to be right, like nuclei of their masses would
+have to be left with more than the lighter like ion is: more than ppμ's 127.45
+for the first two, more than ddμ's 21.02 for the third. -/
+theorem like_remainder_cannot_close :
+    (127.45 : ℝ) < -1161.09 - (-1440.57) ∧ (127.45 : ℝ) < -2155.27 - (-2538.28) ∧
+    (21.02 : ℝ) < -131.68 - (-158.56) := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
