@@ -165,6 +165,9 @@
     hypotheses.py other_odd_states_moving H149: the other odd states' moving part with the nuclei's energy in its denominators
     hypotheses.py two_curves_dt H150: the two curves together for DT+ v = 0 to 12 against the line
     hypotheses.py third_curve_first_look a first look for the test after H149: the second odd state's part of the standing sum
+    hypotheses.py whole_at_once H151: the whole three-body problem solved at once in the chain's Gaussians (no series), as a referee for the chain
+    hypotheses.py whole_other_settings H151, second part: the direct solution under other steps, grid ends and limits
+    hypotheses.py mass_ladder   H152: made-up heavier nuclei: the chain's excess over the direct solution against 1 / M
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6653,6 +6656,326 @@ def two_curves_dt():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def _whole_blocks(h, n, r_lo=0.0, cut=1e-12):
+    """The pieces of the whole problem (H151) on a grid R_k = r_lo + h (k + 1), k = 0 .. n - 1: at
+    each R the larger set of round Gaussians on the axis (the one the chain's curve is made of),
+    split into combinations even and odd under the mirror through the midpoint, the nearly
+    dependent ones dropped in each (limit `cut`), and turned so that the light particle's energy
+    with the nuclei at rest is diagonal. Kept per R: those energies, <L^2> (the cloud turning with
+    the axis) and the turning part of grad_R . grad_r; per pair of neighbouring R: the overlaps of
+    the functions at the one with the functions at the other, and of d/dz between them. All in
+    closed form; no differences are taken here."""
+    from scipy.special import erf
+    F0 = lambda x: np.where(x < 1e-12, 1.0, 0.5 * np.sqrt(np.pi / np.maximum(x, 1e-300)) * erf(np.sqrt(np.maximum(x, 0.0))))
+    big_n = 0.04 * 1.9 ** np.arange(20)
+    big_x = np.array([0.06, 0.15, 0.4, 1.0, 2.5, 6.0])
+    fr = [(-1.0, big_n), (1.0, big_n)] + [(f_, big_x) for f_ in (0.0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1.3, 1.3, -1.6, 1.6)]
+    a = np.concatenate([e_ for f_, e_ in fr])
+    f = np.concatenate([np.full(len(e_), f_) for f_, e_ in fr])
+    N = len(a)
+    p = a[:, None] + a[None]
+    mu = a[:, None] * a[None] / p
+    pref = (np.pi / p) ** 1.5
+    cols_e, cols_o = [], []
+    for j in range(N):
+        if f[j] == 0.0:
+            v = np.zeros(N); v[j] = 1.0; cols_e.append(v)
+        elif f[j] > 0:
+            jm = int(np.nonzero((f == -f[j]) & (a == a[j]))[0][0])
+            v = np.zeros(N); v[j] = v[jm] = np.sqrt(0.5); cols_e.append(v)
+            v = np.zeros(N); v[j] = np.sqrt(0.5); v[jm] = -np.sqrt(0.5); cols_o.append(v)
+    Ce, Co = np.array(cols_e).T, np.array(cols_o).T
+    out, prev = [], None
+    for k in range(n):
+        R = r_lo + h * (k + 1)
+        z = f * R / 2
+        d2 = (z[:, None] - z[None]) ** 2
+        S = pref * np.exp(-mu * d2)
+        Pz = (a[:, None] * z[:, None] + a[None] * z[None]) / p
+        Hg = mu * (3 - 2 * mu * d2) * S
+        for zc in (-R / 2, R / 2):
+            Hg = Hg - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * (Pz - zc) ** 2)
+        Xs, es = [], []
+        for Cp in (Ce, Co):
+            s_, U_ = np.linalg.eigh(Cp.T @ S @ Cp)
+            keep = s_ > cut * s_.max()
+            X = Cp @ (U_[:, keep] / np.sqrt(s_[keep]))
+            hh_ = X.T @ Hg @ X
+            e_, C_ = np.linalg.eigh(0.5 * (hh_ + hh_.T))
+            Xs.append(X @ C_); es.append(e_)
+        Xe, Xo = Xs
+        Lg = 4 * mu * z[:, None] * z[None] * S                       # <g_i| L_x^2 + L_y^2 |g_j>
+        Wg = 2 * mu * (z[:, None] + z[None]) * S / R                 # <g_i| (2 d_x d_theta - d_z) / R |g_j>
+        blk = {"R": R, "eg": es[0], "eu": es[1], "Lgg": Xe.T @ Lg @ Xe, "Luu": Xo.T @ Lg @ Xo, "Wgu": Xe.T @ Wg @ Xo}
+        if prev is not None:
+            zp, Xep, Xop = prev
+            Sc = pref * np.exp(-mu * (zp[:, None] - z[None]) ** 2)
+            Dg = 2 * mu * (z[None] - zp[:, None]) * Sc                # <g_i at R_k| d/dz |g_j at R_(k+1)>
+            out[-1].update({"Ogg": Xep.T @ Sc @ Xe, "Ouu": Xop.T @ Sc @ Xo, "Dgu": Xep.T @ Dg @ Xo, "Dug": Xop.T @ Dg @ Xe})
+        out.append(blk)
+        prev = (z, Xe, Xo)
+    return out
+
+
+def _whole_ground(bl, h, Me, kap, ng=None, nu=None, sigma0=-0.61):
+    """Lowest state of  h_el + 1/R - (1/Me) grad_R^2 - kap grad_R . grad_r  (total angular momentum
+    zero, lengths already shortened for the reduced mass) on the blocks of `_whole_blocks`, with
+    the first `ng` even and `nu` odd states of the light particle at each R (None: all of them).
+    The radial part of grad_R is taken between neighbouring R through the overlaps of the functions
+    there, so no phases or orderings have to be followed through R. Solved by inverse iteration on
+    the block-tridiagonal matrix. Returns the energy, the odd states' share and the mean R."""
+    from scipy.linalg import lu_factor, lu_solve
+    n, eps = len(bl), 1.0 / Me
+    dims = [(len(b["eg"]) if ng is None else min(ng, len(b["eg"])), len(b["eu"]) if nu is None else min(nu, len(b["eu"]))) for b in bl]
+    def A(k):
+        b = bl[k]; g_, u_ = dims[k]; R = b["R"]; c = 1 / R + 2 * eps / (h * h)
+        Ak = np.zeros((g_ + u_, g_ + u_))
+        Ak[:g_, :g_] = np.diag(b["eg"][:g_] + c) + eps * b["Lgg"][:g_, :g_] / R ** 2
+        if u_:
+            Ak[g_:, g_:] = np.diag(b["eu"][:u_] + c) + eps * b["Luu"][:u_, :u_] / R ** 2
+            Ak[:g_, g_:] = -kap * b["Wgu"][:g_, :u_]
+            Ak[g_:, :g_] = Ak[:g_, g_:].T
+        return Ak
+    B = []
+    for k in range(n - 1):
+        b = bl[k]; (g_, u_), (g2, u2) = dims[k], dims[k + 1]
+        Bk = np.zeros((g_ + u_, g2 + u2))
+        Bk[:g_, :g2] = -eps / (h * h) * b["Ogg"][:g_, :g2]
+        if u_ and u2:
+            Bk[g_:, g2:] = -eps / (h * h) * b["Ouu"][:u_, :u2]
+        if u2:
+            Bk[:g_, g2:] = -kap / (2 * h) * b["Dgu"][:g_, :u2]
+        if u_:
+            Bk[g_:, :g2] = -kap / (2 * h) * b["Dug"][:u_, :g2]
+        B.append(Bk)
+    def factor(sig):
+        lus = []
+        for k in range(n):
+            Dk = A(k)
+            Dk[np.diag_indices_from(Dk)] -= sig
+            if k:
+                Dk = Dk - B[k - 1].T @ lu_solve(lus[-1], B[k - 1])
+            lus.append(lu_factor(Dk))
+        return lus
+    def solve(lus, b):
+        y = [b[0]]
+        for k in range(1, n):
+            y.append(b[k] - B[k - 1].T @ lu_solve(lus[k - 1], y[k - 1]))
+        x = [None] * n
+        x[-1] = lu_solve(lus[-1], y[-1])
+        for k in range(n - 2, -1, -1):
+            x[k] = lu_solve(lus[k], y[k] - B[k] @ x[k + 1])
+        return x
+    def rayleigh(x):
+        num = den = 0.0
+        for k in range(n):
+            yk = A(k) @ x[k]
+            if k < n - 1:
+                yk = yk + B[k] @ x[k + 1]
+            if k:
+                yk = yk + B[k - 1].T @ x[k - 1]
+            num += float(x[k] @ yk); den += float(x[k] @ x[k])
+        return num / den, np.sqrt(den)
+    x = []
+    for k in range(n):
+        v = np.zeros(sum(dims[k])); R = bl[k]["R"]; v[0] = R * np.exp(-0.5 * (R - 2.0) ** 2); x.append(v)
+    lus = factor(sigma0)
+    rho = 0.0
+    for it in range(200):
+        x = solve(lus, x)
+        new, nrm = rayleigh(x)
+        x = [v / nrm for v in x]
+        done = abs(new - rho) < 1e-10
+        rho = new
+        if done:
+            break
+    lus = factor(rho - 1e-4)
+    for it in range(30):
+        x = solve(lus, x)
+        new, nrm = rayleigh(x)
+        x = [v / nrm for v in x]
+        done = abs(new - rho) < 2e-14
+        rho = new
+        if done:
+            break
+    odd = float(sum(float(v[dims[k][0]:] @ v[dims[k][0]:]) for k, v in enumerate(x)))
+    mean_r = float(sum(bl[k]["R"] * float(v @ v) for k, v in enumerate(x)))
+    return rho, odd, mean_r
+
+
+def _whole_run(rows, h, n, r_lo, cut=1e-12):
+    """H151: the rows of ions on one grid and on the grid of half the step; returns for each
+    (ion, set of states) the energy at step zero, at the two steps, the odd share and the mean R."""
+    out = {}
+    for hh, nn in ((h, n), (h / 2, 2 * n + 1)):
+        bl = _whole_blocks(hh, nn, r_lo, cut)
+        k2 = int(np.argmin([abs(b["R"] - 2.0) for b in bl]))
+        print(f"step {hh}: {nn} points from R = {bl[0]['R']:.3f} to {bl[-1]['R']:.3f}; at R = {bl[k2]['R']:.3f} the lowest even state {bl[k2]['eg'][0] + 1 / bl[k2]['R']:+.8f}, the lowest odd {bl[k2]['eu'][0] + 1 / bl[k2]['R']:+.8f}; states kept there {len(bl[k2]['eg'])} even, {len(bl[k2]['eu'])} odd (fewest anywhere {min(len(b['eg']) for b in bl)}, {min(len(b['eu']) for b in bl)})", flush=True)
+        for name, M1, M2, spaces in rows:
+            M = 2 * M1 * M2 / (M1 + M2)
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            kap = sc * (1 / M1 - 1 / M2) / 2
+            for label, ng, nu, kk in spaces:
+                e, odd, mr = _whole_ground(bl, hh, Me, kap * kk, ng, nu)
+                out.setdefault((name, label), []).append((sc * e, odd, mr))
+                print(f"   {name} {label}: {sc * e:+.12f}   odd share {odd:.3e}   mean R {mr:.4f}", flush=True)
+        del bl
+    return {key: ((4 * v[1][0] - v[0][0]) / 3, v[0][0], v[1][0], v[1][1], v[1][2]) for key, v in out.items()}
+
+
+def mass_ladder():
+    """H152: does what is over in the chain go as 1 / M? H149 saw it in three ions, through a
+    reading; H151 measured it in the same three without the reading (2.23, 2.15, 2.22 over
+    M + m/2) and gave a reason (far apart the chain's splitting of the two atoms is too large by
+    F = (1 + m/M_1)(1 + m/M_2) / (1 + m/2M)^2). Three ions with masses between 12 and 22 cannot
+    tell a power of the mass. Here the masses are made up: proton and deuteron with the muon,
+    both nuclei 2, 4 and 8 times heavier, and proton with triton and deuteron with triton 4 times
+    heavier; the chain (two curves together with the odd curve's own term, the other odd states
+    by second order) against the whole problem solved at once. Foretold before the run: in all
+    of them (chain / direct - 1)(M + m/2) lies between 2.0 and 2.4, and chain / direct agrees
+    with F^2 within 0.012 divided by the factor the masses were raised by.
+    Second part, after the first (the product held: 2.21 to 2.39; the agreement with F^2 did not
+    tighten as foretold, a part of what is over falling more slowly than 1 / M): the excess in
+    pieces, by the same solver with fewer states. Through the other even states: (all even states
+    with the lowest odd) less (two curves). Through the other odd states: (all odd with the
+    lowest even) less (two curves), less the chain's second order for them. Foretold: the first,
+    over the two curves' effect and times M + m/2, is the same at every rung, between 1.2 and 1.4
+    (a pure 1 / M); the second, so scaled, rises up the ladder (from 0.67 to between 0.75 and
+    1.0 at 8 times the mass): that is where the slower part sits, the nuclei's energy in the
+    denominators of the other odd states, which goes as the vibration's energy and not as 1 / M.
+    (The second of these follows from the first part's totals if the first holds; what is
+    tested is the first.)"""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
+def whole_other_settings():
+    """H151, second part: the settings the direct solution rests on (H142's lesson), for H2+, HD+,
+    pp-mu and pd-mu. Varied: the pair of steps the limit of step zero is taken from (twice as
+    coarse), the outer end of the grid (R = 12 for 16; for the electron's ions 5 for 6 and the
+    inner end 0.6 for 0.4), and the limit for linear dependence (1e-11 and 1e-13 for 1e-12; it is
+    applied here to the even and the odd combinations apart, which is not quite the chain's way).
+    Foretold before the run: the coarser pair of steps moves the energies by less than 0.3
+    micro-units and the unlike effects by less than 0.05 (muonic) and 0.0002 (HD+); the ends of
+    the grid move nothing by more than 0.01 (muonic) and 0.0002 (HD+); the limit moves the
+    energies by less than 0.2 and the unlike effects by less than 0.1 (muonic) and 0.0002 (HD+).
+    Added after the first run, in which the shorter grid moved pp-mu by 1.0 micro-unit (refuting
+    what we foretold: the loosely bound state's tail is long, its weight beyond R = 12 some 1e-5):
+    a grid to R = 20. Foretold: it moves pp-mu by less than 0.02, pd-mu by less than 0.01 and the
+    unlike effect by less than 0.005 from the grid to R = 16 (the tail falling as
+    exp(-1.34 R))."""
+    like_sp = (("all even states", None, 0, 0.0),)
+    unl_sp = like_sp + (("all states", None, None, 1.0),)
+    MP_, MD_ = 1836.15267261, 3670.4829652
+    mu_ = tb.M_MU
+    el_rows = (("H2+", MP_, MP_, like_sp), ("HD+", MP_, MD_, unl_sp))
+    mu_rows = (("ppμ", tb.M_P / mu_, tb.M_P / mu_, like_sp), ("pdμ", tb.M_P / mu_, tb.M_D / mu_, unl_sp))
+    pub = {"H2+": -0.59713906307939, "HD+": -0.59789796860903, "ppμ": tb.SYSTEMS["ppμ"][2], "pdμ": -0.512711796501514}
+    print("H151, second part: other settings (published less computed, and the unlike effect, micro-units)")
+    table = []
+    for label, kw_el, kw_mu in (("as in the first part", dict(h=0.01, n=559, r_lo=0.4), dict(h=0.02, n=799, r_lo=0.0)),
+                                ("steps twice as coarse", dict(h=0.02, n=279, r_lo=0.4), dict(h=0.04, n=399, r_lo=0.0)),
+                                ("shorter grid", dict(h=0.01, n=439, r_lo=0.6), dict(h=0.02, n=599, r_lo=0.0)),
+                                ("longer grid (muonic ions to R = 20)", dict(h=0.01, n=559, r_lo=0.4), dict(h=0.02, n=999, r_lo=0.0)),
+                                ("limit 1e-11", dict(h=0.01, n=559, r_lo=0.4, cut=1e-11), dict(h=0.02, n=799, r_lo=0.0, cut=1e-11)),
+                                ("limit 1e-13", dict(h=0.01, n=559, r_lo=0.4, cut=1e-13), dict(h=0.02, n=799, r_lo=0.0, cut=1e-13))):
+        el = _whole_run(el_rows, **kw_el)
+        mu = _whole_run(mu_rows, **kw_mu)
+        row = (label, 1e6 * (pub["H2+"] - el[("H2+", "all even states")][0]), 1e6 * (pub["HD+"] - el[("HD+", "all states")][0]),
+               1e6 * (el[("HD+", "all states")][0] - el[("HD+", "all even states")][0]),
+               1e6 * (pub["ppμ"] - mu[("ppμ", "all even states")][0]), 1e6 * (pub["pdμ"] - mu[("pdμ", "all states")][0]),
+               1e6 * (mu[("pdμ", "all states")][0] - mu[("pdμ", "all even states")][0]))
+        table.append(row)
+        print(f"RESULT {label}: H2+ {row[1]:+.4f}   HD+ {row[2]:+.4f}   HD+ unlike effect {row[3]:+.5f}   ppμ {row[4]:+.3f}   pdμ {row[5]:+.3f}   pdμ unlike effect {row[6]:+.3f}", flush=True)
+    return table
+
+
+def whole_at_once():
+    """H151: the whole problem solved at once in the same Gaussians, as a referee for the chain.
+    After H149 the unlike effect in pd-mu, pt-mu, dt-mu by the chain (two curves together, the
+    other odd states by second order) is 18, 15 and 10 % too large; what is over goes as 1 / M, and
+    we set down as the next test the terms with the unlike coupling twice and the like terms once
+    (kappa^2 / M). Thinking it over first gave a reason for them, which is the claim here. Far
+    apart the cloud sits on one nucleus and the two atoms' energies differ by
+        (1/2) [ 1 / (1 + m/M_2) - 1 / (1 + m/M_1) ] = kappa / ((1 + m/M_1) (1 + m/M_2)),
+    while our count, the unlike coupling to first order between the two curves, gives
+    kappa / (1 + m/2M)^2 there (M = 2 mu): too large by F = (1 + m/M_1)(1 + m/M_2) / (1 + m/2M)^2,
+    about 1 + m/M. The missing factor comes from the like terms changing the cloud before the
+    unlike coupling acts on it (one like term, one unlike: kappa / M in the coupling, kappa^2 / M
+    in the effect). If the same holds where the bond is, the chain's unlike effect is too large by
+    F^2: 1.171, 1.150, 1.095 for pd-mu, pt-mu, dt-mu, where we found 1.179, 1.154, 1.102 (against
+    a "true effect" that leaned on a reading).
+    The test does not lean on that reading. The whole three-body problem (no series in m/M or in
+    kappa) is solved in the chain's own Gaussians: at every R of a grid the light particle may be
+    in any state the Gaussians hold, even or odd; the nuclei's kinetic energy is taken between
+    neighbouring R through the overlaps of the functions there (so nothing has to be followed
+    through R), the turning of the axis through <L^2> / R^2, and the unlike term
+    -kappa grad_R . grad_r in full. Two steps in R and the limit of step zero from them. The same
+    solver with fewer states of the light particle gives the chain's own pieces: the lowest even
+    state alone (the curve with its first-order term), the lowest even and lowest odd (the two
+    curves together), all odd states with the lowest even one, all even states with the lowest
+    odd one.
+    Predictions, written before the run (micro-units of the light particle's own unit):
+      (a) check on the electron's ions: for H2+ and D2+ (v = 0) published less computed is between
+          -1.0 and -0.6 (our curve's own error; the T2+ line is -0.79 at its lowest level); for HD+
+          likewise, and the effect of the nuclei being unlike, HD+ against like nuclei of mass
+          2 mu, is -0.0767 within 0.002;
+      (b) pp-mu, dd-mu, tt-mu: published less computed between -4 and 0, where the chain is left
+          with +127, +21, +6: what the chain is left with is the series cut short, not the
+          Gaussians;
+      (c) pd-mu, pt-mu, dt-mu: published less computed between -4 and 0;
+      (d) so the effect of unlike nuclei, computed directly, is -1221, -2200, -144 within 8 (the
+          reading of the like remainder was right within 8);
+      (e) the lowest even and lowest odd state alone give what the chain's two curves gave,
+          -1227.6, -2155.7, -133.8, within 3, 3 and 0.5;
+      (f) the chain's whole unlike effect (-1443.9, -2544.0, -158.9) over the direct one is F^2
+          (1.171, 1.150, 1.095) within 0.015;
+      (g) a supposition more than a prediction: far apart the missing factor comes half from the
+          even side (the lowest even state changed by the like terms) and half from the odd; so
+          all even states with the lowest odd one give an effect smaller in size than the two
+          curves' by 70 to 150 (pd-mu), and the pieces add: full = (all odd) + (all even) - (two
+          curves) within 15."""
+    run = _whole_run
+    like_sp = (("lowest even state alone", 1, 0, 0.0), ("all even states", None, 0, 0.0))
+    unl_sp = like_sp + (("two curves", 1, 1, 1.0), ("all odd, lowest even", 1, None, 1.0), ("all even, lowest odd", None, 1, 1.0), ("all states", None, None, 1.0))
+    MP_, MD_ = 1836.15267261, 3670.4829652
+    mu_ = tb.M_MU
+    print("H151, the whole problem solved at once in the chain's Gaussians")
+    print("the electron's ions (the check):")
+    el = run((("H2+", MP_, MP_, like_sp), ("D2+", MD_, MD_, like_sp), ("HD+", MP_, MD_, unl_sp)), 0.01, 559, 0.4)
+    pub_el = {"H2+": -0.59713906307939, "D2+": -0.59878878430446, "HD+": -0.59789796860903}
+    print("ion   published   computed, all states (step zero)   published less computed   the same at the coarser and the finer step   the series beyond first order (all even states less the lowest alone)")
+    for name in ("H2+", "D2+", "HD+"):
+        full = el[(name, "all states")] if name == "HD+" else el[(name, "all even states")]
+        print(f"{name}   {pub_el[name]:+.12f}   {full[0]:+.12f}   {1e6 * (pub_el[name] - full[0]):+.4f}   {1e6 * (pub_el[name] - full[1]):+.4f}, {1e6 * (pub_el[name] - full[2]):+.4f}   {1e6 * (el[(name, 'all even states')][0] - el[(name, 'lowest even state alone')][0]):+.4f}")
+    hd = {lab: 1e6 * (el[("HD+", lab)][0] - el[("HD+", ref)][0]) for lab, ref in (("two curves", "lowest even state alone"), ("all odd, lowest even", "lowest even state alone"), ("all even, lowest odd", "all even states"), ("all states", "all even states"))}
+    print(f"HD+, the effect of the nuclei being unlike: two curves {hd['two curves']:+.5f} (the chain: -0.0690), all odd states with the lowest even {hd['all odd, lowest even']:+.5f} (the chain: -0.0767), all even with the lowest odd {hd['all even, lowest odd']:+.5f}, all states {hd['all states']:+.5f}", flush=True)
+    print("the muonic ions:")
+    rows = (("ppμ", tb.M_P / mu_, tb.M_P / mu_, like_sp), ("ddμ", tb.M_D / mu_, tb.M_D / mu_, like_sp), ("ttμ", tb.M_T / mu_, tb.M_T / mu_, like_sp),
+            ("pdμ", tb.M_P / mu_, tb.M_D / mu_, unl_sp), ("ptμ", tb.M_P / mu_, tb.M_T / mu_, unl_sp), ("dtμ", tb.M_D / mu_, tb.M_T / mu_, unl_sp))
+    mu = run(rows, 0.02, 799, 0.0)
+    pub = {"ppμ": tb.SYSTEMS["ppμ"][2], "ddμ": tb.SYSTEMS["ddμ"][2], "ttμ": tb.SYSTEMS["ttμ"][2],
+           "pdμ": -0.512711796501514, "ptμ": -0.519880089782920, "dtμ": -0.538594975061413}      # Frolov and Wardlaw (arXiv:1008.3010), tables 1 and 3
+    chain_like = {"ppμ": -0.4945142685, "ddμ": -0.5311321591, "ttμ": -0.5463805490, "pdμ": -0.5115507082, "ptμ": -0.5177248239, "dtμ": -0.5384632989}   # the chain for like nuclei (of mass 2 mu), H142, H147
+    chain_two = {"pdμ": -1227.59, "ptμ": -2155.72, "dtμ": -133.78}                                 # H147
+    chain_whole = {"pdμ": -1443.86, "ptμ": -2544.02, "dtμ": -158.89}                               # H147 (with H149's moving correction: -1440.57, -2538.28, -158.56)
+    true_read = {"pdμ": -1221.4, "ptμ": -2199.7, "dtμ": -143.9}                                    # H145, with the like remainder read between three ions
+    print("ion   published   computed, all states (step zero)   published less computed   the same at the coarser and the finer step   the chain for like nuclei of this mass (2 mu) less the direct like solution   odd share   mean R")
+    for name, M1, M2, _ in rows:
+        full = mu[(name, "all states")] if (name, "all states") in mu else mu[(name, "all even states")]
+        print(f"{name}   {pub[name]:+.12f}   {full[0]:+.12f}   {1e6 * (pub[name] - full[0]):+.3f}   {1e6 * (pub[name] - full[1]):+.3f}, {1e6 * (pub[name] - full[2]):+.3f}   {1e6 * (chain_like[name] - mu[(name, 'all even states')][0]):+.3f}   {full[3]:.5f}   {full[4]:.4f}")
+    print("the effect of the nuclei being unlike (micro-units):")
+    print("ion   two curves (direct)   the chain's two curves   all odd states with the lowest even   all even states with the lowest odd   all states: the direct effect   the pieces added (all odd + all even - two curves)   the true effect as read in H145   the chain's whole (H147)   chain over direct   F^2 far apart   (chain / direct - 1) (M + m/2)")
+    res = {}
+    for name, M1, M2, _ in rows[3:]:
+        M = 2 * M1 * M2 / (M1 + M2)
+        e = {lab: 1e6 * (mu[(name, lab)][0] - mu[(name, ref)][0]) for lab, ref in (("two curves", "lowest even state alone"), ("all odd, lowest even", "lowest even state alone"), ("all even, lowest odd", "all even states"), ("all states", "all even states"))}
+        F2 = ((1 + 1 / M1) * (1 + 1 / M2) / (1 + 0.5 / M) ** 2) ** 2
+        ratio = chain_whole[name] / e["all states"]
+        res[name] = (e, F2, ratio)
+        print(f"{name}   {e['two curves']:+.2f}   {chain_two[name]:+.2f}   {e['all odd, lowest even']:+.2f}   {e['all even, lowest odd']:+.2f}   {e['all states']:+.2f}   {e['all odd, lowest even'] + e['all even, lowest odd'] - e['two curves']:+.2f}   {true_read[name]:+.1f}   {chain_whole[name]:+.2f}   {ratio:.4f}   {F2:.4f}   {(ratio - 1) * (M + 0.5):.3f}", flush=True)
+    return el, mu, res
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -7380,6 +7703,23 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         i_ = int(np.argmin(np.abs(ug - R_)))
                         rest_ = ul[i_, 1] - ul[i_, 9]
                         print(f"{ug[i_]:.1f}   {ul[i_, 12]:.0f}   {rest_:.4f}   {ul[i_, 13]:.4f}   {ul[i_, 13] / rest_:.3f}   {ul[i_, 14]:.4f}   {ul[i_, 8]:.4f}   {ul[i_, 15]:.4f}   {ul[i_, 16]:.0f}", flush=True)
+                    print("H152, a ladder of masses: the chain against the whole problem solved at once (micro-units of the light particle's unit)")
+                    lad = [(f"p:d x {lam_}", lam_ * tb.M_P / mu_, lam_ * tb.M_D / mu_) for lam_ in (1, 2, 4, 8)] + [("p:t x 4", 4 * tb.M_P / mu_, 4 * tb.M_T / mu_), ("d:t x 4", 4 * tb.M_D / mu_, 4 * tb.M_T / mu_)]
+                    sp_ = (("lowest even state alone", 1, 0, 0.0), ("all even states", None, 0, 0.0), ("two curves", 1, 1, 1.0), ("all odd, lowest even", 1, None, 1.0), ("all even, lowest odd", None, 1, 1.0), ("all states", None, None, 1.0))
+                    dir_ = _whole_run(tuple((nm_, M1, M2, sp_) for nm_, M1, M2 in lad), 0.02, 799, 0.0)
+                    print("masses   M + m/2   the chain: two curves, the other odd states, the whole   direct: two curves, all states   chain over direct   F^2 far apart   (chain / direct - 1) (M + m/2)")
+                    for nm_, M1, M2 in lad:
+                        M = 2 * M1 * M2 / (M1 + M2)
+                        c_ = two_curves(M1, M2, odd_own=True)
+                        d2_c = 1e6 * (dir_[(nm_, "two curves")][0] - dir_[(nm_, "lowest even state alone")][0])
+                        dall = 1e6 * (dir_[(nm_, "all states")][0] - dir_[(nm_, "all even states")][0])
+                        F2 = ((1 + 1 / M1) * (1 + 1 / M2) / (1 + 0.5 / M) ** 2) ** 2
+                        ratio = 1e6 * (c_[0] + c_[2]) / dall
+                        print(f"RESULT {nm_}   {M + 0.5:.3f}   {1e6 * c_[0]:+.3f}, {1e6 * c_[2]:+.3f}, {1e6 * (c_[0] + c_[2]):+.3f}   {d2_c:+.3f}, {dall:+.3f}   {ratio:.4f}   {F2:.4f}   {(ratio - 1) * (M + 0.5):.3f}", flush=True)
+                        dodd = 1e6 * (dir_[(nm_, "all odd, lowest even")][0] - dir_[(nm_, "lowest even state alone")][0])
+                        dev = 1e6 * (dir_[(nm_, "all even, lowest odd")][0] - dir_[(nm_, "all even states")][0])
+                        ev_route, odd_route, both = dev - d2_c, (dodd - d2_c) - 1e6 * c_[2], dall - dodd - dev + d2_c
+                        print(f"PIECES {nm_}   through the other even states {ev_route:+.3f}   through the other odd states (direct, less the chain's second order) {odd_route:+.3f}   the two together beyond their sum {both:+.3f}   each over the two curves' effect, times M + m/2: {-ev_route / d2_c * (M + 0.5):.3f}, {-odd_route / d2_c * (M + 0.5):.3f}, {-both / d2_c * (M + 0.5):.3f}; the odd one times the square root instead: {-odd_route / d2_c * np.sqrt(M + 0.5):.3f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8252,7 +8592,8 @@ def main():
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
                  "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
-                 "two_curves_dt", "third_curve_first_look"):
+                 "two_curves_dt", "third_curve_first_look", "whole_at_once",
+                 "whole_other_settings", "mass_ladder"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

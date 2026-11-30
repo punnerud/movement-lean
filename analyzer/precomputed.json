@@ -9305,7 +9305,8 @@
      "power_of_mass_between_ends": -0.995,
      "prediction_for_next_test": "terms of order kappa^2/M come to +2.2/(M + m/2) of the effect within a quarter, for all three ions"
     }
-   }
+   },
+   "answered_by": "H151: the prediction (+2.2/(M + m/2) within a quarter) holds: 2.225, 2.151, 2.223; H152: holds over a factor 8 in mass (2.21 to 2.39)"
   },
   "H150_two_curves_dt": {
    "status": "holds: the two curves and the count differ by 0.0002 to 0.0006; all 13 DT+ levels within 0.0010 micro-units of the line at the limit 1e-12 and within 0.0018 at 1e-11 (a consistency check)",
@@ -9384,6 +9385,306 @@
     -0.0005,
     0.0001
    ]
+  },
+  "H151_whole_at_once": {
+   "status": "holds: solved at once in the chain's Gaussians (no series) the published energies are met within 0.9 (electron ions) and 1.8 to 3.9 micro-units (six muonic ions); the unlike effect directly -1223.31, -2201.23, -144.18; chain over direct 1.1803, 1.1557, 1.1020 against the far-apart factor squared 1.1706, 1.1500, 1.0948; (chain/direct - 1)(M + m/2) = 2.225, 2.151, 2.223 (H149's prediction of 2.2 within a quarter holds)",
+   "published_less_computed": {
+    "H2+": -0.9158,
+    "D2+": -0.8921,
+    "HD+": -0.905,
+    "pp\u03bc": -3.911,
+    "dd\u03bc": -2.267,
+    "tt\u03bc": -1.824,
+    "pd\u03bc": -2.918,
+    "pt\u03bc": -2.585,
+    "dt\u03bc": -2.033
+   },
+   "computed": {
+    "H2+": -0.597138147302,
+    "D2+": -0.598787892167,
+    "HD+": -0.597897063583,
+    "pp\u03bc": -0.494382909333,
+    "dd\u03bc": -0.531108868216,
+    "tt\u03bc": -0.546372401729,
+    "pd\u03bc": -0.512708878599,
+    "pt\u03bc": -0.519877504506,
+    "dt\u03bc": -0.538592942241
+   },
+   "chain_like_less_direct_like": {
+    "pp\u03bc": -131.359,
+    "dd\u03bc": -23.291,
+    "tt\u03bc": -8.147,
+    "pd\u03bc(2mu)": -65.137,
+    "pt\u03bc(2mu)": -48.551,
+    "dt\u03bc(2mu)": -14.538
+   },
+   "series_beyond_first_order_direct": {
+    "H2+": -0.527,
+    "D2+": -0.1851,
+    "HD+": -0.3411
+   },
+   "unlike_effect": {
+    "ions": [
+     "HD+",
+     "pd\u03bc",
+     "pt\u03bc",
+     "dt\u03bc"
+    ],
+    "two_curves_direct": [
+     -0.06903,
+     -1228.82,
+     -2157.76,
+     -133.88
+    ],
+    "two_curves_chain": [
+     -0.069,
+     -1227.59,
+     -2155.72,
+     -133.78
+    ],
+    "all_odd_lowest_even": [
+     -0.07665,
+     -1378.37,
+     -2437.18,
+     -154.73
+    ],
+    "all_even_lowest_odd": [
+     -0.06898,
+     -1098.21,
+     -1961.31,
+     -125.63
+    ],
+    "all_states": [
+     -0.07656,
+     -1223.31,
+     -2201.23,
+     -144.18
+    ],
+    "true_effect_as_read_H145": [
+     null,
+     -1221.4,
+     -2199.7,
+     -143.9
+    ],
+    "chain_whole_H147": [
+     -0.0767,
+     -1443.86,
+     -2544.02,
+     -158.89
+    ],
+    "chain_over_direct": [
+     null,
+     1.1803,
+     1.1557,
+     1.102
+    ],
+    "F2_far_apart": [
+     1.0008,
+     1.1706,
+     1.15,
+     1.0948
+    ],
+    "product": [
+     null,
+     2.225,
+     2.151,
+     2.223
+    ]
+   },
+   "pieces_of_the_excess": {
+    "through_other_even_states": [
+     130.61,
+     196.45,
+     8.25
+    ],
+    "through_other_odd_states": [
+     66.72,
+     108.87,
+     4.26
+    ],
+    "the_two_together": [
+     24.45,
+     39.51,
+     2.29
+    ]
+   },
+   "odd_share": {
+    "pd\u03bc": 0.00785,
+    "pt\u03bc": 0.01329,
+    "dt\u03bc": 0.00072
+   },
+   "other_settings": {
+    "columns": [
+     "H2+",
+     "HD+",
+     "HD+ unlike effect",
+     "pp\u03bc",
+     "pd\u03bc",
+     "pd\u03bc unlike effect"
+    ],
+    "as_in_first_part": [
+     -0.9158,
+     -0.905,
+     -0.07656,
+     -3.911,
+     -2.918,
+     -1223.307
+    ],
+    "steps_twice_as_coarse": [
+     -0.9155,
+     -0.9047,
+     -0.07656,
+     -3.91,
+     -2.918,
+     -1223.307
+    ],
+    "shorter_grid": [
+     -0.9158,
+     -0.905,
+     -0.07656,
+     -4.919,
+     -3.173,
+     -1223.155
+    ],
+    "longer_grid_muonic_to_20": [
+     null,
+     null,
+     null,
+     -3.907,
+     -2.917,
+     -1223.308
+    ],
+    "limit_1e-11": [
+     -0.9761,
+     -0.9674,
+     -0.07656,
+     -3.942,
+     -2.95,
+     -1223.308
+    ],
+    "limit_1e-13": [
+     -0.8935,
+     -0.8825,
+     -0.07656,
+     -3.895,
+     -2.902,
+     -1223.307
+    ],
+    "refuted": "the grid's outer end: R = 12 moves pp\u03bc by 1.0 (foretold under 0.01); R = 20 moves it by 0.004 from R = 16 (foretold under 0.02)"
+   },
+   "predictions_failed": [
+    "(g) second half: the pieces do not add within 15 (24, 40, 2.3 beyond their sum)",
+    "settings: the shorter grid"
+   ]
+  },
+  "H152_mass_ladder": {
+   "status": "the product (chain/direct - 1)(M + m/2) stays between 2.21 and 2.39 over a factor 8 in mass (holds); the distance to F^2 does not shrink as foretold (refuted): a part falls more slowly than 1/M, mostly in what the other even and the other odd states do together",
+   "rungs": [
+    "p:d x 1",
+    "p:d x 2",
+    "p:d x 4",
+    "p:d x 8",
+    "p:t x 4",
+    "d:t x 4"
+   ],
+   "M_plus_half": [
+    12.338,
+    24.177,
+    47.853,
+    95.207,
+    53.754,
+    85.653
+   ],
+   "chain_two_curves": [
+    -1227.594,
+    -301.955,
+    -77.216,
+    -20.574,
+    -138.166,
+    -8.992
+   ],
+   "chain_other_odd": [
+    -216.267,
+    -57.177,
+    -14.914,
+    -3.873,
+    -26.659,
+    -1.704
+   ],
+   "chain_whole": [
+    -1443.861,
+    -359.132,
+    -92.13,
+    -24.447,
+    -164.825,
+    -10.695
+   ],
+   "direct_two_curves": [
+    -1228.823,
+    -302.175,
+    -77.26,
+    -20.584,
+    -138.242,
+    -8.996
+   ],
+   "direct_all_states": [
+    -1223.307,
+    -329.089,
+    -87.961,
+    -23.848,
+    -158.142,
+    -10.407
+   ],
+   "chain_over_direct": [
+    1.1803,
+    1.0913,
+    1.0474,
+    1.0251,
+    1.0423,
+    1.0277
+   ],
+   "F2": [
+    1.1706,
+    1.0849,
+    1.0424,
+    1.0211,
+    1.0376,
+    1.0235
+   ],
+   "product": [
+    2.225,
+    2.207,
+    2.268,
+    2.393,
+    2.272,
+    2.375
+   ],
+   "pieces_times_M": {
+    "through_other_even_states": [
+     1.311,
+     1.331,
+     1.372,
+     1.439,
+     1.369,
+     1.432
+    ],
+    "through_other_odd_states": [
+     0.67,
+     0.705,
+     0.731,
+     0.76,
+     0.74,
+     0.754
+    ],
+    "the_two_together": [
+     0.246,
+     0.386,
+     0.507,
+     0.618,
+     0.52,
+     0.604
+    ]
+   }
   },
   "coincidences": {
    "koide_Q": [
