@@ -1560,4 +1560,12 @@ theorem count_holds_far :
     (0.0245 : ℝ) < 0.1 ∧ (9 : ℝ) / 10 < (1.2089 - 0.1123) / 1.2089 := by
   constructor <;> norm_num
 
+/-! ### H144: the standing part's denominator -/
+
+/-- **The correction at v = 18 (H144).** Of the drift of 0.0385 micro-units it
+takes 0.0308: four fifths, and no more than the whole. -/
+theorem standing_denominator_share :
+    (4 : ℝ) / 5 ≤ 0.0308 / 0.0385 ∧ (0.0308 : ℝ) < 0.0385 := by
+  constructor <;> norm_num
+
 end Movement

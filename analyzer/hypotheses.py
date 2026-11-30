@@ -155,6 +155,7 @@
     hypotheses.py unlike_denominators H141: the nuclei's energy in the unlike term's denominators (HD+), with the tighter limit
     hypotheses.py standing_part_fault H142: the standing part with one count of Gaussians kept across each difference, under three limits
     hypotheses.py unlike_up_the_ladder H143: HD+ up to v = 19 against the T2+ line from 30 levels
+    hypotheses.py standing_denominator H144: the nuclei's energy in the standing part's denominator, up the HD+ ladder
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6522,6 +6523,23 @@ def unlike_up_the_ladder():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def standing_denominator():
+    """H144: the nuclei's energy in the standing part's denominator. Up the HD+ ladder (H143) the
+    levels drift above the T2+ line, +0.005 at the bottom, +0.019 at v = 16, +0.025, +0.039 and
+    +0.112 at v = 17, 18, 19: the standing part of the unlike term overdone by 7 to 9 % near the
+    top. Candidate named there: the gap to the odd cloud, which stands below the line, closes to
+    about 1e-3 at R = 9 to 10, no more than the vibration's own quantum, and the nuclei's own
+    energy must be added to it. To first order, for the lowest odd state alone (it carries nearly
+    all of c' far out), the standing part s_1 u / gap_1 costs the nuclei (1/M) integral of
+    (d/dR [s_1 / gap_1])^2 u^2, so the term is smaller by kappa^2 / M times that. Predictions,
+    written before the run (rough figure: the share is 0.8 / (M gap_1), with gap_1 = 4 R exp(-R-1),
+    so 3 % at R = 7, 10 % at R = 8.2, 20 % at R = 9, 50 % at R = 10): under 0.001 micro-units
+    for v up to 8; +0.010 to +0.025 at v = 16 and +0.02 to +0.05 at v = 17, bringing v = 12 to
+    17 to within 0.01 of the +0.005 the lower levels show; at v = 18 and 19 the first
+    correction is too much (it is no longer small) and overshoots."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -6963,7 +6981,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     gap = e[1:] - e[0]
                     return (float(np.sum(p_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] * p_n[1:] / gap)),
                             float(np.sum(rz[1:] ** 2 / gap)), float(np.sum((2 * tx[1:] / R) ** 2 / gap)), float(np.sum((p_n[1:] / R) ** 2 / gap)),
-                            float(np.sum(p_n[1:] ** 2 / gap ** 2)))
+                            float(np.sum(p_n[1:] ** 2 / gap ** 2)), float(abs(s_n[1]) / gap[0]), float(gap[0]), float(s_n[1] ** 2 / gap[0]))
                 print("H139, the standing part of the unlike term:")
                 print("checks at R = 2.0 (steps in R, angle, shift): sum p^2/gap (1/2 by the sum rule), c', b'   " + ";   ".join(f"({d_}, {t_}, {z_}): {x_[0]:.4f}, {x_[1]:.4f}, {x_[2]:+.4f}" for d_, t_, z_ in ((0.01, 0.02, 0.01), (0.005, 0.02, 0.01), (0.01, 0.01, 0.01), (0.01, 0.02, 0.005), (0.02, 0.04, 0.02)) for x_ in (unlike_parts(2.0, d_, t_, z_),)), flush=True)
                 ug = grid[grid <= max(7.05, far + 0.05)]
@@ -7090,8 +7108,10 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                             st = -sc * kap2 * (float(np.sum(Cu_f(rr_f) * v_ * v_)) + 2 * float(np.sum(Bu_f(rm) * vm * d1)))
                             e_inf = (4 * lev_e[56000][lev] - lev_e[28000][lev]) / 3
                             reach = float(rr_f[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])
-                            out.append((sc * e_inf + like, mov, st, reach))
+                            den = sc * kap2 / Me * float(np.sum(G1_s(np.clip(rr_f, 0.3, ru), 1) ** 2 * (rr_f <= ru) * v_ * v_))
+                            out.append((sc * e_inf + like, mov, st, reach, den))
                         return out
+                    G1_s = CubicSpline(ug, ul[:, 7])
                     print("H143, HD+ up the ladder (T2+ line from 30 levels; curve computed finely out to R = " + f"{far})")
                     t2c = chain_levels(tb.M_T, tb.M_T, len(t2_hi))
                     rem_t2 = np.array([1e6 * (t2_hi[k] - t2c[k][0]) for k in range(len(t2_hi))])
@@ -7104,6 +7124,13 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         rem = 1e6 * (hd_hi[k] - tot)
                         ln_ = float(line_hi(hd_hi[k]))
                         print(f"{k:2d}   {hd_hi[k]:+.14f}   {1e6 * hdc[k][1]:+.4f}   {1e6 * hdc[k][2]:+.4f}   {rem:+.4f}   {ln_:+.4f}   {rem - ln_:+.4f}   {rem - ln_ + 1e6 * hdc[k][2]:+.4f}   {hdc[k][3]:.2f}   {float(Cu_f(np.array(min(hdc[k][3], ru)))):.1f}", flush=True)
+                    print("H144, the nuclei's energy in the standing part's denominator (the lowest odd state alone), first correction:")
+                    print("R: gap to the odd state, its share of c', |s_1| / gap:   " + ";   ".join(f"{ug[i_]:.1f}: {ul[i_, 8]:.5f}, {ul[i_, 9] / ul[i_, 1]:.3f}, {ul[i_, 7]:.2f}" for R_ in (2.0, 4.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0) for i_ in (int(np.argmin(np.abs(ug - R_))),)))
+                    print("HD+ v   the standing and mixed parts   the correction   as a share   off the line before   off the line with it")
+                    for k in range(len(hd_hi)):
+                        tot = hdc[k][0] + hdc[k][1] + hdc[k][2]
+                        off = 1e6 * (hd_hi[k] - tot) - float(line_hi(hd_hi[k]))
+                        print(f"{k:2d}   {1e6 * hdc[k][2]:+.4f}   {1e6 * hdc[k][4]:+.4f}   {-hdc[k][4] / hdc[k][2]:.3f}   {off:+.4f}   {off - 1e6 * hdc[k][4]:+.4f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7973,7 +8000,7 @@ def main():
                  "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part",
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
-                 "unlike_up_the_ladder"):
+                 "unlike_up_the_ladder", "standing_denominator"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
