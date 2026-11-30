@@ -1107,6 +1107,9 @@ Asked for on 29 November: properties that are well documented, strange, and bear
 | The whole chain in the block with real storing elements | H127: write, read, erase, read again with magnetic grains, all in streams: writing and erasing without fault, reading 37 to 40 of 40. Open: the answers' effect on other grains, many unlike grains to a cell in the dynamics, far more places than the 126 followed (H126), writing and reading in the same stream | mostly done |
 | A lasting stream (hundreds of writes) with 98 or more senders | H115: 160 writes 3 pulse lengths apart, all written (two sets). H131: against 5000 places, a write every 6 pulse lengths leaves the worst place at 0.27 to 0.30 of 0.4; every 3: no stray past the threshold, one target of 320 lost. Every 5 and every 4 clean in four sets each. Not done: thousands of writes, 218 senders | mostly done |
 | Whether a sender in a solid can push without pulling | H124: no; the pull has the push's area, and a sender 25 pulse lengths across can spread it to 0.09 of the push. The stream with such pulses (strong push, long weak pull) is not run | answered |
+| The muonic ions with unlike nuclei (pdμ, ptμ, dtμ) on the even and the odd curve solved together | H145: the count in powers of (1/M₁ − 1/M₂) breaks for them (the second order gives 1.7, 1.6, 1.3 times the true effect of −1221, −2200, −144 micro-units). Foretold for the coupled solution: within 10 % | medium |
+| What HD⁺ is left with | H141, H144: +0.004 micro-units above the line at the bottom, drifting to +0.015 at v = 16 to 17; about 1 % of the moving part. Not explained | small to medium |
+| What the like muonic ions are left with | H142: +127, +21, +6 micro-units after every part computed (0.29, 0.09, 0.04 % of the whole distance), falling about as (m/M)³; the pieces named and not computed are the slopes of the in-between states and the second order in the nuclei's energy (H136) | medium |
 
 ## H64. Pendulums on a movable plate
 
