@@ -1706,4 +1706,47 @@ theorem ladder_product :
     (2.0 : ℝ) < (24.447 / 23.848 - 1) * 95.207 ∧ (24.447 / 23.848 - 1 : ℝ) * 95.207 < 2.4 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H153: what the chain is left with for like nuclei -/
+
+/-- **The denominator's series, with what is left over (H153).** With the gap `g`
+and the nuclei's own energy `k` in the denominator,
+`1/(g + k) = 1/g − k/g² + k²/(g²(g + k))`: the first two terms are what the
+chain had (for the lag), the last is everything beyond. -/
+theorem denominator_series (g k : ℝ) (hg : 0 < g) (hk : 0 < g + k) :
+    1 / (g + k) = 1 / g - k / g ^ 2 + k ^ 2 / (g ^ 2 * (g + k)) := by
+  have h1 : g ≠ 0 := ne_of_gt hg
+  have h2 : g + k ≠ 0 := ne_of_gt hk
+  field_simp
+  ring
+
+/-- **The first term takes away too much (H153).** For one level with coupling
+`w`, the second-order energy with the whole denominator lies below the gap-only
+value corrected by the first term of the series. -/
+theorem first_term_overshoots (w g k : ℝ) (hg : 0 < g) (hk : 0 < g + k) :
+    -(w ^ 2 / (g + k)) ≤ -(w ^ 2 / g) + w ^ 2 * k / g ^ 2 := by
+  have h := denominator_series g k hg hk
+  have h3 : 0 ≤ w ^ 2 * (k ^ 2 / (g ^ 2 * (g + k))) :=
+    mul_nonneg (sq_nonneg w) (div_nonneg (sq_nonneg k) (le_of_lt (mul_pos (pow_pos hg 2) hk)))
+  have h4 : w ^ 2 / (g + k) = w ^ 2 * (1 / (g + k)) := by ring
+  have h5 : w ^ 2 * (1 / g - k / g ^ 2 + k ^ 2 / (g ^ 2 * (g + k))) =
+      w ^ 2 / g - w ^ 2 * k / g ^ 2 + w ^ 2 * (k ^ 2 / (g ^ 2 * (g + k))) := by ring
+  rw [h4, h, h5]
+  linarith
+
+/-- **The account for like nuclei (H153).** For ppμ, ddμ, ttμ the pieces (lag,
+standing, mixed, the grid's own coupling, fourth order, beyond) add to what the
+chain is left with within 0.1 micro-units, and the other states' turning with
+the axis in the denominators is between 0.8 and 0.9 of it. -/
+theorem like_remainder_account :
+    (3.553 + 84.499 + 43.512 - 0.199 - 4.112 - 0.109 : ℝ) - 127.189 < 0.1 ∧
+    (-0.1 : ℝ) < 3.553 + 84.499 + 43.512 - 0.199 - 4.112 - 0.109 - 127.189 ∧
+    (1.885 + 12.138 + 9.331 - 0.116 - 1.379 - 0.013 : ℝ) - 21.833 < 0.1 ∧
+    (-0.1 : ℝ) < 1.885 + 12.138 + 9.331 - 0.116 - 1.379 - 0.013 - 21.833 ∧
+    (0.754 + 3.763 + 3.554 - 0.084 - 0.600 - 0.003 : ℝ) - 7.384 < 0.1 ∧
+    (-0.1 : ℝ) < 0.754 + 3.763 + 3.554 - 0.084 - 0.600 - 0.003 - 7.384 ∧
+    (0.8 : ℝ) < 110.502 / 127.189 ∧ (110.502 : ℝ) / 127.189 < 0.9 ∧
+    (0.8 : ℝ) < 18.023 / 21.833 ∧ (18.023 : ℝ) / 21.833 < 0.9 ∧
+    (0.8 : ℝ) < 6.149 / 7.384 ∧ (6.149 : ℝ) / 7.384 < 0.9 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

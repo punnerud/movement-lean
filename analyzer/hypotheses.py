@@ -168,6 +168,7 @@
     hypotheses.py whole_at_once H151: the whole three-body problem solved at once in the chain's Gaussians (no series), as a referee for the chain
     hypotheses.py whole_other_settings H151, second part: the direct solution under other steps, grid ends and limits
     hypotheses.py mass_ladder   H152: made-up heavier nuclei: the chain's excess over the direct solution against 1 / M
+    hypotheses.py like_remainders H153: what the chain is left with for like nuclei (pp-mu, dd-mu, tt-mu): the direct solution taken apart
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6656,7 +6657,7 @@ def two_curves_dt():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
-def _whole_blocks(h, n, r_lo=0.0, cut=1e-12):
+def _whole_blocks(h, n, r_lo=0.0, cut=1e-12, mend=False):
     """The pieces of the whole problem (H151) on a grid R_k = r_lo + h (k + 1), k = 0 .. n - 1: at
     each R the larger set of round Gaussians on the axis (the one the chain's curve is made of),
     split into combinations even and odd under the mirror through the midpoint, the nearly
@@ -6664,8 +6665,12 @@ def _whole_blocks(h, n, r_lo=0.0, cut=1e-12):
     with the nuclei at rest is diagonal. Kept per R: those energies, <L^2> (the cloud turning with
     the axis) and the turning part of grad_R . grad_r; per pair of neighbouring R: the overlaps of
     the functions at the one with the functions at the other, and of d/dz between them. All in
-    closed form; no differences are taken here."""
+    closed form; no differences are taken here.
+    With `mend` (H153) also kept per R: the lowest even state at R + h and at R - h found in the very
+    same combinations of Gaussians as at R (H142's second mend), as its overlaps with the states at
+    R ("ap", "am"); where that cannot be done (the smallest R) they are left out."""
     from scipy.special import erf
+    from scipy.linalg import eigh as geigh
     F0 = lambda x: np.where(x < 1e-12, 1.0, 0.5 * np.sqrt(np.pi / np.maximum(x, 1e-300)) * erf(np.sqrt(np.maximum(x, 0.0))))
     big_n = 0.04 * 1.9 ** np.arange(20)
     big_x = np.array([0.06, 0.15, 0.4, 1.0, 2.5, 6.0])
@@ -6686,8 +6691,7 @@ def _whole_blocks(h, n, r_lo=0.0, cut=1e-12):
             v = np.zeros(N); v[j] = np.sqrt(0.5); v[jm] = -np.sqrt(0.5); cols_o.append(v)
     Ce, Co = np.array(cols_e).T, np.array(cols_o).T
     out, prev = [], None
-    for k in range(n):
-        R = r_lo + h * (k + 1)
+    def mats(R):
         z = f * R / 2
         d2 = (z[:, None] - z[None]) ** 2
         S = pref * np.exp(-mu * d2)
@@ -6695,18 +6699,33 @@ def _whole_blocks(h, n, r_lo=0.0, cut=1e-12):
         Hg = mu * (3 - 2 * mu * d2) * S
         for zc in (-R / 2, R / 2):
             Hg = Hg - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * (Pz - zc) ** 2)
-        Xs, es = [], []
+        return z, S, Hg
+    for k in range(n):
+        R = r_lo + h * (k + 1)
+        z, S, Hg = mats(R)
+        Xs, es, raw = [], [], []
         for Cp in (Ce, Co):
             s_, U_ = np.linalg.eigh(Cp.T @ S @ Cp)
             keep = s_ > cut * s_.max()
             X = Cp @ (U_[:, keep] / np.sqrt(s_[keep]))
             hh_ = X.T @ Hg @ X
             e_, C_ = np.linalg.eigh(0.5 * (hh_ + hh_.T))
-            Xs.append(X @ C_); es.append(e_)
+            Xs.append(X @ C_); es.append(e_); raw.append(X)
         Xe, Xo = Xs
         Lg = 4 * mu * z[:, None] * z[None] * S                       # <g_i| L_x^2 + L_y^2 |g_j>
         Wg = 2 * mu * (z[:, None] + z[None]) * S / R                 # <g_i| (2 d_x d_theta - d_z) / R |g_j>
         blk = {"R": R, "eg": es[0], "eu": es[1], "Lgg": Xe.T @ Lg @ Xe, "Luu": Xo.T @ Lg @ Xo, "Wgu": Xe.T @ Wg @ Xo}
+        if mend and R - h > 0.05:
+            try:
+                for key, Rq in (("ap", R + h), ("am", R - h)):
+                    zq, Sq, Hq = mats(Rq)
+                    _, cq = geigh(raw[0].T @ Hq @ raw[0], raw[0].T @ Sq @ raw[0], subset_by_index=[0, 0])
+                    gq = raw[0] @ cq[:, 0]
+                    gq = gq / np.sqrt(gq @ Sq @ gq)
+                    vq = Xe.T @ (pref * np.exp(-mu * (z[:, None] - zq[None]) ** 2)) @ gq
+                    blk[key] = vq if vq[0] >= 0 else -vq
+            except np.linalg.LinAlgError:
+                blk.pop("ap", None)
         if prev is not None:
             zp, Xep, Xop = prev
             Sc = pref * np.exp(-mu * (zp[:, None] - z[None]) ** 2)
@@ -6974,6 +6993,230 @@ def whole_at_once():
         res[name] = (e, F2, ratio)
         print(f"{name}   {e['two curves']:+.2f}   {chain_two[name]:+.2f}   {e['all odd, lowest even']:+.2f}   {e['all even, lowest odd']:+.2f}   {e['all states']:+.2f}   {e['all odd, lowest even'] + e['all even, lowest odd'] - e['two curves']:+.2f}   {true_read[name]:+.1f}   {chain_whole[name]:+.2f}   {ratio:.4f}   {F2:.4f}   {(ratio - 1) * (M + 0.5):.3f}", flush=True)
     return el, mu, res
+
+
+def _whole_series(bl, h, Me):
+    """H153: the direct solution for like nuclei taken apart. P is the lowest even state of the light
+    particle at every R, Q all the other even states. With chi, E0 the lowest state in P alone (the
+    curve with its first-order term), w = H_QP chi is what couples it to Q, and to second order in
+    that coupling the energy is E2 = -w . (H_QQ - E0)^-1 w. Writing H_QQ - E0 = gap + K, with gap(R)
+    the other states' energies above the lowest at the same R and K the rest (K_U = U_0(R) - E0,
+    K_R the nuclei's radial kinetic energy in Q through the overlaps between neighbouring R, K_L the
+    other states' own turning with the axis, <L^2> / (Me R^2)), the series in K is
+    E2 = T0 + T1 + ..., T_j = -w . (-G K)^j G w, G = 1 / gap. Odd orders in the coupling vanish; the
+    fourth is E4 = -sum_v <chi_v| H_PQ y>^2 / (E_v - E0) - E2 (y . y), y = (H_QQ - E0)^-1 w.
+    E2, E4 and the rest are taken with w exactly as the grid has it. For the parts (the lag, with
+    chi'; standing, with chi; mixed) w is formed anew from the blocks' mended neighbours ("ap",
+    "am": the lowest state at R + h and R - h in the same combinations of Gaussians as at R), since
+    a second difference across a change in the count of functions kept is not to be trusted (H142,
+    and the first run of this test). All energies before the shortening for the reduced mass."""
+    from scipy.linalg import eigh_tridiagonal, lu_factor, lu_solve
+    n, eps = len(bl), 1.0 / Me
+    R = np.array([b["R"] for b in bl])
+    sg = np.ones(n)
+    for k in range(n - 1):                                            # the lowest state's sign followed through R
+        sg[k + 1] = sg[k] * (1.0 if bl[k]["Ogg"][0, 0] >= 0 else -1.0)
+    e0 = np.array([b["eg"][0] for b in bl])
+    dg = e0 + 1 / R + 2 * eps / (h * h) + eps * np.array([b["Lgg"][0, 0] for b in bl]) / R ** 2
+    off = -eps / (h * h) * np.array([abs(bl[k]["Ogg"][0, 0]) for k in range(n - 1)])
+    Ev, Xv = eigh_tridiagonal(dg, off)
+    E0, chi = Ev[0], Xv[:, 0] * np.sign(Xv[int(np.argmax(np.abs(Xv[:, 0]))), 0])
+    zero = lambda k: np.zeros(len(bl[k]["eg"]) - 1)
+    cp, cm = np.append(chi[1:], 0.0), np.append(0.0, chi[:-1])
+    a = [sg[k + 1] * bl[k]["Ogg"][1:, 0] if k < n - 1 else zero(k) for k in range(n)]      # <n at R_k | 0 at R_k+1>
+    b_ = [sg[k - 1] * bl[k - 1]["Ogg"][0, 1:] if k else zero(k) for k in range(n)]        # <0 at R_k-1 | n at R_k>
+    wL = [eps * sg[k] * bl[k]["Lgg"][1:, 0] / R[k] ** 2 * chi[k] for k in range(n)]
+    w_grid = [wL[k] - eps / (h * h) * (a[k] * cp[k] + b_[k] * cm[k]) for k in range(n)]
+    wl, ws, mended = [], [], 0
+    for k in range(n):
+        if "ap" in bl[k] and "am" in bl[k]:
+            ak, bk = sg[k] * bl[k]["ap"][1:], sg[k] * bl[k]["am"][1:]
+            wl.append(-eps / (h * h) * 0.5 * (ak - bk) * (cp[k] - cm[k]))
+            ws.append(wL[k] - eps / (h * h) * (ak + bk) * chi[k])
+            mended += 1
+        else:
+            wl.append(-eps / (h * h) * 0.5 * (a[k] - b_[k]) * (cp[k] - cm[k]))
+            ws.append(wL[k] - eps / (h * h) * 0.5 * (a[k] + b_[k]) * (cp[k] + cm[k]))
+    gap = [b["eg"][1:] - b["eg"][0] for b in bl]
+    dot = lambda x, y: float(sum(float(u @ v) for u, v in zip(x, y)))
+    add = lambda *xs: [sum(v) for v in zip(*xs)]
+    G = lambda x: [x[k] / gap[k] for k in range(n)]
+    KU = lambda x: [(e0[k] + 1 / R[k] - E0) * x[k] for k in range(n)]
+    KL = lambda x: [eps / R[k] ** 2 * (bl[k]["Lgg"][1:, 1:] @ x[k]) for k in range(n)]
+    def KR(x):
+        out = []
+        for k in range(n):
+            y = 2 * x[k]
+            if k < n - 1:
+                y = y - bl[k]["Ogg"][1:, 1:] @ x[k + 1]
+            if k:
+                y = y - bl[k - 1]["Ogg"][1:, 1:].T @ x[k - 1]
+            out.append(eps / (h * h) * y)
+        return out
+    w = add(wl, ws)
+    xl, xs = G(wl), G(ws)
+    res = {"E0": E0, "points mended": float(mended), "lag": -dot(wl, xl), "standing": -dot(ws, xs), "mixed": -2 * dot(wl, xs)}
+    res["gap-only, the grid's own coupling"] = -dot(w_grid, G(w_grid))
+    for nm, Kp in (("U", KU), ("R", KR), ("L", KL)):
+        kl, ks = Kp(xl), Kp(xs)
+        res["T1 " + nm + " lag"], res["T1 " + nm + " standing"], res["T1 " + nm + " mixed"] = dot(xl, kl), dot(xs, ks), 2 * dot(xs, kl)
+    x = add(xl, xs)
+    for j in range(3):                                                # the series in K, with the mended coupling
+        res[f"T{j}"] = -dot(w, x)
+        x = [-v for v in G(add(KU(x), KL(x), KR(x)))]
+    def block_solve(D, Bu, rhs):
+        lus = []
+        for k in range(n):
+            Dk = D(k)
+            if k and Bu:
+                Dk = Dk - Bu[k - 1].T @ lu_solve(lus[-1], Bu[k - 1])
+            lus.append(lu_factor(Dk))
+        outs = []
+        for b in rhs:
+            y = [b[0]]
+            for k in range(1, n):
+                y.append(b[k] - Bu[k - 1].T @ lu_solve(lus[k - 1], y[k - 1]) if Bu else b[k])
+            x_ = [None] * n
+            x_[-1] = lu_solve(lus[-1], y[-1])
+            for k in range(n - 2, -1, -1):
+                x_[k] = lu_solve(lus[k], y[k] - Bu[k] @ x_[k + 1] if Bu else y[k])
+            outs.append(x_)
+        return outs
+    Bq = [-eps / (h * h) * bl[k]["Ogg"][1:, 1:] for k in range(n - 1)]
+    Lq = lambda k: eps * bl[k]["Lgg"][1:, 1:] / R[k] ** 2
+    Dfull = lambda k: np.diag(bl[k]["eg"][1:] + 1 / R[k] + 2 * eps / (h * h) - E0) + Lq(k)
+    yl, ys, y = block_solve(Dfull, Bq, (wl, ws, w_grid))
+    E2 = -dot(w_grid, y)
+    res.update({"E2": E2, "E2 lag": -dot(wl, yl), "E2 standing": -dot(ws, ys), "E2 mixed": -2 * dot(wl, ys)})
+    zl, zs = block_solve(lambda k: Dfull(k) - Lq(k), Bq, (wl, ws))                         # the other states' turning left out of the denominators
+    res.update({"noL lag": -dot(wl, zl), "noL standing": -dot(ws, zs), "noL mixed": -2 * dot(wl, zs)})
+    ql, qs = block_solve(lambda k: np.diag(gap[k]) + Lq(k), None, (wl, ws))                # gap and turning alone
+    res.update({"gapL lag": -dot(wl, ql), "gapL standing": -dot(ws, qs), "gapL mixed": -2 * dot(wl, qs)})
+    u = np.zeros(n)
+    for k in range(n):
+        t = eps * bl[k]["Lgg"][0, 1:] @ y[k] / R[k] ** 2
+        if k < n - 1:
+            t -= eps / (h * h) * (bl[k]["Ogg"][0, 1:] @ y[k + 1])
+        if k:
+            t -= eps / (h * h) * (bl[k - 1]["Ogg"][1:, 0] @ y[k - 1])
+        u[k] = -sg[k] * t
+    res["check: chi . H_PQ psi_1 less E2"] = float(chi @ u) - E2
+    cv = Xv[:, 1:].T @ u
+    res["E4 reshaping"] = -float(np.sum(cv ** 2 / (Ev[1:] - E0)))
+    res["E4 norm"] = -E2 * dot(y, y)
+    res["weight in Q"] = dot(y, y)
+    full = _whole_ground(bl, h, Me, 0.0, None, 0)[0]
+    res["full"] = full
+    res["sixth order and on"] = full - E0 - E2 - res["E4 reshaping"] - res["E4 norm"]
+    return res
+
+
+def like_remainders_other_settings():
+    """H153, second part: the settings the taking apart rests on. Steps twice as coarse, and the
+    limit for linear dependence 1e-11 and 1e-13 for 1e-12 (it moves the R at which the count of
+    functions kept changes). Foretold before this run (the first part seen): the whole second order
+    by parts, the turning with everything else in place and the fourth order move by less than 0.5
+    (pp-mu), 0.2 (dd-mu), 0.1 (tt-mu); the gap-only parts and K's first terms by less than 1, 0.3,
+    0.15."""
+    return like_remainders((("steps twice as coarse", 0.04, 399, 1e-12), ("limit 1e-11", 0.02, 799, 1e-11), ("limit 1e-13", 0.02, 799, 1e-13)))
+
+
+def like_remainders(settings=(("as in H151", 0.02, 799, 1e-12),)):
+    """H153: which terms make up what the chain is left with for like nuclei? For pp-mu, dd-mu,
+    tt-mu the chain (curve, first-order term, then to second order the lag, the standing and the
+    mixed part with only the gap in the denominators, and the lag's denominators' first correction)
+    is lower than the direct solution of H151 by 131.4, 23.3, 8.1 micro-units; of that 4.2, 1.5, 0.8
+    is in the first-order stage (the two programs' lowest state alone), so 127.2, 21.8, 7.4 is in
+    what comes after. Seen in H151's numbers before this test was thought out (so a pattern after
+    the fact): that remainder over the direct solution's part beyond first order (2149.6, 723.6,
+    380.2) is 0.59 / (M + m/2) for all three (0.555, 0.551, 0.526 with the first-order stage taken
+    out): relatively one order in m/M further on.
+    The claim. In the exact second-order energy the denominator is the gap plus K, the nuclei's own
+    energy while the cloud is in the other state. The chain has K to first order for the lag only,
+    with the cloud's other states frozen (H136). It lacks the other states' own first-order term
+    (their own turning with the axis, <L^2> / (Me R^2), and parting): they are p- and d-like along
+    the axis, <L^2> of 2 to 6, so with R near 3 and gaps near 0.6 the denominators are larger by
+    about (0.3 to 0.7) / Me. That is of the size and of the mass dependence seen.
+    The test: the direct solution taken apart (`_whole_series`), every piece from the same blocks,
+    two steps and the limit of step zero. Predictions, written before the run (micro-units):
+      (a) the gap-only second order agrees with the chain's: lag -1034.90, -430.48, -248.56;
+          standing -1087.63, -275.97, -122.85; mixed -295.92, -82.27, -37.18; each within 0.5 %;
+      (b) K's first term for the lag without the turning (K_U + K_R) is the chain's denominators'
+          correction, +141.71, +43.32, +21.01, within 15 % (the chain froze the other states);
+      (c) the other states' turning in the denominators (K_L, first term, all three parts) is the
+          main piece: between half and one and a half times 127.2, 21.8, 7.4;
+      (d) K_U + K_R to first order for the standing and mixed parts together is smaller in size
+          than half of (c) (K_U + the vibration's kinetic energy give zero on chi itself);
+      (e) all the rest together (K to second order and on, fourth order in the coupling and on) is
+          smaller in size than a third of 127.2, 21.8, 7.4;
+      (f) (c) over the gap-only second order, times M + m/2, is the same for the three ions within
+          15 %;
+      (g) the fourth order is smaller in size than 20, 3, 1.5 and what is beyond it smaller than 1.
+    After the first run (a fault of ours in the taking apart, not in the solution). The whole second
+    order, the fourth and the rest came out sound (they add up to the direct solution to 1e-9), but
+    the gap-only standing part came 15 % larger than the chain's (-1251 for -1088, pp-mu), changed
+    by 4 % when the step was halved, and K's first term for it was 290000 micro-units and grew
+    thirtyfold with the halving. At R = 2 and R = 3 alone the same blocks give the chain's a, c2, b
+    to the fourth decimal at every step from 0.04 to 0.001. So the trouble is at the R where the
+    count of Gaussians kept changes: there the second difference of the lowest state between
+    neighbouring R is taken across the change, H142's fault again, now in our taking apart (the
+    direct solution itself does not take that difference: it only uses the overlaps). Mended as in
+    H142: for the parts, the lowest state at R + h and R - h is found in the same combinations of
+    Gaussians as at R. The predictions stand as written; (a) to (f) are judged on the mended run,
+    (g) was settled by the first run already (the fourth order and what is beyond do not hang on
+    the mend). In the rewriting for the mend we put a wrong sign into the fourth order's reshaping
+    part; the check printed with it (chi . H_PQ psi_1 less E2, zero when right) showed 320 and the
+    sign was put back before any number was used."""
+    mu_ = tb.M_MU
+    ions = (("ppμ", tb.M_P / mu_), ("ddμ", tb.M_D / mu_), ("ttμ", tb.M_T / mu_))
+    chain = {"ppμ": (-0.4922374827, -1034.90, -1087.63, -295.92, 141.71, -0.4945142685), "ddμ": (-0.5303867733, -430.48, -275.97, -82.27, 43.32, -0.5311321591),
+             "ttμ": (-0.5459929680, -248.56, -122.85, -37.18, 21.01, -0.5463805490)}     # the chain at far = 12, limit 1e-12 (H150's run): first order, lag, standing, mixed, denominators, whole
+    parts = ("lag", "standing", "mixed")
+    print("H153, what the chain is left with for like nuclei: the direct solution taken apart (micro-units)")
+    table = {}
+    for label, h, n, cut in settings:
+        got = {}
+        for hh, nn in ((h, n), (h / 2, 2 * n + 1)):
+            bl = _whole_blocks(hh, nn, 0.0, cut, mend=True)
+            changes = sum(1 for k in range(1, nn) if len(bl[k]["eg"]) != len(bl[k - 1]["eg"]))
+            for name, M in ions:
+                got.setdefault(name, []).append(_whole_series(bl, hh, M + 0.5))
+            del bl
+        print(f"settings: {label} (steps {h} and {h / 2}, {n} and {2 * n + 1} points, limit {cut:g}; the count of even functions kept changes {changes} times along the finer grid)")
+        for name, M in ions:
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            c_, f_ = got[name]
+            z = {k: sc * (4 * f_[k] - c_[k]) / 3 for k in c_}
+            m = {k: 1e6 * v for k, v in z.items()}
+            st = lambda k: f"[{1e6 * sc * c_[k]:+.3f}, {1e6 * sc * f_[k]:+.3f}]"
+            ch = chain[name]
+            beyond = m["full"] - m["E0"]
+            rem_all = 1e6 * (ch[5] - z["full"])
+            rem1 = 1e6 * (ch[0] - z["E0"])
+            rem2 = rem1 - rem_all                                      # what the chain lacks after the first-order stage (positive)
+            t0 = sum(m[p_] for p_ in parts)
+            t1L = sum(m[f"T1 L {p_}"] for p_ in parts)
+            t1UR_sm = sum(m[f"T1 {q} {p_}"] for q in "UR" for p_ in ("standing", "mixed"))
+            t1UR_lag = m["T1 U lag"] + m["T1 R lag"]
+            e2p = sum(m[f"E2 {p_}"] for p_ in parts)
+            e4 = m["E4 reshaping"] + m["E4 norm"]
+            chl, chs, chm = ch[1] + ch[4], ch[2], ch[3]
+            print(f"{name}   M + m/2 = {Me:.4f}   lowest state alone {z['E0']:+.12f} (the chain {ch[0]:+.10f}: {rem1:+.3f})   all even states {z['full']:+.12f}   beyond first order {beyond:+.3f}   the chain less the direct solution {rem_all:+.3f}, after the first-order stage {-rem2:+.3f}   points mended {int(c_['points mended'])} of {n}, {int(f_['points mended'])} of {2 * n + 1}")
+            print(f"   gap-only second order: lag {m['lag']:+.3f} {st('lag')} (chain {ch[1]:+.2f})   standing {m['standing']:+.3f} {st('standing')} (chain {ch[2]:+.2f})   mixed {m['mixed']:+.3f} {st('mixed')} (chain {ch[3]:+.2f})   together {t0:+.3f}   with the grid's own coupling instead {m['gap-only, the grid\'s own coupling']:+.3f} {st('gap-only, the grid\'s own coupling')}")
+            print("   K to first order      " + "   ".join(f"{p_}: U {m[f'T1 U {p_}']:+.3f}, R {m[f'T1 R {p_}']:+.3f} {st(f'T1 R {p_}')}, turning {m[f'T1 L {p_}']:+.3f}" for p_ in parts))
+            print(f"   the lag's U + R {t1UR_lag:+.3f} (the chain's denominators' correction {ch[4]:+.2f})   the turning, all parts {t1L:+.3f}   U + R for standing and mixed {t1UR_sm:+.3f}")
+            print("   the series in K (mended coupling): " + ", ".join(f"T{j} {m[f'T{j}']:+.3f} {st(f'T{j}')}" for j in range(3)) + f" (T2 changes with the step: K applied twice crosses the changes of count again, so it is not to be trusted)   K beyond its first term, from the whole: {e2p - m['T0'] - m['T1']:+.3f}")
+            print(f"   whole denominators: the second order with the grid's own coupling {m['E2']:+.3f} {st('E2')}; by parts lag {m['E2 lag']:+.3f} {st('E2 lag')}, standing {m['E2 standing']:+.3f} {st('E2 standing')}, mixed {m['E2 mixed']:+.3f} {st('E2 mixed')}, together {e2p:+.3f}")
+            print(f"   against the chain: lag with its correction {chl:+.2f}: direct less chain {m['E2 lag'] - chl:+.3f}; standing {chs:+.2f}: {m['E2 standing'] - chs:+.3f}; mixed {chm:+.2f}: {m['E2 mixed'] - chm:+.3f}")
+            print("   the other states' turning in the denominators, everything else in place: " + ", ".join(f"{p_} {m[f'E2 {p_}'] - m[f'noL {p_}']:+.3f}" for p_ in parts) + f", together {e2p - sum(m[f'noL {p_}'] for p_ in parts):+.3f}; with the gap alone beside it: " + ", ".join(f"{p_} {m[f'gapL {p_}'] - m[p_]:+.3f}" for p_ in parts) + f", together {sum(m[f'gapL {p_}'] - m[p_] for p_ in parts):+.3f}")
+            print("   all but the turning in the denominators, from the gap-only value: " + ", ".join(f"{p_} {m[f'noL {p_}'] - m[p_]:+.3f}" for p_ in parts) + f", together {sum(m[f'noL {p_}'] - m[p_] for p_ in parts):+.3f}")
+            print(f"   fourth order: reshaping {m['E4 reshaping']:+.3f}, norm {m['E4 norm']:+.3f} (weight in the other states {z['weight in Q'] / sc:.5f}), together {e4:+.3f}   sixth order and on {m['sixth order and on']:+.3f}   check {m['check: chi . H_PQ psi_1 less E2']:+.1e}")
+            acc = (m["E2 lag"] - chl) + (m["E2 standing"] - chs) + (m["E2 mixed"] - chm) + (m["E2"] - e2p) + e4 + m["sixth order and on"]
+            print(f"   the account: lag {m['E2 lag'] - chl:+.3f}; standing {m['E2 standing'] - chs:+.3f}; mixed {m['E2 mixed'] - chm:+.3f}; the grid's own coupling less the mended parts {m['E2'] - e2p:+.3f}; fourth order {e4:+.3f}; beyond {m['sixth order and on']:+.3f}; sum {acc:+.3f} against {rem2:+.3f}")
+            print(f"   RESULT {label} {name}: first-order turning over the remainder {t1L / rem2:.3f}; the same over the gap-only second order times M + m/2: {-t1L / t0 * Me:.4f}; turning with everything else in place over the remainder {(e2p - sum(m[f'noL {p_}'] for p_ in parts)) / rem2:.3f}; times M + m/2 over the whole second order {-(e2p - sum(m[f'noL {p_}'] for p_ in parts)) / e2p * Me:.4f}", flush=True)
+            table[(label, name)] = (m, rem2, t1L, t1UR_lag, t1UR_sm, e4)
+            print(f"   PIECES {label} {name}: remainder {rem2:+.3f} = first-order stage apart; gap-only parts direct less chain {t0 - (ch[1] + ch[2] + ch[3]):+.3f}; lag's first term (U + R) less the chain's correction {t1UR_lag - ch[4]:+.3f}; turning, first term {t1L:+.3f}; U + R first term for standing and mixed {t1UR_sm:+.3f}; K beyond its first term {e2p - m['T0'] - m['T1']:+.3f}; grid's coupling less mended {m['E2'] - e2p:+.3f}; fourth order {e4:+.3f}; beyond {m['sixth order and on']:+.3f}", flush=True)
+    return table
 
 
 def third_curve_first_look():
@@ -8593,7 +8836,8 @@ def main():
                  "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
-                 "whole_other_settings", "mass_ladder"):
+                 "whole_other_settings", "mass_ladder", "like_remainders",
+                 "like_remainders_other_settings"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
