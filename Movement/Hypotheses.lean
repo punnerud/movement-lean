@@ -1617,4 +1617,12 @@ theorem two_curves_take_the_drift :
     (0.0023 : ℝ) < 0.1117 / 40 ∧ (0.0045 : ℝ) < 0.013 := by
   constructor <;> norm_num
 
+/-- **The settings H148 rests on.** Under the other limit the largest miss of
+the twenty levels, 0.0059, is inside the 0.006 foretold; a finer step moves
+the top level by 0.00078, more than the 0.0005 foretold, and the settled miss
+there, 0.0033, is still under a thirtieth of the count's 0.1117. -/
+theorem two_curves_other_settings :
+    (0.0059 : ℝ) < 0.006 ∧ (0.0005 : ℝ) < 1.35447 - 1.35369 ∧ (0.0033 : ℝ) < 0.1117 / 30 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

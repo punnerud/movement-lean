@@ -161,6 +161,7 @@
     hypotheses.py two_curves_together H146: the even and the odd curve solved together for pd-mu, pt-mu, dt-mu (with HD+ as the check)
     hypotheses.py odd_curve_own_term H147: the odd cloud's own <-grad_R^2> on the odd curve, then the two curves together
     hypotheses.py two_curves_up_the_ladder H148: the two curves together for HD+ v = 0 to 19 against the line
+    hypotheses.py two_curves_other_limit H148, second part: the same with the limit for linear dependence at 1e-11
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6615,6 +6616,14 @@ def two_curves_up_the_ladder():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def two_curves_other_limit():
+    """H148, second part: the same with the limit for linear dependence at 1e-11 instead of 1e-12
+    (the setting that undid H135's standing part, H142). Foretold: no level's distance from the
+    line moves by more than 0.002 micro-units (the scatter H140 found between these two limits),
+    and all twenty stay within 0.006."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-11, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7259,7 +7268,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         return radial + 2 * turn / R ** 2, radial, 2 * turn / R ** 2
                     bo = np.array([bracket_odd(R) for R in ug])
                     BRu_s = CubicSpline(ug, bo[:, 0])
-                    def two_curves(M1, M2, n_pts=8000, rmax=24.0, lev=0, odd_own=False):
+                    def two_curves(M1, M2, n_pts=8000, rmax=24.0, lev=0, odd_own=False, shift=None):
                         M = 2 * M1 * M2 / (M1 + M2)
                         sc, Me = 1 / (1 + 0.5 / M), M + 0.5
                         kap = sc * (1 / M1 - 1 / M2) / 2                    # kappa is scaled as the like terms are (H147)
@@ -7276,7 +7285,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         Hg = sp_diags([dg, od, od], [0, 1, -1])
                         Hu = sp_diags([dg + gp + ((hold(BRu_s, rr) - BR(rr)) / Me if odd_own else 0.0), od, od], [0, 1, -1])
                         H = sp_bmat([[Hg, kap * C.T], [kap * C, Hu]]).tocsc()
-                        ec, wc = eigsh(H, k=1, sigma=float(ev[0]) - (0.01 if lev == 0 else 1e-6), which="LM")
+                        ec, wc = eigsh(H, k=1, sigma=float(ev[0]) - (shift if shift is not None else (0.01 if lev == 0 else 1e-6)), which="LM")
                         dv = Dm @ v_
                         first = -kap ** 2 * float(np.sum((pp_ * dv + ss_ * v_) ** 2 / gp))                      # second order, the lowest odd state alone
                         rest = -kap ** 2 * (float(np.sum((Cu_f(rr) - ss_ ** 2 / gp) * v_ * v_)) + 2 * float(np.sum((Bu_f(rr) - ss_ * pp_ / gp) * v_ * dv))
@@ -7303,6 +7312,11 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         c_ = two_curves(MP_, MD_, lev=k, odd_own=True)
                         base = 1e6 * (hd_hi[k] - hdc[k][0]) - float(line_hi(hd_hi[k]))
                         print(f"{k:2d}   {1e6 * c_[0]:+.4f}   {1e6 * c_[1]:+.4f}   {1e6 * c_[2]:+.4f}   {1e6 * (c_[0] + c_[2]):+.4f}   {1e6 * (hdc[k][1] + hdc[k][2]):+.4f}   {base - 1e6 * (hdc[k][1] + hdc[k][2]):+.4f}   {base - 1e6 * (c_[0] + c_[2]):+.4f}   {c_[3]:.2e}", flush=True)
+                    print("H148, other settings (foretold: none moves a level by more than 0.0005 micro-units)")
+                    print("v   the whole unlike effect: as above (8000 points to R = 24, shift 1e-6)   16000 points   to R = 32 with 10667 points   shift 3e-6")
+                    for k in (0, 5, 10, 15, 17, 18, 19):
+                        vals = [two_curves(MP_, MD_, lev=k, odd_own=True, **kw) for kw in ({}, {"n_pts": 16000}, {"n_pts": 10667, "rmax": 32.0}, {"shift": 3e-6})]
+                        print(f"{k:2d}   " + "   ".join(f"{1e6 * (v_[0] + v_[2]):+.5f}" for v_ in vals), flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8174,7 +8188,7 @@ def main():
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
                  "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
-                 "two_curves_up_the_ladder"):
+                 "two_curves_up_the_ladder", "two_curves_other_limit"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
