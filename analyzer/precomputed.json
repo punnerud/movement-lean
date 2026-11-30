@@ -9258,7 +9258,52 @@
       2.126,
       2.22
      ],
-     "reading": "what is over goes as 1/M within 5 %; points to cross terms of order kappa^2/M; three points, found after the fact; to be tested"
+     "reading": "what is over goes as 1/M within 5 %; points to cross terms of order kappa^2/M; three points, found after the fact; to be tested",
+     "product_at_earlier_stages": {
+      "second_order": [
+       7.08,
+       6.66,
+       5.73
+      ],
+      "two_curves_before_odd_own_term": [
+       3.01,
+       2.9,
+       3.01
+      ]
+     },
+     "sensitivity_to_like_remainder": {
+      "share_of_reading_used": [
+       0.0,
+       0.5,
+       1.0,
+       1.5
+      ],
+      "products": [
+       [
+        2.97,
+        2.45,
+        4.45
+       ],
+       [
+        2.58,
+        2.29,
+        3.28
+       ],
+       [
+        2.21,
+        2.13,
+        2.21
+       ],
+       [
+        1.86,
+        1.97,
+        1.23
+       ]
+      ],
+      "reading": "the pattern stands or falls with the reading of the like remainder"
+     },
+     "power_of_mass_between_ends": -0.995,
+     "prediction_for_next_test": "terms of order kappa^2/M come to +2.2/(M + m/2) of the effect within a quarter, for all three ions"
     }
    }
   },
