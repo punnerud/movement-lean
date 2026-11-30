@@ -9204,6 +9204,62 @@
      ]
     },
     "reading": "each would need more than its lighter like neighbour is left with; the reading between three ions cannot be what is wrong unless the like remainder is not monotone in mass"
+   },
+   "first_look_third_curve": {
+    "status": "a look, not a test; supposed beforehand that the second odd state holds more than half of the other odd states' standing sum: it holds 0.16 to 0.26",
+    "R": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "standing_sum_other_odd_states": [
+     0.8215,
+     0.3636,
+     0.2813,
+     0.2878,
+     0.3769
+    ],
+    "second_odd_state_part": [
+     0.1337,
+     0.0869,
+     0.0731,
+     0.0707,
+     0.069
+    ],
+    "second_odd_state_gap": [
+     1.2128,
+     0.8474,
+     0.6579,
+     0.5512,
+     0.4516
+    ],
+    "lowest_odd_state_gap": [
+     0.887,
+     0.4351,
+     0.2095,
+     0.1005,
+     0.0213
+    ],
+    "seen_afterwards": {
+     "excess_share": [
+      0.1794,
+      0.1539,
+      0.1019
+     ],
+     "mass_M_plus_half": [
+      12.3384,
+      13.8134,
+      21.7884
+     ],
+     "product": [
+      2.214,
+      2.126,
+      2.22
+     ],
+     "reading": "what is over goes as 1/M within 5 %; points to cross terms of order kappa^2/M; three points, found after the fact; to be tested"
+    }
    }
   },
   "H150_two_curves_dt": {

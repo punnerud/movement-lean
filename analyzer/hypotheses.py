@@ -164,6 +164,7 @@
     hypotheses.py two_curves_other_limit H148, second part: the same with the limit for linear dependence at 1e-11
     hypotheses.py other_odd_states_moving H149: the other odd states' moving part with the nuclei's energy in its denominators
     hypotheses.py two_curves_dt H150: the two curves together for DT+ v = 0 to 12 against the line
+    hypotheses.py third_curve_first_look a first look for the test after H149: the second odd state's part of the standing sum
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6652,6 +6653,13 @@ def two_curves_dt():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def third_curve_first_look():
+    """A first look for the test after H149 (not a test): how much of the other odd states'
+    standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
+    more than half at R = 2 to 4."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7114,7 +7122,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     return (float(np.sum(p_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] * p_n[1:] / gap)),
                             float(np.sum(rz[1:] ** 2 / gap)), float(np.sum((2 * tx[1:] / R) ** 2 / gap)), float(np.sum((p_n[1:] / R) ** 2 / gap)),
                             float(np.sum(p_n[1:] ** 2 / gap ** 2)), float(abs(s_n[1]) / gap[0]), float(gap[0]), float(s_n[1] ** 2 / gap[0]),
-                            float(abs(p_n[1])), float(s_n[1] * np.sign(p_n[1])))
+                            float(abs(p_n[1])), float(s_n[1] * np.sign(p_n[1]))) + (lambda od: (float(od[0]), float(s_n[1 + od[1]] ** 2 / gap[od[1]]), float(gap[od[1]]), float(p_n[1 + od[1]] ** 2 / gap[od[1]]), float(len(od))))(
+                                np.nonzero((np.abs(p_n[1:]) > 1e-5) | (np.abs(s_n[1:]) > 1e-5))[0])   # the odd states by their amplitudes; the second of them (first look for a third curve)
                 print("H139, the standing part of the unlike term:")
                 print("checks at R = 2.0 (steps in R, angle, shift): sum p^2/gap (1/2 by the sum rule), c', b'   " + ";   ".join(f"({d_}, {t_}, {z_}): {x_[0]:.4f}, {x_[1]:.4f}, {x_[2]:+.4f}" for d_, t_, z_ in ((0.01, 0.02, 0.01), (0.005, 0.02, 0.01), (0.01, 0.01, 0.01), (0.01, 0.02, 0.005), (0.02, 0.04, 0.02)) for x_ in (unlike_parts(2.0, d_, t_, z_),)), flush=True)
                 ug = grid[grid <= max(7.05, far + 0.05)]
@@ -7365,6 +7374,12 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         c_ = two_curves(tb.M_D, tb.M_T, lev=k, odd_own=True)
                         base = 1e6 * (ladder_dt[k] - dtc[k][0]) - float(line_hi(ladder_dt[k]))
                         print(f"{k:2d}   {1e6 * (c_[0] + c_[2]):+.4f}   {1e6 * (dtc[k][1] + dtc[k][2]):+.4f}   {base - 1e6 * (dtc[k][1] + dtc[k][2]):+.4f}   {base - 1e6 * (c_[0] + c_[2]):+.4f}   {c_[3]:.2e}", flush=True)
+                    print("A first look for the next test (not a test; supposed beforehand: the second odd state holds more than half of the other odd states' standing sum at R = 2 to 4)")
+                    print("R   index of the lowest state with an amplitude (0 = the lowest excited state)   the standing sum over the other odd states   the second odd state's part of it   its share   its gap   the lowest odd state's gap   its part of the moving sum   states with an amplitude")
+                    for R_ in (1.0, 2.0, 3.0, 4.0, 6.0):
+                        i_ = int(np.argmin(np.abs(ug - R_)))
+                        rest_ = ul[i_, 1] - ul[i_, 9]
+                        print(f"{ug[i_]:.1f}   {ul[i_, 12]:.0f}   {rest_:.4f}   {ul[i_, 13]:.4f}   {ul[i_, 13] / rest_:.3f}   {ul[i_, 14]:.4f}   {ul[i_, 8]:.4f}   {ul[i_, 15]:.4f}   {ul[i_, 16]:.0f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8237,7 +8252,7 @@ def main():
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
                  "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
-                 "two_curves_dt"):
+                 "two_curves_dt", "third_curve_first_look"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

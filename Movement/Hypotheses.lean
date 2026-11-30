@@ -1653,4 +1653,13 @@ theorem like_remainder_cannot_close :
     (21.02 : ℝ) < -131.68 - (-158.56) := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
+/-- **What is over goes as the inverse mass (H149, seen afterwards).** The
+excess of the computed unlike effect over the true one, as a share, times the
+chain's mass, lies between 2.1 and 2.25 for pdμ, ptμ and dtμ alike. -/
+theorem excess_goes_as_inverse_mass :
+    (2.1 : ℝ) < (1440.57 / 1221.4 - 1) * 12.3384 ∧ (1440.57 / 1221.4 - 1 : ℝ) * 12.3384 < 2.25 ∧
+    (2.1 : ℝ) < (2538.28 / 2199.7 - 1) * 13.8134 ∧ (2538.28 / 2199.7 - 1 : ℝ) * 13.8134 < 2.25 ∧
+    (2.1 : ℝ) < (158.56 / 143.9 - 1) * 21.7884 ∧ (158.56 / 143.9 - 1 : ℝ) * 21.7884 < 2.25 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
