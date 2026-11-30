@@ -159,6 +159,7 @@
     hypotheses.py standing_part_same_space H142, second part: the same combinations of Gaussians kept across each difference
     hypotheses.py unlike_muonic_foretold H145: pd-mu, pt-mu and dt-mu foretold from the chain and the unlike term
     hypotheses.py two_curves_together H146: the even and the odd curve solved together for pd-mu, pt-mu, dt-mu (with HD+ as the check)
+    hypotheses.py odd_curve_own_term H147: the odd cloud's own <-grad_R^2> on the odd curve, then the two curves together
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6576,6 +6577,28 @@ def two_curves_together():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def odd_curve_own_term():
+    """H147: the odd curve's own first-order term. In H146 the odd curve was the even one plus the
+    gap, with the even cloud's <-grad_R^2> / M on both; the two curves together then gave 1.35,
+    1.30, 1.19 times the true effect of the nuclei being unlike in pd-mu, pt-mu, dt-mu. Here the
+    odd cloud's own <-grad_R^2> is computed (its change as the nuclei part and as their axis
+    turns, as H122 did for the even cloud) and put on the odd curve. Predictions, written before
+    the run: the odd cloud, with a node between the nuclei, changes more as they move, so its
+    bracket is larger than the even cloud's by 0.05 to 0.5 at R = 2 to 4; the odd curve then
+    lies higher, mixes less, and the ratios fall below 1.25, 1.22, 1.15, but not to within
+    10 % for the two ions with a proton (the other odd states' share is still overdone); the
+    HD+ check is unmoved within 1 %. We are not sure of the sign of the first of these.
+
+    Second part, a fault of ours in the unlike term's scale (found on thinking it over, after the
+    first run): since H133 the chain works in lengths shortened by s = 1 / (1 + m / 4 mu) (the
+    reduced mass first); there the like terms carry 1 / (M + m/2) and an overall s, and the
+    unlike term must carry kappa s likewise. We had put kappa, so every unlike part was too large
+    by 1 / s^2: 0.04 % in HD+ (nothing in the figures given), but 8.6, 7.7 and 4.8 % in pd-mu,
+    pt-mu and dt-mu. Foretold before the rerun: the ratios 1.284, 1.244, 1.157 become 1.18,
+    1.16, 1.10 within 0.01."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -6699,7 +6722,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
         p = a[:, None] + b[None]
         d2 = np.sum((A[:, None, :] - B[None]) ** 2, axis=2)
         return (np.pi / p) ** 1.5 * np.exp(-a[:, None] * b[None] / p * d2)
-    def solve(R, nkeep=None, Xfix=None):
+    def solve(R, nkeep=None, Xfix=None, state=0):
         a, A = basis(R)
         p = a[:, None] + a[None]
         mu = a[:, None] * a[None] / p
@@ -6720,9 +6743,9 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
             e, C = eigh(X.T @ (T + V) @ X, X.T @ S @ X)
         else:
             e, C = np.linalg.eigh(X.T @ (T + V) @ X)
-        c = X @ C[:, 0]
-        c = c / np.sqrt(c @ S @ c) * np.sign(c.sum())
-        return e[0] + 1 / R, c @ T @ c, c, int(keep.sum())
+        c = X @ C[:, state]
+        c = c / np.sqrt(c @ S @ c) * (np.sign(c.sum()) if state == 0 else np.sign(c @ A[:, 2]))
+        return e[state] + 1 / R, c @ T @ c, c, int(keep.sum())
     def bracket(R, d=0.01, th=0.01):
         E, Tk, c, nk = solve(R)
         _, _, cm, _ = solve(R - d)
@@ -6964,7 +6987,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
                         mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
                         nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
-                        unl_ = -sc / 8 * (1 / tb.M_D - 1 / tb.M_T) ** 2 * float(np.sum(d1 * d1))
+                        unl_ = -sc ** 3 / 8 * (1 / tb.M_D - 1 / tb.M_T) ** 2 * float(np.sum(d1 * d1))
                         parts.append((lag_e, stand + mixed + nc, unl_))
             xs = np.array([x_ for x_, _ in t2_line])
             ys = np.array([y_ for _, y_ in t2_line])
@@ -6995,7 +7018,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
                         mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
                         nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
-                        unl_ = -sc / 8 * (1 / tb.M_P - 1 / tb.M_D) ** 2 * float(np.sum(d1 * d1))
+                        unl_ = -sc ** 3 / 8 * (1 / tb.M_P - 1 / tb.M_D) ** 2 * float(np.sum(d1 * d1))
                         parts.append((lag_e, stand + mixed + nc, unl_))
             print(f"HD+ foretold (proton {tb.M_P}, deuteron {tb.M_D}; 2 mu = {M:.4f}), L = 0")
             print("v   computed (chain with 2 mu, and the unlike term)   the unlike term (micro-units)   the T2+ line at this energy   foretold published value")
@@ -7058,8 +7081,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                 print("ion   v   the moving part by the sum rule (H138)   the same with our own sum   the standing part   the mixed part   standing and mixed   off the T2+ line before (H138)   off the line with them")
                 for name, M1, M2, pubs in (("HD+", tb.M_P, tb.M_D, hd_pub), ("DT+", tb.M_D, tb.M_T, ladder_dt)):
                     M = 2 * M1 * M2 / (M1 + M2)
-                    kap2 = ((1 / M1 - 1 / M2) / 2) ** 2
                     sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                    kap2 = (sc * (1 / M1 - 1 / M2) / 2) ** 2                # kappa is scaled as the like terms are (H147)
                     lev_e = {}
                     for points in (28000, 14000):
                         hh = 14.0 / (points + 1)
@@ -7100,8 +7123,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                 print("ion   v   published   computed, all parts   published less computed (micro-units)   the line   off the line   the unlike parts together   reaches to R")
                 for name, M1, M2, pubs in (("H2+", MP_, MP_, h2_pub), ("D2+", MD_, MD_, d2_pub), ("HD+", MP_, MD_, hd_pub2)):
                     M = 2 * M1 * M2 / (M1 + M2)
-                    kap2 = ((1 / M1 - 1 / M2) / 2) ** 2
                     sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                    kap2 = (sc * (1 / M1 - 1 / M2) / 2) ** 2                # kappa is scaled as the like terms are (H147)
                     lev_e = {}
                     for points in (28000, 14000):
                         hh = 14.0 / (points + 1)
@@ -7142,8 +7165,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                                        -0.50119479911831)
                     def chain_levels(M1, M2, n):
                         M = 2 * M1 * M2 / (M1 + M2)
-                        kap2 = ((1 / M1 - 1 / M2) / 2) ** 2
                         sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                        kap2 = (sc * (1 / M1 - 1 / M2) / 2) ** 2            # kappa is scaled as the like terms are (H147)
                         lev_e = {}
                         for points in (56000, 28000):
                             hh = 28.0 / (points + 1)
@@ -7204,15 +7227,26 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         c_ = chain_levels(M1 / mu_, M2 / mu_, 1)[0]
                         M = 2 * (M1 / mu_) * (M2 / mu_) / (M1 / mu_ + M2 / mu_)
                         tot = c_[0] + c_[1] + c_[5] + c_[2] + c_[4]
-                        print(f"{name}   {M:.4f}   {((mu_ / M1 - mu_ / M2) / 2) ** 2:.3e}   {c_[0]:+.10f}   {1e6 * c_[1]:+.2f}   {1e6 * c_[5]:+.2f}   {1e6 * c_[2]:+.2f}   {1e6 * c_[4]:+.2f}   {tot:+.10f}   {like_left(M):+.2f}   {tot + 1e-6 * like_left(M):+.9f}", flush=True)
+                        print(f"{name}   {M:.4f}   {((mu_ / M1 - mu_ / M2) / 2) ** 2:.3e} (unscaled)   {c_[0]:+.10f}   {1e6 * c_[1]:+.2f}   {1e6 * c_[5]:+.2f}   {1e6 * c_[2]:+.2f}   {1e6 * c_[4]:+.2f}   {tot:+.10f}   {like_left(M):+.2f}   {tot + 1e-6 * like_left(M):+.9f}", flush=True)
                     from scipy.sparse import diags as sp_diags, bmat as sp_bmat
                     from scipy.sparse.linalg import eigsh
                     G1g_s, P1_s, S1_s = CubicSpline(ug, ul[:, 8]), CubicSpline(ug, ul[:, 10]), CubicSpline(ug, ul[:, 11])
                     hold = lambda sp_, r: np.where(r > ru, float(sp_(ru)), sp_(np.clip(r, 0.3, ru)))
-                    def two_curves(M1, M2, n_pts=8000, rmax=24.0, lev=0):
+                    def bracket_odd(R, d=0.01, th=0.01):                  # <-grad_R^2> for the lowest odd cloud, as `bracket` does for the even one
+                        _, _, c, _ = solve(R, state=1)
+                        _, _, cm, _ = solve(R - d, state=1)
+                        _, _, cp, _ = solve(R + d, state=1)
+                        am, Am = basis(R - d); ap, Ap = basis(R + d)
+                        radial = (1 - cm @ overlap(am, Am, ap, Ap) @ cp) / (2 * d * d)
+                        a0, A0 = basis(R); at, At = basis(R, th)
+                        turn = 2 * (1 - c @ overlap(a0, A0, at, At) @ c) / th ** 2
+                        return radial + 2 * turn / R ** 2, radial, 2 * turn / R ** 2
+                    bo = np.array([bracket_odd(R) for R in ug])
+                    BRu_s = CubicSpline(ug, bo[:, 0])
+                    def two_curves(M1, M2, n_pts=8000, rmax=24.0, lev=0, odd_own=False):
                         M = 2 * M1 * M2 / (M1 + M2)
-                        kap = (1 / M1 - 1 / M2) / 2
                         sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                        kap = sc * (1 / M1 - 1 / M2) / 2                    # kappa is scaled as the like terms are (H147)
                         hh = rmax / (n_pts + 1)
                         rr = hh * np.arange(1, n_pts + 1)
                         dg = 1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me
@@ -7224,7 +7258,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         Dm = sp_diags([np.full(n_pts - 1, 0.5 / hh), np.full(n_pts - 1, -0.5 / hh)], [1, -1])
                         C = sp_diags(pp_) @ Dm + sp_diags(ss_)
                         Hg = sp_diags([dg, od, od], [0, 1, -1])
-                        Hu = sp_diags([dg + gp, od, od], [0, 1, -1])
+                        Hu = sp_diags([dg + gp + ((hold(BRu_s, rr) - BR(rr)) / Me if odd_own else 0.0), od, od], [0, 1, -1])
                         H = sp_bmat([[Hg, kap * C.T], [kap * C, Hu]]).tocsc()
                         ec, wc = eigsh(H, k=1, sigma=float(ev[0]) - (0.01 if lev == 0 else 1e-7), which="LM")
                         dv = Dm @ v_
@@ -7240,6 +7274,13 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         for n_pts in (8000, 16000):
                             c_ = two_curves(M1 / mu_, M2 / mu_, n_pts=n_pts)
                             print(f"{name} ({n_pts} points)   {1e6 * c_[0]:+.2f}   {1e6 * c_[1]:+.2f}   {1e6 * c_[2]:+.2f}   {1e6 * (c_[0] + c_[2]):+.2f}   {c_[3]:.4f}   {true_:+.1f}   ratio {(c_[0] + c_[2]) * 1e6 / true_:.3f}", flush=True)
+                    print("H147, the odd curve's own first-order term:")
+                    print("R: <-grad_R^2> of the even cloud, of the odd cloud (parting, turning):   " + ";   ".join(f"{ug[i_]:.1f}: {float(BR(np.array(ug[i_]))):.4f}, {bo[i_, 0]:.4f} ({bo[i_, 1]:.4f}, {bo[i_, 2]:.4f})" for R_ in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0) for i_ in (int(np.argmin(np.abs(ug - R_))),)))
+                    chk = two_curves(MP_, MD_, odd_own=True)
+                    print(f"HD+ v = 0   the two curves together {1e6 * chk[0]:+.4f}, with the other odd states {1e6 * (chk[0] + chk[2]):+.4f}")
+                    for name, M1, M2, true_ in (("pdμ", tb.M_P, tb.M_D, -1221.4), ("ptμ", tb.M_P, tb.M_T, -2199.7), ("dtμ", tb.M_D, tb.M_T, -143.9)):
+                        c_ = two_curves(M1 / mu_, M2 / mu_, odd_own=True)
+                        print(f"{name}   the two curves together {1e6 * c_[0]:+.2f}   the other odd states {1e6 * c_[2]:+.2f}   the whole {1e6 * (c_[0] + c_[2]):+.2f}   the true effect {true_:+.1f}   ratio {(c_[0] + c_[2]) * 1e6 / true_:.3f}   the odd curve's share {c_[3]:.4f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8110,7 +8151,7 @@ def main():
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
-                 "unlike_muonic_foretold", "two_curves_together"):
+                 "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

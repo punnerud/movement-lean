@@ -1596,4 +1596,15 @@ theorem two_curves_check :
     (11 : ℝ) / 10 < 171.54 / 143.9 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H147: the scale of the unlike term -/
+
+/-- **The scale of the unlike term (H147).** Left unscaled, the unlike parts
+of pdμ (like nuclei of mass 11.8384) were too large by `(1 + 1/(2·11.8384))²`,
+between 8 and 9 per cent; for HD⁺ (mass 2447.8) by under a tenth of a
+per cent. -/
+theorem kappa_scale :
+    (108 : ℝ) / 100 < (1 + 0.5 / 11.8384) ^ 2 ∧ (1 + 0.5 / 11.8384 : ℝ) ^ 2 < 109 / 100 ∧
+    (1 + 0.5 / 2447.8 : ℝ) ^ 2 < 1001 / 1000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

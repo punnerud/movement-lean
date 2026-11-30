@@ -8726,7 +8726,8 @@
     "pp\u03bc": 127.45,
     "dd\u03bc": 21.02,
     "tt\u03bc": 6.32
-   }
+   },
+   "corrected_by": "H147: unlike coupling scaled; second order -1923, -3259, -182 (1.57, 1.48, 1.26 times)"
   },
   "H146_two_curves_together": {
    "status": "check holds (HD+ v = 0: -0.0767 against -0.0769); prediction within 10 % refuted: 1.35, 1.30, 1.19 times the true effect (second order alone: 1.71, 1.60, 1.32)",
@@ -8780,7 +8781,129 @@
    "left_out": [
     "the odd curve's own first-order term",
     "the nuclei's energy in the denominators of the other odd states"
-   ]
+   ],
+   "corrected_by": "H147: unlike coupling scaled; -1519, -2661, -164 (1.24, 1.21, 1.14 times)"
+  },
+  "H147_odd_curve_own_term": {
+   "status": "odd cloud's bracket larger as foretold; ratios fell to 1.284, 1.244, 1.157 (foretold below 1.25, 1.22, 1.15); with the coupling scaled as the like terms are (a fault of ours since H138) 1.182, 1.157, 1.104, as foretold",
+   "bracket": {
+    "R": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "even": [
+     0.1819,
+     0.1748,
+     0.1833,
+     0.2023,
+     0.2221,
+     0.2362,
+     0.2472,
+     0.2493,
+     0.2497
+    ],
+    "odd": [
+     2.0605,
+     0.5779,
+     0.3594,
+     0.2959,
+     0.2703,
+     0.2588,
+     0.2513,
+     0.25,
+     0.2499
+    ],
+    "odd_turning": [
+     2.0112,
+     0.5484,
+     0.3,
+     0.2216,
+     0.19,
+     0.1759,
+     0.1669,
+     0.1656,
+     0.1657
+    ]
+   },
+   "ratios_unscaled_kappa": [
+    1.284,
+    1.244,
+    1.157
+   ],
+   "scaled_kappa": {
+    "two_curves_with_odd_own": [
+     -1227.59,
+     -2155.72,
+     -133.78
+    ],
+    "other_odd_states": [
+     -216.27,
+     -388.29,
+     -25.11
+    ],
+    "whole": [
+     -1443.86,
+     -2544.02,
+     -158.89
+    ],
+    "true_effect": [
+     -1221.4,
+     -2199.7,
+     -143.9
+    ],
+    "ratio": [
+     1.182,
+     1.157,
+     1.104
+    ],
+    "H146_without_odd_own": {
+     "whole": [
+      -1518.98,
+      -2661.42,
+      -163.76
+     ],
+     "ratio": [
+      1.244,
+      1.21,
+      1.138
+     ]
+    },
+    "H145_second_order": {
+     "moving": [
+      -103.55,
+      -200.78,
+      -17.4
+     ],
+     "moving_denominators": [
+      32.7,
+      59.49,
+      4.02
+     ],
+     "standing_and_mixed": [
+      -1851.86,
+      -3118.06,
+      -168.38
+     ],
+     "ratio": [
+      1.574,
+      1.482,
+      1.263
+     ]
+    }
+   },
+   "scale_factor_1_over_s2": [
+    1.0863,
+    1.0765,
+    1.0475
+   ],
+   "HD+_effect_of_scaling": "at most 0.0006 micro-units (v = 19: +0.1117 for +0.1123; mean +0.0045 for +0.0047)"
   },
   "coincidences": {
    "koide_Q": [
