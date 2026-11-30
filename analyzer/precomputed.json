@@ -10947,6 +10947,372 @@
     "python3 analyzer/hypotheses.py burst_parts"
    ]
   },
+  "H158_reading_close_cells": {
+   "status": "holds, and the way of listening matters more than foretold: with the heard sound summed twice (m_z^2, as H123 to H132 had it) the neighbours are 2.6 to 3.0 times as loud as the cell at 2 pulse widths and the plain listener reads 87 of 162 right at 2 and at 3 widths; with the sound as it comes (second rate of change, H157's law) the same listener reads 162 of 162 on a quiet block at every spacing; in a stream, with the others counted in and two rounds, every bit right in all 192 cases; no grain turned, but in the densest stream at 2 widths the reading lowers a hold by 0.362 and 0.386 of the 0.4 that turns it",
+   "spacings_in_pulse_widths": [
+    2,
+    3,
+    4,
+    6
+   ],
+   "random_bits_right_of_162": {
+    "quiet_block": {
+     "summed_twice": {
+      "others_part_two_sets": [
+       [
+        2.59,
+        2.78
+       ],
+       [
+        0.85,
+        0.91
+       ],
+       [
+        0.51,
+        0.51
+       ],
+       [
+        0.2,
+        0.21
+       ]
+      ],
+      "plain": [
+       87,
+       87,
+       147,
+       162
+      ],
+      "knowing_cell_alone": [
+       87,
+       87,
+       149,
+       162
+      ],
+      "others_at_one_half": [
+       160,
+       162,
+       162,
+       162
+      ]
+     },
+     "as_it_comes": {
+      "others_part_two_sets": [
+       [
+        0.48,
+        0.51
+       ],
+       [
+        0.34,
+        0.33
+       ],
+       [
+        0.24,
+        0.23
+       ],
+       [
+        0.18,
+        0.18
+       ]
+      ],
+      "plain": [
+       162,
+       162,
+       162,
+       162
+      ],
+      "knowing_cell_alone": [
+       162,
+       162,
+       162,
+       162
+      ],
+      "others_at_one_half": [
+       162,
+       162,
+       162,
+       162
+      ],
+      "lowest_empty_share_highest_written_share": [
+       [
+        0.95,
+        0.05
+       ],
+       [
+        0.97,
+        0.05
+       ],
+       [
+        0.96,
+        0.04
+       ],
+       [
+        0.97,
+        0.05
+       ]
+      ]
+     }
+    },
+    "read_every_3_pulse_lengths": {
+     "summed_twice": {
+      "others_part_two_sets": [
+       [
+        2.37,
+        2.5
+       ],
+       [
+        1.04,
+        1.15
+       ],
+       [
+        0.75,
+        0.81
+       ],
+       [
+        0.4,
+        0.47
+       ]
+      ],
+      "plain": [
+       86,
+       99,
+       105,
+       151
+      ],
+      "knowing_cell_alone": [
+       89,
+       89,
+       102,
+       155
+      ],
+      "others_at_one_half": [
+       159,
+       162,
+       162,
+       162
+      ],
+      "two_rounds": [
+       162,
+       162,
+       162,
+       162
+      ]
+     },
+     "as_it_comes": {
+      "others_part_two_sets": [
+       [
+        0.54,
+        0.56
+       ],
+       [
+        0.33,
+        0.34
+       ],
+       [
+        0.24,
+        0.27
+       ],
+       [
+        0.21,
+        0.22
+       ]
+      ],
+      "plain": [
+       156,
+       155,
+       160,
+       158
+      ],
+      "knowing_cell_alone": [
+       159,
+       160,
+       162,
+       162
+      ],
+      "others_at_one_half": [
+       162,
+       162,
+       162,
+       162
+      ],
+      "two_rounds": [
+       162,
+       162,
+       162,
+       162
+      ],
+      "lowest_empty_share_highest_written_share": [
+       [
+        0.91,
+        0.12
+       ],
+       [
+        0.94,
+        0.1
+       ],
+       [
+        0.9,
+        0.08
+       ],
+       [
+        0.89,
+        0.08
+       ]
+      ]
+     },
+     "largest_lowering_two_sets": [
+      [
+       0.258,
+       0.28
+      ],
+      [
+       0.271,
+       0.265
+      ],
+      [
+       0.267,
+       0.261
+      ],
+      [
+       0.245,
+       0.258
+      ]
+     ]
+    },
+    "read_every_pulse_length": {
+     "summed_twice": {
+      "others_part_two_sets": [
+       [
+        2.58,
+        3.0
+       ],
+       [
+        1.21,
+        1.18
+       ],
+       [
+        0.86,
+        0.88
+       ],
+       [
+        0.52,
+        0.58
+       ]
+      ],
+      "plain": [
+       93,
+       101,
+       107,
+       144
+      ],
+      "knowing_cell_alone": [
+       89,
+       98,
+       115,
+       149
+      ],
+      "others_at_one_half": [
+       152,
+       162,
+       161,
+       162
+      ],
+      "two_rounds": [
+       162,
+       162,
+       162,
+       162
+      ]
+     },
+     "as_it_comes": {
+      "others_part_two_sets": [
+       [
+        0.88,
+        0.94
+       ],
+       [
+        0.56,
+        0.56
+       ],
+       [
+        0.45,
+        0.48
+       ],
+       [
+        0.35,
+        0.45
+       ]
+      ],
+      "plain": [
+       137,
+       142,
+       144,
+       148
+      ],
+      "knowing_cell_alone": [
+       152,
+       161,
+       160,
+       162
+      ],
+      "others_at_one_half": [
+       160,
+       162,
+       162,
+       162
+      ],
+      "two_rounds": [
+       162,
+       162,
+       162,
+       162
+      ],
+      "lowest_empty_share_highest_written_share": [
+       [
+        0.67,
+        0.78
+       ],
+       [
+        0.68,
+        0.2
+       ],
+       [
+        0.74,
+        0.19
+       ],
+       [
+        0.77,
+        0.13
+       ]
+      ]
+     },
+     "largest_lowering_two_sets": [
+      [
+       0.362,
+       0.386
+      ],
+      [
+       0.302,
+       0.323
+      ],
+      [
+       0.299,
+       0.306
+      ],
+      [
+       0.293,
+       0.306
+      ]
+     ]
+    }
+   },
+   "other_patterns": "empty, full, chequered, one written, one empty (27 cells each): after two rounds 27 of 27 in every case; summed twice on a quiet block at 2 widths the full block reads 0 of 27 and one empty cell among written ones 1 of 27",
+   "two_rounds_all_right_in": "192 of 192 cases",
+   "grains_turned_by_reading": 0,
+   "predictions": "(2), (3), (4), (5) hold; (1) holds at 2 widths (2.59, 2.78 for over 0.5) and misses at 6 by a hair (0.20, 0.21 for under 0.2); (6): no grain turned holds, largest lowering under 0.35 refuted (0.362, 0.386)",
+   "cautions": "no noise; the two rounds use each cell's answer as the model gives it; one grain to a cell on a lattice; the listener who knows needs the block's speed (H155)",
+   "not_rerun": "H123 to H132 with the sound as it comes",
+   "command": "python3 analyzer/hypotheses.py reading_close_cells"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

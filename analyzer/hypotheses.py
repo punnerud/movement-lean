@@ -175,6 +175,7 @@
     hypotheses.py spot_in_the_stream [seeds] H156, second run: the spot round all forty targets in streams with a write every 1, 3 and 6 pulse lengths
     hypotheses.py burst_from_a_turning_grain H157: the sound a clump of grains sends as it turns, and whether it turns the neighbouring cell
     hypotheses.py burst_parts   H157: the burst cut in two (the turning itself, the ringing after), and the time step halved
+    hypotheses.py reading_close_cells [seeds] H158: reading cells 2 to 6 pulse widths apart on a lattice: four listeners, two laws for the sound
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7909,6 +7910,184 @@ def burst_parts():
     burst_from_a_turning_grain(rhos=(2.0,), widths=(10.0,), n_targets=2, dt=0.025)
 
 
+def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("quiet", 1.0, 3.0)):
+    """H158: reading cells that lie 2 to 4 pulse widths apart. H123 to H132 read cells scattered
+    some 14 widths apart; H156 put the cells 2 to 4 widths apart, and there a read's pulses reach
+    the neighbours too (0.44, 0.32, 0.25 of the sum at 2, 3, 4 widths), they lean, and the array,
+    which listens the way it sends, hears them with the cell it is listening to. Cells on a
+    5 x 5 x 5 lattice with the spacing a in the middle of the block of H115 (98 senders), one
+    grain to a cell, reading strength 0.2, pulses 10 time units wide; the 27 inner cells, which
+    have all their neighbours, are scored. A grain's answer does not depend on the other grains
+    here (H155, H157: not for clumps this small), so what is heard is the sum of what each cell
+    sends, up or down, and every bit pattern can be scored from two runs (all up, all down).
+    Read one cell at a time on a quiet block, and all 125 in a stream in random order, a read
+    every 1 and every 3 pulse lengths. Four listeners: the plain one of H123 (the quiet up
+    grain's answer plus a level and a slope, the line halfway); the one who knows what was sent
+    (H132) and takes the cell alone; the same who counts every other cell in at one half; and
+    after two rounds in which the others are counted in as they were read. And two laws for the
+    sound: the grain's m_z^2 itself, s, as H123 to H132 took it, and its second rate of change,
+    s'', which is what a small source sends by H157's law.
+    Predictions, written before the run (by hand: a neighbour's lean times how well the listening
+    is aimed at it, summed over the lattice). (1) What the other cells send into a cell's read
+    (random bits, rms over the listening window) against the cell's own up-less-down answer, law
+    s, quiet block: over 0.5 at 2 widths, under 0.2 at 6 (both taken less a level and a slope, as
+    the listeners take them; a first trial of one stream had counted the level in). (2) The plain listener on random bits,
+    quiet block: under 80 % right at 2 and 3 widths, at least 95 % at 6. (3) The listener who
+    knows and takes the cell alone is within 10 points of the plain one at 2 widths. (4) With the
+    others counted in at one half: at least 90 % at 2 widths and 97 % from 3 on; after two rounds
+    every bit right, at every spacing, in every pattern, quiet or in a stream. (5) With the law
+    s'' the others' part is smaller than with s at every spacing, and the plain listener reads
+    more right at 3 widths than with s. (6) No grain is turned by any of the reading, and the
+    largest lowering of the hold stays under 0.35.
+    Noted while the run was going: the two laws are one sound heard two ways. The listening is a
+    sum of delayed signals, so what is heard under s'' is the second rate of change of what is
+    heard under s; a listener who fits s with a level and a slope is one who has summed the
+    sound twice and does not know the two constants. So H123 to H132 stand as a listener who
+    sums twice, and the question here is whether that or the sound as it comes reads better.
+    Seeds can be given on the command line (one run a set)."""
+    if len(sys.argv) > 2 and sys.argv[1] == "reading_close_cells":
+        seeds = tuple(int(a_) for a_ in sys.argv[2:])
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, width, strength = len(S), 0.01, 10.0, 0.2
+    scale, dt, rec = width / w, 0.05, 10
+    step = w / 5
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    off = np.linspace(-3 * w, 4 * w, 141)                            # half a time unit apart
+    win = np.arange(int(round(15 * w / step)) + 1)
+    def follow(E, up, tt):
+        m = np.where(up[:, None], 1.0, -1.0) * np.tile([1e-3, 0.0, 1.0], (len(up), 1)) / np.sqrt(1 + 1e-6)
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / step
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out, rest = [], None
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 100.0) / dt)):
+            tau = k * dt
+            if tau >= 60.0 and rest is None:
+                rest = m[:, 2] ** 2
+            if rest is not None and k % rec == 0:
+                out.append(m[:, 2] ** 2 - rest)
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        s = np.array(out).T
+        return m[:, 2], s, tt[0] + dt * rec * np.arange(s.shape[1]) / scale
+    def field(dP, cells, tk, tt):                                    # each pulse laid onto the time grid (H131)
+        E = np.zeros((len(dP), len(tt)))
+        for p in range(len(dP)):
+            arr = ((tk[:, None] - dP[cells]) + dP[p][None]).ravel()
+            amp = (dP[cells] / dP[p][None]).ravel()
+            idx = np.floor((arr - 8 * w - tt[0]) / step).astype(int)[:, None] + win[None]
+            val = amp[:, None] * shape((tt[0] + step * idx - arr[:, None]) / w)
+            ok = (idx >= 0) & (idx < len(tt))
+            E[p] = np.bincount(idx[ok], weights=val[ok], minlength=len(tt))
+        return E * strength / N
+    def heard_from(dP, foci, tk, s, ts):                             # (foci, cells, window): what each cell sends into each focus
+        H = np.zeros((len(foci), len(dP), len(off)))
+        for a_, k in enumerate(foci):
+            taus = tk[a_] + off
+            norm = np.sum(1 / dP[k])
+            for p in range(len(dP)):
+                H[a_, p] = np.sum(np.interp(taus[:, None] + dP[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1) / norm
+        return H
+    d2 = lambda A: (A[..., 2:] - 2 * A[..., 1:-1] + A[..., :-2]) / (off[1] - off[0]) ** 2 * w * w / width ** 2   # per time unit squared
+    tt0 = np.arange(-8 * w, 16 * w, step)
+    _, sq, tsq = follow(np.tile(strength * shape(tt0 / w), (2, 1)), np.array([True, False]), tt0)
+    tmpl, tdn = np.interp(off, tsq, sq[0]), np.interp(off, tsq, sq[1])
+    laws = {}
+    for law, f in (("s", lambda A: A), ("s''", d2)):
+        tu, td = f(tmpl), f(tdn)
+        o = off[:len(tu)] if law == "s" else off[1:-1]
+        X = np.stack([tu, np.ones(len(tu)), (o - o.mean()) / w], axis=1)
+        laws[law] = (f, X, 0.5 * (1 + float(np.linalg.lstsq(X, td, rcond=None)[0][0])))
+    ii = np.array([[a_, b_, c_] for a_ in range(-2, 3) for b_ in range(-2, 3) for c_ in range(-2, 3)])
+    inner = np.flatnonzero(np.abs(ii).max(axis=1) <= 1)
+    mid = int(np.flatnonzero(np.abs(ii).max(axis=1) == 0)[0])
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        centre = 0.35 + 0.3 * rng.random(3)
+        pats = {f"random {i + 1}": rng.integers(0, 2, len(ii)).astype(bool) for i in range(3)}     # True: written (down)
+        pats["empty"] = np.zeros(len(ii), bool)
+        pats["full"] = np.ones(len(ii), bool)
+        pats["chequered"] = ii.sum(axis=1) % 2 == 0
+        pats["one written"] = np.arange(len(ii)) == mid
+        pats["one empty"] = np.arange(len(ii)) != mid
+        order = rng.permutation(len(ii))
+        for a in spacings:
+            dP = np.linalg.norm((centre[None] + a * w * ii)[:, None, :] - S[None], axis=2)
+            for mode in modes:
+                if mode == "quiet":
+                    foci, turned, most = inner, 0, 0.0
+                    Hu = np.zeros((len(foci), len(ii), len(off))); Hd = np.zeros_like(Hu)
+                    for a_, k in enumerate(foci):
+                        E = field(dP, np.array([k]), np.array([0.0]), tt0)
+                        mz_u, s_u, ts = follow(E, np.ones(len(ii), bool), tt0)
+                        mz_d, s_d, _ = follow(E, np.zeros(len(ii), bool), tt0)
+                        turned += int((mz_u < 0).sum() + (mz_d > 0).sum()); most = max(most, E.max())
+                        Hu[a_] = heard_from(dP, [k], np.array([0.0]), s_u, ts)[0]
+                        Hd[a_] = heard_from(dP, [k], np.array([0.0]), s_d, ts)[0]
+                    name = "one read at a time, quiet block"
+                else:
+                    foci = np.arange(len(ii))
+                    tk = np.zeros(len(ii)); tk[order] = 2.0 + mode * w * np.arange(len(ii))
+                    tt = np.arange(0.9, 3.2 + mode * w * len(ii), step)
+                    E = field(dP, foci, tk, tt)
+                    mz_u, s_u, ts = follow(E, np.ones(len(ii), bool), tt)
+                    mz_d, s_d, _ = follow(E, np.zeros(len(ii), bool), tt)
+                    turned, most = int((mz_u < 0).sum() + (mz_d > 0).sum()), E.max()
+                    Hu, Hd = heard_from(dP, foci, tk, s_u, ts), heard_from(dP, foci, tk, s_d, ts)
+                    name = f"stream of 125 reads, one every {mode:g} pulse lengths"
+                print(f"set {seed}, cells {a:g} widths apart, {name}: grains turned by the reading {turned}, largest lowering of the hold {most:.3f}")
+                for law, (f, X, line) in laws.items():
+                    Fu, Fd = f(Hu), f(Hd)
+                    self_ = np.array([np.flatnonzero(foci == k)[0] for k in inner])       # rows of the inner cells among the foci
+                    own = np.array([Fu[r, k] - Fd[r, k] for r, k in zip(self_, inner)])   # (27, window): up less down, the cell itself
+                    res = {}
+                    for pname, bits in pats.items():
+                        up = ~bits
+                        parts = np.where(up[None, :, None], Fu, Fd)                       # (foci, cells, window)
+                        heard = parts.sum(axis=1)
+                        def read(est):                                                   # est: None (cell alone), 0.5, or the bits as read
+                            out = np.zeros(len(foci))
+                            for r in range(len(foci)):
+                                k = foci[r]
+                                y = heard[r] - Fd[r, k]
+                                if est is not None:
+                                    others = 0.5 * (Fu[r] + Fd[r]) if isinstance(est, float) else np.where(est[:, None], Fu[r], Fd[r])
+                                    y = y - (others.sum(axis=0) - others[k])
+                                Xk = np.stack([Fu[r, k] - Fd[r, k], X[:, 1], X[:, 2]], axis=1)
+                                out[r] = np.linalg.lstsq(Xk, y, rcond=None)[0][0]
+                            return out
+                        plain = np.array([np.linalg.lstsq(X, heard[r], rcond=None)[0][0] for r in self_]) > line
+                        alone = read(None)[self_] > 0.5
+                        sh0 = read(0.5)
+                        r0 = sh0[self_] > 0.5
+                        if mode == "quiet":
+                            r2 = None
+                        else:
+                            est = sh0 > 0.5
+                            for _ in range(2):
+                                est = read(est) > 0.5
+                            r2 = est[self_]
+                        flat = lambda v: v - X[:, 1:] @ np.linalg.lstsq(X[:, 1:], v, rcond=None)[0]   # less a level and a slope, as the listeners take them
+                        oth = np.array([np.sqrt(np.mean(flat(heard[r] - parts[r, k]) ** 2)) / np.sqrt(np.mean(flat(o_) ** 2)) for r, k, o_ in zip(self_, inner, own)])
+                        u_in = up[inner]
+                        res[pname] = (int((plain == u_in).sum()), int((alone == u_in).sum()), int((r0 == u_in).sum()), None if r2 is None else int((r2 == u_in).sum()), oth.mean(),
+                                      sh0[self_][u_in].min() if u_in.any() else np.nan, sh0[self_][~u_in].max() if (~u_in).any() else np.nan)
+                    rnd = [res[f"random {i + 1}"] for i in range(3)]
+                    tot = lambda j: sum(r_[j] for r_ in rnd)
+                    two = "" if rnd[0][3] is None else f", after two rounds {tot(3)}"
+                    print(f"    law {law:3s} random bits (81 cells): the others' part {np.mean([r_[4] for r_ in rnd]):.2f} of the cell's own; right: plain {tot(0)}, knowing, cell alone {tot(1)}, others at one half {tot(2)}{two}; at one half the lowest up cell {min(r_[5] for r_ in rnd):+.2f}, the highest down cell {max(r_[6] for r_ in rnd):+.2f}")
+                    print("            other patterns (27 cells; plain / cell alone / others at one half" + ("" if rnd[0][3] is None else " / two rounds") + "): " +
+                          ";  ".join(f"{pn} {r_[0]} / {r_[1]} / {r_[2]}" + ("" if r_[3] is None else f" / {r_[3]}") for pn, r_ in res.items() if not pn.startswith("random")), flush=True)
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -9527,7 +9706,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

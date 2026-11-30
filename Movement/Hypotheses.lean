@@ -1863,4 +1863,24 @@ theorem clump_that_spares_the_neighbour :
     (0.16 : ℝ) ^ 3 * 16.948 < 0.075 ∧ (0.075 : ℝ) < 0.17 ^ 3 * 16.948 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H158: reading cells that lie close -/
+
+/-- **A level and a slope are what the second difference cannot see (H158).**
+The sound a small source sends is the second rate of change of its `m_z²`
+(H157); a listener who sums it twice gets `m_z²` back but for a level and a
+slope, the two constants H123's listener fits. -/
+theorem level_and_slope_vanish (a b t h : ℝ) :
+    (a + b * (t + h)) - 2 * (a + b * t) + (a + b * (t - h)) = 0 := by
+  ring
+
+/-- **Reading close cells, the counts (H158).** On a quiet block with cells
+2 or 3 pulse widths apart the listener who sums twice reads 87 of 162 right
+(under 80 %), the one who takes the sound as it comes 162; in the densest
+stream at 2 widths the reading lowers a hold by 0.386, 0.014 short of the
+threshold. -/
+theorem close_reading_account :
+    (87 : ℝ) / 162 < 0.8 ∧ (147 : ℝ) / 162 > 0.9 ∧ (160 : ℝ) / 162 > 0.97 ∧
+    (0.386 : ℝ) < 0.4 ∧ (0.4 : ℝ) - 0.386 < 0.015 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
