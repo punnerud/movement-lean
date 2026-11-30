@@ -1585,4 +1585,15 @@ theorem correction_exceeds_the_part :
     (2011.59 : ℝ) < 4640.36 ∧ (3356.66 : ℝ) < 4023.97 ∧ (28.46 : ℝ) < 176.38 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H146: the two curves together -/
+
+/-- **The check and the miss (H146).** For HD⁺ the two curves together give
+0.0767 where the count gave 0.0769 (within 3 %); for pdμ, ptμ, dtμ they give
+more than 1.1 times the true effect. -/
+theorem two_curves_check :
+    ((0.0769 : ℝ) - 0.0767) / 0.0769 < 3 / 100 ∧
+    (11 : ℝ) / 10 < 1649.10 / 1221.4 ∧ (11 : ℝ) / 10 < 2862.75 / 2199.7 ∧
+    (11 : ℝ) / 10 < 171.54 / 143.9 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

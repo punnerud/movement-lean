@@ -8728,6 +8728,60 @@
     "tt\u03bc": 6.32
    }
   },
+  "H146_two_curves_together": {
+   "status": "check holds (HD+ v = 0: -0.0767 against -0.0769); prediction within 10 % refuted: 1.35, 1.30, 1.19 times the true effect (second order alone: 1.71, 1.60, 1.32)",
+   "check_HD+": {
+    "coupled": -0.0691,
+    "second_order_lowest_odd": -0.0702,
+    "other_odd_states": -0.0076,
+    "together": -0.0767,
+    "the_count": -0.0769
+   },
+   "ions": [
+    "pd\u03bc",
+    "pt\u03bc",
+    "dt\u03bc"
+   ],
+   "coupled": [
+    -1414.18,
+    -2444.75,
+    -145.23
+   ],
+   "second_order_lowest_odd": [
+    -1889.16,
+    -3154.8,
+    -168.31
+   ],
+   "other_odd_states": [
+    -234.92,
+    -418.01,
+    -26.31
+   ],
+   "whole": [
+    -1649.1,
+    -2862.75,
+    -171.54
+   ],
+   "true_effect": [
+    -1221.4,
+    -2199.7,
+    -143.9
+   ],
+   "ratio": [
+    1.35,
+    1.301,
+    1.192
+   ],
+   "odd_curve_share": [
+    0.0109,
+    0.0176,
+    0.0009
+   ],
+   "left_out": [
+    "the odd curve's own first-order term",
+    "the nuclei's energy in the denominators of the other odd states"
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

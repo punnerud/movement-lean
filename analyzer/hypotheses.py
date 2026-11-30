@@ -158,6 +158,7 @@
     hypotheses.py standing_denominator H144: the nuclei's energy in the standing part's denominator, up the HD+ ladder
     hypotheses.py standing_part_same_space H142, second part: the same combinations of Gaussians kept across each difference
     hypotheses.py unlike_muonic_foretold H145: pd-mu, pt-mu and dt-mu foretold from the chain and the unlike term
+    hypotheses.py two_curves_together H146: the even and the odd curve solved together for pd-mu, pt-mu, dt-mu (with HD+ as the check)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6559,6 +6560,22 @@ def unlike_muonic_foretold():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def two_curves_together():
+    """H146: the even and the odd curve solved together. H145 found the count in powers of
+    (1/M_1 - 1/M_2) broken for the muonic ions with unlike nuclei, the gap to the odd cloud being
+    smaller than the nuclei's own energy where the standing part lives, and wrote down, before
+    this was built: the vibration solved on the two curves together, coupled by the unlike term,
+    gives the three effects (-1221, -2200, -144 micro-units for pd-mu, pt-mu, dt-mu) within 10 %.
+    Built here: two vibrations chi_g, chi_u on the even curve and on the odd one (the even curve
+    plus the gap), coupled by kappa [ p(R) d/dR + s(R) ] with p and s the lowest odd state's
+    amplitudes of H139; the other odd states are left to the second order. Not in it: the odd
+    curve's own first-order term (the even one's is used), and the like parts of second order
+    between the two curves. A check is built in, foretold before the run: for HD+ at v = 0 the
+    two curves together give what the count gave where it worked, -0.077 micro-units, within
+    3 %."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7020,7 +7037,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     gap = e[1:] - e[0]
                     return (float(np.sum(p_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] * p_n[1:] / gap)),
                             float(np.sum(rz[1:] ** 2 / gap)), float(np.sum((2 * tx[1:] / R) ** 2 / gap)), float(np.sum((p_n[1:] / R) ** 2 / gap)),
-                            float(np.sum(p_n[1:] ** 2 / gap ** 2)), float(abs(s_n[1]) / gap[0]), float(gap[0]), float(s_n[1] ** 2 / gap[0]))
+                            float(np.sum(p_n[1:] ** 2 / gap ** 2)), float(abs(s_n[1]) / gap[0]), float(gap[0]), float(s_n[1] ** 2 / gap[0]),
+                            float(abs(p_n[1])), float(s_n[1] * np.sign(p_n[1])))
                 print("H139, the standing part of the unlike term:")
                 print("checks at R = 2.0 (steps in R, angle, shift): sum p^2/gap (1/2 by the sum rule), c', b'   " + ";   ".join(f"({d_}, {t_}, {z_}): {x_[0]:.4f}, {x_[1]:.4f}, {x_[2]:+.4f}" for d_, t_, z_ in ((0.01, 0.02, 0.01), (0.005, 0.02, 0.01), (0.01, 0.01, 0.01), (0.01, 0.02, 0.005), (0.02, 0.04, 0.02)) for x_ in (unlike_parts(2.0, d_, t_, z_),)), flush=True)
                 ug = grid[grid <= max(7.05, far + 0.05)]
@@ -7187,6 +7205,41 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         M = 2 * (M1 / mu_) * (M2 / mu_) / (M1 / mu_ + M2 / mu_)
                         tot = c_[0] + c_[1] + c_[5] + c_[2] + c_[4]
                         print(f"{name}   {M:.4f}   {((mu_ / M1 - mu_ / M2) / 2) ** 2:.3e}   {c_[0]:+.10f}   {1e6 * c_[1]:+.2f}   {1e6 * c_[5]:+.2f}   {1e6 * c_[2]:+.2f}   {1e6 * c_[4]:+.2f}   {tot:+.10f}   {like_left(M):+.2f}   {tot + 1e-6 * like_left(M):+.9f}", flush=True)
+                    from scipy.sparse import diags as sp_diags, bmat as sp_bmat
+                    from scipy.sparse.linalg import eigsh
+                    G1g_s, P1_s, S1_s = CubicSpline(ug, ul[:, 8]), CubicSpline(ug, ul[:, 10]), CubicSpline(ug, ul[:, 11])
+                    hold = lambda sp_, r: np.where(r > ru, float(sp_(ru)), sp_(np.clip(r, 0.3, ru)))
+                    def two_curves(M1, M2, n_pts=8000, rmax=24.0, lev=0):
+                        M = 2 * M1 * M2 / (M1 + M2)
+                        kap = (1 / M1 - 1 / M2) / 2
+                        sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                        hh = rmax / (n_pts + 1)
+                        rr = hh * np.arange(1, n_pts + 1)
+                        dg = 1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me
+                        od = np.full(n_pts - 1, -0.5 / (Me / 2 * hh * hh))
+                        gp = np.maximum(hold(G1g_s, rr), 1e-6)
+                        pp_, ss_ = hold(P1_s, rr), hold(S1_s, rr)
+                        ev, vv = eigh_tridiagonal(dg, od, select="i", select_range=(lev, lev))
+                        v_ = vv[:, 0]
+                        Dm = sp_diags([np.full(n_pts - 1, 0.5 / hh), np.full(n_pts - 1, -0.5 / hh)], [1, -1])
+                        C = sp_diags(pp_) @ Dm + sp_diags(ss_)
+                        Hg = sp_diags([dg, od, od], [0, 1, -1])
+                        Hu = sp_diags([dg + gp, od, od], [0, 1, -1])
+                        H = sp_bmat([[Hg, kap * C.T], [kap * C, Hu]]).tocsc()
+                        ec, wc = eigsh(H, k=1, sigma=float(ev[0]) - (0.01 if lev == 0 else 1e-7), which="LM")
+                        dv = Dm @ v_
+                        first = -kap ** 2 * float(np.sum((pp_ * dv + ss_ * v_) ** 2 / gp))                      # second order, the lowest odd state alone
+                        rest = -kap ** 2 * (float(np.sum((Cu_f(rr) - ss_ ** 2 / gp) * v_ * v_)) + 2 * float(np.sum((Bu_f(rr) - ss_ * pp_ / gp) * v_ * dv))
+                                            + float(np.sum((0.5 - pp_ ** 2 / gp) * dv * dv)))                   # the other odd states, second order
+                        return sc * (float(ec[0]) - float(ev[0])), sc * first, sc * rest, float(np.sum(wc[n_pts:, 0] ** 2))
+                    print("H146, the even and the odd curve solved together (micro-units)")
+                    print("ion   the two curves together less the even one alone   the same by the second order (lowest odd state)   the other odd states (second order)   the whole unlike effect so computed   the odd curve's share of the state   the true effect")
+                    chk = two_curves(MP_, MD_)
+                    print(f"HD+ v = 0 (the check)   {1e6 * chk[0]:+.4f}   {1e6 * chk[1]:+.4f}   {1e6 * chk[2]:+.4f}   {1e6 * (chk[0] + chk[2]):+.4f}   {chk[3]:.2e}   (H139, H141: moving -0.0510, standing and mixed -0.0269, denominators +0.0010: together -0.0769)", flush=True)
+                    for name, M1, M2, true_ in (("pdμ", tb.M_P, tb.M_D, -1221.4), ("ptμ", tb.M_P, tb.M_T, -2199.7), ("dtμ", tb.M_D, tb.M_T, -143.9)):
+                        for n_pts in (8000, 16000):
+                            c_ = two_curves(M1 / mu_, M2 / mu_, n_pts=n_pts)
+                            print(f"{name} ({n_pts} points)   {1e6 * c_[0]:+.2f}   {1e6 * c_[1]:+.2f}   {1e6 * c_[2]:+.2f}   {1e6 * (c_[0] + c_[2]):+.2f}   {c_[3]:.4f}   {true_:+.1f}   ratio {(c_[0] + c_[2]) * 1e6 / true_:.3f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8057,7 +8110,7 @@ def main():
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
-                 "unlike_muonic_foretold"):
+                 "unlike_muonic_foretold", "two_curves_together"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
