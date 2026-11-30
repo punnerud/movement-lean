@@ -1535,4 +1535,19 @@ micro-units, is under 0.013. -/
 theorem ladders_on_one_line : 10 + 13 + 11 + 13 = 47 ∧ (0.0127 : ℝ) < 0.013 := by
   constructor <;> norm_num
 
+/-! ### H141, H142 -/
+
+/-- **The unlike denominators' correction is small (H141).** It is 0.0010
+micro-units where 0.0047 was to be explained: under a third. -/
+theorem unlike_denominators_small : (0.0010 : ℝ) / 0.0047 < 1 / 3 := by
+  norm_num
+
+/-- **The mended standing part agrees between limits (H142).** For ppμ it is
+1088.91, 1087.64 and 1093.17 micro-units under the limits 1e-10, 1e-12 and
+1e-9: within 1.5 % and 5 % as foretold. -/
+theorem mended_standing_agrees :
+    ((1088.91 : ℝ) - 1087.64) / 1087.64 < 15 / 1000 ∧
+    ((1093.17 : ℝ) - 1087.64) / 1087.64 < 5 / 100 := by
+  constructor <;> norm_num
+
 end Movement

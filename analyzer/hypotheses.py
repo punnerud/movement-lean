@@ -149,6 +149,11 @@
     hypotheses.py unequal_nuclei H138: DT+ by the chain with the reduced nuclear mass and one term in closed form for the nuclei being unlike
     hypotheses.py unlike_standing_part H139: the standing and mixed parts of the unlike term for HD+ and DT+
     hypotheses.py ladders_against_the_line H140: the ladders of H2+, D2+ and HD+ against the T2+ line
+    hypotheses.py ladders_finer_curve H140, second part: the same with the curve computed every 0.05 in R
+    hypotheses.py ladders_other_cut H140, third part: the same with another limit for dropping near-dependent Gaussians
+    hypotheses.py ladders_tighter_cut H140, fourth part: the same keeping more of the Gaussians (limits 1e-11 and 1e-12)
+    hypotheses.py unlike_denominators H141: the nuclei's energy in the unlike term's denominators (HD+), with the tighter limit
+    hypotheses.py standing_part_fault H142: the standing part with one count of Gaussians kept across each difference, under three limits
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6446,6 +6451,77 @@ def ladders_against_the_line():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True)
 
 
+def ladders_finer_curve():
+    """H140, second part: is the scatter our curve? Level to level the four ladders scatter about
+    the T2+ line by some 0.005 micro-units (root mean square about their own means: H2+ 0.0045,
+    HD+ 0.0039, D2+ 0.0015), and H140 said, untested, that this is the size at which our curve,
+    computed every 0.1 in R and joined smoothly, can be trusted. Test: the curve and all the
+    parts computed every 0.05 out to R = 7. Prediction, written before the run: the scatter of
+    H2+ and of HD+ falls below 0.002, and the means stay within 0.002 of +0.0020, +0.0001,
+    +0.0053. If it does not fall the cause is elsewhere; the count of Gaussians kept, which can
+    jump from one R to the next, is printed for that case."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True, step=0.05)
+
+
+def ladders_other_cut():
+    """H140, third part: is the scatter the count of Gaussians kept? With the curve computed twice
+    as finely the scatter did not fall and its pattern from level to level stayed (H2+: +0.006,
+    +0.008, +0.001, +0.004, -0.001, -0.003, -0.006 against +0.007, +0.011, +0.002, +0.007,
+    +0.001, -0.001, -0.006), so it sits at fixed places in R. Next suspect: of the Gaussians,
+    those nearly expressible by the others are dropped (below 1e-10 of the largest), and the count
+    kept changes 42 times along the curve; each change can leave a small step in the curve's
+    error. Test: the same with the limit at 1e-9 (the steps then fall elsewhere). Prediction,
+    written before the run: the pattern changes, the off-the-line values of H2+ and of HD+
+    moving by at least 0.003 (root mean square, level by level) against the run with 1e-10,
+    while the means stay within 0.003 of +0.0020, +0.0001, +0.0053. If the pattern stays, this
+    suspect is cleared as well."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True, cut=1e-9)
+
+
+def ladders_tighter_cut():
+    """H140, fourth part: the counter-test. With the limit for dropping near-dependent Gaussians
+    at 1e-9 instead of 1e-10 the scatter of the ladders about the T2+ line rose from 0.0045,
+    0.0015, 0.0039 (H2+, D2+, HD+) to 0.0163, 0.0056, 0.0106 and its pattern changed altogether,
+    so the scatter is the dropping. Then keeping more should lower it. Test: the limit at 1e-11
+    and at 1e-12. Prediction, written before the run: at 1e-11 the scatter of H2+ and of HD+
+    falls below 0.003 and the curve's lowest point comes nearer the published -0.602634619 than
+    the 0.92 micro-units it is off now; at 1e-12 we do not foretell (round-off in the nearly
+    dependent functions may take over)."""
+    for cut in (1e-11, 1e-12):
+        adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True, cut=cut)
+
+
+def unlike_denominators():
+    """H141: the nuclei's energy in the unlike term's denominators. With more of the Gaussians
+    kept (limit 1e-12) the ladders are smooth enough to show that HD+ sits +0.0047 micro-units
+    above the T2+ line at every level (+0.002 to +0.007, scatter 0.0012), where H2+ runs from
+    +0.007 down to -0.003 and D2+ from +0.002 to -0.001. H140 named a candidate: as for the lag
+    (H136), the nuclei's own energy belongs in the denominators of the unlike term's moving part,
+    which makes it smaller by kappa^2 * integral of a2u(R) [ u''^2 / M + (U - E) u'^2 ],
+    a2u = sum_n p_n^2 / gap_n^2. Prediction, written before the run (from H136, where the like
+    correction was +0.005 for H2+ at both levels, 1 % of the lag at v = 0 and not growing with
+    it): about +0.001 at every level of HD+ (between +0.0005 and +0.002); so it accounts for at
+    most a third of the +0.0047 and HD+ stays more than +0.003 above the line on average."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True, cut=1e-12)
+
+
+def standing_part_fault():
+    """H142: a fault in the standing part (H135), found and mended. The standing part of the
+    second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
+    psi(R - d)) / d^2 with d = 0.01. Of the Gaussians those nearly expressible by the others are
+    dropped, and where the count kept differs between R - d, R and R + d the cloud takes a small
+    step that the division by d^2 blows up: with the limit at 1e-9, c2(2.5) came out 0.173
+    against 0.088, and the standing part for pp-mu came out -1129, -1114, -1148, -1088 and -1605
+    micro-units under five settings that should agree. Mended: one count kept across each
+    difference. Predictions, written before the run: with that, c2(2.5) at the limit 1e-9 is
+    0.088 within 0.002, and the standing part of pp-mu agrees within 1.5 % between the limits
+    1e-10 and 1e-12 (and within 5 % at 1e-9). What the muonic ions are then left with after all
+    parts (H136 said +169, +36, +14) is not foretold."""
+    for cut in (1e-9, 1e-10, 1e-12):
+        print(f"=== limit for dropping {cut:g}, one count kept across each difference ===")
+        adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, cut=cut)
+
+
 def unlike_standing_part():
     """H139: the standing part of the unlike term. H138 took only the part of grad_R . grad_r in
     which grad_R acts on the vibration, and was left with the five HD+ levels 0.021 to 0.031
@@ -6503,7 +6579,7 @@ def tritium_ladder_finer_curve():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0)
 
 
-def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=False):
+def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=False, step=0.1, cut=1e-10, same_count=True):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
     c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
@@ -6538,7 +6614,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
         p = a[:, None] + b[None]
         d2 = np.sum((A[:, None, :] - B[None]) ** 2, axis=2)
         return (np.pi / p) ** 1.5 * np.exp(-a[:, None] * b[None] / p * d2)
-    def solve(R):
+    def solve(R, nkeep=None):
         a, A = basis(R)
         p = a[:, None] + a[None]
         mu = a[:, None] * a[None] / p
@@ -6550,7 +6626,9 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
         for zc in (-R / 2, R / 2):
             V = V - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * np.sum((P - np.array([0.0, 0.0, zc])) ** 2, axis=2))
         s, U = np.linalg.eigh(S)
-        keep = s > 1e-10 * s.max()
+        keep = s > cut * s.max()
+        if nkeep is not None:                                         # the same count kept across a difference in R (H142)
+            keep = np.arange(len(s)) >= len(s) - nkeep
         X = U[:, keep] / np.sqrt(s[keep])
         e, C = np.linalg.eigh(X.T @ (T + V) @ X)
         c = X @ C[:, 0]
@@ -6583,7 +6661,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
     fr[:] = fr_big
     E2, T2, r2, t2, n2 = bracket(2.0)
     print(f"larger set of Gaussians: energy at R = 2.0 {E2:+.7f} (the smaller set gave -0.6026305; from memory the exact value is -0.6026342), the bracket {r2 + t2 + T2 / 2:.5f}, functions kept {n2}")
-    grid = np.concatenate([np.arange(0.3, far - 0.05, 0.1), np.arange(far, 12.01, 0.5)])
+    grid = np.concatenate([np.arange(0.3, far - step / 2, step), np.arange(far, 12.01, 0.5)])
     vals = np.array([bracket(R) for R in grid])
     U_s = CubicSpline(grid, vals[:, 0])
     B_s = CubicSpline(grid, vals[:, 2] + vals[:, 3] + vals[:, 1] / 2)
@@ -6647,16 +6725,21 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
             for zc in (-R / 2, R / 2):
                 V = V - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * np.sum((Pm - np.array([0.0, 0.0, zc])) ** 2, axis=2))
             s_, Uu = np.linalg.eigh(S)
-            keep = s_ > 1e-10 * s_.max()
+            keep = s_ > cut * s_.max()
+            if same_count:                                            # H142: one count of Gaussians kept at R - d, R, R + d
+                nmin = min(int(keep.sum()), solve(R - d)[3], solve(R + d)[3])
+                keep = np.arange(len(s_)) >= len(s_) - nmin
+            else:
+                nmin = None
             X = Uu[:, keep] / np.sqrt(s_[keep])
             e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
             Cn = X @ Cc                                               # the states of the light particle at R, as columns
-            _, _, cm, _ = solve(R - d)
-            _, _, cp, _ = solve(R + d)
+            _, _, cm, _ = solve(R - d, nmin)
+            _, _, cp, _ = solve(R + d, nmin)
             am, Am = basis(R - d); ap, Ap = basis(R + d)
             proj = (Cn.T @ overlap(a, A, ap, Ap) @ cp - Cn.T @ overlap(a, A, am, Am) @ cm) / (2 * d)
             if whole:
-                _, _, c0, _ = solve(R)
+                _, _, c0, _ = solve(R, nmin)
                 D2 = (Cn.T @ overlap(a, A, ap, Ap) @ cp - 2 * (Cn.T @ S @ c0) + Cn.T @ overlap(a, A, am, Am) @ cm) / (d * d)
                 at, At = basis(R, th)
                 Ly2 = -2 * (Cn.T @ overlap(a, A, at, At) @ c0) / th ** 2          # <n|L_y^2|0> for n other than 0
@@ -6844,7 +6927,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     for zc in (-R / 2, R / 2):
                         V = V - 2 * np.pi / pp * np.exp(-mu * dd) * F0(pp * np.sum((Pm - np.array([0.0, 0.0, zc])) ** 2, axis=2))
                     s_, Uu = np.linalg.eigh(S)
-                    keep = s_ > 1e-10 * s_.max()
+                    keep = s_ > cut * s_.max()
                     X = Uu[:, keep] / np.sqrt(s_[keep])
                     e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
                     Cn = X @ Cc
@@ -6858,7 +6941,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     s_n = rz + 2 * tx / R - p_n / R
                     gap = e[1:] - e[0]
                     return (float(np.sum(p_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] * p_n[1:] / gap)),
-                            float(np.sum(rz[1:] ** 2 / gap)), float(np.sum((2 * tx[1:] / R) ** 2 / gap)), float(np.sum((p_n[1:] / R) ** 2 / gap)))
+                            float(np.sum(rz[1:] ** 2 / gap)), float(np.sum((2 * tx[1:] / R) ** 2 / gap)), float(np.sum((p_n[1:] / R) ** 2 / gap)),
+                            float(np.sum(p_n[1:] ** 2 / gap ** 2)))
                 print("H139, the standing part of the unlike term:")
                 print("checks at R = 2.0 (steps in R, angle, shift): sum p^2/gap (1/2 by the sum rule), c', b'   " + ";   ".join(f"({d_}, {t_}, {z_}): {x_[0]:.4f}, {x_[1]:.4f}, {x_[2]:+.4f}" for d_, t_, z_ in ((0.01, 0.02, 0.01), (0.005, 0.02, 0.01), (0.01, 0.01, 0.01), (0.01, 0.02, 0.005), (0.02, 0.04, 0.02)) for x_ in (unlike_parts(2.0, d_, t_, z_),)), flush=True)
                 ug = grid[grid <= 7.05]
@@ -6907,6 +6991,9 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         off = 1e6 * (pubs[lev] - total) - float(np.interp(pubs[lev], xs, ys))
                         print(f"{name}   {lev:2d}   {1e6 * mov:+.4f}   {1e6 * mov_own:+.4f}   {1e6 * st_u:+.4f}   {1e6 * mx_u:+.4f}   {1e6 * (st_u + mx_u):+.4f}   {off:+.4f}   {off - 1e6 * (st_u + mx_u):+.4f}", flush=True)
                 line_s = CubicSpline(xs, ys)
+                A2u_s = CubicSpline(ug, ul[:, 6])
+                A2u_f = lambda r: np.where(r > 7.0, ul[-1, 6], A2u_s(np.clip(r, 0.3, 7.0)))
+                print("a2u(R) = sum p^2 / gap^2 at R = 1, 2, 3, 4, 5: " + ", ".join(f"{ul[int(np.argmin(np.abs(ug - R_))), 6]:.3f}" for R_ in (1.0, 2.0, 3.0, 4.0, 5.0)))
                 MP_, MD_ = 1836.15267261, 3670.4829652
                 h2_pub = (-0.59713906307939, -0.58715567909619, -0.57775190441508, -0.56890849873086, -0.56060922084967, -0.55284074989655, -0.54559265099383, -0.53885738696741, -0.53263037935627, -0.52691012401632)
                 d2_pub = (-0.59878878430446, -0.59160312183123, -0.58471220689608, -0.57810859128475, -0.57178559846103, -0.56573730273464, -0.55995851397872, -0.55444476787707, -0.54919232177366,
@@ -6945,8 +7032,12 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         line = float(line_s(pubs[lev]))
                         offs.append(rem - line)
                         reach = float(rr_f[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])
-                        print(f"{name}   {lev:2d}   {pubs[lev]:+.14f}   {total:+.10f}   {rem:+.4f}   {line:+.4f}   {rem - line:+.4f}   {1e6 * un:+.4f}   {reach:.2f}", flush=True)
-                    print(f"{name}: mean off the line {np.mean(offs):+.4f}, smallest {min(offs):+.4f}, largest {max(offs):+.4f}")
+                        ncu = sc * kap2 * (float(np.sum(A2u_f(rr_f[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2u_f(rm) * (U(rm) + BR(rm) / Me - lev_e[28000][lev]) * d1 * d1)))
+                        print(f"{name}   {lev:2d}   {pubs[lev]:+.14f}   {total:+.10f}   {rem:+.4f}   {line:+.4f}   {rem - line:+.4f}   {1e6 * un:+.4f}   {reach:.2f}   H141: the unlike denominators' first correction {1e6 * ncu:+.4f}, off the line with it {rem - line - 1e6 * ncu:+.4f}", flush=True)
+                    print(f"{name}: mean off the line {np.mean(offs):+.4f}, smallest {min(offs):+.4f}, largest {max(offs):+.4f}, scatter about the mean (root mean square) {np.std(offs):.4f}")
+                nk_ = vals[:, 4].astype(int)
+                ch_ = np.nonzero(np.diff(nk_))[0]
+                print(f"the curve: limit for dropping {cut:g}; computed every {step} in R up to {far}; Gaussians kept: {nk_.min()} to {nk_.max()}, the count changes {len(ch_)} times along the grid" + (", between R = " + ", ".join(f"{grid[i_]:.2f} and {grid[i_ + 1]:.2f}" for i_ in ch_[:12]) if len(ch_) else ""))
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7814,7 +7905,8 @@ def main():
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
                  "second_order_whole", "lag_denominators", "tritium_ion_foretold",
                  "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part",
-                 "ladders_against_the_line"):
+                 "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
+                 "ladders_tighter_cut", "unlike_denominators", "standing_part_fault"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
