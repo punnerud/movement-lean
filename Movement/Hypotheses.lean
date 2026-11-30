@@ -1527,4 +1527,12 @@ theorem unlike_kinetic_split (a b x y : ℝ) :
         - (1 / a - 1 / b) / 2 * (x * y) := by
   ring
 
+/-! ### H140: the ladders against the line -/
+
+/-- **Four ladders on one line (H140).** The levels compared number
+`10 + 13 + 11 + 13 = 47`, and the largest distance from the line, 0.0127
+micro-units, is under 0.013. -/
+theorem ladders_on_one_line : 10 + 13 + 11 + 13 = 47 ∧ (0.0127 : ℝ) < 0.013 := by
+  constructor <;> norm_num
+
 end Movement

@@ -148,6 +148,7 @@
     hypotheses.py tritium_ladder_finer_curve H137, third part: the T2+ ladder with the curve computed every 0.1 out to R = 7
     hypotheses.py unequal_nuclei H138: DT+ by the chain with the reduced nuclear mass and one term in closed form for the nuclei being unlike
     hypotheses.py unlike_standing_part H139: the standing and mixed parts of the unlike term for HD+ and DT+
+    hypotheses.py ladders_against_the_line H140: the ladders of H2+, D2+ and HD+ against the T2+ line
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6429,6 +6430,22 @@ def lag_denominators():
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
+def ladders_against_the_line():
+    """H140: the ladders of H2+, D2+ and HD+ against the T2+ line. H139 read the small leftover of
+    HD+ (+0.001 to +0.012 micro-units above the T2+ line) as "where like nuclei of that mass
+    should sit", from two levels each of H2+ and D2+ (0.011 to 0.013 and 0.000 to 0.005 above the
+    line), and named the test: the whole ladders. Published levels: Karr and Hilico,
+    arXiv:quant-ph/0701139, tables 2, 4 and 6 (J = 0), with their masses (proton 1836.15267261,
+    deuteron 3670.4829652); the line is the T2+ remainder of H137 against the level's energy,
+    now drawn as a smooth curve through its 17 points (H138 and H139 joined them by straight
+    pieces, which can be 0.0015 off). Predictions, written before the comparison: H2+ lies
+    between +0.005 and +0.03 micro-units above the line at every level from v = 0 to 9; D2+
+    between -0.003 and +0.010 from v = 0 to 12, with a mean under a third of that of H2+; HD+
+    with all the unlike parts between -0.01 and +0.02 from v = 5 to 10 (v = 0 to 4 gave +0.001
+    to +0.012)."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True)
+
+
 def unlike_standing_part():
     """H139: the standing part of the unlike term. H138 took only the part of grad_R . grad_r in
     which grad_R acts on the vibration, and was left with the five HD+ levels 0.021 to 0.031
@@ -6889,6 +6906,47 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         total = sc * e_inf + lag_e + stand + mixed + nc + mov
                         off = 1e6 * (pubs[lev] - total) - float(np.interp(pubs[lev], xs, ys))
                         print(f"{name}   {lev:2d}   {1e6 * mov:+.4f}   {1e6 * mov_own:+.4f}   {1e6 * st_u:+.4f}   {1e6 * mx_u:+.4f}   {1e6 * (st_u + mx_u):+.4f}   {off:+.4f}   {off - 1e6 * (st_u + mx_u):+.4f}", flush=True)
+                line_s = CubicSpline(xs, ys)
+                MP_, MD_ = 1836.15267261, 3670.4829652
+                h2_pub = (-0.59713906307939, -0.58715567909619, -0.57775190441508, -0.56890849873086, -0.56060922084967, -0.55284074989655, -0.54559265099383, -0.53885738696741, -0.53263037935627, -0.52691012401632)
+                d2_pub = (-0.59878878430446, -0.59160312183123, -0.58471220689608, -0.57810859128475, -0.57178559846103, -0.56573730273464, -0.55995851397872, -0.55444476787707, -0.54919232177366,
+                          -0.54419815629512, -0.53945998302535, -0.53497625863293, -0.53074620598953)
+                hd_pub2 = hd_pub + (-0.55857552082556, -0.55193594895682, -0.54568591529293, -0.53982064154582, -0.53433701356127, -0.52923363556611)
+                print("H140, the ladders against the T2+ line (published: arXiv:quant-ph/0701139, J = 0; the line as a smooth curve)")
+                print("ion   v   published   computed, all parts   published less computed (micro-units)   the line   off the line   the unlike parts together   reaches to R")
+                for name, M1, M2, pubs in (("H2+", MP_, MP_, h2_pub), ("D2+", MD_, MD_, d2_pub), ("HD+", MP_, MD_, hd_pub2)):
+                    M = 2 * M1 * M2 / (M1 + M2)
+                    kap2 = ((1 / M1 - 1 / M2) / 2) ** 2
+                    sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                    lev_e = {}
+                    for points in (28000, 14000):
+                        hh = 14.0 / (points + 1)
+                        rr = hh * np.arange(1, points + 1)
+                        ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, len(pubs) - 1))
+                        lev_e[points] = ev
+                        if points == 28000:
+                            keepv = vv.copy()
+                            rm = rr[:-1] + hh / 2
+                            rr_f, hh_f = rr.copy(), hh
+                    offs = []
+                    for lev in range(len(pubs)):
+                        v_ = keepv[:, lev]
+                        d1 = np.diff(v_) / hh_f
+                        d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh_f * hh_f)
+                        vm = 0.5 * (v_[:-1] + v_[1:])
+                        lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1))
+                        stand = -sc / Me ** 2 * float(np.sum(C2_f(rr_f) * v_ * v_))
+                        mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * vm * d1))
+                        nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr_f[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - lev_e[28000][lev]) * d1 * d1)))
+                        un = -sc * kap2 * (0.5 * float(np.sum(d1 * d1)) + float(np.sum(Cu_f(rr_f) * v_ * v_)) + 2 * float(np.sum(Bu_f(rm) * vm * d1)))
+                        e_inf = (4 * lev_e[28000][lev] - lev_e[14000][lev]) / 3
+                        total = sc * e_inf + lag_e + stand + mixed + nc + un
+                        rem = 1e6 * (pubs[lev] - total)
+                        line = float(line_s(pubs[lev]))
+                        offs.append(rem - line)
+                        reach = float(rr_f[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])
+                        print(f"{name}   {lev:2d}   {pubs[lev]:+.14f}   {total:+.10f}   {rem:+.4f}   {line:+.4f}   {rem - line:+.4f}   {1e6 * un:+.4f}   {reach:.2f}", flush=True)
+                    print(f"{name}: mean off the line {np.mean(offs):+.4f}, smallest {min(offs):+.4f}, largest {max(offs):+.4f}")
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7755,7 +7813,8 @@ def main():
                  "reading_again", "sound_needed", "lasting_stream_many_places",
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
                  "second_order_whole", "lag_denominators", "tritium_ion_foretold",
-                 "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part"):
+                 "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part",
+                 "ladders_against_the_line"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
