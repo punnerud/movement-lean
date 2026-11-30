@@ -154,6 +154,7 @@
     hypotheses.py ladders_tighter_cut H140, fourth part: the same keeping more of the Gaussians (limits 1e-11 and 1e-12)
     hypotheses.py unlike_denominators H141: the nuclei's energy in the unlike term's denominators (HD+), with the tighter limit
     hypotheses.py standing_part_fault H142: the standing part with one count of Gaussians kept across each difference, under three limits
+    hypotheses.py unlike_up_the_ladder H143: HD+ up to v = 19 against the T2+ line from 30 levels
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6505,6 +6506,22 @@ def unlike_denominators():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True, cut=1e-12)
 
 
+def unlike_up_the_ladder():
+    """H143: how far up the HD+ ladder the count holds. The standing part of the unlike term has
+    the gap between the even and the odd cloud below the line, and that gap closes as the nuclei
+    part (c' is 1.4 at the bond length, 28 at R = 7); in the end the cloud goes over to the
+    heavier nucleus and a count in powers of (1/M_1 - 1/M_2) must fail. Where? Test: the published
+    HD+ levels up to v = 19 (arXiv:quant-ph/0701139) against the T2+ line taken from 30 published
+    levels (arXiv:2507.12243), limit 1e-12, the curve and all parts computed every 0.1 out to
+    R = 12. Predictions, written before the run: HD+ stays within 0.02 micro-units of the line
+    up to the level whose vibration reaches R = 7; beyond that the standing part grows fast (to
+    the order of a micro-unit) and overdoes it, so that by the level reaching R = 9 HD+ is off
+    the line by more than 0.1, on the positive side. The T2+ ladder itself, between v = 17 and
+    29, is foretold to stay smooth (neighbours within 0.06) as far as its levels stay inside
+    R = 10."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -6579,7 +6596,7 @@ def tritium_ladder_finer_curve():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0)
 
 
-def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=False, step=0.1, cut=1e-10, same_count=True):
+def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=False, step=0.1, cut=1e-10, same_count=True, high=False):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
     c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
@@ -6949,7 +6966,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                             float(np.sum(p_n[1:] ** 2 / gap ** 2)))
                 print("H139, the standing part of the unlike term:")
                 print("checks at R = 2.0 (steps in R, angle, shift): sum p^2/gap (1/2 by the sum rule), c', b'   " + ";   ".join(f"({d_}, {t_}, {z_}): {x_[0]:.4f}, {x_[1]:.4f}, {x_[2]:+.4f}" for d_, t_, z_ in ((0.01, 0.02, 0.01), (0.005, 0.02, 0.01), (0.01, 0.01, 0.01), (0.01, 0.02, 0.005), (0.02, 0.04, 0.02)) for x_ in (unlike_parts(2.0, d_, t_, z_),)), flush=True)
-                ug = grid[grid <= 7.05]
+                ug = grid[grid <= max(7.05, far + 0.05)]
+                ru = float(ug[-1])
                 ul = np.array([unlike_parts(R) for R in ug])
                 print("R      sum p^2/gap   c'(R)     b'(R)     parting alone   turning alone   the 1/R part alone")
                 for R in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0):
@@ -6958,9 +6976,9 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                 Cu_s = CubicSpline(ug, ul[:, 1])
                 Bu_s = CubicSpline(ug, ul[:, 2])
                 Pu_s = CubicSpline(ug, ul[:, 0])
-                Cu_f = lambda r: np.where(r > 7.0, ul[-1, 1], Cu_s(np.clip(r, 0.3, 7.0)))
-                Bu_f = lambda r: np.where(r > 7.0, ul[-1, 2], Bu_s(np.clip(r, 0.3, 7.0)))
-                Pu_f = lambda r: np.where(r > 7.0, ul[-1, 0], Pu_s(np.clip(r, 0.3, 7.0)))
+                Cu_f = lambda r: np.where(r > ru, ul[-1, 1], Cu_s(np.clip(r, 0.3, ru)))
+                Bu_f = lambda r: np.where(r > ru, ul[-1, 2], Bu_s(np.clip(r, 0.3, ru)))
+                Pu_f = lambda r: np.where(r > ru, ul[-1, 0], Pu_s(np.clip(r, 0.3, ru)))
                 hd_pub = (-0.59789796860903, -0.58918182955696, -0.58090370021837, -0.57305054655187, -0.56561104207681)
                 print("ion   v   the moving part by the sum rule (H138)   the same with our own sum   the standing part   the mixed part   standing and mixed   off the T2+ line before (H138)   off the line with them")
                 for name, M1, M2, pubs in (("HD+", tb.M_P, tb.M_D, hd_pub), ("DT+", tb.M_D, tb.M_T, ladder_dt)):
@@ -6996,7 +7014,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         print(f"{name}   {lev:2d}   {1e6 * mov:+.4f}   {1e6 * mov_own:+.4f}   {1e6 * st_u:+.4f}   {1e6 * mx_u:+.4f}   {1e6 * (st_u + mx_u):+.4f}   {off:+.4f}   {off - 1e6 * (st_u + mx_u):+.4f}", flush=True)
                 line_s = CubicSpline(xs, ys)
                 A2u_s = CubicSpline(ug, ul[:, 6])
-                A2u_f = lambda r: np.where(r > 7.0, ul[-1, 6], A2u_s(np.clip(r, 0.3, 7.0)))
+                A2u_f = lambda r: np.where(r > ru, ul[-1, 6], A2u_s(np.clip(r, 0.3, ru)))
                 print("a2u(R) = sum p^2 / gap^2 at R = 1, 2, 3, 4, 5: " + ", ".join(f"{ul[int(np.argmin(np.abs(ug - R_))), 6]:.3f}" for R_ in (1.0, 2.0, 3.0, 4.0, 5.0)))
                 MP_, MD_ = 1836.15267261, 3670.4829652
                 h2_pub = (-0.59713906307939, -0.58715567909619, -0.57775190441508, -0.56890849873086, -0.56060922084967, -0.55284074989655, -0.54559265099383, -0.53885738696741, -0.53263037935627, -0.52691012401632)
@@ -7042,6 +7060,50 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                 nk_ = vals[:, 4].astype(int)
                 ch_ = np.nonzero(np.diff(nk_))[0]
                 print(f"the curve: limit for dropping {cut:g}; computed every {step} in R up to {far}; Gaussians kept: {nk_.min()} to {nk_.max()}, the count changes {len(ch_)} times along the grid" + (", between R = " + ", ".join(f"{grid[i_]:.2f} and {grid[i_ + 1]:.2f}" for i_ in ch_[:12]) if len(ch_) else ""))
+                if high:
+                    t2_hi = ladder + (-0.523812434177, -0.520919318989, -0.518198363694, -0.515651306711, -0.513280350788, -0.511088195104, -0.509078071361, -0.507253783115, -0.505619745859,
+                                      -0.504181021276, -0.502943328831, -0.501912989749, -0.501096673070)
+                    hd_hi = hd_pub2 + (-0.52451091017174, -0.52017114777622, -0.51621870996171, -0.51266019225270, -0.50950465133511, -0.50676387781730, -0.50445269886425, -0.50258923378925,
+                                       -0.50119479911831)
+                    def chain_levels(M1, M2, n):
+                        M = 2 * M1 * M2 / (M1 + M2)
+                        kap2 = ((1 / M1 - 1 / M2) / 2) ** 2
+                        sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                        lev_e = {}
+                        for points in (56000, 28000):
+                            hh = 28.0 / (points + 1)
+                            rr = hh * np.arange(1, points + 1)
+                            ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, n - 1))
+                            lev_e[points] = ev
+                            if points == 56000:
+                                keepv, rr_f, hh_f = vv.copy(), rr.copy(), hh
+                        rm = rr_f[:-1] + hh_f / 2
+                        out = []
+                        for lev in range(n):
+                            v_ = keepv[:, lev]
+                            d1 = np.diff(v_) / hh_f
+                            d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh_f * hh_f)
+                            vm = 0.5 * (v_[:-1] + v_[1:])
+                            like = (-sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1)) - sc / Me ** 2 * float(np.sum(C2_f(rr_f) * v_ * v_)) - 4 * sc / Me ** 2 * float(np.sum(B_f(rm) * vm * d1))
+                                    + 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr_f[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - lev_e[56000][lev]) * d1 * d1))))
+                            mov = -sc * kap2 * 0.5 * float(np.sum(d1 * d1))
+                            st = -sc * kap2 * (float(np.sum(Cu_f(rr_f) * v_ * v_)) + 2 * float(np.sum(Bu_f(rm) * vm * d1)))
+                            e_inf = (4 * lev_e[56000][lev] - lev_e[28000][lev]) / 3
+                            reach = float(rr_f[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])
+                            out.append((sc * e_inf + like, mov, st, reach))
+                        return out
+                    print("H143, HD+ up the ladder (T2+ line from 30 levels; curve computed finely out to R = " + f"{far})")
+                    t2c = chain_levels(tb.M_T, tb.M_T, len(t2_hi))
+                    rem_t2 = np.array([1e6 * (t2_hi[k] - t2c[k][0]) for k in range(len(t2_hi))])
+                    print("T2+ published less computed, v = 0 to 29: " + " ".join(f"{x_:+.3f}" for x_ in rem_t2) + f"; the top level reaches R = {t2c[-1][3]:.1f}")
+                    line_hi = CubicSpline(np.array(t2_hi), rem_t2)
+                    hdc = chain_levels(MP_, MD_, len(hd_hi))
+                    print("HD+ v   published   the moving part   the standing and mixed parts   published less computed   the line   off the line   off the line without the standing and mixed parts   reaches to R   c' there")
+                    for k in range(len(hd_hi)):
+                        tot = hdc[k][0] + hdc[k][1] + hdc[k][2]
+                        rem = 1e6 * (hd_hi[k] - tot)
+                        ln_ = float(line_hi(hd_hi[k]))
+                        print(f"{k:2d}   {hd_hi[k]:+.14f}   {1e6 * hdc[k][1]:+.4f}   {1e6 * hdc[k][2]:+.4f}   {rem:+.4f}   {ln_:+.4f}   {rem - ln_:+.4f}   {rem - ln_ + 1e6 * hdc[k][2]:+.4f}   {hdc[k][3]:.2f}   {float(Cu_f(np.array(min(hdc[k][3], ru)))):.1f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7910,7 +7972,8 @@ def main():
                  "second_order_whole", "lag_denominators", "tritium_ion_foretold",
                  "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part",
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
-                 "ladders_tighter_cut", "unlike_denominators", "standing_part_fault"):
+                 "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
+                 "unlike_up_the_ladder"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

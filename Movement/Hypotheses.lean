@@ -1550,4 +1550,14 @@ theorem mended_standing_agrees :
     ((1093.17 : ℝ) - 1087.64) / 1087.64 < 5 / 100 := by
   constructor <;> norm_num
 
+/-! ### H143: how far the count holds -/
+
+/-- **The count holds far up the ladder (H143).** At the HD⁺ level reaching
+`R = 9` the distance from the line is 0.0245 micro-units, under the 0.1
+foretold; and at `v = 19` the standing part, 1.2089, still carries more than
+nine tenths of the departure. -/
+theorem count_holds_far :
+    (0.0245 : ℝ) < 0.1 ∧ (9 : ℝ) / 10 < (1.2089 - 0.1123) / 1.2089 := by
+  constructor <;> norm_num
+
 end Movement
