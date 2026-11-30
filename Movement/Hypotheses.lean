@@ -1515,4 +1515,16 @@ theorem unlike_term_nine_times :
     ((1 / 1836.152701 - 1 / 3670.483014) / (1 / 3670.483014 - 1 / 5496.92158)) ^ 2 < (91 : ℝ) / 10 := by
   constructor <;> norm_num
 
+/-! ### H139: the unlike term whole -/
+
+/-- **The kinetic energy of two unlike nuclei (H138, H139).** With `x` the
+momentum of their parting and `y` that of the light particle counted from
+the midpoint, the nuclei carry `x − y/2` and `x + y/2`; their energy is that
+of like nuclei plus a cross term with `(1/a − 1/b)/2`. -/
+theorem unlike_kinetic_split (a b x y : ℝ) :
+    (x - y / 2) ^ 2 / (2 * a) + (x + y / 2) ^ 2 / (2 * b) =
+      (1 / a + 1 / b) / 2 * x ^ 2 + (1 / a + 1 / b) / 8 * y ^ 2
+        - (1 / a - 1 / b) / 2 * (x * y) := by
+  ring
+
 end Movement

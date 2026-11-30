@@ -147,6 +147,7 @@
     hypotheses.py tritium_ion_foretold H137: the T2+ levels foretold from the whole chain (prints H122, H133 to H136 first)
     hypotheses.py tritium_ladder_finer_curve H137, third part: the T2+ ladder with the curve computed every 0.1 out to R = 7
     hypotheses.py unequal_nuclei H138: DT+ by the chain with the reduced nuclear mass and one term in closed form for the nuclei being unlike
+    hypotheses.py unlike_standing_part H139: the standing and mixed parts of the unlike term for HD+ and DT+
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6428,6 +6429,27 @@ def lag_denominators():
     adiabatic_coefficient(third=True, lag=True, whole=True)
 
 
+def unlike_standing_part():
+    """H139: the standing part of the unlike term. H138 took only the part of grad_R . grad_r in
+    which grad_R acts on the vibration, and was left with the five HD+ levels 0.021 to 0.031
+    micro-units below the foretold values, and the DT+ levels 0.002 to 0.007 below the T2+ line.
+    On cloud times vibration, psi_0 u / R, the whole of it is
+        (1/R) [ u' d psi_0/dz + u ( W' psi_0 - (1/R) d psi_0/dz ) ],   W' psi_0 = d^2 psi_0 / dR dz + (2/R) d^2 psi_0 / d theta dx
+    (the cloud's change as the nuclei part and as their axis turns, each then differentiated along
+    the direction moved), so the second order is -kappa^2 [ c'(R) u^2 + 2 b'(R) u u' + u'^2 / 2 ],
+    kappa = (1/M_1 - 1/M_2)/2, with c' = sum_n s_n^2 / gap_n, b' = sum_n s_n p_n / gap_n,
+    p_n = <n| d psi_0/dz>, s_n = <n| W' psi_0> - p_n / R. All by differences of shifted, parted
+    and tilted clouds in the same Gaussians.
+    Predictions. Written in H138 before any of this was derived: the standing and mixed parts
+    amount to -0.02 to -0.03 micro-units for HD+ (v = 0 to 4) and -0.002 to -0.004 for DT+.
+    Written after deriving the form and before the run: the check sum_n p_n^2 / gap_n = 1/2 (the
+    sum rule H138 leaned on) holds in our Gaussians within 2 % at R = 2; and a rough figure
+    (far apart W' psi_0 is half of grad^2 on an atom's cloud, for which the sum is 1/2) says c'
+    is 0.3 to 0.5 and the parts only about -0.007 for HD+, so the figure written in H138 may
+    well fail by a factor of 3 to 4. Both are left standing."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, unlike=True)
+
+
 def unequal_nuclei():
     """H138: unequal nuclei. The chain so far was for two like nuclei of mass M. For a deuteron and
     a triton the nuclei's kinetic energy, with the electron measured from the midpoint, is
@@ -6464,7 +6486,7 @@ def tritium_ladder_finer_curve():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0)
 
 
-def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0):
+def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=False):
     """H122: what sets 0.4842 (open since H1 and H6). The energies of H2+, D2+ and the muonic
     molecules, less "nuclei at rest, then vibration on our own curve", came to c m/M with
     c = 0.4842 - 0.2650 sqrt(m/M); the limit is close to 1/2 (the recoil of one nucleus under the
@@ -6792,6 +6814,81 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0):
                 total = sc * e_inf + parts[lev][0] + parts[lev][1] + parts[lev][2]
                 line = float(np.interp(total, xs, ys))
                 print(f"{lev:2d}   {total:+.10f}   {1e6 * parts[lev][2]:+.4f}   {line:+.3f}   {total + 1e-6 * line:+.10f}", flush=True)
+            if unlike:
+                def unlike_parts(R, d=0.01, th=0.02, dz=0.01):
+                    a, A = basis(R)
+                    pp = a[:, None] + a[None]
+                    mu = a[:, None] * a[None] / pp
+                    dd = np.sum((A[:, None, :] - A[None]) ** 2, axis=2)
+                    S = (np.pi / pp) ** 1.5 * np.exp(-mu * dd)
+                    T = mu * (3 - 2 * mu * dd) * S
+                    Pm = (a[:, None, None] * A[:, None, :] + a[None, :, None] * A[None]) / pp[:, :, None]
+                    V = 0.0
+                    for zc in (-R / 2, R / 2):
+                        V = V - 2 * np.pi / pp * np.exp(-mu * dd) * F0(pp * np.sum((Pm - np.array([0.0, 0.0, zc])) ** 2, axis=2))
+                    s_, Uu = np.linalg.eigh(S)
+                    keep = s_ > 1e-10 * s_.max()
+                    X = Uu[:, keep] / np.sqrt(s_[keep])
+                    e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
+                    Cn = X @ Cc
+                    _, _, c0, _ = solve(R)
+                    _, _, cm, _ = solve(R - d)
+                    _, _, cp, _ = solve(R + d)
+                    g = lambda R_, th_, dx_, dz_, c_: Cn.T @ overlap(a, A, *((lambda ab: (ab[0], ab[1] + np.array([dx_, 0.0, dz_])))(basis(R_, th_)))) @ c_
+                    p_n = -(g(R, 0.0, 0.0, dz, c0) - g(R, 0.0, 0.0, -dz, c0)) / (2 * dz)
+                    rz = -(g(R + d, 0.0, 0.0, dz, cp) - g(R + d, 0.0, 0.0, -dz, cp) - g(R - d, 0.0, 0.0, dz, cm) + g(R - d, 0.0, 0.0, -dz, cm)) / (4 * d * dz)
+                    tx = -(g(R, th, dz, 0.0, c0) - g(R, th, -dz, 0.0, c0) - g(R, -th, dz, 0.0, c0) + g(R, -th, -dz, 0.0, c0)) / (4 * th * dz)
+                    s_n = rz + 2 * tx / R - p_n / R
+                    gap = e[1:] - e[0]
+                    return (float(np.sum(p_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] ** 2 / gap)), float(np.sum(s_n[1:] * p_n[1:] / gap)),
+                            float(np.sum(rz[1:] ** 2 / gap)), float(np.sum((2 * tx[1:] / R) ** 2 / gap)), float(np.sum((p_n[1:] / R) ** 2 / gap)))
+                print("H139, the standing part of the unlike term:")
+                print("checks at R = 2.0 (steps in R, angle, shift): sum p^2/gap (1/2 by the sum rule), c', b'   " + ";   ".join(f"({d_}, {t_}, {z_}): {x_[0]:.4f}, {x_[1]:.4f}, {x_[2]:+.4f}" for d_, t_, z_ in ((0.01, 0.02, 0.01), (0.005, 0.02, 0.01), (0.01, 0.01, 0.01), (0.01, 0.02, 0.005), (0.02, 0.04, 0.02)) for x_ in (unlike_parts(2.0, d_, t_, z_),)), flush=True)
+                ug = grid[grid <= 7.05]
+                ul = np.array([unlike_parts(R) for R in ug])
+                print("R      sum p^2/gap   c'(R)     b'(R)     parting alone   turning alone   the 1/R part alone")
+                for R in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0):
+                    i_ = int(np.argmin(np.abs(ug - R)))
+                    print(f"{ug[i_]:5.2f}   {ul[i_, 0]:.4f}        {ul[i_, 1]:.4f}    {ul[i_, 2]:+.4f}   {ul[i_, 3]:.4f}          {ul[i_, 4]:.4f}          {ul[i_, 5]:.4f}", flush=True)
+                Cu_s = CubicSpline(ug, ul[:, 1])
+                Bu_s = CubicSpline(ug, ul[:, 2])
+                Pu_s = CubicSpline(ug, ul[:, 0])
+                Cu_f = lambda r: np.where(r > 7.0, ul[-1, 1], Cu_s(np.clip(r, 0.3, 7.0)))
+                Bu_f = lambda r: np.where(r > 7.0, ul[-1, 2], Bu_s(np.clip(r, 0.3, 7.0)))
+                Pu_f = lambda r: np.where(r > 7.0, ul[-1, 0], Pu_s(np.clip(r, 0.3, 7.0)))
+                hd_pub = (-0.59789796860903, -0.58918182955696, -0.58090370021837, -0.57305054655187, -0.56561104207681)
+                print("ion   v   the moving part by the sum rule (H138)   the same with our own sum   the standing part   the mixed part   standing and mixed   off the T2+ line before (H138)   off the line with them")
+                for name, M1, M2, pubs in (("HD+", tb.M_P, tb.M_D, hd_pub), ("DT+", tb.M_D, tb.M_T, ladder_dt)):
+                    M = 2 * M1 * M2 / (M1 + M2)
+                    kap2 = ((1 / M1 - 1 / M2) / 2) ** 2
+                    sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+                    lev_e = {}
+                    for points in (28000, 14000):
+                        hh = 14.0 / (points + 1)
+                        rr = hh * np.arange(1, points + 1)
+                        ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, len(pubs) - 1))
+                        lev_e[points] = ev
+                        if points == 28000:
+                            keepv = vv.copy()
+                            rm = rr[:-1] + hh / 2
+                            rr_f, hh_f = rr.copy(), hh
+                    for lev in range(len(pubs)):
+                        v_ = keepv[:, lev]
+                        d1 = np.diff(v_) / hh_f
+                        d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh_f * hh_f)
+                        vm = 0.5 * (v_[:-1] + v_[1:])
+                        lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1))
+                        stand = -sc / Me ** 2 * float(np.sum(C2_f(rr_f) * v_ * v_))
+                        mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * vm * d1))
+                        nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr_f[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - lev_e[28000][lev]) * d1 * d1)))
+                        mov = -sc * kap2 * 0.5 * float(np.sum(d1 * d1))
+                        mov_own = -sc * kap2 * float(np.sum(Pu_f(rm) * d1 * d1))
+                        st_u = -sc * kap2 * float(np.sum(Cu_f(rr_f) * v_ * v_))
+                        mx_u = -sc * kap2 * 2 * float(np.sum(Bu_f(rm) * vm * d1))
+                        e_inf = (4 * lev_e[28000][lev] - lev_e[14000][lev]) / 3
+                        total = sc * e_inf + lag_e + stand + mixed + nc + mov
+                        off = 1e6 * (pubs[lev] - total) - float(np.interp(pubs[lev], xs, ys))
+                        print(f"{name}   {lev:2d}   {1e6 * mov:+.4f}   {1e6 * mov_own:+.4f}   {1e6 * st_u:+.4f}   {1e6 * mx_u:+.4f}   {1e6 * (st_u + mx_u):+.4f}   {off:+.4f}   {off - 1e6 * (st_u + mx_u):+.4f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -7658,7 +7755,7 @@ def main():
                  "reading_again", "sound_needed", "lasting_stream_many_places",
                  "listener_who_knows", "reduced_mass_first", "lag_of_the_cloud",
                  "second_order_whole", "lag_denominators", "tritium_ion_foretold",
-                 "tritium_ladder_finer_curve", "unequal_nuclei"):
+                 "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
