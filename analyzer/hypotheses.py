@@ -6928,12 +6928,16 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         V = V - 2 * np.pi / pp * np.exp(-mu * dd) * F0(pp * np.sum((Pm - np.array([0.0, 0.0, zc])) ** 2, axis=2))
                     s_, Uu = np.linalg.eigh(S)
                     keep = s_ > cut * s_.max()
+                    nmin = None
+                    if same_count:                                    # as in H142: one count kept across the difference in R
+                        nmin = min(int(keep.sum()), solve(R - d)[3], solve(R + d)[3])
+                        keep = np.arange(len(s_)) >= len(s_) - nmin
                     X = Uu[:, keep] / np.sqrt(s_[keep])
                     e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
                     Cn = X @ Cc
-                    _, _, c0, _ = solve(R)
-                    _, _, cm, _ = solve(R - d)
-                    _, _, cp, _ = solve(R + d)
+                    _, _, c0, _ = solve(R, nmin)
+                    _, _, cm, _ = solve(R - d, nmin)
+                    _, _, cp, _ = solve(R + d, nmin)
                     g = lambda R_, th_, dx_, dz_, c_: Cn.T @ overlap(a, A, *((lambda ab: (ab[0], ab[1] + np.array([dx_, 0.0, dz_])))(basis(R_, th_)))) @ c_
                     p_n = -(g(R, 0.0, 0.0, dz, c0) - g(R, 0.0, 0.0, -dz, c0)) / (2 * dz)
                     rz = -(g(R + d, 0.0, 0.0, dz, cp) - g(R + d, 0.0, 0.0, -dz, cp) - g(R - d, 0.0, 0.0, dz, cm) + g(R - d, 0.0, 0.0, -dz, cm)) / (4 * d * dz)
