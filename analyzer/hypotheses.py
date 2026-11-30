@@ -156,6 +156,7 @@
     hypotheses.py standing_part_fault H142: the standing part with one count of Gaussians kept across each difference, under three limits
     hypotheses.py unlike_up_the_ladder H143: HD+ up to v = 19 against the T2+ line from 30 levels
     hypotheses.py standing_denominator H144: the nuclei's energy in the standing part's denominator, up the HD+ ladder
+    hypotheses.py standing_part_same_space H142, second part: the same combinations of Gaussians kept across each difference
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6554,6 +6555,20 @@ def standing_part_fault():
     parts (H136 said +169, +36, +14) is not foretold."""
     for cut in (1e-9, 1e-10, 1e-12):
         print(f"=== limit for dropping {cut:g}, one count kept across each difference ===")
+        adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, cut=cut, same_count="count")
+
+
+def standing_part_same_space():
+    """H142, second part: the wobble that was left. With one count of Gaussians kept across each
+    difference the standing part agreed between limits within 0.5 %, but c2(1.0) still came out
+    0.0785, 0.0819, 0.0784 under the limits 1e-9, 1e-10, 1e-12. Suspected: the count is the
+    same but the combinations kept are not (two nearly dependent combinations trading places
+    between R - d and R + d). Second mend: the very combinations kept at the middle R are used
+    at R - d and R + d as well. Predictions, written before the run: c2(1.0) is 0.0785 within
+    0.0005 under all three limits, and the standing part of pp-mu is within 0.3 % of -1088
+    under all three."""
+    for cut in (1e-9, 1e-10, 1e-12):
+        print(f"=== limit for dropping {cut:g}, the same combinations kept across each difference ===")
         adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0, cut=cut)
 
 
@@ -6649,7 +6664,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
         p = a[:, None] + b[None]
         d2 = np.sum((A[:, None, :] - B[None]) ** 2, axis=2)
         return (np.pi / p) ** 1.5 * np.exp(-a[:, None] * b[None] / p * d2)
-    def solve(R, nkeep=None):
+    def solve(R, nkeep=None, Xfix=None):
         a, A = basis(R)
         p = a[:, None] + a[None]
         mu = a[:, None] * a[None] / p
@@ -6665,7 +6680,11 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
         if nkeep is not None:                                         # the same count kept across a difference in R (H142)
             keep = np.arange(len(s)) >= len(s) - nkeep
         X = U[:, keep] / np.sqrt(s[keep])
-        e, C = np.linalg.eigh(X.T @ (T + V) @ X)
+        if Xfix is not None:                                          # H142, second mend: the very same combinations of Gaussians as at the middle R
+            X = Xfix
+            e, C = eigh(X.T @ (T + V) @ X, X.T @ S @ X)
+        else:
+            e, C = np.linalg.eigh(X.T @ (T + V) @ X)
         c = X @ C[:, 0]
         c = c / np.sqrt(c @ S @ c) * np.sign(c.sum())
         return e[0] + 1 / R, c @ T @ c, c, int(keep.sum())
@@ -6761,20 +6780,21 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                 V = V - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * np.sum((Pm - np.array([0.0, 0.0, zc])) ** 2, axis=2))
             s_, Uu = np.linalg.eigh(S)
             keep = s_ > cut * s_.max()
-            if same_count:                                            # H142: one count of Gaussians kept at R - d, R, R + d
+            if same_count == "count":                                 # H142, first mend: one count of Gaussians kept at R - d, R, R + d
                 nmin = min(int(keep.sum()), solve(R - d)[3], solve(R + d)[3])
                 keep = np.arange(len(s_)) >= len(s_) - nmin
             else:
                 nmin = None
             X = Uu[:, keep] / np.sqrt(s_[keep])
+            Xf = X if same_count is True else None                    # H142, second mend: the same combinations at all three
             e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
             Cn = X @ Cc                                               # the states of the light particle at R, as columns
-            _, _, cm, _ = solve(R - d, nmin)
-            _, _, cp, _ = solve(R + d, nmin)
+            _, _, cm, _ = solve(R - d, nmin, Xf)
+            _, _, cp, _ = solve(R + d, nmin, Xf)
             am, Am = basis(R - d); ap, Ap = basis(R + d)
             proj = (Cn.T @ overlap(a, A, ap, Ap) @ cp - Cn.T @ overlap(a, A, am, Am) @ cm) / (2 * d)
             if whole:
-                _, _, c0, _ = solve(R, nmin)
+                _, _, c0, _ = solve(R, nmin, Xf)
                 D2 = (Cn.T @ overlap(a, A, ap, Ap) @ cp - 2 * (Cn.T @ S @ c0) + Cn.T @ overlap(a, A, am, Am) @ cm) / (d * d)
                 at, At = basis(R, th)
                 Ly2 = -2 * (Cn.T @ overlap(a, A, at, At) @ c0) / th ** 2          # <n|L_y^2|0> for n other than 0
@@ -6909,8 +6929,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
                         mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
                         nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
-                        unlike = -sc / 8 * (1 / tb.M_D - 1 / tb.M_T) ** 2 * float(np.sum(d1 * d1))
-                        parts.append((lag_e, stand + mixed + nc, unlike))
+                        unl_ = -sc / 8 * (1 / tb.M_D - 1 / tb.M_T) ** 2 * float(np.sum(d1 * d1))
+                        parts.append((lag_e, stand + mixed + nc, unl_))
             xs = np.array([x_ for x_, _ in t2_line])
             ys = np.array([y_ for _, y_ in t2_line])
             print(f"H138, unequal nuclei: DT+ (deuteron {tb.M_D}, triton {tb.M_T}; like nuclei of mass 2 mu = {M:.4f}), L = 0 (published: arXiv:2507.12243, tables I and II)")
@@ -6940,8 +6960,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
                         mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
                         nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
-                        unlike = -sc / 8 * (1 / tb.M_P - 1 / tb.M_D) ** 2 * float(np.sum(d1 * d1))
-                        parts.append((lag_e, stand + mixed + nc, unlike))
+                        unl_ = -sc / 8 * (1 / tb.M_P - 1 / tb.M_D) ** 2 * float(np.sum(d1 * d1))
+                        parts.append((lag_e, stand + mixed + nc, unl_))
             print(f"HD+ foretold (proton {tb.M_P}, deuteron {tb.M_D}; 2 mu = {M:.4f}), L = 0")
             print("v   computed (chain with 2 mu, and the unlike term)   the unlike term (micro-units)   the T2+ line at this energy   foretold published value")
             for lev in range(5):
@@ -6964,15 +6984,16 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     s_, Uu = np.linalg.eigh(S)
                     keep = s_ > cut * s_.max()
                     nmin = None
-                    if same_count:                                    # as in H142: one count kept across the difference in R
+                    if same_count == "count":                         # as in H142: one count kept across the difference in R
                         nmin = min(int(keep.sum()), solve(R - d)[3], solve(R + d)[3])
                         keep = np.arange(len(s_)) >= len(s_) - nmin
                     X = Uu[:, keep] / np.sqrt(s_[keep])
+                    Xf = X if same_count is True else None
                     e, Cc = np.linalg.eigh(X.T @ (T + V) @ X)
                     Cn = X @ Cc
-                    _, _, c0, _ = solve(R, nmin)
-                    _, _, cm, _ = solve(R - d, nmin)
-                    _, _, cp, _ = solve(R + d, nmin)
+                    _, _, c0, _ = solve(R, nmin, Xf)
+                    _, _, cm, _ = solve(R - d, nmin, Xf)
+                    _, _, cp, _ = solve(R + d, nmin, Xf)
                     g = lambda R_, th_, dx_, dz_, c_: Cn.T @ overlap(a, A, *((lambda ab: (ab[0], ab[1] + np.array([dx_, 0.0, dz_])))(basis(R_, th_)))) @ c_
                     p_n = -(g(R, 0.0, 0.0, dz, c0) - g(R, 0.0, 0.0, -dz, c0)) / (2 * dz)
                     rz = -(g(R + d, 0.0, 0.0, dz, cp) - g(R + d, 0.0, 0.0, -dz, cp) - g(R - d, 0.0, 0.0, dz, cm) + g(R - d, 0.0, 0.0, -dz, cm)) / (4 * d * dz)
@@ -8000,7 +8021,7 @@ def main():
                  "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part",
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
-                 "unlike_up_the_ladder", "standing_denominator"):
+                 "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

@@ -1568,4 +1568,12 @@ theorem standing_denominator_share :
     (4 : ℝ) / 5 ≤ 0.0308 / 0.0385 ∧ (0.0308 : ℝ) < 0.0385 := by
   constructor <;> norm_num
 
+/-- **What the muonic ions are left with (H142).** After every part computed,
+127.4, 21.0 and 6.2 micro-units remain of distances of 44 510, 23 746 and
+16 275: under 0.3 %, 0.1 % and 0.05 %. -/
+theorem muonic_remainders_small :
+    (127.4 : ℝ) / 44510 < 3 / 1000 ∧ (21.0 : ℝ) / 23746 < 1 / 1000 ∧
+    (6.2 : ℝ) / 16275 < 5 / 10000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
