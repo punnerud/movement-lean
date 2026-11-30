@@ -9173,10 +9173,11 @@
     "moving": -0.00282,
     "correction": 2e-05,
     "whole": -0.07665
-   }
+   },
+   "limit_1e-11": "every figure the same to the last digit given"
   },
   "H150_two_curves_dt": {
-   "status": "holds: the two curves and the count differ by 0.0002 to 0.0006; all 13 DT+ levels within 0.0010 micro-units of the line (a consistency check; not repeated at the limit 1e-11)",
+   "status": "holds: the two curves and the count differ by 0.0002 to 0.0006; all 13 DT+ levels within 0.0010 micro-units of the line at the limit 1e-12 and within 0.0018 at 1e-11 (a consistency check)",
    "two_curves": [
     -0.0104,
     -0.0248,
@@ -9236,6 +9237,21 @@
     -0.0,
     -0.0002,
     -0.0003
+   ],
+   "off_the_line_by_the_two_curves_limit_1e-11": [
+    -0.0007,
+    0.0014,
+    -0.0007,
+    0.0018,
+    -0.0013,
+    0.0007,
+    0.0015,
+    -0.0017,
+    0.0009,
+    0.0008,
+    -0.0009,
+    -0.0005,
+    0.0001
    ]
   },
   "coincidences": {
