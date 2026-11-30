@@ -163,6 +163,7 @@
     hypotheses.py two_curves_up_the_ladder H148: the two curves together for HD+ v = 0 to 19 against the line
     hypotheses.py two_curves_other_limit H148, second part: the same with the limit for linear dependence at 1e-11
     hypotheses.py other_odd_states_moving H149: the other odd states' moving part with the nuclei's energy in its denominators
+    hypotheses.py two_curves_dt H150: the two curves together for DT+ v = 0 to 12 against the line
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6641,6 +6642,16 @@ def other_odd_states_moving():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def two_curves_dt():
+    """H150: the two curves together on the other ion whose published levels we hold, DT+ (13
+    levels, v = 0 to 12; H138 had them within 0.007 micro-units of the line by the count, with
+    the coarser settings of that day). The nuclei are less unlike than in HD+ (kappa^2 a ninth),
+    so the test is a weak one, and is set down as a check of consistency, not as a new finding.
+    Foretold before the run: the two curves differ from the count by less than 0.002 at every
+    level, and all thirteen lie within 0.004 of the line."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7347,6 +7358,13 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     for name, M1, M2, true_ in (("pdμ", tb.M_P, tb.M_D, -1221.4), ("ptμ", tb.M_P, tb.M_T, -2199.7), ("dtμ", tb.M_D, tb.M_T, -143.9)):
                         c_ = two_curves(M1 / mu_, M2 / mu_, odd_own=True)
                         print(f"{name}   {1e6 * c_[2]:+.2f}   {1e6 * c_[4]:+.2f}   {1e6 * c_[5]:+.2f}   {1e6 * (c_[0] + c_[2] + c_[5]):+.2f}   {true_:+.1f}   {(c_[0] + c_[2]) * 1e6 / true_:.3f}   {(c_[0] + c_[2] + c_[5]) * 1e6 / true_:.3f}   {c_[6]:+.4f}", flush=True)
+                    print("H150, the two curves together up the DT+ ladder (micro-units)")
+                    print("v   the two curves together with the other odd states   the count (moving, standing and mixed)   off the line by the count   off the line by the two curves   the odd curve's share")
+                    dtc = chain_levels(tb.M_D, tb.M_T, len(ladder_dt))
+                    for k in range(len(ladder_dt)):
+                        c_ = two_curves(tb.M_D, tb.M_T, lev=k, odd_own=True)
+                        base = 1e6 * (ladder_dt[k] - dtc[k][0]) - float(line_hi(ladder_dt[k]))
+                        print(f"{k:2d}   {1e6 * (c_[0] + c_[2]):+.4f}   {1e6 * (dtc[k][1] + dtc[k][2]):+.4f}   {base - 1e6 * (dtc[k][1] + dtc[k][2]):+.4f}   {base - 1e6 * (c_[0] + c_[2]):+.4f}   {c_[3]:.2e}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8218,7 +8236,8 @@ def main():
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
                  "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
-                 "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving"):
+                 "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
+                 "two_curves_dt"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

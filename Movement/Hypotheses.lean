@@ -1635,4 +1635,13 @@ theorem other_states_moving_small :
     (21.84 : ℝ) < 103.55 / 4 ∧ (3.29 : ℝ) < (1443.86 - 1221.4) / 50 := by
   constructor <;> norm_num
 
+/-! ### H150: the two curves up the DT⁺ ladder -/
+
+/-- **DT⁺ by the two curves (H150).** The largest miss of the thirteen levels,
+0.0010 micro-units, is inside the 0.004 foretold, and the largest difference
+from the count, 0.1184 − 0.1178, inside the 0.002 foretold. -/
+theorem dt_ladder_two_curves :
+    (0.0010 : ℝ) < 0.004 ∧ (0.1184 : ℝ) - 0.1178 < 0.002 := by
+  constructor <;> norm_num
+
 end Movement
