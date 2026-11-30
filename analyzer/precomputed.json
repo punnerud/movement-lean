@@ -10821,6 +10821,132 @@
     "python3 analyzer/hypotheses.py spot_in_the_stream"
    ]
   },
+  "H157_burst_from_a_turning_cell": {
+   "status": "the burst from a turning clump is real and spares the neighbours for clumps of the size the spot allows: no neighbour 2 widths away turned up to q = kappa V / width^3 = 1.0 (pulses 10 wide) and 0.075 (30 wide); it acts by itself, not on top of what the write leaves; written neighbours are turned back from q 2.4 and 5.6 times higher; two of four predictions refuted, and our reading after the first run (the ringing does it) mostly wrong",
+   "burst": {
+    "width_10": {
+     "largest_s''": 0.137,
+     "deepest": -0.238,
+     "top_lasts": 2.4,
+     "ringing": 1.19
+    },
+    "width_30": {
+     "largest_s''": 0.101,
+     "deepest": -0.16,
+     "top_lasts": 3.2,
+     "ringing": 0.84
+    }
+   },
+   "distances_in_widths": [
+    2,
+    3,
+    4
+   ],
+   "write_leaves_share_of_sum": [
+    0.442,
+    0.321,
+    0.252
+   ],
+   "turned_by_the_write_alone": "0 of 72 at each distance and width",
+   "width_10": {
+    "none_turned_up_to_q": [
+     1.0,
+     1.334,
+     1.778
+    ],
+    "first_turned_at_q": [
+     1.334,
+     1.778,
+     2.371
+    ],
+    "bursts_top_there_at_first_turning": [
+     0.728,
+     0.647,
+     0.647
+    ],
+    "half_turned_at_q": [
+     1.778,
+     1.778,
+     2.371
+    ],
+    "written_turned_back_from_q": [
+     3.162,
+     5.623,
+     7.499
+    ],
+    "written_turned_back_up_to_ten_times": [
+     "52 of 2160",
+     "33 of 2232",
+     "46 of 2304"
+    ]
+   },
+   "width_30": {
+    "none_turned_up_to_q": [
+     0.075,
+     0.1,
+     0.133
+    ],
+    "first_turned_at_q": [
+     0.1,
+     0.133,
+     0.178
+    ],
+    "bursts_top_there_at_first_turning": [
+     0.362,
+     0.322,
+     0.322
+    ],
+    "half_turned_at_q": [
+     0.133,
+     0.178,
+     0.237
+    ],
+    "written_turned_back_from_q": [
+     0.562,
+     0.75,
+     1.0
+    ],
+    "written_turned_back_up_to_ten_times": [
+     "41 of 1512",
+     "75 of 1584",
+     "95 of 1656"
+    ]
+   },
+   "q_scan": "33 values from 0.00316 to 31.6, a factor 1.334 apart; 72 neighbours a distance (12 targets, 6 directions)",
+   "parts_at_2_widths_first_turned_at_q": {
+    "whole": {
+     "width_10": 1.334,
+     "width_30": 0.1
+    },
+    "turning_alone": {
+     "width_10": 1.334,
+     "width_30": 0.133
+    },
+    "ringing_alone": {
+     "width_10": 7.499,
+     "width_30": 0.1
+    },
+    "note": "two targets a set, 24 neighbours; the burst cut 6 time units after its top"
+   },
+   "time_step_halved_width_10": "the same thresholds (1.334, half at 1.778)",
+   "clump_side_in_pulse_widths_that_spares_the_neighbour": {
+    "Terfenol-D 0.1 T": {
+     "width_10": 0.83,
+     "width_30": 0.35
+    },
+    "Terfenol-D 0.01 T": {
+     "width_10": 0.38,
+     "width_30": 0.16
+    }
+   },
+   "predictions": "(1) size holds (0.137, 0.101), ringing 1.19 as foretold for the width 10 but 0.84 for the width 30; (2) refuted (q 1.0 to 1.33, foretold 0.13 to 0.5; goes as the distance); (3) holds (a thirteenth); (4) refuted. Parts: ringing alone at the whole's q for the width 30 holds; turning alone at least 3 times refuted (1.33 times); width 10: turning alone holds, ringing alone refuted (5.6 times)",
+   "not_in_the_test": "grains of one clump acting on each other; bursts from several cells together; grains of a clump turning at different moments; directions",
+   "unexplained": "why a top of 0.3 to 0.5 for 3 time units is enough with pulses 30 wide when 10 wide need 0.55 to 0.73 for 2.4",
+   "commands": [
+    "python3 analyzer/hypotheses.py burst_from_a_turning_grain",
+    "python3 analyzer/hypotheses.py burst_parts"
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

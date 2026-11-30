@@ -1835,4 +1835,32 @@ theorem spot_from_the_top (r : ℝ) :
     (1 - (0.61 : ℝ) ^ 2 / 3 > 0.875) ∧ (1 - (0.62 : ℝ) ^ 2 / 3 < 0.875) := by
   refine ⟨⟨fun h => by linarith, fun h => by linarith⟩, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H157: the burst from a turning cell -/
+
+/-- **The burst at a neighbour, in the grain's own units (H157).** A clump of
+volume `V` whose `m_z²` changes at the second rate `b` per (time unit `τ₀`)²
+lowers the hold at the distance `ρ` pulse widths by `κ·V·(b/τ₀²)/(k·c²·ρ·w)`
+(`k = 4π`); with the pulse width `w = c·τ₀·W` that is `q·W²·b/(k·ρ)`,
+`q = κ·V/w³`: the clump enters only by its size in cubic pulse widths times
+the coupling. -/
+theorem burst_at_a_neighbour (kap V b tau0 c rho W k : ℝ) (hc : c ≠ 0)
+    (ht : tau0 ≠ 0) (hr : rho ≠ 0) (hW : W ≠ 0) (hk : k ≠ 0) :
+    kap * V * (b / tau0 ^ 2) / (k * c ^ 2 * (rho * (c * tau0 * W))) =
+      kap * V / (c * tau0 * W) ^ 3 * W ^ 2 * b / (k * rho) := by
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **The clump that spares its neighbour (H157).** No neighbour two pulse
+widths away is turned for `q = κ·V/width³` up to 1.0 (pulses 10 time units
+wide) and 0.075 (30 wide). For Terfenol-D grains of 0.1 T (κ = 1.695) that
+is a cube of grain 0.83 widths on a side and 0.35; for the softest grains
+(κ = 16.948) 0.38 and 0.16. -/
+theorem clump_that_spares_the_neighbour :
+    (0.83 : ℝ) ^ 3 * 1.695 < 1.0 ∧ (1.0 : ℝ) < 0.84 ^ 3 * 1.695 ∧
+    (0.35 : ℝ) ^ 3 * 1.695 < 0.075 ∧ (0.075 : ℝ) < 0.36 ^ 3 * 1.695 ∧
+    (0.38 : ℝ) ^ 3 * 16.948 < 1.0 ∧ (1.0 : ℝ) < 0.39 ^ 3 * 16.948 ∧
+    (0.16 : ℝ) ^ 3 * 16.948 < 0.075 ∧ (0.075 : ℝ) < 0.17 ^ 3 * 16.948 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

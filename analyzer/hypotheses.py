@@ -173,6 +173,8 @@
     hypotheses.py stiffness_from_the_grains H155: the grains make the block softer, unlike for written and unwritten: what it does to the timed pulses
     hypotheses.py size_of_the_spot H156: how large a spot one write turns with the threshold at 0.6 of the sum: ideal threshold and real grains
     hypotheses.py spot_in_the_stream [seeds] H156, second run: the spot round all forty targets in streams with a write every 1, 3 and 6 pulse lengths
+    hypotheses.py burst_from_a_turning_grain H157: the sound a clump of grains sends as it turns, and whether it turns the neighbouring cell
+    hypotheses.py burst_parts   H157: the burst cut in two (the turning itself, the ringing after), and the time step halved
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7763,6 +7765,150 @@ def spot_in_the_stream(seeds=(156, 12), radii=(0.5, 1.0, 1.25, 1.5, 1.75, 2.0, 2
             print("                                          largest   " + "   ".join(f"{v:5.3f}" for v in per_target.max(axis=0)), flush=True)
 
 
+def burst_from_a_turning_grain(seeds=(157, 13), rhos=(2.0, 3.0, 4.0), widths=(10.0, 30.0), n_targets=6, dt=0.05, part=None):
+    """H157: the burst of sound from a cell as it turns, and its neighbours. H155 took the grains'
+    small answers; a grain that turns is not a small answer: its m_z^2 falls from 0.93 to nothing
+    and rises again within a few of its own time units, and afterwards it rings. A clump of grains
+    of volume V whose m_z^2 changes by s(t) is a source of sound, and at the distance r it lowers
+    the hold of other grains by
+        e(t) = kappa V s''(t - r/c) / (4 pi c^2 r),
+    kappa as in H155 (the same scalar wave: a part of the material that changes its size sends a
+    round wave as the second rate of change). With r = rho pulse widths, times in the grain's
+    unit and the pulse W of them wide: e = q W^2 s''(tau - rho W) / (4 pi rho), where
+    q = kappa V / width^3 is the one number for the clump. One write on a quiet block (98
+    senders); the target's grain followed and its s'' taken; then a grain rho widths away (H156:
+    cells lie 2 to 4 widths apart), which has what the write leaves there (0.44, 0.29, 0.22 of the
+    sum) and the burst when it arrives. All the grains of the clump are taken to turn together,
+    which is the worst case.
+    Predictions, written before the run. (1) The largest s'' is between 0.1 and 0.3, as the arrow
+    passes the plane across its axis; the ringing afterwards is near the written grain's own
+    frequency (1.18) and dies in some tens of time units. (2) The lowering part of the burst
+    lasts under 5 time units, so it turns a neighbour only by coming on top of what the write
+    leaves there: at 2 widths with pulses 10 wide the first neighbour turns when the burst's top
+    there is between 0.1 and 0.4, that is q between 0.13 and 0.5; at 3 and 4 widths q must be at
+    least 2 and 3 times that. (3) With pulses 30 wide the same burst counts nine times as much
+    for a given q (W^2): the first neighbour turns at a q between a fourth and an eighteenth of
+    that for the width 10. (4) A written neighbour (standing with the field) is not turned back
+    by any burst up to 10 times the q that turns an unwritten one."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, full = len(S), 0.01, 0.4 / 0.6
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    dirs = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float)
+    qs = 10.0 ** np.linspace(-2.5, 1.5, 33)
+    tt1 = np.arange(-10 * w, 16 * w, w / 10)
+    def field(P, T):
+        dT = np.linalg.norm(T[None] - S, axis=1)
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        return np.sum((dT[None] / dP)[:, :, None] * shape((tt1[None, None, :] + dT[None, :, None] - dP[:, :, None]) / w), axis=1) / N
+    def follow(e_half, m, record=False):
+        # e_half: the lowering of the hold at every half step, (grains, 2 steps + 1)
+        n = (e_half.shape[1] - 1) // 2
+        def rhs(m_, e, tau):
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out = np.zeros((len(m), n + 1)) if record else None
+        for k in range(n):
+            tau = k * dt
+            if record:
+                out[:, k] = m[:, 2] ** 2
+            e0, e1, e2 = e_half[:, 2 * k], e_half[:, 2 * k + 1], e_half[:, 2 * k + 2]
+            k1 = rhs(m, e0, tau); k2 = rhs(m + dt / 2 * k1, e1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, e1, tau + dt / 2); k4 = rhs(m + dt * k3, e2, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        if record:
+            out[:, n] = m[:, 2] ** 2
+        return m, out
+    up = np.array([1e-3, 0.0, 1.0]) / np.sqrt(1 + 1e-6)
+    for W in widths:
+        scale = W / w
+        n = int((60.0 + (tt1[-1] - tt1[0]) * scale + 150.0) / dt)
+        tau_half = 0.5 * dt * np.arange(2 * n + 1)
+        on_grid = lambda E: np.stack([np.interp((tau_half - 60.0) / scale + tt1[0], tt1, row, left=0.0, right=0.0) for row in E])
+        tops, lows, lasts, rings, back = [], [], [], [], {r: np.zeros(len(qs)) for r in rhos}
+        left, turned_alone = {r: [] for r in rhos}, {r: 0 for r in rhos}
+        count = 0
+        turned_by_q = {r: np.zeros(len(qs)) for r in rhos}
+        for seed in seeds:
+            rng = np.random.default_rng(seed)
+            T_all = 0.25 + 0.5 * rng.random((40, 3))
+            for k in range(n_targets):
+                P = np.concatenate([T_all[k:k + 1]] + [T_all[k][None] + w * r * dirs for r in rhos])
+                E = full * on_grid(field(P, T_all[k]))
+                m_t, s = follow(E[:1], up[None].copy(), record=True)
+                assert m_t[0, 2] < 0
+                s = s[0]
+                b = np.zeros(n + 1)
+                b[1:-1] = (s[2:] - 2 * s[1:-1] + s[:-2]) / dt ** 2
+                i_top = int(np.argmax(b))
+                tops.append(b.max()); lows.append(b.min())
+                lo = hi = i_top                                      # the stretch round the top that is over half its height
+                while lo > 0 and b[lo - 1] > 0.5 * b.max():
+                    lo -= 1
+                while hi < n and b[hi + 1] > 0.5 * b.max():
+                    hi += 1
+                lasts.append(dt * (hi - lo))
+                after = b[i_top + int(15 / dt):i_top + int(55 / dt)]
+                zc = np.flatnonzero((after[1:] > 0) != (after[:-1] > 0))
+                rings.append(np.pi / (dt * np.mean(np.diff(zc))) if len(zc) > 2 else float("nan"))
+                if part == "turning":                                # the burst cut 6 time units after its top
+                    b[i_top + int(6 / dt):] = 0.0
+                elif part == "ringing":                              # only what comes after that
+                    b[:i_top + int(6 / dt)] = 0.0
+                b_half = np.interp(tau_half, dt * np.arange(n + 1), b)
+                count += len(dirs)
+                for j, r in enumerate(rhos):
+                    En = E[1 + j * len(dirs):1 + (j + 1) * len(dirs)]
+                    left[r].append(En.max(axis=1) / E[0].max())
+                    shift = int(round(r * W / (dt / 2)))
+                    bs = np.concatenate([np.zeros(shift), b_half[:len(b_half) - shift]])
+                    coef = qs * W * W / (4 * np.pi * r)
+                    e_all = (En[None, :, :] + coef[:, None, None] * bs[None, None, :]).reshape(-1, len(tau_half))
+                    m_n, _ = follow(e_all, np.tile(up, (len(e_all), 1)))
+                    t_ = (m_n[:, 2] < 0).reshape(len(qs), len(dirs))
+                    m_0, _ = follow(En, np.tile(up, (len(En), 1)))
+                    turned_alone[r] += int((m_0[:, 2] < 0).sum())
+                    turned_by_q[r] += t_.sum(axis=1)
+                    # a written neighbour: the same with the grain standing with the field
+                    m_d, _ = follow(e_all, np.tile(up * [1, 1, -1], (len(e_all), 1)))
+                    back[r] += (m_d[:, 2] > 0).reshape(len(qs), len(dirs)).sum(axis=1)
+        print(f"pulse width {W:g} of the grain's time units; {len(tops)} targets, {count} neighbours a distance")
+        print(f"    the burst s'': top {np.mean(tops):.3f} ({min(tops):.3f} to {max(tops):.3f}), deepest {np.mean(lows):.3f}; the top lasts {np.mean(lasts):.1f} time units at half height; ringing afterwards at {np.nanmean(rings):.2f}")
+        for r in rhos:
+            frac = turned_by_q[r] / count
+            i1 = np.flatnonzero(frac > 0)
+            ih = np.flatnonzero(frac >= 0.5)
+            q1 = qs[i1[0]] if len(i1) else float("nan")
+            qh = qs[ih[0]] if len(ih) else float("nan")
+            per_q = W * W / (4 * np.pi * r) * np.mean(tops)
+            holes = int(np.sum(np.diff(frac) < 0))
+            print(f"    {r:g} widths away: the write leaves {np.mean(np.concatenate(left[r])):.3f} of the sum there (turned by the write alone: {turned_alone[r]} of {count}); the burst's top there is {per_q:.2f} q")
+            print(f"        first neighbour turned at q = {q1:.3f} (burst's top {q1 * per_q:.3f}), half of them at q = {qh:.3f} (top {qh * per_q:.3f}); written neighbours turned back: first at q = {(qs[np.flatnonzero(back[r])[0]] if back[r].any() else float('nan')):.3f}, at any q up to ten times the first turning: {int(back[r][qs <= 10 * q1].sum())} of {count * int((qs <= 10 * q1).sum())}; steps down in the share turned as q grows: {holes}")
+            print("        share turned at q = " + ", ".join(f"{q_:.3g}: {f_:.2f}" for q_, f_ in zip(qs[::4], frac[::4])), flush=True)
+
+
+def burst_parts():
+    """H157, added after the first run: which part of the burst turns the neighbour. With pulses 30
+    wide the first neighbour turned at a burst whose top is under the threshold (0.32 to 0.36 of
+    0.4) although the top lasts 3 time units; and the ringing after the turning was at 0.84 there
+    and at 1.19 for the width 10, the unwritten neighbour's own frequency being 0.73. Read after
+    the fact: it is the ringing that turns the neighbour, the better the nearer it is to the
+    neighbour's own frequency. Tried here by cutting the burst 6 time units after its top and
+    sending the two parts apart (two targets a set, neighbours 2 widths away); and the whole
+    burst once more with the time step halved.
+    Predictions, written before this run: with the width 30 the ringing alone turns the first
+    neighbour at the q of the whole burst or one step of the scan above it (a step is a factor
+    1.33), and the turning alone needs at least 3 times that q; with the width 10 either part
+    alone needs the q of the whole burst or up to twice that."""
+    for part in ("turning", "ringing", None):
+        print(f"=== the part sent: {part or 'the whole burst'}")
+        burst_from_a_turning_grain(rhos=(2.0,), n_targets=2, part=part)
+    print("=== the whole burst, time step halved, width 10")
+    burst_from_a_turning_grain(rhos=(2.0,), widths=(10.0,), n_targets=2, dt=0.025)
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -9381,7 +9527,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
