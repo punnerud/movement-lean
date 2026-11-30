@@ -160,6 +160,7 @@
     hypotheses.py unlike_muonic_foretold H145: pd-mu, pt-mu and dt-mu foretold from the chain and the unlike term
     hypotheses.py two_curves_together H146: the even and the odd curve solved together for pd-mu, pt-mu, dt-mu (with HD+ as the check)
     hypotheses.py odd_curve_own_term H147: the odd cloud's own <-grad_R^2> on the odd curve, then the two curves together
+    hypotheses.py two_curves_up_the_ladder H148: the two curves together for HD+ v = 0 to 19 against the line
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6599,6 +6600,21 @@ def odd_curve_own_term():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def two_curves_up_the_ladder():
+    """H148: the two curves together, tried where the answer is known. For the muonic ions the
+    two curves together (H146, H147) still give 10 to 18 % too much, but there the "true effect"
+    leans on a reading between three ions. Up the HD+ ladder there is no such weakness: the
+    published levels are good to 14 figures, the line is known, and the count in powers of
+    (1/M_1 - 1/M_2) wore thin near the top (H143: +0.019, +0.024, +0.039, +0.112 micro-units off
+    the line at v = 16, 17, 18, 19, where the low levels sit at +0.005), its first correction
+    overshooting at v = 19 (H144). If the two curves solved together are the right remedy, they
+    take that drift away. Foretold before the run: with the two curves together (the odd curve's
+    own term, kappa scaled) and the other odd states by second order, every HD+ level from
+    v = 0 to 19 lies between -0.003 and +0.013 micro-units from the line, v = 17, 18 and 19
+    included."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7260,7 +7276,7 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         Hg = sp_diags([dg, od, od], [0, 1, -1])
                         Hu = sp_diags([dg + gp + ((hold(BRu_s, rr) - BR(rr)) / Me if odd_own else 0.0), od, od], [0, 1, -1])
                         H = sp_bmat([[Hg, kap * C.T], [kap * C, Hu]]).tocsc()
-                        ec, wc = eigsh(H, k=1, sigma=float(ev[0]) - (0.01 if lev == 0 else 1e-7), which="LM")
+                        ec, wc = eigsh(H, k=1, sigma=float(ev[0]) - (0.01 if lev == 0 else 1e-6), which="LM")
                         dv = Dm @ v_
                         first = -kap ** 2 * float(np.sum((pp_ * dv + ss_ * v_) ** 2 / gp))                      # second order, the lowest odd state alone
                         rest = -kap ** 2 * (float(np.sum((Cu_f(rr) - ss_ ** 2 / gp) * v_ * v_)) + 2 * float(np.sum((Bu_f(rr) - ss_ * pp_ / gp) * v_ * dv))
@@ -7281,6 +7297,12 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     for name, M1, M2, true_ in (("pdμ", tb.M_P, tb.M_D, -1221.4), ("ptμ", tb.M_P, tb.M_T, -2199.7), ("dtμ", tb.M_D, tb.M_T, -143.9)):
                         c_ = two_curves(M1 / mu_, M2 / mu_, odd_own=True)
                         print(f"{name}   the two curves together {1e6 * c_[0]:+.2f}   the other odd states {1e6 * c_[2]:+.2f}   the whole {1e6 * (c_[0] + c_[2]):+.2f}   the true effect {true_:+.1f}   ratio {(c_[0] + c_[2]) * 1e6 / true_:.3f}   the odd curve's share {c_[3]:.4f}", flush=True)
+                    print("H148, the two curves together up the HD+ ladder (micro-units)")
+                    print("v   the two curves together   its second order   the other odd states   the whole   the count of H143 (moving, standing and mixed)   off the line by the count   off the line by the two curves   the odd curve's share")
+                    for k in range(len(hd_hi)):
+                        c_ = two_curves(MP_, MD_, lev=k, odd_own=True)
+                        base = 1e6 * (hd_hi[k] - hdc[k][0]) - float(line_hi(hd_hi[k]))
+                        print(f"{k:2d}   {1e6 * c_[0]:+.4f}   {1e6 * c_[1]:+.4f}   {1e6 * c_[2]:+.4f}   {1e6 * (c_[0] + c_[2]):+.4f}   {1e6 * (hdc[k][1] + hdc[k][2]):+.4f}   {base - 1e6 * (hdc[k][1] + hdc[k][2]):+.4f}   {base - 1e6 * (c_[0] + c_[2]):+.4f}   {c_[3]:.2e}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8151,7 +8173,8 @@ def main():
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
-                 "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term"):
+                 "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
+                 "two_curves_up_the_ladder"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

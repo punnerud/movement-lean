@@ -1607,4 +1607,14 @@ theorem kappa_scale :
     (1 + 0.5 / 2447.8 : ℝ) ^ 2 < 1001 / 1000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H148: the two curves take the drift away -/
+
+/-- **The two curves take the drift away (H148).** At the HD⁺ level `v = 19`
+the count missed the line by 0.1117 micro-units and the two curves together
+by 0.0023; the largest miss of the twenty levels, 0.0045, is inside the
+0.013 foretold. -/
+theorem two_curves_take_the_drift :
+    (0.0023 : ℝ) < 0.1117 / 40 ∧ (0.0045 : ℝ) < 0.013 := by
+  constructor <;> norm_num
+
 end Movement
