@@ -1662,4 +1662,48 @@ theorem excess_goes_as_inverse_mass :
     (2.1 : ℝ) < (158.56 / 143.9 - 1) * 21.7884 ∧ (158.56 / 143.9 - 1 : ℝ) * 21.7884 < 2.25 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H151: the whole problem solved at once; the terms of order κ²/M -/
+
+/-- **Far apart (H151).** The two atoms' energies, `-1/(2(1 + 1/M₁))` and
+`-1/(2(1 + 1/M₂))` in the light particle's units, differ by
+`κ / ((1 + 1/M₁)(1 + 1/M₂))` with `κ = (1/M₁ - 1/M₂)/2`. -/
+theorem far_apart_splitting (M₁ M₂ : ℝ) (h₁ : 0 < M₁) (h₂ : 0 < M₂) :
+    (1 / 2 : ℝ) * (1 / (1 + 1 / M₂) - 1 / (1 + 1 / M₁)) =
+      ((1 / M₁ - 1 / M₂) / 2) / ((1 + 1 / M₁) * (1 + 1 / M₂)) := by
+  have h3 : (1 + 1 / M₁) ≠ 0 := by positivity
+  have h4 : (1 + 1 / M₂) ≠ 0 := by positivity
+  field_simp
+  ring
+
+/-- **The far-apart factor (H151).** For pdμ (masses 8.880244 and 17.751675
+muon masses, `2μ = 11.8384`) the chain's unlike effect is too large far apart
+by `F²` with `F = (1 + 1/M₁)(1 + 1/M₂)/(1 + 1/(2·2μ))²`: between 1.170 and
+1.172. -/
+theorem far_apart_factor :
+    (1.170 : ℝ) < ((1 + 1 / 8.880244) * (1 + 1 / 17.751675) / (1 + 0.5 / 11.8384) ^ 2) ^ 2 ∧
+    ((1 + 1 / 8.880244) * (1 + 1 / 17.751675) / (1 + 0.5 / 11.8384 : ℝ) ^ 2) ^ 2 < 1.172 := by
+  constructor <;> norm_num
+
+/-- **The direct solution as referee (H151).** The unlike effect solved at
+once is within 8 micro-units of the one read in H145 for pdμ, ptμ, dtμ, and
+the chain's whole effect over it is within 0.015 of the far-apart factor
+squared. -/
+theorem whole_at_once_referee :
+    (1223.31 : ℝ) - 1221.4 < 8 ∧ (2201.23 : ℝ) - 2199.7 < 8 ∧ (144.18 : ℝ) - 143.9 < 8 ∧
+    (1443.86 : ℝ) / 1223.31 - 1.1706 < 0.015 ∧ (0 : ℝ) < 1443.86 / 1223.31 - 1.1706 ∧
+    (2544.02 : ℝ) / 2201.23 - 1.1500 < 0.015 ∧ (0 : ℝ) < 2544.02 / 2201.23 - 1.1500 ∧
+    (158.89 : ℝ) / 144.18 - 1.0948 < 0.015 ∧ (0 : ℝ) < 158.89 / 144.18 - 1.0948 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! ### H152: a ladder of made-up masses -/
+
+/-- **The product up the ladder (H152).** With the nuclei of pdμ made 2, 4
+and 8 times heavier, the chain's excess over the direct solution, times the
+chain's mass, stays between 2.0 and 2.4. -/
+theorem ladder_product :
+    (2.0 : ℝ) < (359.132 / 329.089 - 1) * 24.177 ∧ (359.132 / 329.089 - 1 : ℝ) * 24.177 < 2.4 ∧
+    (2.0 : ℝ) < (92.130 / 87.961 - 1) * 47.853 ∧ (92.130 / 87.961 - 1 : ℝ) * 47.853 < 2.4 ∧
+    (2.0 : ℝ) < (24.447 / 23.848 - 1) * 95.207 ∧ (24.447 / 23.848 - 1 : ℝ) * 95.207 < 2.4 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
