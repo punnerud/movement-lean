@@ -1576,4 +1576,13 @@ theorem muonic_remainders_small :
     (6.2 : ℝ) / 16275 < 5 / 10000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H145: where the count breaks -/
+
+/-- **The correction exceeds the part (H145).** For pdμ and ptμ the first
+correction to the standing part is larger than the part itself; for dtμ it
+is not. -/
+theorem correction_exceeds_the_part :
+    (2011.59 : ℝ) < 4640.36 ∧ (3356.66 : ℝ) < 4023.97 ∧ (28.46 : ℝ) < 176.38 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

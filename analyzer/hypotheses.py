@@ -157,6 +157,7 @@
     hypotheses.py unlike_up_the_ladder H143: HD+ up to v = 19 against the T2+ line from 30 levels
     hypotheses.py standing_denominator H144: the nuclei's energy in the standing part's denominator, up the HD+ ladder
     hypotheses.py standing_part_same_space H142, second part: the same combinations of Gaussians kept across each difference
+    hypotheses.py unlike_muonic_foretold H145: pd-mu, pt-mu and dt-mu foretold from the chain and the unlike term
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6541,6 +6542,23 @@ def standing_denominator():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
 
 
+def unlike_muonic_foretold():
+    """H145: the muonic ions with unlike nuclei, foretold. Everything needed is now built: the
+    chain for like nuclei of mass 2 mu (left with +127, +21, +6 micro-units for pp-mu, dd-mu,
+    tt-mu), and the unlike term in its parts with their first corrections. Here kappa is some
+    two hundred times larger than in HD+ (kappa^2 = 7.9e-4 for pd-mu against 1.9e-8), so this
+    tries the count in powers of (1/M_1 - 1/M_2) where it is no longer small. The published
+    energies of pd-mu, pt-mu and dt-mu have not been looked up (the source of our three like
+    ions, arXiv:1008.3010, is expected to list them). Foretold, before the run and the lookup:
+    the unlike parts together are between -300 and -1500 micro-units for pd-mu and pt-mu and
+    between -30 and -150 for dt-mu; and the published energy is the computed one (all parts)
+    plus what like nuclei of that mass are left with (read between the three like ions by a
+    power of the mass: about +60, +45, +12), within 40 micro-units for pd-mu and pt-mu and
+    within 5 for dt-mu. The fourth order in kappa, not computed, is put at half a per cent of
+    the second, 5 to 20 micro-units for the two with a proton: that is why the wide margin."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7130,7 +7148,8 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                             e_inf = (4 * lev_e[56000][lev] - lev_e[28000][lev]) / 3
                             reach = float(rr_f[np.nonzero(np.abs(v_) > 0.01 * np.max(np.abs(v_)))[0][-1]])
                             den = sc * kap2 / Me * float(np.sum(G1_s(np.clip(rr_f, 0.3, ru), 1) ** 2 * (rr_f <= ru) * v_ * v_))
-                            out.append((sc * e_inf + like, mov, st, reach, den))
+                            ncu = sc * kap2 * (float(np.sum(A2u_f(rr_f[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2u_f(rm) * (U(rm) + BR(rm) / Me - lev_e[56000][lev]) * d1 * d1)))
+                            out.append((sc * e_inf + like, mov, st, reach, den, ncu))
                         return out
                     G1_s = CubicSpline(ug, ul[:, 7])
                     print("H143, HD+ up the ladder (T2+ line from 30 levels; curve computed finely out to R = " + f"{far})")
@@ -7152,6 +7171,22 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         tot = hdc[k][0] + hdc[k][1] + hdc[k][2]
                         off = 1e6 * (hd_hi[k] - tot) - float(line_hi(hd_hi[k]))
                         print(f"{k:2d}   {1e6 * hdc[k][2]:+.4f}   {1e6 * hdc[k][4]:+.4f}   {-hdc[k][4] / hdc[k][2]:.3f}   {off:+.4f}   {off - 1e6 * hdc[k][4]:+.4f}", flush=True)
+                    print("H145, the muonic ions with unlike nuclei, foretold (energies in the muon's units; micro-units for the parts)")
+                    mu_ = tb.M_MU
+                    rem_like = {}
+                    for name, M1, M2 in (("ppμ", tb.M_P, tb.M_P), ("ddμ", tb.M_D, tb.M_D), ("ttμ", tb.M_T, tb.M_T)):
+                        c_ = chain_levels(M1 / mu_, M2 / mu_, 1)[0]
+                        rem_like[name] = (2 * (M1 / mu_) * (M2 / mu_) / (M1 / mu_ + M2 / mu_), 1e6 * (tb.SYSTEMS[name][2] - c_[0]))
+                        print(f"{name}: like nuclei of mass {rem_like[name][0]:.4f}; computed {c_[0]:+.10f}, published {tb.SYSTEMS[name][2]:+.11f}, left {rem_like[name][1]:+.2f}", flush=True)
+                    def like_left(M):
+                        (ma, ra), (mb, rb) = (rem_like["ppμ"], rem_like["ddμ"]) if M < rem_like["ddμ"][0] else (rem_like["ddμ"], rem_like["ttμ"])
+                        return ra * (M / ma) ** (np.log(rb / ra) / np.log(mb / ma))
+                    print("ion   2 mu   kappa^2   computed as like nuclei of mass 2 mu   the moving part   its denominators' correction   the standing and mixed parts   the lowest odd state's denominator   computed with all   what like nuclei of that mass are left with   foretold published value")
+                    for name, M1, M2 in (("pdμ", tb.M_P, tb.M_D), ("ptμ", tb.M_P, tb.M_T), ("dtμ", tb.M_D, tb.M_T)):
+                        c_ = chain_levels(M1 / mu_, M2 / mu_, 1)[0]
+                        M = 2 * (M1 / mu_) * (M2 / mu_) / (M1 / mu_ + M2 / mu_)
+                        tot = c_[0] + c_[1] + c_[5] + c_[2] + c_[4]
+                        print(f"{name}   {M:.4f}   {((mu_ / M1 - mu_ / M2) / 2) ** 2:.3e}   {c_[0]:+.10f}   {1e6 * c_[1]:+.2f}   {1e6 * c_[5]:+.2f}   {1e6 * c_[2]:+.2f}   {1e6 * c_[4]:+.2f}   {tot:+.10f}   {like_left(M):+.2f}   {tot + 1e-6 * like_left(M):+.9f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8021,7 +8056,8 @@ def main():
                  "tritium_ladder_finer_curve", "unequal_nuclei", "unlike_standing_part",
                  "ladders_against_the_line", "ladders_finer_curve", "ladders_other_cut",
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
-                 "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space"):
+                 "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
+                 "unlike_muonic_foretold"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

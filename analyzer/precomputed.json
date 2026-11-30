@@ -8649,6 +8649,85 @@
     ]
    }
   },
+  "H145_unlike_muonic_foretold": {
+   "status": "refuted on every count; for pd-mu and pt-mu the first correction to the standing part exceeds the part; the second order overdoes the true effect 1.7, 1.6, 1.3 times; the even and odd curves must be solved together (foretold for that test: within 10 %)",
+   "ions": [
+    "pd\u03bc",
+    "pt\u03bc",
+    "dt\u03bc"
+   ],
+   "two_mu": [
+    11.8384,
+    13.3134,
+    21.2884
+   ],
+   "kappa2": [
+    0.0007918,
+    0.001406,
+    8.759e-05
+   ],
+   "computed_as_like": [
+    -0.5115507082,
+    -0.5177248239,
+    -0.5384632989
+   ],
+   "moving": [
+    -112.49,
+    -216.15,
+    -18.23
+   ],
+   "moving_denominators": [
+    35.52,
+    64.04,
+    4.21
+   ],
+   "standing_and_mixed": [
+    -2011.59,
+    -3356.66,
+    -176.38
+   ],
+   "odd_state_denominator": [
+    4640.36,
+    4023.97,
+    28.46
+   ],
+   "like_left": [
+    60.32,
+    44.44,
+    12.25
+   ],
+   "foretold": [
+    -0.508938579,
+    -0.517165175,
+    -0.538612996
+   ],
+   "published": [
+    -0.512711796501514,
+    -0.51988008978292,
+    -0.538594975061413
+   ],
+   "published_minus_foretold_micro": [
+    -3773.2,
+    -2714.9,
+    18.0
+   ],
+   "true_unlike_effect": [
+    -1221.4,
+    -2199.7,
+    -143.9
+   ],
+   "second_order": [
+    -2088.56,
+    -3508.77,
+    -190.4
+   ],
+   "source": "Frolov and Wardlaw, arXiv:1008.3010, table I",
+   "like_ions_left_at_these_settings": {
+    "pp\u03bc": 127.45,
+    "dd\u03bc": 21.02,
+    "tt\u03bc": 6.32
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
