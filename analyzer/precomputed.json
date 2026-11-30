@@ -9110,6 +9110,71 @@
     ]
    }
   },
+  "H149_other_odd_states_moving": {
+   "status": "conclusion holds (closes 1.5 % of what is over; ratios 1.179, 1.154, 1.102), the two figures foretold on the way were wrong (lowest odd state holds 0.96 of the sum rule at R = 2, not a third)",
+   "lowest_state_share_of_sum_rule": {
+    "R": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "share": [
+     0.8079,
+     0.9592,
+     0.8598,
+     0.7036,
+     0.3533
+    ]
+   },
+   "ions": [
+    "pd\u03bc",
+    "pt\u03bc",
+    "dt\u03bc"
+   ],
+   "other_odd_states": [
+    -216.27,
+    -388.29,
+    -25.11
+   ],
+   "of_which_moving": [
+    -21.84,
+    -40.89,
+    -3.07
+   ],
+   "its_denominators_correction": [
+    3.29,
+    5.73,
+    0.33
+   ],
+   "whole_with_it": [
+    -1440.57,
+    -2538.28,
+    -158.56
+   ],
+   "true_effect": [
+    -1221.4,
+    -2199.7,
+    -143.9
+   ],
+   "ratio_before": [
+    1.182,
+    1.157,
+    1.104
+   ],
+   "ratio_with_it": [
+    1.179,
+    1.154,
+    1.102
+   ],
+   "HD+_v0": {
+    "other_odd_states": -0.00765,
+    "moving": -0.00282,
+    "correction": 2e-05,
+    "whole": -0.07665
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

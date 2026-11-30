@@ -162,6 +162,7 @@
     hypotheses.py odd_curve_own_term H147: the odd cloud's own <-grad_R^2> on the odd curve, then the two curves together
     hypotheses.py two_curves_up_the_ladder H148: the two curves together for HD+ v = 0 to 19 against the line
     hypotheses.py two_curves_other_limit H148, second part: the same with the limit for linear dependence at 1e-11
+    hypotheses.py other_odd_states_moving H149: the other odd states' moving part with the nuclei's energy in its denominators
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -6624,6 +6625,22 @@ def two_curves_other_limit():
     adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-11, high=True)
 
 
+def other_odd_states_moving():
+    """H149: the other odd states' moving part with the nuclei's energy in its denominators. After
+    H147 the unlike effect in pd-mu, pt-mu, dt-mu is still 222, 344 and 15 micro-units too large,
+    which is the size of "the other odd states" (-216, -388, -25), counted by a second order
+    without the nuclei's energy in the denominators. For the moving part of them the first
+    correction can be had from what is already computed (H141's sum of p^2 / gap^2 less the
+    lowest odd state's). Foretold before the run: the lowest odd state holds about a third of
+    the sum rule at R = 2 (the third is from memory of that line's strength, not computed
+    before), so the other states carry 0.6 to 0.75 of the moving part: -65, -130, -11 within a
+    quarter; their denominators' correction is relatively smaller than the whole's 30 % (their
+    gaps are larger): +8 to +20, +15 to +40, +1 to +3. So it closes at most a tenth of what is
+    over, and the ratios stay above 1.16, 1.14, 1.08: the standing part of the other states is
+    where the rest must be looked for. HD+ check: moved by less than 0.0005."""
+    adiabatic_coefficient(third=True, lag=True, whole=True, far=12.0, unlike=True, cut=1e-12, high=True)
+
+
 def standing_part_fault():
     """H142: a fault in the standing part (H135), found and mended. The standing part of the
     second order rests on a second difference of the cloud in R, (psi(R + d) - 2 psi(R) +
@@ -7290,7 +7307,12 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                         first = -kap ** 2 * float(np.sum((pp_ * dv + ss_ * v_) ** 2 / gp))                      # second order, the lowest odd state alone
                         rest = -kap ** 2 * (float(np.sum((Cu_f(rr) - ss_ ** 2 / gp) * v_ * v_)) + 2 * float(np.sum((Bu_f(rr) - ss_ * pp_ / gp) * v_ * dv))
                                             + float(np.sum((0.5 - pp_ ** 2 / gp) * dv * dv)))                   # the other odd states, second order
-                        return sc * (float(ec[0]) - float(ev[0])), sc * first, sc * rest, float(np.sum(wc[n_pts:, 0] ** 2))
+                        a2r = hold(A2u_f, rr) - pp_ ** 2 / gp ** 2              # sum of p_n^2 / gap_n^2 over the other odd states (H149)
+                        d2v = np.zeros(n_pts)
+                        d2v[1:-1] = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh * hh)
+                        rest_mov = -kap ** 2 * float(np.sum((0.5 - pp_ ** 2 / gp) * dv * dv))
+                        rest_den = kap ** 2 * (float(np.sum(a2r * d2v * d2v)) / Me + float(np.sum(a2r * (U(rr) + BR(rr) / Me - float(ev[0])) * dv * dv)))
+                        return sc * (float(ec[0]) - float(ev[0])), sc * first, sc * rest, float(np.sum(wc[n_pts:, 0] ** 2)), sc * rest_mov, sc * rest_den, float(np.min(a2r[rr < 8.0]))
                     print("H146, the even and the odd curve solved together (micro-units)")
                     print("ion   the two curves together less the even one alone   the same by the second order (lowest odd state)   the other odd states (second order)   the whole unlike effect so computed   the odd curve's share of the state   the true effect")
                     chk = two_curves(MP_, MD_)
@@ -7317,6 +7339,14 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0, unlike=F
                     for k in (0, 5, 10, 15, 17, 18, 19):
                         vals = [two_curves(MP_, MD_, lev=k, odd_own=True, **kw) for kw in ({}, {"n_pts": 16000}, {"n_pts": 10667, "rmax": 32.0}, {"shift": 3e-6})]
                         print(f"{k:2d}   " + "   ".join(f"{1e6 * (v_[0] + v_[2]):+.5f}" for v_ in vals), flush=True)
+                    print("H149, the other odd states' moving part with the nuclei's energy in its denominators (micro-units)")
+                    print("the lowest odd state's share of the sum rule, 2 p_1^2 / gap_1, at R = 1, 2, 3, 4, 6: " + ", ".join(f"{2 * float(P1_s(R_)) ** 2 / float(G1g_s(R_)):.4f}" for R_ in (1.0, 2.0, 3.0, 4.0, 6.0)))
+                    print("ion   the other odd states in all   of which the moving part   its denominators' first correction   the whole unlike effect with it   the true effect   ratio before   ratio with it   smallest sum of p^2 / gap^2 over the other states inside R = 8")
+                    chk = two_curves(MP_, MD_, odd_own=True)
+                    print(f"HD+ v = 0   {1e6 * chk[2]:+.5f}   {1e6 * chk[4]:+.5f}   {1e6 * chk[5]:+.5f}   {1e6 * (chk[0] + chk[2] + chk[5]):+.5f}   (the count: -0.0769)   {chk[6]:+.4f}", flush=True)
+                    for name, M1, M2, true_ in (("pdμ", tb.M_P, tb.M_D, -1221.4), ("ptμ", tb.M_P, tb.M_T, -2199.7), ("dtμ", tb.M_D, tb.M_T, -143.9)):
+                        c_ = two_curves(M1 / mu_, M2 / mu_, odd_own=True)
+                        print(f"{name}   {1e6 * c_[2]:+.2f}   {1e6 * c_[4]:+.2f}   {1e6 * c_[5]:+.2f}   {1e6 * (c_[0] + c_[2] + c_[5]):+.2f}   {true_:+.1f}   {(c_[0] + c_[2]) * 1e6 / true_:.3f}   {(c_[0] + c_[2] + c_[5]) * 1e6 / true_:.3f}   {c_[6]:+.4f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):
@@ -8188,7 +8218,7 @@ def main():
                  "ladders_tighter_cut", "unlike_denominators", "standing_part_fault",
                  "unlike_up_the_ladder", "standing_denominator", "standing_part_same_space",
                  "unlike_muonic_foretold", "two_curves_together", "odd_curve_own_term",
-                 "two_curves_up_the_ladder", "two_curves_other_limit"):
+                 "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

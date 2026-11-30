@@ -1625,4 +1625,14 @@ theorem two_curves_other_settings :
     (0.0059 : ℝ) < 0.006 ∧ (0.0005 : ℝ) < 1.35447 - 1.35369 ∧ (0.0033 : ℝ) < 0.1117 / 30 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H149: the other odd states' moving part -/
+
+/-- **The other odd states' moving part is small (H149).** In pdμ it is 21.84
+of the 103.55 micro-units of the moving part, under a quarter, and its
+denominators' correction, 3.29, is under a fiftieth of the 222.46 that the
+computed effect is over the true one. -/
+theorem other_states_moving_small :
+    (21.84 : ℝ) < 103.55 / 4 ∧ (3.29 : ℝ) < (1443.86 - 1221.4) / 50 := by
+  constructor <;> norm_num
+
 end Movement
