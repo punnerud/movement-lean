@@ -7894,7 +7894,54 @@
     -0.115,
     -0.118
    ],
-   "source": "Aznabayev, Zhomartova, Bekbaev, Korobov, arXiv:2507.12243, tables I and II"
+   "source": "Aznabayev, Zhomartova, Bekbaev, Korobov, arXiv:2507.12243, tables I and II",
+   "HD+_foretold": {
+    "two_mu": 2447.7985,
+    "computed": [
+     -0.5978970275,
+     -0.5891807523,
+     -0.5809025175,
+     -0.5730493046,
+     -0.5656097432
+    ],
+    "unlike_term_micro": [
+     -0.051,
+     -0.1448,
+     -0.2288,
+     -0.3036,
+     -0.3694
+    ],
+    "T2_line": [
+     -0.919,
+     -1.057,
+     -1.157,
+     -1.211,
+     -1.277
+    ],
+    "foretold": [
+     -0.5978979464,
+     -0.5891818089,
+     -0.580903674,
+     -0.5730505159,
+     -0.5656110204
+    ],
+    "published": [
+     -0.59789796860903,
+     -0.58918182955696,
+     -0.58090370021837,
+     -0.57305054655187,
+     -0.56561104207681
+    ],
+    "published_minus_foretold_micro": [
+     -0.022,
+     -0.021,
+     -0.026,
+     -0.031,
+     -0.022
+    ],
+    "source": "Karr and Hilico, arXiv:quant-ph/0701139",
+    "status": "four of five within the stated 0.03, v = 3 at 0.031; all on the low side by a near-constant amount: a standing part of the unlike term is missing, not computed; foretold for it: -0.02 to -0.03 (HD+), -0.002 to -0.004 (DT+)"
+   }
   },
   "coincidences": {
    "koide_Q": [

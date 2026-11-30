@@ -6441,7 +6441,14 @@ def unequal_nuclei():
     at v = 0, about -0.02 at v = 1 and -0.08 at v = 5; and with M -> 2 mu in the whole chain plus
     this term, published less computed for DT+ (arXiv:2507.12243, tables I and II; curve computed
     finely out to R = 7) lies on the T2+ line (the T2+ remainder taken against the level's energy)
-    within 0.03 micro-units for v = 0 to 6 and within 0.06 for v = 7 to 12."""
+    within 0.03 micro-units for v = 0 to 6 and within 0.06 for v = 7 to 12.
+
+    Second part, HD+ foretold (written after DT+ was compared and before any HD+ energy was looked
+    up): for a proton and a deuteron the unlike term is nine times larger per unit of momentum.
+    The same chain with 2 mu and the term gives computed levels; foretold published values are
+    these plus the T2+ line at that energy, within 0.03 micro-units for v = 0 to 4 (the four
+    levels of H2+ and D2+ sat 0.00 to 0.015 above the line, so a miss upward of that size would
+    not surprise). The unlike term itself is foretold at about -0.05 micro-units at v = 0."""
     adiabatic_coefficient(third=True, lag=True, whole=True, far=7.0)
 
 
@@ -6757,6 +6764,34 @@ def adiabatic_coefficient(third=False, lag=False, whole=False, far=4.0):
                 rem = 1e6 * (ladder_dt[lev] - total)
                 line = float(np.interp(ladder_dt[lev], xs, ys))
                 print(f"{lev:2d}   {ladder_dt[lev]:+.12f}   {total:+.10f}   {1e6 * parts[lev][2]:+.4f}   {rem:+.3f}   {line:+.3f}   {rem - line:+.3f}   {rem + 1e6 * parts[lev][2] - line:+.3f}", flush=True)
+            M = 2 * tb.M_P * tb.M_D / (tb.M_P + tb.M_D)
+            sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+            lev_e = {}
+            for points in (28000, 14000):
+                hh = 14.0 / (points + 1)
+                rr = hh * np.arange(1, points + 1)
+                ev, vv = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + BR(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, 4))
+                lev_e[points] = ev
+                if points == 28000:
+                    parts = []
+                    rm = rr[:-1] + hh / 2
+                    for lev in range(5):
+                        v_ = vv[:, lev]
+                        d1 = np.diff(v_) / hh
+                        d2_ = (v_[2:] - 2 * v_[1:-1] + v_[:-2]) / (hh * hh)
+                        lag_e = -sc * 4 / Me ** 2 * float(np.sum(A_f(rm) * d1 * d1))
+                        stand = -sc / Me ** 2 * float(np.sum(C2_f(rr) * v_ * v_))
+                        mixed = -4 * sc / Me ** 2 * float(np.sum(B_f(rm) * 0.5 * (v_[:-1] + v_[1:]) * d1))
+                        nc = 4 * sc / Me ** 2 * (float(np.sum(A2_f(rr[1:-1]) * d2_ * d2_)) / Me + float(np.sum(A2_f(rm) * (U(rm) + BR(rm) / Me - ev[lev]) * d1 * d1)))
+                        unlike = -sc / 8 * (1 / tb.M_P - 1 / tb.M_D) ** 2 * float(np.sum(d1 * d1))
+                        parts.append((lag_e, stand + mixed + nc, unlike))
+            print(f"HD+ foretold (proton {tb.M_P}, deuteron {tb.M_D}; 2 mu = {M:.4f}), L = 0")
+            print("v   computed (chain with 2 mu, and the unlike term)   the unlike term (micro-units)   the T2+ line at this energy   foretold published value")
+            for lev in range(5):
+                e_inf = (4 * lev_e[28000][lev] - lev_e[14000][lev]) / 3
+                total = sc * e_inf + parts[lev][0] + parts[lev][1] + parts[lev][2]
+                line = float(np.interp(total, xs, ys))
+                print(f"{lev:2d}   {total:+.10f}   {1e6 * parts[lev][2]:+.4f}   {line:+.3f}   {total + 1e-6 * line:+.10f}", flush=True)
 
 
 def reading_the_grains(seeds=(123, 2)):

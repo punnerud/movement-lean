@@ -1507,4 +1507,12 @@ theorem unlike_nuclei_mass (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
   field_simp
   <;> ring
 
+/-- **Nine times larger (H138).** Per unit of the vibration's momentum the
+unlike term of a proton and a deuteron is about nine times that of a
+deuteron and a triton. -/
+theorem unlike_term_nine_times :
+    (9 : ℝ) < ((1 / 1836.152701 - 1 / 3670.483014) / (1 / 3670.483014 - 1 / 5496.92158)) ^ 2 ∧
+    ((1 / 1836.152701 - 1 / 3670.483014) / (1 / 3670.483014 - 1 / 5496.92158)) ^ 2 < (91 : ℝ) / 10 := by
+  constructor <;> norm_num
+
 end Movement
