@@ -169,6 +169,7 @@
     hypotheses.py whole_other_settings H151, second part: the direct solution under other steps, grid ends and limits
     hypotheses.py mass_ladder   H152: made-up heavier nuclei: the chain's excess over the direct solution against 1 / M
     hypotheses.py like_remainders H153: what the chain is left with for like nuclei (pp-mu, dd-mu, tt-mu): the direct solution taken apart
+    hypotheses.py first_order_stage H154: why the chain's first-order stage and the direct solution's lowest state alone differ (pp-mu, dd-mu, tt-mu)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7219,6 +7220,167 @@ def like_remainders(settings=(("as in H151", 0.02, 799, 1e-12),)):
     return table
 
 
+def first_order_stage():
+    """H154: why do the two programs differ in the first-order stage? For like nuclei the chain's
+    first stage (the curve U(R) with the first-order term <-grad_R^2> / (M + m/2) added, then the
+    vibration) lies 4.2, 1.5, 0.8 micro-units below the direct solution's lowest state alone
+    (pp-mu, dd-mu, tt-mu; H153), in the same Gaussians. The direct solution uses the curve and the
+    overlaps between neighbouring R at every 0.01 or 0.02 in R; the chain computes curve and
+    bracket every 0.1 from R = 0.3 to 12 and draws a cubic spline through them, with 1/R - 2 below
+    0.3 and -1/2 + c / R^4 beyond 12 (bracket 1/4 there), a vibration grid of 28000 points to
+    R = 14, the limit for linear dependence applied to all the Gaussians at once (the direct
+    solution: even and odd apart), and the bracket's radial part from the clouds at R - 0.01 and
+    R + 0.01, each with its own count of functions kept (H142's mend was made for the lag, not
+    here).
+    The test swaps one thing at a time. From the direct solution's own curve and bracket at every
+    0.01: (A) splined through all points, on the chain's vibration grid; (B) the same to R = 16;
+    (C) sampled at the chain's points 0.1 apart with the chain's continuations; (C2) 0.05 apart;
+    (C3) the curve alone 0.1 apart; (C4) the bracket alone 0.1 apart. Then the chain's stage built
+    anew here in its own way (limit on all Gaussians at once, bracket from R -+ 0.01): (D) 0.1
+    apart, which should give the chain's own numbers; (E) 0.05 apart; (F) as D but with the
+    direct solution's bracket in place of the chain's.
+    Predictions, written before the run (micro-units): the fault is on the chain's side and is the
+    spline through points 0.1 apart. (1) A equals the direct solution's lowest state alone within
+    0.3, and B differs from A by less than 0.1; (2) D gives the chain's -0.4922374827,
+    -0.5303867733, -0.5459929680 within 0.05; (3) C less A is between -5 and -3 (pp-mu), -2 and -1
+    (dd-mu), -1.1 and -0.5 (tt-mu), most of it from the curve (C3) and not the bracket (C4);
+    (4) with points 0.05 apart (C2, E) what is left is below 0.5, 0.2, 0.1; (5) curve and bracket
+    themselves, point by point at the chain's points, agree between the two ways within 0.05
+    micro-units (curve) and 1e-4 (bracket) wherever the count does not change within 0.01.
+    Added after the first run, in which the spline turned out to matter little and our rebuilt chain
+    stage (D) missed the chain's printed values by 1.1, 0.5, 0.3: the two ends apart (G, H), and the
+    bracket's turning part taken the chain's way, the cloud turned by the angle 0.01 (D2), where D
+    had it in closed form.
+    Second part, the electron's ions (H2+, D2+, T2+, levels 0 to 19): do the same things touch what
+    was said of them? Foretold before that run: the turned cloud moves no level by more than 0.03
+    micro-units (most at the top of the ladder, where R is large); points 0.1 apart move v = 0 by
+    less than 0.05 and no level by more than 0.1; the lower end moves nothing (below 0.0001)."""
+    from scipy.special import erf
+    from scipy.linalg import eigh_tridiagonal
+    from scipy.interpolate import CubicSpline
+    mu_ = tb.M_MU
+    ions = (("ppμ", tb.M_P / mu_, -0.4922374827), ("ddμ", tb.M_D / mu_, -0.5303867733), ("ttμ", tb.M_T / mu_, -0.5459929680))
+    h = 0.01
+    direct = {name: [] for name, _, _ in ions}
+    for hh, nn in ((2 * h, 799), (h, 1599)):
+        bl = _whole_blocks(hh, nn, 0.0, 1e-12)
+        for name, M, _ in ions:
+            direct[name].append(_whole_ground(bl, hh, M + 0.5, 0.0, 1, 0)[0] / (1 + 0.5 / M))
+        if hh > h:
+            del bl
+    Rf = np.array([b["R"] for b in bl])
+    Uf = np.array([b["eg"][0] for b in bl]) + 1 / Rf
+    Of = np.array([abs(b["Ogg"][0, 0]) for b in bl[:-1]])
+    Lf = np.array([b["Lgg"][0, 0] for b in bl])
+    df = np.concatenate([[1 - Of[0]], (1 - Of[1:]) + (1 - Of[:-1]), [1 - Of[-1]]]) * np.array([2.0] + [1.0] * (len(Rf) - 2) + [2.0])
+    Bf = Lf / Rf ** 2 + df / (h * h)                                  # the direct solution's bracket <-grad_R^2> at every point
+    kept = np.array([len(b["eg"]) + len(b["eu"]) for b in bl])
+    del bl
+    F0 = lambda x: np.where(x < 1e-12, 1.0, 0.5 * np.sqrt(np.pi / np.maximum(x, 1e-300)) * erf(np.sqrt(np.maximum(x, 0.0))))
+    big_n = 0.04 * 1.9 ** np.arange(20)
+    big_x = np.array([0.06, 0.15, 0.4, 1.0, 2.5, 6.0])
+    fr = [(-1.0, big_n), (1.0, big_n)] + [(f_, big_x) for f_ in (0.0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1.3, 1.3, -1.6, 1.6)]
+    a = np.concatenate([e_ for f_, e_ in fr])
+    f = np.concatenate([np.full(len(e_), f_) for f_, e_ in fr])
+    p = a[:, None] + a[None]
+    mu = a[:, None] * a[None] / p
+    pref = (np.pi / p) ** 1.5
+    def chain_solve(R, cut=1e-12):                                    # the chain's way: the limit on all the Gaussians at once
+        z = f * R / 2
+        d2 = (z[:, None] - z[None]) ** 2
+        S = pref * np.exp(-mu * d2)
+        Pz = (a[:, None] * z[:, None] + a[None] * z[None]) / p
+        Hg = mu * (3 - 2 * mu * d2) * S
+        for zc in (-R / 2, R / 2):
+            Hg = Hg - 2 * np.pi / p * np.exp(-mu * d2) * F0(p * (Pz - zc) ** 2)
+        s_, U_ = np.linalg.eigh(S)
+        keep = s_ > cut * s_.max()
+        X = U_[:, keep] / np.sqrt(s_[keep])
+        e_, C_ = np.linalg.eigh(X.T @ Hg @ X)
+        c = X @ C_[:, 0]
+        c = c / np.sqrt(c @ S @ c) * np.sign(c.sum())
+        return e_[0] + 1 / R, c, z, S, int(keep.sum())
+    def chain_point(R, d=0.01, th=0.01):
+        E, c, z, S, nk = chain_solve(R)
+        _, cm, zm, _, nm = chain_solve(R - d)
+        _, cp, zp, _, np_ = chain_solve(R + d)
+        radial = (1 - cm @ (pref * np.exp(-mu * (zm[:, None] - zp[None]) ** 2)) @ cp) / (2 * d * d)
+        turn = c @ (4 * mu * z[:, None] * z[None] * S) @ c / R ** 2                      # <L^2> / R^2 in closed form
+        rot = pref * np.exp(-mu * (z[:, None] ** 2 + z[None] ** 2 - 2 * z[:, None] * z[None] * np.cos(th)))
+        turn_fd = 2 * (2 * (1 - c @ rot @ c) / th ** 2) / R ** 2                         # the chain's way: the cloud turned by the angle th
+        return E, radial + turn, nk, int(nm != np_ or nm != nk), radial + turn_fd
+    def curve(gu, Uv, gb, Bv, low_end=True, high_end=True):
+        U_s, B_s = CubicSpline(gu, Uv), CubicSpline(gb, Bv)
+        lo = 0.3 if low_end else max(gu[0], gb[0])
+        hi = 12.0 if high_end else min(gu[-1], gb[-1])
+        tail = (float(U_s(12.0)) + 0.5) * 12.0 ** 4
+        def U(r):
+            mid = U_s(np.clip(r, lo, hi))
+            return np.where(r < lo, 1 / r - 2.0, np.where((r > hi) & high_end, -0.5 + tail / r ** 4, mid))
+        B = lambda r: np.where((r > hi) & high_end, 0.25, B_s(np.clip(r, lo, hi)))
+        return U, B
+    def vib(UB, Me, sc, r_max=14.0, points=28000, weights=False, levels=None):
+        U, B = UB
+        hh = r_max / (points + 1)
+        rr = hh * np.arange(1, points + 1)
+        e, v = eigh_tridiagonal(1 / (Me / 2 * hh * hh) + U(rr) + B(rr) / Me, np.full(points - 1, -0.5 / (Me / 2 * hh * hh)), select="i", select_range=(0, (levels or 1) - 1))
+        if levels:
+            return sc * e
+        if weights:
+            w2 = v[:, 0] ** 2
+            return sc * float(e[0]), float(w2[rr < 0.3].sum()), float(w2[rr > 12.0].sum()), float(np.sum(w2[rr < 0.3] * (U(rr[rr < 0.3]) - (1 / rr[rr < 0.3] - 2.0))))
+        return sc * float(e[0])
+    pick = lambda g: np.array([int(round(r / h)) - 1 for r in g])
+    g10 = np.concatenate([np.arange(0.3, 11.95, 0.1), [12.0]])
+    g05 = np.concatenate([np.arange(0.3, 11.975, 0.05), [12.0]])
+    i10, i05 = pick(g10), pick(g05)
+    assert np.allclose(Rf[i10], g10) and np.allclose(Rf[i05], g05)
+    ch10 = np.array([chain_point(R) for R in g10])
+    ch05 = np.array([chain_point(R) for R in g05])
+    print("H154, the first-order stage in the two programs (energies in the light particle's unit; differences in micro-units)")
+    clean = ch10[:, 3] == 0
+    dU, dB, dT = 1e6 * (ch10[:, 0] - Uf[i10]), ch10[:, 1] - Bf[i10], ch10[:, 4] - ch10[:, 1]
+    wU, wB = int(np.argmax(np.abs(dU))), int(np.argmax(np.abs(dB)))
+    at = lambda arr, r_: arr[int(np.argmin(np.abs(g10 - r_)))]
+    print(f"point by point at the chain's {len(g10)} points: the chain's curve less the direct solution's, largest {dU[wU]:+.4f} micro-units at R = {g10[wU]:.1f}")
+    print(f"   the bracket (turning in closed form): largest difference {dB[wB]:+.2e} at R = {g10[wB]:.1f}; points where the count of functions kept differs among R - 0.01, R, R + 0.01: {int((~clean).sum())}" + (f" (at R = {', '.join(f'{r_:.1f}' for r_ in g10[~clean])}; largest difference there {np.abs(dB[~clean]).max():.2e})" if (~clean).any() else ""))
+    print("   the bracket with the cloud turned by the angle 0.01 (the chain's way) less the closed form: at R = 1, 2, 3, 4, 6, 10: " + ", ".join(f"{at(dT, r_):+.2e}" for r_ in (1.0, 2.0, 3.0, 4.0, 6.0, 10.0)) + "; by the angle 0.02 and 0.005 at R = 2: " + ", ".join(f"{chain_point(2.0, th=t_)[4] - chain_point(2.0)[1]:+.2e}" for t_ in (0.02, 0.005)))
+    print(f"   functions kept at R = 2: the chain's way {int(at(ch10[:, 2], 2.0))}, the direct solution's {int(kept[int(round(2.0 / h)) - 1])}; the curve below R = 0.3: the direct solution's less (1/R - 2) at R = 0.1, 0.2, 0.29: " + ", ".join(f"{Uf[int(round(r_ / h)) - 1] - (1 / r_ - 2.0):+.4f}" for r_ in (0.1, 0.2, 0.29)) + f" (8 R^2 / 3, from memory the united atom's rise: {8 * 0.01 / 3:.4f}, {8 * 0.04 / 3:.4f}, {8 * 0.29 ** 2 / 3:.4f})")
+    cols = ("A less direct", "B: grid to 16", "G: the chain's lower end (1/R - 2 below 0.3)", "H: the chain's upper end (beyond 12)", "C0: both ends", "C: both ends and points 0.1 apart", "C2: 0.05 apart", "C3: curve alone 0.1 apart", "C4: bracket alone 0.1 apart",
+            "D: the chain's way, turning in closed form", "D2: the chain's way with the turned cloud", "E2: D2 with points 0.05 apart", "D2 less the chain's printed value")
+    print("ion   the direct solution's lowest state alone (step zero)   the chain's first stage (H150's run)   chain less direct   then, less A unless said:   " + "   ".join(cols) + "   weight of the vibration below R = 0.3, beyond 12   the lower end's shift by first order")
+    out = {}
+    m = lambda x: 1e6 * x
+    for name, M, chain_e in ions:
+        sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+        e_dir = (4 * direct[name][1] - direct[name][0]) / 3
+        fine = lambda lo, hi: curve(Rf, Uf, Rf, Bf, lo, hi)
+        A, w_lo, w_hi, first = vib(fine(False, False), Me, sc, weights=True)
+        B_ = vib(fine(False, False), Me, sc, r_max=15.99, points=31980)
+        G_, H_, C0 = vib(fine(True, False), Me, sc), vib(fine(False, True), Me, sc), vib(fine(True, True), Me, sc)
+        C = vib(curve(g10, Uf[i10], g10, Bf[i10]), Me, sc)
+        C2 = vib(curve(g05, Uf[i05], g05, Bf[i05]), Me, sc)
+        C3 = vib(curve(g10, Uf[i10], Rf, Bf), Me, sc)
+        C4 = vib(curve(Rf, Uf, g10, Bf[i10]), Me, sc)
+        D = vib(curve(g10, ch10[:, 0], g10, ch10[:, 1]), Me, sc)
+        D2 = vib(curve(g10, ch10[:, 0], g10, ch10[:, 4]), Me, sc)
+        E2 = vib(curve(g05, ch05[:, 0], g05, ch05[:, 4]), Me, sc)
+        out[name] = (e_dir, chain_e, A, B_, G_, H_, C0, C, C2, C3, C4, D, D2, E2)
+        vals_ = [m(A - e_dir)] + [m(x - A) for x in (B_, G_, H_, C0, C, C2, C3, C4, D, D2, E2)] + [m(D2 - chain_e)]
+        print(f"{name}   {e_dir:+.12f}   {chain_e:+.10f}   {m(chain_e - e_dir):+.3f}   " + "   ".join(f"{v:+.3f}" for v in vals_) + f"   {w_lo:.2e}, {w_hi:.2e}   {-1e6 * sc * first:+.3f}", flush=True)
+        print(f"   RESULT {name}: chain less direct {m(chain_e - e_dir):+.3f} = lower end {m(G_ - A):+.3f} + upper end {m(H_ - A):+.3f} + points 0.1 apart {m(C - C0):+.3f} + the turned cloud {m(D2 - D):+.3f} + the chain's own curve and bracket values {m(D - C):+.3f} + A less direct {m(A - e_dir):+.3f} + not reproduced {m(chain_e - D2):+.3f}", flush=True)
+    print("second part, the electron's ions: what the same things do to the levels (micro-units; vibration grid of 28000 points to R = 14 as in the chain)")
+    print("ion   level   the turned cloud (D2 less D)   points 0.1 apart (C less C0)   0.05 apart (C2 less C0)   the chain's lower end (G less A)   all together: the chain's way less the direct solution's curve and bracket at every 0.01 (D2 less A)")
+    for name, M in (("H2+", 1836.15267261), ("D2+", 3670.4829652), ("T2+", tb.M_T)):
+        sc, Me = 1 / (1 + 0.5 / M), M + 0.5
+        lv = {k: vib(c_, Me, sc, levels=20) for k, c_ in (("A", curve(Rf, Uf, Rf, Bf, False, False)), ("G", curve(Rf, Uf, Rf, Bf, True, False)), ("C0", curve(Rf, Uf, Rf, Bf, True, True)), ("C", curve(g10, Uf[i10], g10, Bf[i10])),
+                                                           ("C2", curve(g05, Uf[i05], g05, Bf[i05])), ("D", curve(g10, ch10[:, 0], g10, ch10[:, 1])), ("D2", curve(g10, ch10[:, 0], g10, ch10[:, 4])))}
+        out[name] = lv
+        for v_ in (0, 1, 5, 10, 15, 19):
+            print(f"{name}   v = {v_:2d}   {m(lv['D2'][v_] - lv['D'][v_]):+.4f}   {m(lv['C'][v_] - lv['C0'][v_]):+.4f}   {m(lv['C2'][v_] - lv['C0'][v_]):+.4f}   {m(lv['G'][v_] - lv['A'][v_]):+.4f}   {m(lv['D2'][v_] - lv['A'][v_]):+.4f}", flush=True)
+    return out
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -8837,7 +8999,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings"):
+                 "like_remainders_other_settings", "first_order_stage"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

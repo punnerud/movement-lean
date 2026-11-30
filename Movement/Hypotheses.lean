@@ -1749,4 +1749,31 @@ theorem like_remainder_account :
     (0.8 : ℝ) < 6.149 / 7.384 ∧ (6.149 : ℝ) / 7.384 < 0.9 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H154: the first-order stage in the two programs -/
+
+/-- **A cloud turned by a finite angle underestimates the turning (H154).** For a
+part of the cloud with angular momentum `m` about the turning axis, the chain's
+estimate `2 (1 − cos (m θ)) / θ²` from the cloud turned by the angle `θ` never
+exceeds the true `m²`. -/
+theorem turned_cloud_underestimates (m θ : ℝ) (hθ : θ ≠ 0) :
+    2 * (1 - Real.cos (m * θ)) / θ ^ 2 ≤ m ^ 2 := by
+  have h := Real.one_sub_sq_div_two_le_cos (x := m * θ)
+  have hpos : 0 < θ ^ 2 := by positivity
+  have h2 : (m * θ) ^ 2 = m ^ 2 * θ ^ 2 := by ring
+  rw [div_le_iff₀ hpos]
+  linarith
+
+/-- **The account for the first-order stage (H154).** For ppμ, ddμ, ttμ the
+pieces (the lower end, the turned cloud, the points 0.1 apart, the two ways of
+differencing, the direct solution's own spline) add to the chain less the
+direct solution within 0.005 micro-units. -/
+theorem first_stage_account :
+    (-2.729 - 1.117 - 0.172 - 0.176 + 0.024 : ℝ) - (-4.170) < 0.005 ∧
+    (-0.005 : ℝ) < -2.729 - 1.117 - 0.172 - 0.176 + 0.024 - (-4.170) ∧
+    (-0.666 - 0.455 - 0.202 - 0.096 - 0.039 : ℝ) - (-1.458) < 0.005 ∧
+    (-0.005 : ℝ) < -0.666 - 0.455 - 0.202 - 0.096 - 0.039 - (-1.458) ∧
+    (-0.200 - 0.277 - 0.192 - 0.066 - 0.027 : ℝ) - (-0.763) < 0.005 ∧
+    (-0.005 : ℝ) < -0.200 - 0.277 - 0.192 - 0.066 - 0.027 - (-0.763) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement
