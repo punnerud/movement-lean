@@ -177,6 +177,8 @@
     hypotheses.py burst_parts   H157: the burst cut in two (the turning itself, the ringing after), and the time step halved
     hypotheses.py reading_close_cells [seeds] H158: reading cells 2 to 6 pulse widths apart on a lattice: four listeners, two laws for the sound
     hypotheses.py older_reads_as_it_comes H159: the reading streams of H123, H127, H129, H132 read again with the sound as it comes
+    hypotheses.py noise_in_the_listening H160: noise in every listener's record, three kinds of sensor: how much each listener stands
+    hypotheses.py thermal_noise_of_the_block H161: the block's own heat as noise at the listeners against a cell's answer (an estimate)
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -7911,7 +7913,7 @@ def burst_parts():
     burst_from_a_turning_grain(rhos=(2.0,), widths=(10.0,), n_targets=2, dt=0.025)
 
 
-def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("quiet", 1.0, 3.0)):
+def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("quiet", 1.0, 3.0), give=False):
     """H158: reading cells that lie 2 to 4 pulse widths apart. H123 to H132 read cells scattered
     some 14 widths apart; H156 put the cells 2 to 4 widths apart, and there a read's pulses reach
     the neighbours too (0.44, 0.32, 0.25 of the sum at 2, 3, 4 widths), they lean, and the array,
@@ -8010,6 +8012,7 @@ def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("
     ii = np.array([[a_, b_, c_] for a_ in range(-2, 3) for b_ in range(-2, 3) for c_ in range(-2, 3)])
     inner = np.flatnonzero(np.abs(ii).max(axis=1) <= 1)
     mid = int(np.flatnonzero(np.abs(ii).max(axis=1) == 0)[0])
+    given = []
     for seed in seeds:
         rng = np.random.default_rng(seed)
         centre = 0.35 + 0.3 * rng.random(3)
@@ -8044,6 +8047,9 @@ def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("
                     turned, most = int((mz_u < 0).sum() + (mz_d > 0).sum()), E.max()
                     Hu, Hd = heard_from(dP, foci, tk, s_u, ts), heard_from(dP, foci, tk, s_d, ts)
                     name = f"stream of 125 reads, one every {mode:g} pulse lengths"
+                if give:                                             # hand the stream on (H160); streams only
+                    given.append(dict(seed=seed, a=a, mode=mode, pats=pats, Hu=Hu, Hd=Hd, dP=dP, tk=tk, inner=inner))
+                    continue
                 print(f"set {seed}, cells {a:g} widths apart, {name}: grains turned by the reading {turned}, largest lowering of the hold {most:.3f}")
                 for law, (f, X, line) in laws.items():
                     Fu, Fd = f(Hu), f(Hd)
@@ -8087,9 +8093,11 @@ def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("
                     print(f"    law {law:3s} random bits (81 cells): the others' part {np.mean([r_[4] for r_ in rnd]):.2f} of the cell's own; right: plain {tot(0)}, knowing, cell alone {tot(1)}, others at one half {tot(2)}{two}; at one half the lowest up cell {min(r_[5] for r_ in rnd):+.2f}, the highest down cell {max(r_[6] for r_ in rnd):+.2f}")
                     print("            other patterns (27 cells; plain / cell alone / others at one half" + ("" if rnd[0][3] is None else " / two rounds") + "): " +
                           ";  ".join(f"{pn} {r_[0]} / {r_[1]} / {r_[2]}" + ("" if r_[3] is None else f" / {r_[3]}") for pn, r_ in res.items() if not pn.startswith("random")), flush=True)
+    if give:
+        return given, (tmpl, tdn)
 
 
-def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141):
+def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141, give=False):
     """H159: the older reading tests with the sound taken as it comes. H158 found that the listener
     of H123 to H132 is one who has summed the sound twice (it fits m_z^2 with a level and a slope),
     and that with cells close together the sound as it comes (the second rate of change, which is
@@ -8159,9 +8167,11 @@ def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141):
         return m[:, 2], s, tt[0] + dt * rec * np.arange(s.shape[1]) / scale
     tt = np.arange(0.9, 3.6, step)
     d2 = lambda A: (A[..., 2:] - 2 * A[..., 1:-1] + A[..., :-2]) / (off[1] - off[0]) ** 2 * w * w / width ** 2
+    quiet, given = {}, []
     def ways(strength):
         _, sq, tsq = follow(np.tile(strength * shape((tt - 2.0) / w), (2, 1)), np.array([True, False]), tt)
         tmpl, tdn = np.interp(2.0 + off, tsq, sq[0]), np.interp(2.0 + off, tsq, sq[1])
+        quiet[strength] = (tmpl, tdn)
         out = {}
         for name, f in (("summed twice, old window", lambda A: A[..., ::thin]), ("summed twice", lambda A: A), ("as it comes", d2)):
             tu, td = f(tmpl), f(tdn)
@@ -8200,7 +8210,7 @@ def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141):
                 for p in range(len(P)):
                     Hs[k, p] = np.sum(np.interp(taus[:, None] + dP[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1) / norm
             H.append(Hs)
-        return bits, H[0], H[1], int((mz_u < 0).sum() + (mz_d[:40] > 0).sum() + (mz_d[40:] < 0).sum())
+        return bits, H[0], H[1], int((mz_u < 0).sum() + (mz_d[:40] > 0).sum() + (mz_d[40:] < 0).sum()), dP[:40], tk
     def score(Hu, Hd, bits, way):
         f, X, line, td = way
         Fu, Fd = f(Hu), f(Hd)
@@ -8242,10 +8252,14 @@ def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141):
     if "C" in parts:
         cases += [("C", seed, 0, st, ("random bits",)) for st in (0.2, 0.3) for seed in (123, 2, 3)]
     wy = {st: ways(st) for st in sorted({c[3] for c in cases})}
-    print("columns for each way of hearing: plain; knowing, cell alone; others at one half; two rounds (right of 40); the others' part; knowing listener's shares, up cells (lowest, highest); down cells (lowest, highest)")
+    if not give:
+        print("columns for each way of hearing: plain; knowing, cell alone; others at one half; two rounds (right of 40); the others' part; knowing listener's shares, up cells (lowest, highest); down cells (lowest, highest)")
     totals = {}
     for part, seed, o, st, pats in cases:
-        bits, Hu, Hd, turned = stream(seed, o, st)
+        bits, Hu, Hd, turned, dPc, tk = stream(seed, o, st)
+        if give:                                                     # hand the streams on (H160)
+            given += [dict(part=part, seed=seed, order=o, strength=st, pattern=pat, bits=bits if pat == "random bits" else np.zeros(40, bool), Hu=Hu, Hd=Hd, dP=dPc, tk=tk) for pat in pats]
+            continue
         for pat in pats:
             b = bits if pat == "random bits" else np.zeros(40, bool)
             print(f"{part}  set {seed:3d}, order {o + 1}, strength {st}, {pat} ({int((~b).sum())} empty cells); grains turned by the reading {turned}")
@@ -8255,9 +8269,298 @@ def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141):
                 totals[key] = [a_ + b_ for a_, b_ in zip(totals.get(key, [0] * 7), list(r[:4]) + [40, r[9], r[10]])]
                 print(f"      {name:25s} {r[0]:2d}   {r[1]:2d}   {r[2]:2d}   {r[3]:2d}    {r[4]:5.2f}    {r[5]:+.2f}, {r[6]:+.2f}    " + (f"{r[7]:+.2f}, {r[8]:+.2f}" if b.any() else "     -     ")
                       + f"    plain with the cell's own sound only {r[9]:2d}, with the quiet answer and the others' sound {r[10]:2d}; lowest share of the quiet answer in an empty cell's own {r[11]:+.2f} (line {r[12]:.2f})", flush=True)
+    if give:
+        return given, quiet
     print("totals (plain; knowing, cell alone; others at one half; two rounds; of; plain with the cell's own sound only; plain with the quiet answer and the others' sound)")
     for (part, pat, name), v in totals.items():
         print(f"    {part}  {pat:12s} {name:25s} {v[0]:3d}   {v[1]:3d}   {v[2]:3d}   {v[3]:3d}   {v[4]}   {v[5]:3d}   {v[6]:3d}")
+
+
+def noise_in_the_listening(cache=None, draws=1000, seed=160, parts=("A", "B", "C"), spacings=(2.0, 3.0), fine=None):
+    """H160: noise in the listening. H158 and H159 had none, and then the sound as it comes and
+    the sound summed twice are the same information. Here every listener's record carries noise,
+    independent from listener to listener and from sample to sample (a sample every half time
+    unit, twenty to a pulse width), flat in what the listener's sensor measures. Three kinds of
+    sensor: one that measures the sound as it comes (the second rate of change of m_z^2: a
+    pressure or a strain), one that measures it summed once, one that measures it summed twice
+    (a displacement). The noise is given as sigma_1: its size in one sample at one listener over
+    the top of a cell's own up-less-down answer there (quiet answer, in the sensor's own
+    quantity, at the mean of one over the distance). The array adds its 98 records, which gains
+    the square root of 98; the fit over the window gains the rest. Streams: the 22 of H159 (cells
+    some 14 pulse widths apart) and the lattices of H158 with cells 2 and 3 widths apart and a
+    read every 3 pulse lengths (two sets; three random patterns, the empty and the full block).
+    Listeners as in H159, each both ways (fitting the sound as it comes, or summed twice): the
+    plain one, the one who knows and takes the cell alone, the others counted in at one half,
+    two rounds, and for a floor the one who is told all the other cells. A fit is linear in what
+    is heard, so a cell's share gets a Gaussian error whose size is worked out exactly, and the
+    misreads of the one-pass listeners are sums of tail areas; the two rounds are drawn (the
+    same noise in every round). Checked by drawing the 98 records themselves.
+    Predictions, written before the run, by hand (the answer's shape taken as a swing of the
+    pulse's length; the worst cells' margins from H159). (1) Noise flat as the sound comes,
+    cells far apart, strength 0.2, listening as it comes: the listener who knows, cell alone,
+    misreads 1 % of the bits at sigma_1 between 1 and 6; told all the others, between 5 and 20;
+    two rounds within a factor 1.5 of that. (2) With that noise the listener who sums twice
+    stands 2 to 6 times less (two rounds). (3) With noise flat in the sound summed twice the
+    order turns: listening as it comes stands 1.3 to 3 times less. (4) With noise flat in the
+    sound summed once the two are within a factor 1.5. (5) Cells close (noise flat as it comes,
+    two rounds, as it comes): at 3 widths within a factor 1.5 of the cells far apart, at 2
+    widths between 0.3 and 1 of it. (6) The plain listener's misreads without noise stand, and
+    noise of sigma_1 = 1 adds under one point of a hundred to them (as it comes, both ways).
+    Checked after the run with samples twice as close (H127's streams): what is stood goes as
+    the square root of the samples a time unit (noise of one strength a unit of band) in five
+    of the six pairs of noise and listening; listening as it comes to noise flat in the sound
+    summed twice stands less the wider the band (1.05 to 0.73), the second difference letting
+    in the noise above the answer's own frequencies."""
+    import os
+    import pickle
+    from scipy.special import ndtr
+    if cache and os.path.exists(cache):
+        with open(cache, "rb") as fh:
+            far, quiet_far, close, quiet_close = pickle.load(fh)
+    elif not parts and not spacings:
+        far, quiet_far, close, quiet_close = [], {}, [], None
+    else:
+        far, quiet_far = older_reads_as_it_comes(parts=parts, give=True)
+        close, quiet_close = reading_close_cells(seeds=(158, 14), spacings=spacings, modes=(3.0,), give=True) if spacings else ([], None)
+        if cache:
+            with open(cache, "wb") as fh:
+                pickle.dump((far, quiet_far, close, quiet_close), fh, protocol=4)
+    g_ = np.linspace(0, 1, 5)
+    N, w, W = 98, 0.01, 10.0
+    rng = np.random.default_rng(seed)
+    grid = np.geomspace(0.03, 300.0, 33)
+    def maps(n):                                                     # from flat noise in the sensor's quantity to the noise in each fit
+        dtau = 70.0 / (n - 1)
+        e = np.eye(n)
+        D2 = e[2:] - 2 * e[1:-1] + e[:-2]
+        Dm = np.eye(n - 1)[1:] - np.eye(n - 1)[:-1]
+        L1, L1b = np.tril(np.ones((n, n - 1)), -1), np.tril(np.ones((n - 1, n - 2)), -1)
+        return dtau, {"as it comes": {0: np.eye(n - 2), 1: Dm / dtau, 2: D2 / dtau ** 2},
+                      "summed twice": {0: dtau ** 2 * L1 @ L1b, 1: dtau * L1, 2: e}}
+    def tops(tq, n):                                                 # top of the quiet up-less-down answer in each sensor's quantity
+        dtau = 70.0 / (n - 1)
+        d = tq[0] - tq[1]
+        return {2: np.abs(d).max(), 1: np.abs(np.diff(d)).max() / dtau, 0: np.abs(d[2:] - 2 * d[1:-1] + d[:-2]).max() / dtau ** 2}
+    def account(Hu, Hd, bits, tq):
+        K, P, n = Hu.shape
+        C = len(bits)
+        dtau, M = maps(n)
+        upf = np.concatenate([~bits, np.ones(P - C, bool)])
+        out = {}
+        for dom in ("as it comes", "summed twice"):
+            f = (lambda A: (A[..., 2:] - 2 * A[..., 1:-1] + A[..., :-2]) / dtau ** 2) if dom == "as it comes" else (lambda A: A)
+            Fu, Fd = f(Hu), f(Hd)
+            m = Fu.shape[-1]
+            o = np.linspace(-1, 1, m)
+            X = np.stack([f(tq[0]), np.ones(m), o], axis=1)
+            cp = np.linalg.pinv(X)[0]
+            heard = np.where(upf[None, :, None], Fu, Fd).sum(axis=1)
+            a, B, alone = np.zeros(K), np.zeros((K, C)), np.zeros(K)
+            cM = {q: np.zeros((K, M[dom][q].shape[1])) for q in (0, 1, 2)}
+            for r in range(K):
+                c = np.linalg.pinv(np.stack([Fu[r, r] - Fd[r, r], np.ones(m), o], axis=1))[0]
+                alone[r] = c @ (heard[r] - Fd[r, r])
+                a[r] = c @ (heard[r] - Fd[r, :C].sum(axis=0) - Fu[r, C:].sum(axis=0))
+                B[r] = (Fu[r, :C] - Fd[r, :C]) @ c
+                B[r, r] = 0.0
+                for q in (0, 1, 2):
+                    cM[q][r] = c @ M[dom][q]
+            out[dom] = dict(plain=heard @ cp, line=0.5 * (1 + cp @ f(tq[1])), cpM={q: cp @ M[dom][q] for q in (0, 1, 2)}, alone=alone, a=a, B=B, cM=cM)
+        return out
+    def rounds(acc, up, noise):                                      # noise: (draws, cells) error of each cell's share
+        sh = acc["a"] - acc["B"].sum(axis=1) * 0.5 + noise
+        est = sh > 0.5
+        for _ in range(2):
+            est = (acc["a"][None] - est.astype(float) @ acc["B"].T + noise) > 0.5
+        return est != up[None]
+    listeners = ("plain", "knows, cell alone", "others at one half", "two rounds", "told all the others")
+    groups, order_ = {}, []
+    def add(gname, Hu, Hd, bits, scored, norms, tq, keep=None):
+        K, P, n = Hu.shape
+        acc = account(Hu, Hd, bits, tq)
+        A = tops(tq, n)
+        up = ~bits
+        sgn = np.where(up, 1.0, -1.0)
+        nbar = norms.mean()
+        if gname not in groups:
+            groups[gname] = dict(cnt=0, miss={}, clean={}, A=A, n=n, rho=[])
+            order_.append(gname)
+        G = groups[gname]
+        G["cnt"] += len(scored)
+        G["rho"].append(N / nbar / w)
+        z = rng.standard_normal((draws, len(bits)))
+        for dom in acc:
+            ac = acc[dom]
+            for q in (0, 1, 2):
+                unit = A[q] * (nbar / norms) / np.sqrt(N)            # a cell's heard noise in one sample, for sigma_1 = 1
+                sd = unit * np.linalg.norm(ac["cM"][q], axis=1)
+                sdp = unit * np.linalg.norm(ac["cpM"][q])
+                margins = {"plain": sgn * (ac["plain"] - ac["line"]), "knows, cell alone": sgn * (ac["alone"] - 0.5),
+                           "others at one half": sgn * (ac["a"] - 0.5 * ac["B"].sum(axis=1) - 0.5), "told all the others": 0.5 + 0 * sgn}
+                for L in listeners:
+                    key = (dom, q, L)
+                    if L == "two rounds":
+                        v = np.array([rounds(ac, up, s1 * sd[None] * z)[:, scored].mean(axis=0).sum() for s1 in grid])
+                        c0 = rounds(ac, up, 0.0 * z[:1])[:, scored].sum()
+                    else:
+                        mg, s_ = margins[L][scored], (sdp if L == "plain" else sd)[scored]
+                        v = np.array([ndtr(-mg / (s1 * s_)).sum() for s1 in grid])
+                        c0 = (mg < 0).sum()
+                    G["miss"][key] = G["miss"].get(key, 0.0) + v
+                    G["clean"][key] = G["clean"].get(key, 0) + int(c0)
+        if keep is not None:
+            keep.update(acc=acc, A=A, up=up, norms=norms, scored=scored, nbar=nbar)
+    for c in far:
+        add(f"cells far apart (H159), strength {c['strength']}", c["Hu"], c["Hd"], c["bits"], np.arange(40), np.sum(1 / c["dP"], axis=1), quiet_far[c["strength"]],
+            keep=c if (c["part"], c["seed"], c["order"], c["pattern"]) == (far[0]["part"], far[0]["seed"], far[0]["order"], "random bits") else None)
+    for c in close:
+        for i, (pn, bits) in enumerate(c["pats"].items()):
+            if pn.startswith("random") or pn in ("empty", "full"):
+                add(f"cells {c['a']:g} widths apart (H158), a read every 3 pulse lengths", c["Hu"], c["Hd"], bits, c["inner"], np.sum(1 / c["dP"], axis=1), quiet_close,
+                    keep=c if (c["seed"] == 158 and pn == "random 1") else None)
+    def at(v, cnt, target):                                          # sigma_1 where the misread share first reaches the target
+        fr = v / cnt
+        if fr[0] >= target:
+            return np.nan
+        i = np.argmax(fr >= target)
+        if fr[i] < target:
+            return np.inf
+        return float(np.exp(np.interp(np.log(target), np.log(np.maximum(fr[i - 1:i + 1], 1e-300)), np.log(grid[i - 1:i + 1]))))
+    fmt = lambda x: "    -  " if np.isnan(x) else (" > 300 " if np.isinf(x) else f"{x:6.2f} ")
+    kinds = {0: "noise flat in the sound as it comes", 1: "noise flat in the sound summed once", 2: "noise flat in the sound summed twice"}
+    summary = {}
+    for gname in order_:
+        G = groups[gname]
+        A, rho = G["A"], float(np.mean(G["rho"]))
+        print(f"{gname}: {G['cnt']} bits; a sample every {70.0 / (G['n'] - 1):g} time units; top of the quiet up-less-down answer: as it comes {A[0]:.4f}, summed once {A[1]:.4f}, summed twice {A[2]:.4f}; a listener is {rho:.0f} pulse widths away (by the mean of one over the distance)")
+        print(f"    the answer at one listener for a clump of q = 1 (H157's law): {W * W * A[0] / (4 * np.pi * rho):.5f} of the hold; one sender's read pulse at the cell: {0.2 / N:.5f}")
+        print("    misreads without noise (of the bits):  " + ";  ".join(f"{dom}: " + ", ".join(f"{L} {G['clean'][(dom, 0, L)]}" for L in listeners[:4]) for dom in ("as it comes", "summed twice")))
+        for q in (0, 1, 2):
+            print(f"    {kinds[q]}: sigma_1 at which 1 % (and 0.1 %) of the bits are misread")
+            for dom in ("as it comes", "summed twice"):
+                row = []
+                for L in listeners:
+                    v = G["miss"][(dom, q, L)]
+                    s1, s01 = at(v, G["cnt"], 0.01), at(v, G["cnt"], 0.001)
+                    summary[(gname, q, dom, L)] = s1
+                    row.append(f"{L} {fmt(s1)}({fmt(s01).strip()})")
+                print(f"        listening {dom:13s} " + ";  ".join(row))
+            i1 = int(np.argmin(np.abs(grid - 1.0)))
+            print(f"        at sigma_1 = {grid[i1]:.2f}, misread per cent: " + ";  ".join(f"{dom}: " + ", ".join(f"{L} {100 * G['miss'][(dom, q, L)][i1] / G['cnt']:.2f}" for L in listeners[:4]) for dom in ("as it comes", "summed twice")), flush=True)
+    # the check: the 98 records themselves drawn, sample by sample, and gathered as the array gathers them
+    g3 = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    assert len(g3) == N
+    print("check with the records themselves drawn (misread per cent of the scored cells; by the worked-out errors | from the records):")
+    for c in [c for c in far + close if "acc" in c]:
+        n = c["Hu"].shape[-1]
+        delta = 7 * w / (n - 1)
+        name = f"far apart, set {c['seed']}" if "part" in c else f"{c['a']:g} widths apart, set {c['seed']}"
+        up, norms, scored = c["up"], c["norms"], c["scored"]
+        start = c["tk"][:, None] + c["dP"]
+        idx0 = np.rint((start - start.min()) / delta).astype(int)
+        for q, dom in ((0, "as it comes"), (0, "summed twice"), (2, "as it comes"), (2, "summed twice")):
+            ac = c["acc"][dom]
+            m = ac["cM"][q].shape[1]
+            sd1 = c["A"][q] * (c["nbar"] / norms) / np.sqrt(N) * np.linalg.norm(ac["cM"][q], axis=1)
+            gkey = [k for k in summary if k[1] == q and k[2] == dom and k[3] == "two rounds" and (("far" in k[0]) == ("part" in c)) and (("part" in c and str(c.get("strength")) in k[0]) or ("part" not in c and f"cells {c['a']:g} " in k[0]))][0]
+            s1 = summary[gkey]
+            if not np.isfinite(s1):
+                continue
+            s1 = 1.5 * s1
+            sig = s1 * c["A"][q] * c["nbar"] / N
+            nd = 300
+            noise = np.zeros((nd, len(up)))
+            for d in range(nd):
+                rec = rng.standard_normal((N, idx0.max() + m + 1)) * sig
+                xi = rec[np.arange(N)[None, :, None], idx0[:, :, None] + np.arange(m)[None, None, :]].sum(axis=1) / norms[:, None]
+                noise[d] = (ac["cM"][q] * xi).sum(axis=1)
+            ind = s1 * sd1[None] * rng.standard_normal((4000, len(up)))
+            al = lambda nz: 100 * ((np.where(up, 1.0, -1.0)[None] * (ac["alone"][None] + nz - 0.5)) < 0)[:, scored].mean()
+            print(f"    {name}, {kinds[q]}, listening {dom}, sigma_1 = {s1:.2f}: size of the share's error (mean over cells) {s1 * sd1.mean():.4f} | {noise.std(axis=0).mean():.4f};  "
+                  f"cell alone {al(ind):.2f} | {al(noise):.2f};  two rounds {100 * rounds(ac, up, ind)[:, scored].mean():.2f} | {100 * rounds(ac, up, noise)[:, scored].mean():.2f}", flush=True)
+    if fine:                                                         # the same noise a second counted with samples twice as close
+        fa, qa = older_reads_as_it_comes(parts=("B",), give=True)
+        fb, qb = older_reads_as_it_comes(parts=("B",), give=True, rec=5, n_off=281)
+        print("check with samples twice as close (H127's streams; the listener told all the others): sigma_1 for 1 %, noise flat as it comes / summed once / summed twice")
+        for lab, ff, qq in (("a sample every 0.5", fa, qa), ("a sample every 0.25", fb, qb)):
+            groups.clear(); order_.clear()
+            for c in ff:
+                add("x", c["Hu"], c["Hd"], c["bits"], np.arange(40), np.sum(1 / c["dP"], axis=1), qq[c["strength"]])
+            G = groups["x"]
+            print(f"    {lab}: " + ";  ".join(f"listening {dom}: " + " / ".join(f"{at(G['miss'][(dom, q, 'told all the others')], G['cnt'], 0.01):.2f}" for q in (0, 1, 2)) for dom in ("as it comes", "summed twice")), flush=True)
+
+
+def thermal_noise_of_the_block(T=300.0, listeners=98):
+    """H161: the block's own heat as noise in the listening (an estimate). H160 gave what the
+    listeners stand as sigma_1, noise over a cell's answer at one listener. The least noise there
+    can be is the block's own: its sound waves each hold kT, and a listener that measures the
+    strain at its place measures theirs too. For one scalar wave (as everywhere from H98 on)
+    each standing wave has a mean square strain kT / (C V) (half of kT is strain energy, C the
+    modulus, V the block), and there are V w^2 dw / (2 pi^2 c^3) of them between w and w + dw,
+    so the strain's noise has the spectrum kT w^2 / (2 pi^2 C c^3): it rises as the frequency
+    squared, which is the kind H160 called flat in the sound summed once. The answer of a clump
+    at a listener is q W^2 s'' / (4 pi rho) of the hold (H157), q = kappa V / width^3; the hold
+    in strain, the time unit and the width follow from the grain as in H130. Taken from H160's
+    run: the top of the quiet up-less-down answer summed once, 0.00884 a time unit at the reading
+    strength 0.2 and 0.03443 at 0.3; a listener 64 pulse widths away; what two rounds stand of
+    that noise: sigma_1 = 6.34 for 1 % misread and 4.33 for 0.1 % at 0.2, 4.61 and 2.84 at 0.3
+    (cells far apart), 6.14 and 4.11 with cells 3 widths apart, 5.27 and 3.46 with 2 (a sample
+    every half time unit). Material values as in H130 (some from memory, marked there).
+    Predictions, written before the run, from arithmetic by hand. (1) Terfenol-D with B_k =
+    0.1 T at 300 K, 98 listeners, one read at the strength 0.2: 1 % misread needs q between 0.5
+    and 3, a clump 0.7 to 1.2 pulse widths across, about the largest H157 allows (q = 1.0 with
+    cells 2 widths apart, 1.33 with 3, 1.78 with 4). (2) The q needed goes as the square root of
+    B_k: about a third as much at 0.01 T. (3) At the strength 0.3 it is 2.5 to 4 times smaller.
+    (4) One grain of the size that stands heat (H125, H130) is too faint by a factor between 200
+    and 1000. (5) Galfenol needs a q 5 to 15 times smaller than Terfenol-D, and a clump of about
+    the same size in pulse widths."""
+    import scipy.constants as C
+    gam = C.physical_constants["electron gyromag. ratio"][0]
+    W, rho_w = 10.0, 64.0
+    # two checks of the pieces: the count of standing waves, and the spectrum of a first difference of flat noise
+    R = 60
+    n_ = np.arange(1, R + 1)
+    cnt = int((n_[:, None, None] ** 2 + n_[None, :, None] ** 2 + n_[None, None, :] ** 2 < R * R).sum())
+    print(f"standing waves of a cube below a frequency: counted {cnt} (whole numbers under {R}), by the formula V w^3 / (6 pi^2 c^3) = pi R^3 / 6: {np.pi * R ** 3 / 6:.0f} (the count is lower by the waves on the walls)")
+    rng = np.random.default_rng(161)
+    x = np.diff(rng.standard_normal((400, 4097)), axis=1)             # unit samples, unit spacing
+    hann = np.hanning(4096)                                           # without a window the ends leak into the low frequencies (first run: 1.109)
+    sp = (np.abs(np.fft.rfft(x * hann[None], axis=1)) ** 2).mean(axis=0) / np.sum(hann ** 2)   # two-sided power a sample
+    om = 2 * np.pi * np.arange(len(sp)) / 4096
+    lo = (om > 0.02) & (om < 0.2)
+    print(f"first difference of flat noise: power over w^2 at low frequency {np.mean(sp[lo] / om[lo] ** 2):.3f} of the samples' (1 expected): its spectrum a unit of w is sigma^2 dt w^2 / pi")
+    tol = {0.2: (0.00884, 6.34, 4.33), 0.3: (0.03443, 4.61, 2.84)}
+    close = {3: (6.14, 4.11), 2: (5.27, 3.46)}
+    allowed = {2: 1.0, 3: 1.33, 4: 1.78}
+    print(f"temperature {T:g} K, {listeners} listeners (H160's sigma_1 is for 98; it goes as the square root of the count)")
+    print("material     B_k (T)   kappa   time unit (ps)   pulse width (um)   hold in strain   thermal strain in the answer's band (to w = 1.5 a time unit)   answer's top at a listener, q = 1, strength 0.2 (strain)   "
+          "sigma_1 at q = 1 (0.2; 0.3)   q for 1 %, 0.1 % at 0.2   at 0.3   clump across (widths; um) for 1 % at 0.2, at 0.3   cells 3 widths apart: q for 1 %, 0.1 % (allowed 1.33)   2 apart (allowed 1.0)   "
+          "one grain that stands heat: across (nm), q, too faint by (0.2)   reads or listeners more by")
+    out = {}
+    for name, lam, Ms, rho, c in (("Terfenol-D", 1000e-6, 1.0, 9250.0, 1800.0), ("Galfenol  ", 250e-6, 1.7, 7800.0, 2800.0)):
+        for Bk in (0.1, 0.03, 0.01):
+            K = Bk * Ms / (2 * C.mu_0)
+            Cm = rho * c * c
+            kappa = (1.5 * lam) ** 2 * Cm / K
+            tu = 1 / (gam * Bk)
+            width = c * W * tu
+            hold = K / (1.5 * lam) / Cm                               # strain that lowers the hold by all of it
+            sig_p = np.sqrt(C.k * T / (2 * np.pi * Cm * c ** 3 * 0.5 * tu)) * np.sqrt(98.0 / listeners)   # flat noise summed once, one sample (strain seconds), counted on 98 listeners
+            band = np.sqrt(C.k * T * (1.5 / tu) ** 3 / (6 * np.pi ** 2 * Cm * c ** 3))
+            s1 = {st: sig_p / (W * W / (4 * np.pi * rho_w) * hold * a1 * tu) for st, (a1, _, _) in tol.items()}
+            q = {st: (s1[st] / t1, s1[st] / t01) for st, (_, t1, t01) in tol.items()}
+            qc = {a: (s1[0.2] / t1, s1[0.2] / t01) for a, (t1, t01) in close.items()}
+            side = (C.k * 300.0 * 553 / (0.1331 * 2 * K)) ** (1 / 3)
+            qg = kappa * side ** 3 / width ** 3
+            across = lambda q_: (q_ / kappa) ** (1 / 3)
+            out[(name.strip(), Bk)] = (q[0.2][0], q[0.3][0], across(q[0.2][0]))
+            print(f"{name}   {Bk:5.2f}   {kappa:6.3f}   {tu * 1e12:7.1f}          {width * 1e6:6.2f}             {hold:.2e}         {band:.2e}                                                      "
+                  f"{W * W / (4 * np.pi * rho_w) * hold * 0.00282:.2e}                                                  {s1[0.2]:6.2f}; {s1[0.3]:5.2f}              {q[0.2][0]:.2f}, {q[0.2][1]:.2f}          {q[0.3][0]:.2f}, {q[0.3][1]:.2f}   "
+                  f"{across(q[0.2][0]):.2f}; {across(q[0.2][0]) * width * 1e6:.2f}   {across(q[0.3][0]):.2f}; {across(q[0.3][0]) * width * 1e6:.2f}                    {qc[3][0]:.2f}, {qc[3][1]:.2f}                         {qc[2][0]:.2f}, {qc[2][1]:.2f}        "
+                  f"{side * 1e9:5.0f}, {qg:.1e}, {q[0.2][0] / qg:.0f}                 {(q[0.2][0] / qg) ** 2:.1e}")
+    a, b = out[("Terfenol-D", 0.1)], out[("Terfenol-D", 0.01)]
+    g = out[("Galfenol", 0.1)]
+    print(f"Terfenol-D: q needed at 0.01 T over that at 0.1 T: {b[0] / a[0]:.3f} (square root of 0.1: {np.sqrt(0.1):.3f}); strength 0.3 against 0.2: {a[0] / a[1]:.2f} times smaller; Galfenol against Terfenol-D at 0.1 T: q {a[0] / g[0]:.1f} times smaller, clump {g[2]:.2f} against {a[2]:.2f} widths")
 
 
 def third_curve_first_look():
@@ -9878,7 +10181,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

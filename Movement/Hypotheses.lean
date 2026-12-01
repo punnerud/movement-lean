@@ -1905,4 +1905,52 @@ theorem older_reads_account :
     (0.315 : ℝ) / 0.245 < 1.5 ∧ (0.315 : ℝ) / 0.245 > 1.28 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H160, H161: noise in the listening -/
+
+/-- **What an array gains (H160).** `N` listeners each hear the answer `a`
+and their own noise of mean square `σ²`; added, the answer is `N a` and the
+noise's mean square `N σ²`, so the answer's power over the noise's is `N`
+times one listener's. -/
+theorem array_gain (N a σ : ℝ) (hN : N ≠ 0) (hσ : σ ≠ 0) :
+    (N * a) ^ 2 / (N * σ ^ 2) = N * (a ^ 2 / σ ^ 2) := by
+  first | (field_simp; ring) | field_simp
+
+/-- **A share's error is the noise laid along the answer (H160).** Fitting
+`b` times a known answer `x` to what is heard, `b x + n`, gives
+`(x·(b x + n)) / (x·x)`: off by `(x·n) / (x·x)`, linear in the noise. -/
+theorem share_error (b xx xn : ℝ) (hxx : xx ≠ 0) :
+    (b * xx + xn) / xx - b = xn / xx := by
+  first | (field_simp; ring) | field_simp
+
+/-- **How much noise is stood, the counts (H160).** Noise as a multiple of a
+cell's answer at one listener, for 1 % misread after two rounds: 7.44 when
+the noise is flat in the sound as it comes and the listening is as it comes,
+1.18 for the listener who sums twice (over 6 times less); with noise flat in
+the sound summed twice, 8.81 against 1.15; with noise flat in the sound
+summed once the two are within a fifth; close cells stand 0.90 and 0.77 of
+what cells far apart stand. -/
+theorem noise_stood_account :
+    (7.44 : ℝ) / 1.18 > 6 ∧ (8.81 : ℝ) / 1.15 > 7 ∧ (6.34 : ℝ) / 5.42 < 1.2 ∧
+    (6.72 : ℝ) / 7.44 > 0.9 ∧ (5.76 : ℝ) / 7.44 > 0.77 ∧ (5.76 : ℝ) / 7.44 < 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- **A standing wave's strain at temperature `T` (H161).** Half of `kT` is
+strain energy, `½ C ε² V`, so the mean square strain of one standing wave is
+`kT / (C V)`. -/
+theorem strain_of_a_standing_wave (kT C V : ℝ) (hC : C ≠ 0) (hV : V ≠ 0) :
+    1 / 2 * C * (kT / (C * V)) * V = kT / 2 := by
+  first | (field_simp; ring) | field_simp
+
+/-- **The clump that is heard over the block's heat (H161).** Terfenol-D at
+0.1 T, 98 listeners, one read at the strength 0.2: the heat is 6.60 times
+the answer of a clump of `q = 1` at one listener, and two rounds stand 6.34
+for 1 % misread and 4.33 for 0.1 %: `q` of 1.04 and 1.52, against the 1.33
+that H157 allows with cells 3 widths apart. The `q` needed goes as the square
+root of the grain's field. -/
+theorem heat_noise_account :
+    (6.60 : ℝ) / 6.34 < 1.05 ∧ (6.60 : ℝ) / 6.34 > 1.04 ∧ (6.60 : ℝ) / 4.33 > 1.52 ∧
+    (1.07 : ℝ) < 1.33 ∧ (1.33 : ℝ) < 1.61 ∧
+    (0.316 : ℝ) ^ 2 < 0.1 ∧ (0.1 : ℝ) < 0.317 ^ 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

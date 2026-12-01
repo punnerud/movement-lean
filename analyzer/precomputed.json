@@ -11439,6 +11439,460 @@
    "cautions": "no noise (a second rate of change makes fast noise louder; not tried); how well the knowing listener must know the block and the grain is not tried",
    "command": "python3 analyzer/hypotheses.py older_reads_as_it_comes"
   },
+  "H160_noise_in_the_listening": {
+   "status": "holds in the main; each way of listening stands the noise that is flat in its own quantity: after two rounds 1 % of the bits are misread at sigma_1 = 7.44 (noise flat in the sound as it comes, listening as it comes) and 1.18 (summing twice); 5.42 and 6.34 (noise flat summed once); 1.15 and 8.81 (noise flat summed twice); two rounds are at the floor of a listener told all the other cells; close cells stand 0.90 (3 widths) and 0.77 (2 widths) of what cells far apart stand",
+   "sigma_1": "noise in one sample at one listener over the top of a cell's quiet up-less-down answer there, in the sensor's own quantity; a sample every half time unit (twenty a pulse width); 98 listeners, 64 pulse widths from a cell",
+   "sigma_1_for_1_percent_and_0.1_percent_two_rounds": {
+    "columns": [
+     "noise flat as it comes",
+     "flat summed once",
+     "flat summed twice"
+    ],
+    "far_apart_strength_0.2": {
+     "listening_as_it_comes": [
+      [
+       7.44,
+       4.64
+      ],
+      [
+       5.42,
+       3.64
+      ],
+      [
+       1.15,
+       0.7
+      ]
+     ],
+     "listening_summed_twice": [
+      [
+       1.18,
+       0.8
+      ],
+      [
+       6.34,
+       4.33
+      ],
+      [
+       8.81,
+       5.98
+      ]
+     ]
+    },
+    "far_apart_strength_0.3": {
+     "listening_as_it_comes": [
+      [
+       5.89,
+       3.58
+      ],
+      [
+       4.61,
+       2.84
+      ],
+      [
+       1.46,
+       0.91
+      ]
+     ],
+     "listening_summed_twice": [
+      [
+       0.53,
+       0.34
+      ],
+      [
+       3.75,
+       2.36
+      ],
+      [
+       7.1,
+       4.4
+      ]
+     ]
+    },
+    "cells_3_widths_apart": {
+     "listening_as_it_comes": [
+      [
+       6.72,
+       3.9
+      ],
+      [
+       5.16,
+       3.36
+      ],
+      [
+       1.06,
+       0.63
+      ]
+     ],
+     "listening_summed_twice": [
+      [
+       1.16,
+       0.8
+      ],
+      [
+       6.14,
+       4.11
+      ],
+      [
+       8.5,
+       5.79
+      ]
+     ]
+    },
+    "cells_2_widths_apart": {
+     "listening_as_it_comes": [
+      [
+       5.76,
+       3.21
+      ],
+      [
+       4.57,
+       2.82
+      ],
+      [
+       0.86,
+       0.46
+      ]
+     ],
+     "listening_summed_twice": [
+      [
+       1.05,
+       0.71
+      ],
+      [
+       5.27,
+       3.46
+      ],
+      [
+       6.93,
+       4.34
+      ]
+     ]
+    }
+   },
+   "listeners_far_apart_0.2_noise_flat_as_it_comes_listening_as_it_comes": {
+    "knows_cell_alone": [
+     6.95,
+     1.63
+    ],
+    "others_at_one_half": [
+     7.33,
+     4.32
+    ],
+    "two_rounds": [
+     7.44,
+     4.64
+    ],
+    "told_all_the_others": [
+     7.47,
+     4.65
+    ]
+   },
+   "top_of_quiet_answer": {
+    "strength_0.2": {
+     "as_it_comes": 0.00282,
+     "summed_once": 0.00884,
+     "summed_twice": 0.05871
+    },
+    "strength_0.3": {
+     "as_it_comes": 0.01476,
+     "summed_once": 0.03443,
+     "summed_twice": 0.15574
+    }
+   },
+   "bits": {
+    "far_apart_0.2": 760,
+    "far_apart_0.3": 120,
+    "cells_3_widths_apart": 270,
+    "cells_2_widths_apart": 270
+   },
+   "plain_listener_misreads_without_noise": {
+    "far_apart_0.2": {
+     "as_it_comes": 41,
+     "summed_twice": 23
+    },
+    "cells_2_widths_apart": {
+     "as_it_comes": 9,
+     "summed_twice": 121
+    },
+    "cells_3_widths_apart": {
+     "as_it_comes": 11,
+     "summed_twice": 75
+    }
+   },
+   "plain_listener_percent_misread_at_sigma_1_0.95_noise_flat_as_it_comes": {
+    "as_it_comes": [
+     5.39,
+     5.44
+    ],
+    "summed_twice": [
+     3.03,
+     5.05
+    ],
+    "note": "without noise, with noise"
+   },
+   "checks": {
+    "records_drawn": "the 98 records drawn sample by sample (300 draws, four pairs of noise and listening, three streams): size of a share's error within 1 %, misreads within the scatter (for example two rounds 4.77 | 4.77 %, cell alone 5.05 | 5.03 %)",
+    "samples_twice_as_close": {
+     "told_all_the_others_sigma_1_for_1_percent": {
+      "a_sample_every_0.5": {
+       "as_it_comes": [
+        6.88,
+        5.29,
+        1.05
+       ],
+       "summed_twice": [
+        1.18,
+        6.36,
+        8.9
+       ]
+      },
+      "a_sample_every_0.25": {
+       "as_it_comes": [
+        9.71,
+        7.33,
+        0.73
+       ],
+       "summed_twice": [
+        1.66,
+        8.96,
+        12.5
+       ]
+      }
+     },
+     "reading": "goes as the square root of the samples a time unit in five of six pairs; listening as it comes to noise flat summed twice stands less the wider the band"
+    }
+   },
+   "predictions": "(4), (5) hold; (1) holds but for the cell alone (6.95, foretold 1 to 6); (2) just outside (6.3 times, foretold 2 to 6; 11 times at strength 0.3); (3) direction holds, size refuted (7.7 times, foretold 1.3 to 3); (6) holds listening as it comes, fails summed twice (2 points added)",
+   "cautions": "sigma_1 is a measure, not a noise (see H161); slow drift not tried; how well the knowing listener must know the block is not tried; one grain to a cell",
+   "command": "python3 analyzer/hypotheses.py noise_in_the_listening"
+  },
+  "H161_thermal_noise_of_the_block": {
+   "status": "a cell must hold a clump, not a grain: at 300 K with 98 listeners and one read at the strength 0.2, 1 % misread needs q = 1.04 for Terfenol-D at 0.1 T (0.1 %: 1.52), 0.57 at 0.03 T, 0.33 at 0.01 T (as the square root of B_k), clumps 0.85, 0.47, 0.27 pulse widths across, against the q of 1.0 to 1.78 H157 allows; one grain that stands heat is 3000 to 89000 times too faint",
+   "noise": "strain noise k T w^2 / (2 pi^2 C c^3) a unit of frequency (one scalar wave; each standing wave's mean square strain k T / (C V)); the kind H160 calls flat in the sound summed once",
+   "temperature_K": 300,
+   "listeners": 98,
+   "rows": {
+    "Terfenol-D 0.1 T": {
+     "time_unit_ps": 56.8,
+     "pulse_width_um": 1.02,
+     "heat_strain_in_band": 2.72e-06,
+     "answer_top_at_listener_q1": 3.1e-07,
+     "sigma_1_at_q1": [
+      6.6,
+      1.69
+     ],
+     "q_1pct_0.1pct_strength_0.2": [
+      1.04,
+      1.52
+     ],
+     "q_strength_0.3": [
+      0.37,
+      0.6
+     ],
+     "clump_widths_um": [
+      0.85,
+      0.87
+     ],
+     "q_cells_3_apart": [
+      1.07,
+      1.61
+     ],
+     "q_cells_2_apart": [
+      1.25,
+      1.91
+     ],
+     "one_grain_nm": 60,
+     "one_grain_too_faint_by": 3033
+    },
+    "Terfenol-D 0.03 T": {
+     "time_unit_ps": 189.3,
+     "pulse_width_um": 3.41,
+     "heat_strain_in_band": 4.46e-07,
+     "answer_top_at_listener_q1": 9.31e-08,
+     "sigma_1_at_q1": [
+      3.61,
+      0.93
+     ],
+     "q_1pct_0.1pct_strength_0.2": [
+      0.57,
+      0.83
+     ],
+     "q_strength_0.3": [
+      0.2,
+      0.33
+     ],
+     "clump_widths_um": [
+      0.47,
+      1.59
+     ],
+     "q_cells_3_apart": [
+      0.59,
+      0.88
+     ],
+     "q_cells_2_apart": [
+      0.69,
+      1.04
+     ],
+     "one_grain_nm": 90,
+     "one_grain_too_faint_by": 5537
+    },
+    "Terfenol-D 0.01 T": {
+     "time_unit_ps": 567.9,
+     "pulse_width_um": 10.22,
+     "heat_strain_in_band": 8.59e-08,
+     "answer_top_at_listener_q1": 3.1e-08,
+     "sigma_1_at_q1": [
+      2.09,
+      0.54
+     ],
+     "q_1pct_0.1pct_strength_0.2": [
+      0.33,
+      0.48
+     ],
+     "q_strength_0.3": [
+      0.12,
+      0.19
+     ],
+     "clump_widths_um": [
+      0.27,
+      2.75
+     ],
+     "q_cells_3_apart": [
+      0.34,
+      0.51
+     ],
+     "q_cells_2_apart": [
+      0.4,
+      0.6
+     ],
+     "one_grain_nm": 129,
+     "one_grain_too_faint_by": 9590
+    },
+    "Galfenol 0.1 T": {
+     "time_unit_ps": 56.8,
+     "pulse_width_um": 1.59,
+     "heat_strain_in_band": 9.8e-07,
+     "answer_top_at_listener_q1": 1.03e-06,
+     "sigma_1_at_q1": [
+      0.71,
+      0.18
+     ],
+     "q_1pct_0.1pct_strength_0.2": [
+      0.11,
+      0.16
+     ],
+     "q_strength_0.3": [
+      0.04,
+      0.06
+     ],
+     "clump_widths_um": [
+      0.96,
+      1.53
+     ],
+     "q_cells_3_apart": [
+      0.12,
+      0.17
+     ],
+     "q_cells_2_apart": [
+      0.14,
+      0.21
+     ],
+     "one_grain_nm": 50,
+     "one_grain_too_faint_by": 28008
+    },
+    "Galfenol 0.03 T": {
+     "time_unit_ps": 189.3,
+     "pulse_width_um": 5.3,
+     "heat_strain_in_band": 1.61e-07,
+     "answer_top_at_listener_q1": 3.1e-07,
+     "sigma_1_at_q1": [
+      0.39,
+      0.1
+     ],
+     "q_1pct_0.1pct_strength_0.2": [
+      0.06,
+      0.09
+     ],
+     "q_strength_0.3": [
+      0.02,
+      0.04
+     ],
+     "clump_widths_um": [
+      0.53,
+      2.79
+     ],
+     "q_cells_3_apart": [
+      0.06,
+      0.1
+     ],
+     "q_cells_2_apart": [
+      0.07,
+      0.11
+     ],
+     "one_grain_nm": 75,
+     "one_grain_too_faint_by": 51135
+    },
+    "Galfenol 0.01 T": {
+     "time_unit_ps": 567.9,
+     "pulse_width_um": 15.9,
+     "heat_strain_in_band": 3.1e-08,
+     "answer_top_at_listener_q1": 1.03e-07,
+     "sigma_1_at_q1": [
+      0.23,
+      0.06
+     ],
+     "q_1pct_0.1pct_strength_0.2": [
+      0.04,
+      0.05
+     ],
+     "q_strength_0.3": [
+      0.01,
+      0.02
+     ],
+     "clump_widths_um": [
+      0.3,
+      4.83
+     ],
+     "q_cells_3_apart": [
+      0.04,
+      0.05
+     ],
+     "q_cells_2_apart": [
+      0.04,
+      0.07
+     ],
+     "one_grain_nm": 108,
+     "one_grain_too_faint_by": 88568
+    }
+   },
+   "allowed_q_by_H157": {
+    "cells_2_widths_apart": 1.0,
+    "3": 1.33,
+    "4": 1.78
+   },
+   "with_9800_listeners": {
+    "Terfenol-D 0.1 T": {
+     "q_1pct_0.1pct": [
+      0.11,
+      0.16
+     ],
+     "clump_widths": 0.39
+    }
+   },
+   "scalings": {
+    "q_at_0.01T_over_0.1T": 0.316,
+    "strength_0.3_against_0.2": 2.83,
+    "Galfenol_q_smaller_by": 9.2
+   },
+   "checks": {
+    "standing_waves_counted": 108808,
+    "by_formula": 113097,
+    "spectrum_of_first_difference_over_expected": 1.0
+   },
+   "predictions": "(1), (2), (3), (5) hold; (4) refuted (one grain too faint by 3000 to 9600 for Terfenol-D, foretold 200 to 1000: we took half a pulse width for the width)",
+   "cautions": "an estimate: one scalar wave, a point sensor, factors of a few from the sensor's face and size; H157's source law is for a clump small against the wavelength; a clump is many unlike grains (H126); the sensor's own noise is not looked up; material values as in H130, some from memory",
+   "command": "python3 analyzer/hypotheses.py thermal_noise_of_the_block"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,
