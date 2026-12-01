@@ -1883,4 +1883,26 @@ theorem close_reading_account :
     (0.386 : ℝ) < 0.4 ∧ (0.4 : ℝ) - 0.386 < 0.015 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H159: the older reading streams with the sound as it comes -/
+
+/-- **The second difference of a swing (H159).** Taking the sound as it
+comes multiplies a swing of frequency `ω` by `-2 (1 - cos (ω h))`, which for
+small steps is `-(ω h)²`: fast shaking of a grain counts for more than the
+slow dip of its read, and a listener who fits the quiet answer is thrown by
+it. -/
+theorem second_difference_of_a_swing (ω t h : ℝ) :
+    Real.cos (ω * (t + h)) - 2 * Real.cos (ω * t) + Real.cos (ω * (t - h))
+      = -2 * (1 - Real.cos (ω * h)) * Real.cos (ω * t) := by
+  rw [mul_add, mul_sub, Real.cos_add, Real.cos_sub]
+  ring
+
+/-- **The older streams read both ways, the counts (H159).** Of 880 bits in
+22 streams the plain listener reads 854 with the sound summed twice and 815
+with it as it comes; the listener who knows reads 871 and 880; the others'
+part falls by 1.3, not the 1.5 foretold. -/
+theorem older_reads_account :
+    (815 : ℝ) < 854 ∧ (871 : ℝ) < 880 ∧ (880 : ℝ) - 815 = 65 ∧
+    (0.315 : ℝ) / 0.245 < 1.5 ∧ (0.315 : ℝ) / 0.245 > 1.28 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

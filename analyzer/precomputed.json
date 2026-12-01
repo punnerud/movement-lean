@@ -11313,6 +11313,132 @@
    "not_rerun": "H123 to H132 with the sound as it comes",
    "command": "python3 analyzer/hypotheses.py reading_close_cells"
   },
+  "H159_older_reads_as_it_comes": {
+   "status": "the listener who knows gains, the plain one loses: of 880 bits in the 22 older streams (H123, H127, H129, H132; cells some 14 pulse widths apart) the listener who knows, cell alone, reads 871 with the sound summed twice and 880 as it comes; the plain listener 854 and 815 (29, 33, 34 of 40 at the strength 0.3); the plain listener's misreads as it comes are all from the cell's own answer in a stream being unlike the quiet one",
+   "streams": 22,
+   "bits": 880,
+   "right": {
+    "rows": [
+     "H129/H132 random bits (240)",
+     "H129/H132 empty block (240)",
+     "H127 pattern (80)",
+     "H127 emptied block (80)",
+     "H123 strength 0.2 (120)",
+     "H123 strength 0.3 (120)",
+     "all (880)"
+    ],
+    "summed_twice_plain": [
+     232,
+     232,
+     79,
+     76,
+     118,
+     117,
+     854
+    ],
+    "summed_twice_knowing_cell_alone": [
+     237,
+     238,
+     79,
+     79,
+     119,
+     119,
+     871
+    ],
+    "as_it_comes_plain": [
+     231,
+     222,
+     79,
+     74,
+     113,
+     96,
+     815
+    ],
+    "as_it_comes_knowing_cell_alone": [
+     240,
+     240,
+     80,
+     80,
+     120,
+     120,
+     880
+    ]
+   },
+   "streams_without_a_fault_of_22": {
+    "summed_twice_plain": 7,
+    "summed_twice_knowing": 13,
+    "as_it_comes_plain": 3,
+    "as_it_comes_knowing": 22
+   },
+   "knowing_listener_shares": {
+    "summed_twice": {
+     "empty_cells": [
+      0.12,
+      2.06
+     ],
+     "written_cells": [
+      -0.24,
+      0.88
+     ]
+    },
+    "as_it_comes": {
+     "empty_cells": [
+      0.53,
+      1.41
+     ],
+     "written_cells": [
+      -0.24,
+      0.21
+     ]
+    }
+   },
+   "others_part": {
+    "summed_twice": {
+     "range": [
+      0.21,
+      0.38
+     ],
+     "mean": 0.315
+    },
+    "as_it_comes": {
+     "range": [
+      0.18,
+      0.33
+     ],
+     "mean": 0.245
+    },
+    "ratio_mean": 1.29,
+    "ratio_range": [
+     1.07,
+     1.5
+    ]
+   },
+   "others_at_one_half_and_two_rounds": "880 of 880 both ways",
+   "cause_of_plain_misreads": {
+    "summed_twice": {
+     "others_sound_taken_away": 867,
+     "quiet_answer_put_back": 873
+    },
+    "as_it_comes": {
+     "others_sound_taken_away": 815,
+     "quiet_answer_put_back": 880
+    },
+    "lowest_share_of_quiet_answer_in_an_empty_cells_own_sound_as_it_comes": {
+     "strength_0.2": 0.23,
+     "strength_0.3": -1.75,
+     "lines": [
+      0.54,
+      0.51
+     ]
+    }
+   },
+   "grains_turned_by_reading": 0,
+   "old_counts_reproduced": "all 22 streams, plain and knowing (464 and 475 of 480 for H129/H132)",
+   "predictions": "(1), (5), (6) hold; (3) holds for the bits, half for the shares (empty cells down to 0.53, foretold over 0.7); (2) refuted (plain 231 of 240 random bits for at least 232, and 96 of 120 at strength 0.3); (4) refuted in size (1.3, foretold 1.5 or more)",
+   "check": "time grid twice as fine (streams of H127 and H123): same counts, shares within 0.01",
+   "cautions": "no noise (a second rate of change makes fast noise louder; not tried); how well the knowing listener must know the block and the grain is not tried",
+   "command": "python3 analyzer/hypotheses.py older_reads_as_it_comes"
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

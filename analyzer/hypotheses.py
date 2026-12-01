@@ -176,6 +176,7 @@
     hypotheses.py burst_from_a_turning_grain H157: the sound a clump of grains sends as it turns, and whether it turns the neighbouring cell
     hypotheses.py burst_parts   H157: the burst cut in two (the turning itself, the ringing after), and the time step halved
     hypotheses.py reading_close_cells [seeds] H158: reading cells 2 to 6 pulse widths apart on a lattice: four listeners, two laws for the sound
+    hypotheses.py older_reads_as_it_comes H159: the reading streams of H123, H127, H129, H132 read again with the sound as it comes
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -8088,6 +8089,177 @@ def reading_close_cells(seeds=(158, 14), spacings=(2.0, 3.0, 4.0, 6.0), modes=("
                           ";  ".join(f"{pn} {r_[0]} / {r_[1]} / {r_[2]}" + ("" if r_[3] is None else f" / {r_[3]}") for pn, r_ in res.items() if not pn.startswith("random")), flush=True)
 
 
+def older_reads_as_it_comes(parts=("A", "B", "C"), rec=10, n_off=141):
+    """H159: the older reading tests with the sound taken as it comes. H158 found that the listener
+    of H123 to H132 is one who has summed the sound twice (it fits m_z^2 with a level and a slope),
+    and that with cells close together the sound as it comes (the second rate of change, which is
+    what a small source sends, H157) reads far better. Here the older streams are read again both
+    ways: A, the twelve streams of H129 and H132 (sets 129 and 8, random bits and the empty block,
+    three orders; then: plain 464 of 480, knowing 475); B, the two reads of H127's chain (sets 127
+    and 6, the pattern and the emptied block; then 40, 39 and 39, 37); C, H123's streams (sets
+    123, 2, 3 at the strengths 0.2 and 0.3; then 40, 40, 38 and 40, 39, 38). Forty cells some 14
+    pulse widths apart and some 86 other places, all empty; reads one pulse length apart. A
+    grain's answer does not depend on the other grains, so each stream is run with all cells up
+    and with all down and every pattern scored from that (as in H158). Listeners: the plain one
+    (H123), the one who knows what was sent and takes the cell alone (H132), and that one with
+    the other cells counted in at one half and then twice as read (H158; the other places are
+    taken as known to be empty).
+    Predictions, written before the run. (1) On the old window (71 points) and summed twice the
+    counts are the old ones, stream by stream: A plain 39, 40, 38; 38, 40, 38; 37, 39, 39; 40, 39,
+    37 and knowing 40, 40, 40; 40, 40, 40; 39, 39, 39; 40, 39, 39; B 40, 39 and 39, 37; C 40, 40,
+    38 and 40, 39, 38. (2) The plain listener with the sound as it comes reads at least as many
+    of the random bits (A: 232 of 240 or more) and fewer of the empty block (A: under 232), as
+    H158's streams hinted. (3) The listener who knows, cell alone, with the sound as it comes:
+    every bit right in all 22 streams, the up cells' shares over 0.7 and the down cells' under
+    0.3 (summed twice they ran from 0.30 to 2.06 and from -0.24 to 0.88). (4) What the others
+    send into a cell's read, less a level and a slope, is smaller as it comes than summed twice
+    in every stream, by a factor 1.5 or more on average. (5) With the others counted in and two
+    rounds every bit is right, both ways.
+    After the first run (the plain listener with the sound as it comes read worse, not better,
+    and worst at the strength 0.3: 29, 33, 34 of 40), a guess at the cause, written before the
+    second run as a prediction: (6) the fault is in the cell's own answer, which in a stream is
+    not the quiet one the plain listener fits (the grain is shaken by the pulses passing to the
+    other cells, and the second rate of change weighs fast shaking more). So with the others'
+    sound taken away the plain listener as it comes still makes at least two thirds of its
+    misreads, and with the cell's own answer put back to the quiet one and the others' sound
+    kept it makes under a third of them.
+    A check with the time grid twice as fine (parts B and C with rec=5, n_off=281) gives the
+    same counts and the shares within 0.01."""
+    g_ = np.linspace(0, 1, 5)
+    S = np.array([[x_, y_, z_] for x_ in g_ for y_ in g_ for z_ in g_ if min(x_, y_, z_) == 0 or max(x_, y_, z_) == 1], float)
+    N, w, width = len(S), 0.01, 10.0
+    scale, dt = width / w, 0.05
+    step = w / 5
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+    off = np.linspace(-3 * w, 4 * w, n_off)
+    thin = (n_off - 1) // 70                                         # every thin-th point is the old window
+    win = np.arange(int(round(15 * w / step)) + 1)
+    def follow(E, up, tt):
+        m = np.where(up[:, None], 1.0, -1.0) * np.tile([1e-3, 0.0, 1.0], (len(up), 1)) / np.sqrt(1 + 1e-6)
+        def rhs(m_, tau):
+            x = (tau - 60.0) / scale / step
+            i = int(np.clip(np.floor(x), 0, len(tt) - 2))
+            f = min(max(x - i, 0.0), 1.0)
+            e = (1 - f) * E[:, i] + f * E[:, i + 1] if x >= 0 else 0.0 * E[:, 0]
+            h = 0.3 * min(tau / 50.0, 1.0) * d45[None] + np.stack([0 * m_[:, 2], 0 * m_[:, 2], (1 - e) * m_[:, 2]], axis=1)
+            mxh = np.cross(m_, h)
+            return -(mxh + 0.1 * np.cross(m_, mxh)) / 1.01
+        out, rest = [], None
+        for k in range(int((60.0 + (tt[-1] - tt[0]) * scale + 100.0) / dt)):
+            tau = k * dt
+            if tau >= 60.0 and rest is None:
+                rest = m[:, 2] ** 2
+            if rest is not None and k % rec == 0:
+                out.append(m[:, 2] ** 2 - rest)
+            k1 = rhs(m, tau); k2 = rhs(m + dt / 2 * k1, tau + dt / 2); k3 = rhs(m + dt / 2 * k2, tau + dt / 2); k4 = rhs(m + dt * k3, tau + dt)
+            m = m + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        s = np.array(out).T
+        return m[:, 2], s, tt[0] + dt * rec * np.arange(s.shape[1]) / scale
+    tt = np.arange(0.9, 3.6, step)
+    d2 = lambda A: (A[..., 2:] - 2 * A[..., 1:-1] + A[..., :-2]) / (off[1] - off[0]) ** 2 * w * w / width ** 2
+    def ways(strength):
+        _, sq, tsq = follow(np.tile(strength * shape((tt - 2.0) / w), (2, 1)), np.array([True, False]), tt)
+        tmpl, tdn = np.interp(2.0 + off, tsq, sq[0]), np.interp(2.0 + off, tsq, sq[1])
+        out = {}
+        for name, f in (("summed twice, old window", lambda A: A[..., ::thin]), ("summed twice", lambda A: A), ("as it comes", d2)):
+            tu, td = f(tmpl), f(tdn)
+            o = np.linspace(-3, 4, len(tu)) if name != "as it comes" else off[1:-1] / w
+            X = np.stack([tu, np.ones(len(tu)), o], axis=1)
+            out[name] = (f, X, 0.5 * (1 + float(np.linalg.lstsq(X, td, rcond=None)[0][0])), td)
+        return out
+    def stream(seed, order_no, strength):
+        rng = np.random.default_rng(seed)
+        T = 0.25 + 0.5 * rng.random((40, 3))
+        pts = 0.25 + 0.5 * rng.random((100, 3))
+        pts = pts[np.min(np.linalg.norm(pts[:, None, :] - T[None], axis=2), axis=1) > 5 * w]
+        bits = rng.integers(0, 2, 40).astype(bool)
+        order = [np.arange(40), rng.permutation(40), rng.permutation(40)][order_no]
+        P = np.concatenate([T, pts])
+        dP = np.linalg.norm(P[:, None, :] - S[None], axis=2)
+        tk = np.zeros(40); tk[order] = 2.0 + w * np.arange(40)
+        E = np.zeros((len(P), len(tt)))
+        for p in range(len(P)):                                      # each pulse laid onto the time grid
+            arr = ((tk[:, None] - dP[:40]) + dP[p][None]).ravel()
+            amp = (dP[:40] / dP[p][None]).ravel()
+            idx = np.floor((arr - 8 * w - tt[0]) / step).astype(int)[:, None] + win[None]
+            val = amp[:, None] * shape((tt[0] + step * idx - arr[:, None]) / w)
+            ok = (idx >= 0) & (idx < len(tt))
+            E[p] = np.bincount(idx[ok], weights=val[ok], minlength=len(tt))
+        E *= strength / N
+        ones = np.ones(len(P), bool)
+        dn = ones.copy(); dn[:40] = False
+        mz_u, s_u, ts = follow(E, ones, tt)
+        mz_d, s_d, _ = follow(E, dn, tt)
+        H = []
+        for s in (s_u, s_d):
+            Hs = np.zeros((40, len(P), len(off)))
+            for k in range(40):
+                taus, norm = tk[k] + off, np.sum(1 / dP[k])
+                for p in range(len(P)):
+                    Hs[k, p] = np.sum(np.interp(taus[:, None] + dP[k][None] - dP[p][None], ts, s[p], left=0.0, right=0.0) / dP[p][None], axis=1) / norm
+            H.append(Hs)
+        return bits, H[0], H[1], int((mz_u < 0).sum() + (mz_d[:40] > 0).sum() + (mz_d[40:] < 0).sum())
+    def score(Hu, Hd, bits, way):
+        f, X, line, td = way
+        Fu, Fd = f(Hu), f(Hd)
+        up = np.concatenate([~bits, np.ones(Fu.shape[1] - 40, bool)])
+        parts_ = np.where(up[None, :, None], Fu, Fd)
+        heard = parts_.sum(axis=1)
+        fit = lambda Y: np.array([np.linalg.lstsq(X, Y[k], rcond=None)[0][0] for k in range(40)])
+        plain = fit(heard) > line
+        own = np.array([parts_[k, k] for k in range(40)])
+        quiet = np.where(up[:40, None], X[:, 0][None], td[None])
+        p_own, p_quiet = fit(own) > line, fit(heard - own + quiet) > line
+        def read(est):
+            out = np.zeros(40)
+            for k in range(40):
+                y = heard[k] - Fd[k, k]
+                if est is not None:
+                    others = Fu[k].copy()                            # the other places are known to be empty
+                    others[:40] = 0.5 * (Fu[k, :40] + Fd[k, :40]) if isinstance(est, float) else np.where(est[:, None], Fu[k, :40], Fd[k, :40])
+                    y = y - (others.sum(axis=0) - others[k])
+                Xk = np.stack([Fu[k, k] - Fd[k, k], X[:, 1], X[:, 2]], axis=1)
+                out[k] = np.linalg.lstsq(Xk, y, rcond=None)[0][0]
+            return out
+        sh = read(None)
+        est = read(0.5) > 0.5
+        half = est.copy()
+        for _ in range(2):
+            est = read(est) > 0.5
+        flat = lambda v: v - X[:, 1:] @ np.linalg.lstsq(X[:, 1:], v, rcond=None)[0]
+        oth = np.mean([np.sqrt(np.mean(flat(heard[k] - parts_[k, k]) ** 2)) / np.sqrt(np.mean(flat(Fu[k, k] - Fd[k, k]) ** 2)) for k in range(40)])
+        u = ~bits
+        return (int((plain == u).sum()), int(((sh > 0.5) == u).sum()), int((half == u).sum()), int((est == u).sum()), oth,
+                sh[u].min() if u.any() else np.nan, sh[u].max() if u.any() else np.nan, sh[bits].min() if bits.any() else np.nan, sh[bits].max() if bits.any() else np.nan,
+                int((p_own == u).sum()), int((p_quiet == u).sum()), fit(own)[u].min() if u.any() else np.nan, line)
+    cases = []
+    if "A" in parts:
+        cases += [("A", seed, o, 0.2, ("random bits", "empty block")) for seed in (129, 8) for o in range(3)]
+    if "B" in parts:
+        cases += [("B", seed, 0, 0.2, ("random bits", "empty block")) for seed in (127, 6)]
+    if "C" in parts:
+        cases += [("C", seed, 0, st, ("random bits",)) for st in (0.2, 0.3) for seed in (123, 2, 3)]
+    wy = {st: ways(st) for st in sorted({c[3] for c in cases})}
+    print("columns for each way of hearing: plain; knowing, cell alone; others at one half; two rounds (right of 40); the others' part; knowing listener's shares, up cells (lowest, highest); down cells (lowest, highest)")
+    totals = {}
+    for part, seed, o, st, pats in cases:
+        bits, Hu, Hd, turned = stream(seed, o, st)
+        for pat in pats:
+            b = bits if pat == "random bits" else np.zeros(40, bool)
+            print(f"{part}  set {seed:3d}, order {o + 1}, strength {st}, {pat} ({int((~b).sum())} empty cells); grains turned by the reading {turned}")
+            for name, way in wy[st].items():
+                r = score(Hu, Hd, b, way)
+                key = (part, pat, name)
+                totals[key] = [a_ + b_ for a_, b_ in zip(totals.get(key, [0] * 7), list(r[:4]) + [40, r[9], r[10]])]
+                print(f"      {name:25s} {r[0]:2d}   {r[1]:2d}   {r[2]:2d}   {r[3]:2d}    {r[4]:5.2f}    {r[5]:+.2f}, {r[6]:+.2f}    " + (f"{r[7]:+.2f}, {r[8]:+.2f}" if b.any() else "     -     ")
+                      + f"    plain with the cell's own sound only {r[9]:2d}, with the quiet answer and the others' sound {r[10]:2d}; lowest share of the quiet answer in an empty cell's own {r[11]:+.2f} (line {r[12]:.2f})", flush=True)
+    print("totals (plain; knowing, cell alone; others at one half; two rounds; of; plain with the cell's own sound only; plain with the quiet answer and the others' sound)")
+    for (part, pat, name), v in totals.items():
+        print(f"    {part}  {pat:12s} {name:25s} {v[0]:3d}   {v[1]:3d}   {v[2]:3d}   {v[3]:3d}   {v[4]}   {v[5]:3d}   {v[6]:3d}")
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -9706,7 +9878,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
