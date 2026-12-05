@@ -5,3 +5,4 @@
 __pycache__/
 analyzer/ci_cache/
 analyzer/cikernel/target/
+analyzer/drafts/

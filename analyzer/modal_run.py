@@ -2,6 +2,7 @@
 
     ../.venv/bin/python modal_run.py [--cpu 2] [--mem-gib 8] [--minutes 60] <subcommand> [args ...]
     ../.venv/bin/python modal_run.py [--cpu 2] [--mem-gib 8] [--minutes 30] --lean [target]
+    ../.venv/bin/python modal_run.py [--cpu 2] [--mem-gib 4] [--minutes 30] --script drafts/<file>.py [args ...]
     ../.venv/bin/python modal_run.py --spent
 
 With --lean the Lean project in the directory above is built instead (`lake build <target>`, default
@@ -14,10 +15,18 @@ The run is refused if the workspace's spending today (Modal's own report, all ap
 days counted in UTC) plus the ceilings of runs started here in the last three hours (they may not be in
 the report yet) plus this run's ceiling would pass DAILY_CAP. No GPU is ever asked for.
 
+With --script a draft file inside analyzer/ is run instead of hypotheses.py (cwd analyzer/, PYTHONPATH set to
+it, so a draft can `from hypotheses import *`).
+
+Runs may be started from several processes at once (parallel agents): the guard and the ledger write sit
+under one file lock, so two runs cannot pass the cap together, and at most SLOTS launcher processes are
+alive at once on this machine (each holds a slot lock; the others wait), because the server has little memory.
+
 The image holds numpy and scipy at the versions of the local .venv, and the analyzer's Python files and
 data. The Rust kernel (cikernel) and its cache are left out, so subcommands that need it do not run here.
 """
 
+import fcntl
 import json
 import os
 import subprocess
@@ -29,6 +38,9 @@ import modal
 
 DAILY_CAP = 4.50          # dollars a day; the limit asked for is 5, the rest is margin for the report's delay
 LEDGER = Path.home() / ".modal_spend_ledger.jsonl"
+LOCK = Path.home() / ".modal_spend_ledger.lock"
+SLOT_DIR = Path.home() / ".modal_slots"
+SLOTS = 4                 # launcher processes alive at once on this machine
 HERE = Path(__file__).resolve().parent
 
 CPU, MEM_GIB, MINUTES = 2.0, 8, 60
@@ -99,7 +111,11 @@ def lean_build(target):
 def run(args):
     import subprocess as sp
     t0 = time.time()
-    p = sp.run([sys.executable, "-u", "hypotheses.py", *args], cwd="/root/analyzer",
+    if args and args[0] == "--script":
+        cmd = [sys.executable, "-u", *args[1:]]
+    else:
+        cmd = [sys.executable, "-u", "hypotheses.py", *args]
+    p = sp.run(cmd, cwd="/root/analyzer", env=dict(os.environ, PYTHONPATH="/root/analyzer"),
                stdout=sp.PIPE, stderr=sp.STDOUT, text=True)
     return p.returncode, p.stdout, time.time() - t0
 
@@ -121,6 +137,26 @@ def spent_today():
     return reported, recent
 
 
+def take_slot():
+    """Hold one of SLOTS lock files for the life of this process; wait while all are taken."""
+    SLOT_DIR.mkdir(exist_ok=True)
+    waited = False
+    while True:
+        for i in range(SLOTS):
+            f = open(SLOT_DIR / f"slot{i}", "a")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if waited:
+                    print(f"[modal_run] got slot {i} after waiting", file=sys.stderr)
+                return f
+            except BlockingIOError:
+                f.close()
+        if not waited:
+            print(f"[modal_run] all {SLOTS} slots taken; waiting", file=sys.stderr)
+            waited = True
+        time.sleep(5)
+
+
 def main():
     if ARGS == ["--spent"] or not ARGS:
         reported, recent = spent_today()
@@ -129,19 +165,25 @@ def main():
         if not ARGS:
             print(__doc__)
         return 0
+    if ARGS[0] == "--script" and (len(ARGS) < 2 or not (HERE / ARGS[1]).is_file()):
+        print("[modal_run] --script needs a file inside analyzer/", file=sys.stderr)
+        return 2
+    slot = take_slot()                               # held until the process ends
     rates = _modal("billing", "rates")
     per_hour = CPU * float(rates["cpu_hour_cost"]) + MEM_GIB * float(rates["mem_gib_hour_cost"])
     ceiling = per_hour * MINUTES / 60.0
-    reported, recent = spent_today()
-    print(f"[modal_run] {CPU:g} cores, {MEM_GIB} GiB limit, {MINUTES} min limit: at most ${ceiling:.4f} "
-          f"(${per_hour:.4f} an hour); today ${reported:.4f} reported + ${recent:.4f} recent ceilings; "
-          f"cap ${DAILY_CAP:.2f}", file=sys.stderr)
-    if reported + recent + ceiling > DAILY_CAP:
-        print("[modal_run] refused: this run could take the day past the cap", file=sys.stderr)
-        return 2
-    with LEDGER.open("a") as f:
-        f.write(json.dumps({"t": time.time(), "args": ARGS, "ceiling": round(ceiling, 6)}) + "\n")
-    os.chmod(LEDGER, 0o600)
+    with open(LOCK, "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)               # guard and ledger write as one step
+        reported, recent = spent_today()
+        print(f"[modal_run] {CPU:g} cores, {MEM_GIB} GiB limit, {MINUTES} min limit: at most ${ceiling:.4f} "
+              f"(${per_hour:.4f} an hour); today ${reported:.4f} reported + ${recent:.4f} recent ceilings; "
+              f"cap ${DAILY_CAP:.2f}", file=sys.stderr)
+        if reported + recent + ceiling > DAILY_CAP:
+            print("[modal_run] refused: this run could take the day past the cap", file=sys.stderr)
+            return 2
+        with LEDGER.open("a") as f:
+            f.write(json.dumps({"t": time.time(), "args": ARGS, "ceiling": round(ceiling, 6)}) + "\n")
+        os.chmod(LEDGER, 0o600)
     t0 = time.time()
     if ARGS[0] == "--lean":
         with lean_app.run():
