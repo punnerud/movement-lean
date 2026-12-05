@@ -7153,7 +7153,10 @@
    "status": "safer than predicted for the places; one target of 320 lost at a write every 3 pulse lengths",
    "senders": 98,
    "writes": 160,
-   "places": 5000,
+   "places": [
+    4042,
+    4171
+   ],
    "every_6": {
     "weakest_target": [
      0.542,
@@ -10948,7 +10951,7 @@
    ]
   },
   "H158_reading_close_cells": {
-   "status": "holds, and the way of listening matters more than foretold: with the heard sound summed twice (m_z^2, as H123 to H132 had it) the neighbours are 2.6 to 3.0 times as loud as the cell at 2 pulse widths and the plain listener reads 87 of 162 right at 2 and at 3 widths; with the sound as it comes (second rate of change, H157's law) the same listener reads 162 of 162 on a quiet block at every spacing; in a stream, with the others counted in and two rounds, every bit right in all 192 cases; no grain turned, but in the densest stream at 2 widths the reading lowers a hold by 0.362 and 0.386 of the 0.4 that turns it",
+   "status": "holds, and the way of listening matters more than foretold: with the heard sound summed twice (m_z^2, as H123 to H132 had it) the neighbours are 2.7 to 2.9 times as loud as the cell at 2 pulse widths and the plain listener reads 87 of 162 right at 2 and at 3 widths; with the sound as it comes (second rate of change, H157's law) the same listener reads 162 of 162 on a quiet block at every spacing; in a stream, with the others counted in and two rounds, every bit right in all 192 cases; no grain turned, but in the densest stream at 2 widths the reading lowers a hold by 0.362 and 0.386 of the 0.4 that turns it",
    "spacings_in_pulse_widths": [
     2,
     3,
@@ -10960,32 +10963,32 @@
      "summed_twice": {
       "others_part_two_sets": [
        [
-        2.59,
-        2.78
+        2.73,
+        2.93
        ],
        [
-        0.85,
-        0.91
+        1.1,
+        1.17
        ],
        [
-        0.51,
-        0.51
+        0.72,
+        0.74
        ],
        [
-        0.2,
-        0.21
+        0.33,
+        0.35
        ]
       ],
       "plain": [
        87,
        87,
-       147,
+       97,
        162
       ],
       "knowing_cell_alone": [
        87,
        87,
-       149,
+       97,
        162
       ],
       "others_at_one_half": [
@@ -10998,20 +11001,20 @@
      "as_it_comes": {
       "others_part_two_sets": [
        [
-        0.48,
-        0.51
+        0.47,
+        0.49
        ],
        [
-        0.34,
-        0.33
+        0.26,
+        0.25
        ],
        [
-        0.24,
-        0.23
+        0.17,
+        0.16
        ],
        [
-        0.18,
-        0.18
+        0.12,
+        0.12
        ]
       ],
       "plain": [
@@ -11050,7 +11053,8 @@
         0.05
        ]
       ]
-     }
+     },
+     "corrected_in_H163": "records begun 620 time units before the read (80 before); old: summed twice 2.59, 2.78; 0.85, 0.91; 0.51, 0.51; 0.20, 0.21, plain 147 and cell alone 149 at 4 widths; as it comes 0.48, 0.51; 0.34, 0.33; 0.24, 0.23; 0.18, 0.18; the shares as it comes not recomputed"
     },
     "read_every_3_pulse_lengths": {
      "summed_twice": {
@@ -12392,6 +12396,3001 @@
     0.182,
     0.208
    ]
+  },
+  "H163_more_listeners": {
+   "listeners": [
+    98,
+    218,
+    1016,
+    2402
+   ],
+   "senders": 98,
+   "note": "told-all sigma_1 proportional to sqrt(N) is an identity of the model (noise independent between listeners); two rounds use the same noise draws at every count",
+   "two_rounds_sigma1_1pc_over_sqrtN98": {
+    "3w_every3_flat_as_it_comes_listening_as_it_comes": [
+     6.72,
+     6.72,
+     6.72,
+     6.72
+    ],
+    "3w_every3_second_noise_seed": [
+     6.65,
+     6.65,
+     6.65,
+     6.65
+    ],
+    "3w_every1": [
+     5.25,
+     5.25,
+     5.27,
+     5.27
+    ],
+    "2w_every3": [
+     5.71,
+     5.72,
+     5.72,
+     5.72
+    ],
+    "2w_every1": [
+     5.26,
+     5.26,
+     5.25,
+     5.25
+    ],
+    "3w_every3_flat_summed_once_listening_summed_twice": [
+     6.07,
+     6.07,
+     6.08,
+     6.08
+    ],
+    "ratio_to_98_range_1pc": [
+     0.99,
+     1.004
+    ],
+    "ratio_to_98_range_0p1pc": [
+     0.994,
+     1.025
+    ]
+   },
+   "two_rounds_sigma1_1pc_unscaled_3w_every3": [
+    6.72,
+    10.02,
+    21.63,
+    33.26
+   ],
+   "cell_alone_sigma1_over_sqrtN98_3w_every3": {
+    "1pc": [
+     4.72,
+     5.55,
+     5.29,
+     5.29
+    ],
+    "0p1pc": [
+     null,
+     1.12,
+     1.49,
+     1.46
+    ]
+   },
+   "cell_alone_sigma1_over_sqrtN98_3w_every1": {
+    "1pc": [
+     3.24,
+     3.36,
+     3.13,
+     3.14
+    ],
+    "0p1pc": [
+     null,
+     0.95,
+     0.63,
+     0.72
+    ]
+   },
+   "quiet_record_start_time_units_before_read": {
+    "2w": 339,
+    "3w": 408,
+    "4w": 477,
+    "6w": 616,
+    "first_run_faulty": 80
+   },
+   "others_part_as_it_comes_two_sets": {
+    "quiet_2w": [
+     [
+      0.469,
+      0.496
+     ],
+     [
+      0.466,
+      0.503
+     ],
+     [
+      0.465,
+      0.503
+     ],
+     [
+      0.465,
+      0.503
+     ]
+    ],
+    "quiet_3w": [
+     [
+      0.258,
+      0.255
+     ],
+     [
+      0.246,
+      0.265
+     ],
+     [
+      0.246,
+      0.268
+     ],
+     [
+      0.246,
+      0.268
+     ]
+    ],
+    "quiet_4w": [
+     [
+      0.17,
+      0.163
+     ],
+     [
+      0.152,
+      0.166
+     ],
+     [
+      0.15,
+      0.165
+     ],
+     [
+      0.149,
+      0.165
+     ]
+    ],
+    "quiet_6w": [
+     [
+      0.1,
+      0.103
+     ],
+     [
+      0.073,
+      0.08
+     ],
+     [
+      0.057,
+      0.063
+     ],
+     [
+      0.055,
+      0.06
+     ]
+    ],
+    "every3_2w": [
+     [
+      0.54,
+      0.56
+     ],
+     [
+      0.516,
+      0.552
+     ],
+     [
+      0.512,
+      0.543
+     ],
+     [
+      0.512,
+      0.542
+     ]
+    ],
+    "every3_3w": [
+     [
+      0.332,
+      0.341
+     ],
+     [
+      0.289,
+      0.317
+     ],
+     [
+      0.272,
+      0.301
+     ],
+     [
+      0.27,
+      0.3
+     ]
+    ],
+    "every1_2w": [
+     [
+      0.884,
+      0.941
+     ],
+     [
+      0.712,
+      0.748
+     ],
+     [
+      0.623,
+      0.681
+     ],
+     [
+      0.618,
+      0.679
+     ]
+    ],
+    "every1_3w": [
+     [
+      0.558,
+      0.564
+     ],
+     [
+      0.425,
+      0.475
+     ],
+     [
+      0.336,
+      0.391
+     ],
+     [
+      0.327,
+      0.384
+     ]
+    ]
+   },
+   "others_part_as_it_comes_98_scattered_quiet": {
+    "3w": [
+     [
+      0.237,
+      0.236
+     ],
+     [
+      0.279,
+      0.272
+     ]
+    ],
+    "6w": [
+     [
+      0.084,
+      0.085
+     ],
+     [
+      0.094,
+      0.095
+     ]
+    ]
+   },
+   "quiet_3w_set158_nearest26_and_rest": [
+    [
+     0.151,
+     0.119
+    ],
+    [
+     0.15,
+     0.104
+    ],
+    [
+     0.15,
+     0.102
+    ],
+    [
+     0.15,
+     0.102
+    ]
+   ],
+   "quiet_6w_set158_nearest26_and_rest": [
+    [
+     0.054,
+     0.076
+    ],
+    [
+     0.037,
+     0.053
+    ],
+    [
+     0.035,
+     0.027
+    ],
+    [
+     0.035,
+     0.023
+    ]
+   ],
+   "every1_2w_set158_nearest26_and_rest": [
+    [
+     0.551,
+     0.57
+    ],
+    [
+     0.385,
+     0.424
+    ],
+    [
+     0.367,
+     0.319
+    ],
+    [
+     0.367,
+     0.312
+    ]
+   ],
+   "others_part_summed_twice_quiet": {
+    "2w": [
+     [
+      2.729,
+      2.928
+     ],
+     [
+      2.724,
+      2.927
+     ]
+    ],
+    "3w": [
+     [
+      1.103,
+      1.17
+     ],
+     [
+      1.096,
+      1.185
+     ]
+    ],
+    "4w": [
+     [
+      0.722,
+      0.739
+     ],
+     [
+      0.7,
+      0.76
+     ]
+    ],
+    "6w": [
+     [
+      0.326,
+      0.347
+     ],
+     [
+      0.302,
+      0.335
+     ]
+    ],
+    "counts": "98 and 2402"
+   },
+   "plain_summed_twice_quiet_of162": {
+    "2w": [
+     87,
+     87,
+     87,
+     87
+    ],
+    "3w": [
+     87,
+     87,
+     87,
+     87
+    ],
+    "4w": [
+     97,
+     95,
+     94,
+     94
+    ],
+    "6w": [
+     162,
+     162,
+     162,
+     162
+    ]
+   },
+   "plain_as_it_comes_2w_every1_of162": [
+    137,
+    145,
+    147,
+    147
+   ],
+   "plain_summed_twice_2w_every1_of162": [
+    93,
+    93,
+    93,
+    93
+   ],
+   "cell_alone_as_it_comes_2w_every1_of162": [
+    152,
+    150,
+    153,
+    153
+   ],
+   "grown_senders_1016_2w_every1": {
+    "largest_lowering": [
+     0.363,
+     0.389
+    ],
+    "plain_as_it_comes_of162": 146,
+    "with_98_senders": {
+     "largest_lowering": [
+      0.362,
+      0.386
+     ],
+     "plain": 147
+    }
+   },
+   "mean_inverse_distance_from_middle": [
+    1.5544,
+    1.5722,
+    1.5836,
+    1.5854
+   ],
+   "H158_quiet_corrected_98": {
+    "summed_twice_others": {
+     "2w": [
+      2.73,
+      2.93
+     ],
+     "3w": [
+      1.1,
+      1.17
+     ],
+     "4w": [
+      0.72,
+      0.74
+     ],
+     "6w": [
+      0.33,
+      0.35
+     ]
+    },
+    "as_it_comes_others": {
+     "2w": [
+      0.47,
+      0.5
+     ],
+     "3w": [
+      0.26,
+      0.26
+     ],
+     "4w": [
+      0.17,
+      0.16
+     ],
+     "6w": [
+      0.1,
+      0.1
+     ]
+    },
+    "summed_twice_plain_alone_half_of162": {
+     "2w": [
+      87,
+      87,
+      160
+     ],
+     "3w": [
+      87,
+      87,
+      162
+     ],
+     "4w": [
+      97,
+      97,
+      162
+     ],
+     "6w": [
+      162,
+      162,
+      162
+     ]
+    },
+    "as_it_comes_counts": "162 of 162 at every spacing, unchanged"
+   },
+   "modal_ceilings_dollars": {
+    "first": 0.1645,
+    "revision": 0.0971,
+    "total": 0.2616
+   }
+  },
+  "H165_how_well_the_listener_knows": {
+   "streams": 22,
+   "bits": 880,
+   "true_model": {
+    "as_it_comes_right_plain_alone_half_two_rounds": [
+     815,
+     880,
+     880,
+     880
+    ],
+    "summed_twice_right_plain_alone_half_two_rounds": [
+     854,
+     871,
+     880,
+     880
+    ],
+    "sigma1_1pct_two_rounds_strength_0.2_own_noise": {
+     "as_it_comes": 7.42,
+     "summed_twice": 8.81
+    },
+    "sigma1_1pct_two_rounds_strength_0.2_noise_flat_summed_once": {
+     "as_it_comes": 5.43,
+     "summed_twice": 6.34
+    },
+    "main_frequency_of_the_cell_answer_rad_per_time_unit": {
+     "as_it_comes": 0.514,
+     "summed_twice": 0.111
+    }
+   },
+   "answer_shift_time_units_best_fit_vs_foretold": {
+    "speed_+0.1pct": [
+     -1.3,
+     -1.33
+    ],
+    "note_0.1pct": "-1.50 on the run's 0.5-time-unit grid; -1.27 with samples twice as close; -1.32 in the independent check",
+    "speed_+0.3pct": [
+     -4.0,
+     -3.99
+    ],
+    "speed_+1pct": [
+     -13.07,
+     -13.2
+    ],
+    "speed_-0.3pct": [
+     4.0,
+     4.01
+    ]
+   },
+   "cell_alone_right_as_it_comes": {
+    "speed_+0.1pct": 878,
+    "speed_+0.3pct": 269,
+    "speed_+1pct": 269,
+    "speed_middle_known_0.3pct": 880,
+    "speed_middle_known_1pct": 841,
+    "speed_middle_known_3pct": 297,
+    "place_0.05": 880,
+    "place_0.1": 880,
+    "place_0.2": 879,
+    "place_0.2_other_directions": 872,
+    "place_0.5": 283,
+    "written_share_g_0.04": 806,
+    "written_share_g_0.26": 589,
+    "hold_-5pct": 817,
+    "hold_-10pct": 271,
+    "hold_+10pct": 856,
+    "hold_+20pct": 824,
+    "strength_felt_+10pct": 856,
+    "strength_felt_+20pct": 417,
+    "strength_felt_-20pct": 875,
+    "steady_field_+5pct": 864,
+    "steady_field_+20pct": 269,
+    "steady_field_-20pct": 866,
+    "friction_-50pct": 878,
+    "friction_+50pct": 879
+   },
+   "cell_alone_right_summed_twice": {
+    "speed_+0.3pct": 859,
+    "speed_+1pct": 270,
+    "speed_middle_known_1pct": 869,
+    "speed_middle_known_3pct": 751,
+    "place_0.5": 857,
+    "written_share_g_0.04": 868,
+    "written_share_g_0.26": 596
+   },
+   "sigma1_1pct_two_rounds_own_noise_as_it_comes": {
+    "speed_+0.1pct": 4.62,
+    "speed_middle_known_0.3pct": 7.01,
+    "place_0.1": 6.78,
+    "place_0.2": 4.47,
+    "friction_-50pct": 5.3,
+    "strength_felt_+5pct": 6.42,
+    "hold_-2pct": 6.38
+   },
+   "sigma1_1pct_two_rounds_own_noise_summed_twice": {
+    "speed_+0.1pct": 8.39,
+    "speed_+0.3pct": 2.9,
+    "speed_middle_known_1pct": 7.59,
+    "place_0.5": 3.22,
+    "written_share_g_0.04": 8.32
+   },
+   "model_grains_turned_in_the_models_own_block": {
+    "hold_-2pct": 1,
+    "hold_-5pct": 3,
+    "hold_-10pct": 20,
+    "hold_-20pct": 112,
+    "strength_felt_+10pct": 4,
+    "strength_felt_+20pct": 21,
+    "steady_field_+5pct": 3,
+    "steady_field_+20pct": 82
+   },
+   "tolerance_where_knowing_falls_to_plain_count_cell_alone": {
+    "speed_as_it_comes": [
+     0.001,
+     0.003
+    ],
+    "speed_summed_twice": [
+     0.003,
+     0.01
+    ],
+    "speed_middle_known_both": [
+     0.01,
+     0.03
+    ],
+    "place_widths_as_it_comes": [
+     0.2,
+     0.5
+    ],
+    "place_widths_summed_twice": "over 0.5",
+    "hold_too_low_both": [
+     0.05,
+     0.1
+    ],
+    "strength_felt_too_high_both": [
+     0.1,
+     0.2
+    ],
+    "steady_field_too_high_both": [
+     0.05,
+     0.2
+    ],
+    "friction": "over 0.5",
+    "written_share_g_as_it_comes": [
+     0.0,
+     0.04
+    ],
+    "written_share_g_summed_twice": [
+     0.04,
+     0.26
+    ],
+    "note": "speed and written share: a reader that does not fit its clock"
+   },
+   "independent_check_h165_check_md": {
+    "empty_share_on_quiet_answer_crosses_0.5_at_shift_time_units": {
+     "strength_0.2": 2.2,
+     "strength_0.3": 1.8
+    },
+    "empty_share_changes_sign_at_shift_time_units": {
+     "strength_0.2": 3.4,
+     "strength_0.3": 2.8
+    },
+    "main_frequency_from_quiet_answer_as_it_comes": 0.644,
+    "H127_streams_cell_alone_as_it_comes_no_fit_160_bits": {
+     "0.1pct": 158,
+     "0.15pct": 107,
+     "0.2pct": 49,
+     "0.3pct": 40
+    },
+    "one_fitted_shift_per_stream_as_it_comes_right": {
+     "H127_streams_160": {
+      "0.3pct": 159,
+      "1pct": 133,
+      "1pct_each_cell_shift_known": 132
+     },
+     "sets_165_166_strength_0.2_160": {
+      "0.3pct": 160,
+      "1pct": 137
+     },
+     "set_165_strength_0.3_80": {
+      "0.3pct": 80,
+      "1pct": 58
+     }
+    },
+    "one_fitted_shift_summed_twice_1pct_right": {
+     "H127_streams_160": 158,
+     "sets_165_166_0.2_160": 158,
+     "set_165_0.3_80": 79
+    },
+    "shift_per_cell_summed_twice_model_right_right_of_160": 147,
+    "unaided_edge_new_sets": {
+     "strength_0.2": [
+      0.0015,
+      0.002
+     ],
+     "strength_0.3": [
+      0.001,
+      0.0015
+     ]
+    }
+   }
+  },
+  "H166_grains_of_one_clump": {
+   "dipole_number": "D = (M_s/B_k) f / (4 pi)",
+   "M_s_over_B_k": {
+    "Terfenol-D 0.1 T": 10.0,
+    "Terfenol-D 0.03 T": 33.3,
+    "Terfenol-D 0.01 T": 100.0,
+    "Galfenol 0.1 T": 17.0,
+    "Galfenol 0.01 T": 170.0,
+    "note": "Terfenol-D M_s 1.0 T from memory"
+   },
+   "kappa": {
+    "Terfenol-D 0.1 T": 1.695,
+    "Terfenol-D 0.03 T": 5.649,
+    "Terfenol-D 0.01 T": 16.948,
+    "Galfenol 0.1 T": 0.127,
+    "Galfenol 0.01 T": 1.271
+   },
+   "kappa_over_Ms_Bk": {
+    "Terfenol-D": 0.17,
+    "Galfenol": 0.0075
+   },
+   "largest_D_full_write_turns_all": {
+    "cube 8": 0.05,
+    "cube 27": 0.03,
+    "cube 64": 0.02,
+    "random 64 (closest pair 0.83 a)": 0.01
+   },
+   "full_write_at_D_0.03_cube64_turned_of_64": [
+    62,
+    64,
+    63,
+    61
+   ],
+   "full_write_at_D_0.03_random64_turned_of_64": [
+    60,
+    64,
+    62,
+    64
+   ],
+   "full_write_at_D_0.05_cube64_turned_of_64": [
+    50,
+    54,
+    48,
+    52
+   ],
+   "largest_D_unwritten_stands_no_pulse_on_scan": {
+    "cube 8": 0.2,
+    "cube 27": 0.1,
+    "cube 64": 0.07,
+    "random 64 (scan)": 0.05
+   },
+   "first_spontaneous_turns": {
+    "cube 8 at 0.4": [
+     6,
+     6
+    ],
+    "cube 27 at 0.15": [
+     9,
+     10
+    ],
+    "cube 64 at 0.1": [
+     14,
+     8,
+     12,
+     4
+    ],
+    "random 64 at 0.07": [
+     3,
+     2
+    ]
+   },
+   "written_first_turned_back_D": {
+    "cube 8": 0.4,
+    "cube 27": 0.4,
+    "cube 64": 0.2,
+    "random 64": 0.15
+   },
+   "strongest_write_turns_fewer_D_0.03_check": {
+    "at 0.9": [
+     62,
+     54,
+     61,
+     57
+    ],
+    "at 0.7": [
+     64,
+     62,
+     63,
+     64
+    ]
+   },
+   "read_0.2_up_dip_cube64_set166": {
+    "D 0": 0.0748,
+    "D 0.02": 0.0776,
+    "D 0.03": 0.0814,
+    "D 0.05": 0.096
+   },
+   "read_0.2_up_dip_random64_set166": {
+    "D 0": 0.0725,
+    "D 0.02": 0.0832,
+    "D 0.03": 0.0964,
+    "D 0.05": 0.1337
+   },
+   "read_louder_than_independent_percent": {
+    "D 0.02": [
+     1,
+     15
+    ],
+    "D 0.03": [
+     6,
+     33
+    ],
+    "D 0.05": [
+     22,
+     84
+    ]
+   },
+   "half_turned_changed_of_64_D_0.05": {
+    "random half": [
+     1,
+     0,
+     3,
+     2,
+     2,
+     1,
+     1,
+     0
+    ],
+    "lower half in z": [
+     10,
+     10,
+     9,
+     11,
+     2,
+     3,
+     5,
+     1
+    ],
+    "half at x<0, cubes": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "half_side_by_side_cubes_changed_up_to_D_0.2": 0,
+   "random_f_0.05_closest_pair_over_a": [
+    0.48,
+    0.46
+   ],
+   "random_f_0.05_Terfenol_0.1T_D_0.040_spontaneous_turns": [
+    12,
+    11
+   ],
+   "touching_pair_field_over_Ms_Bk": {
+    "side by side": 0.0417,
+    "end to end": 0.0833
+   },
+   "sound_alone_cases": 40,
+   "sound_alone_spontaneous_turns": 0,
+   "sound_alone_full_write_all_turned": 40,
+   "sound_alone_turned_at_0.4_0.5_0.6_Terfenol_0.01T_f0.15": {
+    "set 166": [
+     6,
+     28,
+     58
+    ],
+    "independent 166": [
+     15,
+     45,
+     63
+    ],
+    "set 7": [
+     6,
+     35,
+     61
+    ],
+    "independent 7": [
+     14,
+     53,
+     64
+    ]
+   },
+   "largest_sound_q_tried": 1.45,
+   "share_written_as_one_f": {
+    "Terfenol-D 0.1 T": 0.025,
+    "Terfenol-D 0.03 T": 0.0075,
+    "Terfenol-D 0.01 T": 0.0025,
+    "Galfenol 0.1 T": 0.015,
+    "Galfenol 0.01 T": 0.0015
+   },
+   "break_by_itself_D_from_independent_check": {
+    "cube 8": [
+     0.21,
+     0.25
+    ],
+    "cube 27": [
+     0.11,
+     0.125
+    ],
+    "cube 64": [
+     0.065,
+     0.1
+    ]
+   },
+   "write_limit_D_by_friction_cube64": {
+    "0.3": 0.02,
+    "0.1": 0.02,
+    "0.05": 0.01,
+    "0.02": "independent grains not written (2 and 4 of 64 at D = 0)"
+   },
+   "sideways_field_cube8_all_up_per_axis_over_D": 0.72,
+   "Ms_Terfenol_D_T": {
+    "used": 1.0,
+    "source": "from memory",
+    "lower_bound_from_maker_BH_curve": 0.77
+   },
+   "Ms_Galfenol_T": {
+    "used": 1.7,
+    "source": "as H130 cites (Materials Transactions 43, 881, 2002)"
+   },
+   "grains_in_0.85um_clump_at_f_0.025": {
+    "60 nm cubes": 70,
+    "60 nm balls": 136,
+    "25 nm cubes": 1000
+   },
+   "q_per_clump_volume_ceiling": {
+    "formula": "kappa f_max = 0.16 pi mu0 (1.5 lambda)^2 rho c^2 / M_s^2, free of B_k",
+    "Terfenol-D per width^3": 0.0426,
+    "Terfenol-D if M_s 0.8 T": 0.067,
+    "Galfenol per width^3": 0.0019
+   },
+   "H157_clump_q_at_f_0.025": 0.024,
+   "times_under_H161_1.04": 43,
+   "times_under_H168_1.51": 62,
+   "solid_clump_D": {
+    "Terfenol-D 0.1 T": 0.8,
+    "Terfenol-D 0.01 T": 8.0,
+    "note": "8 to 120 times past the break of a clump of 64; ruled out"
+   },
+   "radius_needed_point_law_H161_q": {
+    "Terfenol-D 0.1 T": 1.8,
+    "0.03 T": 1.47,
+    "0.01 T": 1.23,
+    "Galfenol 0.1 T": 2.43,
+    "Galfenol 0.01 T": 1.66
+   },
+   "radius_needed_point_law_H168_q": {
+    "Terfenol-D 0.1 T": 2.04,
+    "0.03 T": 1.54,
+    "0.01 T": 1.25,
+    "Galfenol 0.1 T": 2.84,
+    "Galfenol 0.01 T": 1.69
+   },
+   "radius_needed_shrinking_answer_estimate": {
+    "Terfenol-D 0.1 T": 4.0,
+    "0.03 T": 2.9,
+    "0.01 T": 2.15,
+    "Galfenol 0.1 T": 6.6,
+    "Galfenol 0.01 T": 3.5
+   },
+   "largest_writable_clump": {
+    "radius": 1.25,
+    "q Terfenol-D": 0.35,
+    "acting q Terfenol-D": 0.128,
+    "acting q Galfenol": 0.0057,
+    "shortfall vs H161": {
+     "Terfenol-D 0.1 T": 8.1,
+     "0.03 T": 4.5,
+     "0.01 T": 2.6,
+     "Galfenol 0.1 T": 20,
+     "Galfenol 0.01 T": 6.3
+    }
+   },
+   "ways_out_arithmetic_not_tested_here": {
+    "best linear listener (H162 check)": 0.67,
+    "2402 listeners (H163, untested sqrt N)": 0.2,
+    "77 K (H161/H164)": 0.51,
+    "all three": 0.069,
+    "radius with all three": {
+     "Terfenol-D 0.1 T": 0.9,
+     "0.03 T": 0.7,
+     "0.01 T": 0.55,
+     "Galfenol 0.1 T": 1.5,
+     "Galfenol 0.01 T": 0.8
+    }
+   },
+   "near_miss": "Terfenol-D 0.01 T, cells 4 widths apart, radius 1.25: short by 2.6 in q, about 7 times more listening; rests on the D limit for about 19 000 grains (limit fell 0.05, 0.03, 0.02 for 8, 27, 64), friction >= 0.1, no close pairs",
+   "fault_found": "delayed sound between point grains without the energy each grain's own sound carries away fed itself (31 of 64 turned with no pulse); mended by ball self-sound and ball-to-ball smoothing (form factor squared)",
+   "modal_ceilings_dollars": 0.235
+  },
+  "H167_writing_and_reading_together": {
+   "settings": "98 senders, 5x5x5 lattice, pulses 10 time units wide, reads 0.2, writes 0.667, steady field 0.3; two sets (167, 15); three streams: write every 3 with reads 1 apart (20 writes, 40 reads), write every 6 with reads 1 apart (10, 50), write every 6 with slots 3 apart (25, 25)",
+   "q0_as_it_comes_right": {
+    "3": {
+     "every3": {
+      "reads": 80,
+      "plain_control": 77,
+      "plain": 37,
+      "plain_writes_away": 41,
+      "cell_alone_control": 80,
+      "cell_alone": 63,
+      "writes_away": 75,
+      "two_rounds": 79,
+      "told": 80,
+      "two_rounds_unread_told": 80,
+      "plain_own_only": 46,
+      "plain_own_quiet": 49
+     },
+     "every6": {
+      "reads": 100,
+      "plain_control": 91,
+      "plain": 57,
+      "plain_writes_away": 71,
+      "cell_alone_control": 100,
+      "cell_alone": 73,
+      "writes_away": 95,
+      "two_rounds": 99,
+      "told": 100,
+      "two_rounds_unread_told": 100
+     },
+     "slots3": {
+      "reads": 50,
+      "plain_control": 50,
+      "plain": 28,
+      "plain_writes_away": 37,
+      "cell_alone_control": 50,
+      "cell_alone": 40,
+      "writes_away": 50,
+      "two_rounds": 50,
+      "told": 50
+     }
+    },
+    "4": {
+     "every3": {
+      "reads": 80,
+      "plain_control": 74,
+      "plain": 37,
+      "plain_writes_away": 51,
+      "cell_alone_control": 80,
+      "cell_alone": 62,
+      "writes_away": 75,
+      "two_rounds": 80,
+      "told": 80
+     },
+     "every6": {
+      "reads": 100,
+      "plain_control": 91,
+      "plain": 48,
+      "plain_writes_away": 63,
+      "cell_alone_control": 98,
+      "cell_alone": 77,
+      "writes_away": 95,
+      "two_rounds": 100,
+      "told": 100
+     },
+     "slots3": {
+      "reads": 50,
+      "plain_control": 50,
+      "plain": 35,
+      "plain_writes_away": 40,
+      "cell_alone_control": 50,
+      "cell_alone": 42,
+      "writes_away": 50,
+      "two_rounds": 50,
+      "told": 50
+     }
+    },
+    "8": {
+     "every3": {
+      "reads": 80,
+      "plain_control": 75,
+      "plain": 39,
+      "plain_writes_away": 47,
+      "cell_alone_control": 80,
+      "cell_alone": 59,
+      "writes_away": 80,
+      "two_rounds": 80,
+      "told": 80
+     },
+     "every6": {
+      "reads": 100,
+      "plain_control": 91,
+      "plain": 59,
+      "plain_writes_away": 71,
+      "cell_alone_control": 100,
+      "cell_alone": 70,
+      "writes_away": 96,
+      "two_rounds": 100,
+      "told": 100
+     },
+     "slots3": {
+      "reads": 50,
+      "plain_control": 50,
+      "plain": 29,
+      "plain_writes_away": 41,
+      "cell_alone_control": 50,
+      "cell_alone": 44,
+      "writes_away": 49,
+      "two_rounds": 50,
+      "told": 50
+     }
+    }
+   },
+   "two_rounds_total_q0": {
+    "as_it_comes": [
+     688,
+     690
+    ],
+    "summed_twice": [
+     686,
+     690
+    ]
+   },
+   "read_after_write_q0": {
+    "knowing_read_as_written": [
+     162,
+     162
+    ],
+    "plain_as_it_comes_1_after": [
+     3,
+     90
+    ],
+    "plain_as_it_comes_3_after": [
+     39,
+     72
+    ],
+    "plain_summed_twice_1_after": [
+     0,
+     90
+    ],
+    "plain_summed_twice_3_after": [
+     72,
+     72
+    ]
+   },
+   "grains_q0": {
+    "writes_turned_their_cell": "all, 18 streams",
+    "unwritten_turned_writes_alone": 0,
+    "unwritten_turned_writes_and_reads": {
+     "3_every3": [
+      1,
+      1
+     ],
+     "3_every6": [
+      2,
+      0
+     ],
+     "4_every3": [
+      1,
+      1
+     ],
+     "other_streams": 0
+    },
+    "largest_lowering_3_every3": {
+     "reads_alone": [
+      0.273,
+      0.265
+     ],
+     "writes_alone": [
+      0.375,
+      0.34
+     ],
+     "writes_and_reads": [
+      0.473,
+      0.445
+     ]
+    },
+    "largest_lowering_reads_alone_max": 0.306
+   },
+   "checks": "time step halved and listening twice as close at 3 widths, first stream: counts within one",
+   "modal_ceilings_dollars": 0.236,
+   "coupled_point_senders": "unstable for a reason in the model (no radiation damping, no high-frequency cut-off; the q where it shows depends on the time step: q = 0.1 runs away at dt 0.025); not a physical cascade; see h167_check.md",
+   "q1_written_cells_sending": {
+    "8_widths": "rounds settled, no unwritten cell turned, largest lowering 0.33 to 0.48",
+    "3_and_4_widths": "rounds did not settle; not a result"
+   },
+   "h157_single_burst_in_lattice_check": {
+    "turned": [
+     0,
+     72
+    ],
+    "largest_lowering_2_3_4_widths": [
+     0.57,
+     0.37,
+     0.27
+    ]
+   },
+   "writes_away_densest_8_widths": [
+    80,
+    80
+   ],
+   "writes_away_every6_reads1": {
+    "3": 95,
+    "4": 95,
+    "8": 96
+   },
+   "cell_alone_misreads_cause": "the writes' own sound, not subtracted by that listener",
+   "burst_reach_3_widths_q1_coefficient": 2.65
+  },
+  "H168_burst_from_a_clump": {
+   "radii_widths": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5
+   ],
+   "point_source_first_q_rho2": {
+    "width_10": 1.334,
+    "width_30": 0.1
+   },
+   "point_answer_top_width10_half_unit_sampling": {
+    "as_it_comes": 0.00289,
+    "summed_once": 0.00901,
+    "summed_twice": 0.0594
+   },
+   "read_answer_share_left_ball_C_size_summed_once": {
+    "width_10": [
+     0.985,
+     0.914,
+     0.75,
+     0.595,
+     0.468,
+     0.366,
+     0.288
+    ],
+    "width_30": [
+     0.992,
+     0.951,
+     0.829,
+     0.685,
+     0.551,
+     0.439,
+     0.349
+    ]
+   },
+   "read_answer_share_left_ball_A_top_width10": {
+    "as_it_comes": [
+     0.984,
+     0.914,
+     0.708,
+     0.478,
+     0.294,
+     0.175,
+     0.132
+    ],
+    "summed_once": [
+     0.984,
+     0.906,
+     0.748,
+     0.649,
+     0.545,
+     0.447,
+     0.361
+    ],
+    "summed_twice": [
+     0.995,
+     0.97,
+     0.89,
+     0.783,
+     0.675,
+     0.584,
+     0.507
+    ]
+   },
+   "read_answer_share_left_ball_C_top_width10": {
+    "as_it_comes": [
+     0.975,
+     0.863,
+     0.584,
+     0.349,
+     0.212,
+     0.136,
+     0.092
+    ],
+    "summed_once": [
+     0.974,
+     0.854,
+     0.665,
+     0.516,
+     0.389,
+     0.294,
+     0.225
+    ],
+    "summed_twice": [
+     0.99,
+     0.942,
+     0.801,
+     0.643,
+     0.508,
+     0.4,
+     0.315
+    ]
+   },
+   "form_factor_check_largest_difference": {
+    "far_listener_width10_as_it_comes": 0.017,
+    "far_listener_width30_as_it_comes": 0.03,
+    "far_listener_summed_twice": 0.0023
+   },
+   "burst_top_share_of_point_A_fine_lattice": {
+    "ball_width_10": [
+     0.941,
+     0.6,
+     0.304,
+     0.121,
+     0.094,
+     0.062,
+     0.043
+    ],
+    "ball_width_30": [
+     0.672,
+     0.22,
+     0.062,
+     0.025,
+     0.012,
+     0.007,
+     0.004
+    ],
+    "cube_width_10": [
+     0.937,
+     0.609,
+     0.333,
+     0.202,
+     0.177,
+     0.101,
+     0.048
+    ],
+    "cube_width_30": [
+     0.659,
+     0.25,
+     0.129,
+     0.066,
+     0.03,
+     0.015,
+     0.011
+    ]
+   },
+   "note_thresholds": "safe_up_to = last q of the scan (steps of 1.334) that turns no neighbour, as H157 gave its limits; the true threshold lies within one step above; true_threshold values are from the independent check (h168_check, steps of 1.04)",
+   "safe_up_to_q_ball_A_fine": {
+    "point_width10_rho2_rho3": [
+     1.0,
+     1.334
+    ],
+    "point_width30_rho2_rho3": [
+     0.075,
+     0.1
+    ],
+    "width_10_rho2": [
+     1.0,
+     1.0,
+     2.371,
+     3.162,
+     4.217,
+     7.499,
+     10.0
+    ],
+    "width_10_rho3": [
+     1.334,
+     1.778,
+     3.162,
+     5.623,
+     10.0,
+     17.783,
+     23.714
+    ],
+    "width_30_rho2": [
+     0.1,
+     0.237,
+     0.75,
+     1.334,
+     1.778,
+     1.778,
+     4.217
+    ],
+    "width_30_rho3": [
+     0.133,
+     0.422,
+     1.778,
+     2.371,
+     4.217,
+     7.499,
+     17.783
+    ]
+   },
+   "safe_up_to_q_ball_C_width10": {
+    "rho2": [
+     1.0,
+     1.334,
+     1.778,
+     2.371,
+     4.217,
+     5.623,
+     7.499
+    ],
+    "rho3": [
+     1.334,
+     1.778,
+     3.162,
+     4.217,
+     7.499,
+     10.0,
+     13.335
+    ],
+    "lower_bounds_from_a": 1.25
+   },
+   "true_threshold_check": {
+    "point_width10_rho2": 1.039,
+    "point_width10_rho3": 1.538,
+    "point_width30_rho2": 0.086,
+    "ball_A_a0.5_width10_rho2": 2.46,
+    "ball_A_a0.5_width30_rho2": 0.77,
+    "ball_A_a1.0_width30_rho2": 1.94,
+    "ball_A_a0.6_width10": {
+     "centre_rho2": 2.88,
+     "centre_rho3": 5.19,
+     "near_edge_2.4": 3.79,
+     "centre_rho3_sweep_toward": 3.37,
+     "near_edge_2.4_sweep_toward": 2.66
+    }
+   },
+   "width30_write_left_switched_off_first_q_rho2_ball_A_fine": {
+    "a_0.5": [
+     1.0,
+     2.371
+    ],
+    "a_1.0": [
+     2.371,
+     10.0
+    ],
+    "a_1.5": [
+     5.623,
+     31.623
+    ],
+    "point": [
+     0.1,
+     0.133
+    ]
+   },
+   "H161_redone_width10_ball_C": {
+    "note": "radius of a solid ball (H157/H161 gave the edge of a cube of the same volume); safe q interpolated in a; near edge = nearest grain of a neighbouring clump of the same size with cells 3 widths apart",
+    "Terfenol-D_0.1T": {
+     "q_point": 1.04,
+     "q_point_ball_radius": 0.527,
+     "q_needed": 1.508,
+     "q_needed_by_top": 1.77,
+     "radius": 0.597,
+     "radius_by_top": 0.629,
+     "safe_rho2": 1.99,
+     "safe_rho3": 3.53,
+     "safe_near_edge_cells3": 2.65,
+     "room_near_edge_safe": 1.75,
+     "room_near_edge_true_axes": 2.51,
+     "room_near_edge_true_sweep": 1.76,
+     "H161_room_rho3_true": 1.48
+    },
+    "Terfenol-D_0.03T": {
+     "q_point": 0.57,
+     "q_needed": 0.647,
+     "radius": 0.301,
+     "safe_rho2": 1.42,
+     "safe_rho3": 2.0,
+     "safe_near_edge_cells3": 1.89,
+     "room_near_edge_safe": 2.9
+    },
+    "Terfenol-D_0.01T": {
+     "q_point": 0.329,
+     "q_needed": 0.346,
+     "radius": 0.17,
+     "safe_rho2": 1.14,
+     "safe_rho3": 1.52,
+     "safe_near_edge_cells3": 1.52,
+     "room_near_edge_safe": 4.4
+    },
+    "Galfenol_0.1T": {
+     "q_point": 0.113,
+     "q_needed": 0.179,
+     "radius": 0.695,
+     "safe_rho2": 2.23,
+     "safe_rho3": 3.96,
+     "safe_near_edge_cells3": 2.97,
+     "room_near_edge_safe": 17
+    },
+    "Galfenol_0.01T": {
+     "q_point": 0.036,
+     "q_needed": 0.038,
+     "radius": 0.192,
+     "safe_rho2": 1.19,
+     "safe_rho3": 1.59,
+     "safe_near_edge_cells3": 1.59,
+     "room_near_edge_safe": 42
+    },
+    "cells_2_widths_apart": "excluded: the neighbouring clump's near edge lies inside the write's own spot (H156)"
+   },
+   "grains_of_ball_turned_by_write_a_1.5": {
+    "width_10": [
+     1435,
+     2208
+    ],
+    "width_30": [
+     1624,
+     2208
+    ]
+   },
+   "write_focus_sweep_slope_over_W": [
+    0.313,
+    0.252
+   ],
+   "spectral_centres_check": {
+    "answer_summed_once_width10": 0.25,
+    "burst_width10": 0.96,
+    "answer_summed_once_width30": 0.061,
+    "burst_width30": 0.7
+   },
+   "modal_ceilings_dollars": 0.148
+  },
+  "H169_long_pull_in_the_lasting_stream": {
+   "senders": 98,
+   "writes": 160,
+   "threshold": 0.4,
+   "sum_at_target": 0.6667,
+   "places_in_sample": {
+    "131": 4042,
+    "9": 4171,
+    "7": 4152,
+    "11": 4150
+   },
+   "pull_over_push": {
+    "ball_1": 0.797,
+    "ball_5": 0.34,
+    "ball_25": 0.09,
+    "note": "exact (check); on the 0.2-width grid the ball of 1 is 0.800"
+   },
+   "mean_field_middle_of_stream": {
+    "push_alone": {
+     "every_3": [
+      0.583,
+      0.586
+     ],
+     "every_4": [
+      0.437,
+      0.439
+     ],
+     "every_6": [
+      0.291,
+      0.293
+     ],
+     "every_9": [
+      0.194,
+      0.195
+     ],
+     "every_12": [
+      0.145,
+      0.146
+     ],
+     "every_18": [
+      0.097,
+      0.098
+     ]
+    },
+    "balls_and_two_signed_largest_size": 0.0019
+   },
+   "ball_25_first_and_last_eighth_mean": {
+    "every_6": [
+     0.056,
+     -0.041
+    ],
+    "every_4": [
+     0.104,
+     -0.093
+    ],
+    "every_3": [
+     0.139,
+     -0.153
+    ]
+   },
+   "worst_place_sets_131_9_7_11": {
+    "every_6": {
+     "two_signed": [
+      0.273,
+      0.298,
+      0.317,
+      0.335
+     ],
+     "push_alone": [
+      0.653,
+      0.647,
+      0.628,
+      0.66
+     ],
+     "ball_1": [
+      0.317,
+      0.328,
+      0.33,
+      0.323
+     ],
+     "ball_5": [
+      0.367,
+      0.35,
+      0.336,
+      0.356
+     ],
+     "ball_25": [
+      0.477,
+      0.404,
+      0.419,
+      0.413
+     ]
+    },
+    "every_4": {
+     "two_signed": [
+      0.342,
+      0.356,
+      0.344,
+      0.333
+     ],
+     "push_alone": [
+      0.865,
+      0.82,
+      0.869,
+      0.839
+     ],
+     "ball_1": [
+      0.386,
+      0.359,
+      0.386,
+      0.41
+     ],
+     "ball_5": [
+      0.415,
+      0.4,
+      0.395,
+      0.417
+     ],
+     "ball_25": [
+      0.529,
+      0.439,
+      0.49,
+      0.486
+     ]
+    },
+    "every_3": {
+     "two_signed": [
+      0.395,
+      0.355,
+      0.368,
+      0.389
+     ],
+     "push_alone": [
+      1.009,
+      1.025,
+      1.082,
+      1.031
+     ],
+     "ball_1": [
+      0.392,
+      0.394,
+      0.408,
+      0.392
+     ],
+     "ball_5": [
+      0.42,
+      0.412,
+      0.446,
+      0.434
+     ],
+     "ball_25": [
+      0.548,
+      0.538,
+      0.558,
+      0.632
+     ]
+    }
+   },
+   "places_past_0.4_sets_131_9_7_11": {
+    "every_6": {
+     "two_signed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "push_alone": "all",
+     "ball_1": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "ball_5": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "ball_25": [
+      6,
+      1,
+      1,
+      2
+     ]
+    },
+    "every_4": {
+     "two_signed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "push_alone": "all",
+     "ball_1": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "ball_5": [
+      2,
+      0,
+      0,
+      1
+     ],
+     "ball_25": [
+      54,
+      9,
+      33,
+      121
+     ]
+    },
+    "every_3": {
+     "two_signed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "push_alone": "all",
+     "ball_1": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "ball_5": [
+      8,
+      3,
+      8,
+      2
+     ],
+     "ball_25": [
+      464,
+      373,
+      682,
+      1241
+     ]
+    }
+   },
+   "push_alone_past_0.4_sets_131_9": {
+    "every_9": [
+     876,
+     904
+    ],
+    "every_12": [
+     65,
+     51
+    ],
+    "every_18": [
+     1,
+     0
+    ]
+   },
+   "balls_past_0.4_sets_131_9_every_9_12_18": 0,
+   "targets_lost_every_3": {
+    "two_signed": "write 104 of set 9 (write 24 reaches 0.4020 on a fine grid, 0.3965 on the 0.2-width grid)",
+    "ball_1": "write 105 of set 9",
+    "ball_25": "write 158 of set 7; with 320 writes write 318 of set 131",
+    "ball_5": "none",
+    "push_alone": "none"
+   },
+   "targets_lost_every_4_and_6": 0,
+   "writes_320_sets_131_9": {
+    "places": [
+     2373,
+     2279
+    ],
+    "every_6": {
+     "worst_place": {
+      "two_signed": [
+       0.335,
+       0.298
+      ],
+      "ball_1": [
+       0.317,
+       0.328
+      ],
+      "ball_5": [
+       0.358,
+       0.35
+      ],
+      "ball_25": [
+       0.449,
+       0.393
+      ]
+     },
+     "ball_25_past_0.4": [
+      6,
+      0
+     ],
+     "middle_half_mean_largest_size": 0.0002
+    },
+    "every_3": {
+     "worst_place": {
+      "two_signed": [
+       0.387,
+       0.406
+      ],
+      "ball_1": [
+       0.364,
+       0.394
+      ],
+      "ball_5": [
+       0.42,
+       0.449
+      ],
+      "ball_25": [
+       0.545,
+       0.538
+      ]
+     },
+     "ball_25_past_0.4": [
+      280,
+      215
+     ],
+     "ball_25_past_0.4_middle_half": [
+      9,
+      12
+     ],
+     "middle_half_mean_largest_size": 0.001,
+     "targets_written_two_signed": [
+      320,
+      319
+     ]
+    }
+   },
+   "energy_over_top_squared": {
+    "two_signed": 2.409,
+    "push_alone": 1.772,
+    "ball_1": 2.349,
+    "ball_5": 1.988,
+    "ball_25": 1.823
+   },
+   "fine_grid_check": "set 131, every 6 and 3, grid 0.1 widths: every number within 0.003; ball 25 at every 3: 466 places past 0.4 against 464",
+   "writes_apart_needed": {
+    "rule": "no place past 0.4 and no target lost in every sample tried",
+    "two_signed": "4 (none in 11 samples at every 4)",
+    "ball_1": "6 (every 4 but for a single stray at 0.400-0.410 in 3 of 11 samples)",
+    "ball_5": "6 (1-6 strays in 8 of 11 samples at every 4)",
+    "ball_25_abrupt": "12 or more (every 9 fails in 1 of 6 sets)",
+    "ball_25_gentle": "9 (one set; every 6 fails in 2 of 6 sets: 4 and 1 places)",
+    "push_alone": "more than 18"
+   },
+   "status": "the pull piles up only to a steady level (mean zero); refuted for the spacings foretold: ball 25 every 9 with a gentle start, 12 or more without; ball 5 and ball 1 every 6; push alone more than 18",
+   "targets_written_every_3_sets_131_9_7_11": {
+    "two_signed": [
+     160,
+     159,
+     160,
+     160
+    ],
+    "ball_1": [
+     160,
+     159,
+     160,
+     160
+    ],
+    "ball_25": [
+     160,
+     160,
+     159,
+     160
+    ],
+    "ball_5": "all",
+    "push_alone": "all"
+   },
+   "grid_caution": "the 0.2-width time grid can miss a top by about 0.005",
+   "clump_factor_jittered_control": {
+    "order": [
+     "two_signed",
+     "ball_1",
+     "ball_5",
+     "ball_25",
+     "push_alone"
+    ],
+    "set_131_every_6": [
+     1.01,
+     1.02,
+     1.15,
+     1.34,
+     1.37
+    ],
+    "set_9_every_3": [
+     1.0,
+     1.01,
+     1.13,
+     1.29,
+     1.34
+    ],
+    "source": "check, arrivals moved by up to 0.5 time units"
+   },
+   "check_samples_places_past_0.4": {
+    "order": [
+     "ball_25",
+     "ball_5",
+     "ball_1",
+     "two_signed"
+    ],
+    "every_9_sets_7_11_13_17_ball_25": [
+     0,
+     0,
+     4,
+     0
+    ],
+    "every_6_sets_13_17": [
+     [
+      22,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "every_4_sets_13_17": [
+     [
+      90,
+      81
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "set_131_three_times_places": {
+     "every_9": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "every_6": [
+      18,
+      0,
+      0,
+      0
+     ],
+     "every_4": [
+      165,
+      4,
+      1,
+      0
+     ]
+    },
+    "writes_320_every_4_sets_131_9": [
+     [
+      37,
+      6
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "gentle_every_6_sets_131_9_7_11_13_17": [
+     [
+      0,
+      0,
+      0,
+      0,
+      4,
+      1
+     ],
+     "0 in six",
+     "0 in six",
+     "0 in six"
+    ],
+    "gentle_every_4_sets_131_9": [
+     [
+      9,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "gentle_every_9_set_13_ball_25": 0
+   },
+   "correction_to_H131": {
+    "places_per_set": {
+     "131": 4042,
+     "9": 4171,
+     "10": 4177,
+     "11": 4150,
+     "12": 4292,
+     "13": 4017
+    },
+    "second_part_total": "about 24 800, not 30 000",
+    "target_counts": "stand (319 of 320, 1 of 960)"
+   }
+  },
+  "H170_uneven_cells_and_the_timing": {
+   "rays_3d_block_H115": {
+    "paths_widths": {
+     "min": 25.3,
+     "max": 127.8,
+     "mean": 69.1,
+     "spread_at_target_rms": 16.9
+    },
+    "tenth_lost_at_delta_by_cells_sets_155_11_170": {
+     "2": [
+      0.03,
+      0.0302,
+      0.0308
+     ],
+     "3": [
+      0.0254,
+      0.0244,
+      0.0251
+     ],
+     "4": [
+      0.0225,
+      0.0219,
+      0.0215
+     ]
+    },
+    "share_at_delta_0.04_mean_by_set": {
+     "2": [
+      0.837,
+      0.839,
+      0.843
+     ],
+     "3": [
+      0.786,
+      0.771,
+      0.782
+     ],
+     "4": [
+      0.743,
+      0.734,
+      0.728
+     ]
+    },
+    "share_at_delta_0.04_weakest_by_set": {
+     "2": [
+      0.781,
+      0.785,
+      0.768
+     ],
+     "3": [
+      0.716,
+      0.709,
+      0.705
+     ],
+     "4": [
+      0.693,
+      0.634,
+      0.655
+     ]
+    },
+    "beta_variance_over_delta2_a_L": {
+     "range": [
+      0.815,
+      0.967
+     ],
+     "flat_in_L": true
+    },
+    "tenth_lost_at_delta_cells3_by_block_50_100_200": {
+     "50": [
+      0.0358,
+      0.0349
+     ],
+     "100": [
+      0.0254,
+      0.0244
+     ],
+     "200": [
+      0.0173,
+      0.018
+     ]
+    },
+    "cells_written_at_random_tenth_lost_at_g_by_cells": {
+     "2": [
+      0.912,
+      0.899
+     ],
+     "3": [
+      0.732,
+      0.723
+     ],
+     "4": [
+      0.633,
+      0.628
+     ]
+    },
+    "one_half_written_tenth_lost_at_g_sets_155_11_170": [
+     0.168,
+     0.176,
+     0.169
+    ],
+    "one_half_written_spread_of_written_share_times_L_rms_widths": [
+     26.8,
+     25.7,
+     26.6
+    ]
+   },
+   "rays_2d_square_tenth_lost_at_delta": {
+    "2": [
+     0.031,
+     0.0322
+    ],
+    "3": [
+     0.0275,
+     0.0263
+    ],
+    "4": [
+     0.0248,
+     0.024
+    ],
+    "half_written_g": [
+     0.199,
+     0.205
+    ]
+   },
+   "wave_2d_square_mean_of_40_targets": {
+    "random_cells": {
+     "cells3_delta0.01": {
+      "rays": 0.985,
+      "A": 0.981,
+      "C": 0.975,
+      "B": 0.99,
+      "delay_rms_wave": 0.101,
+      "delay_rms_rays": 0.125,
+      "corr": 0.4
+     },
+     "cells3_delta0.02": {
+      "rays": 0.942,
+      "A": 0.932,
+      "C": 0.912,
+      "B": 0.97,
+      "delay_rms_wave": 0.226,
+      "delay_rms_rays": 0.25,
+      "corr": 0.305
+     },
+     "cells3_delta0.05": {
+      "rays": 0.725,
+      "A": 0.701,
+      "C": 0.617,
+      "B": 0.902,
+      "delay_rms_wave": 0.993,
+      "delay_rms_rays": 0.626,
+      "corr": -0.017
+     },
+     "cells3_delta0.10": {
+      "rays": 0.411,
+      "A": 0.37,
+      "C": 0.259,
+      "B": 0.774,
+      "delay_rms_wave": 2.624,
+      "delay_rms_rays": 1.252,
+      "corr": -0.135
+     },
+     "cells2_delta0.02": {
+      "rays": 0.956,
+      "A": 0.956,
+      "C": 0.929,
+      "B": 0.977,
+      "delay_rms_wave": 0.159,
+      "delay_rms_rays": 0.214,
+      "corr": 0.213
+     },
+     "cells2_delta0.05": {
+      "rays": 0.776,
+      "A": 0.768,
+      "C": 0.663,
+      "B": 0.894,
+      "delay_rms_wave": 0.741,
+      "delay_rms_rays": 0.536,
+      "corr": -0.034
+     },
+     "cells4_delta0.02": {
+      "rays": 0.93,
+      "A": 0.923,
+      "C": 0.911,
+      "B": 0.972,
+      "delay_rms_wave": 0.272,
+      "delay_rms_rays": 0.276,
+      "corr": 0.344
+     },
+     "cells4_delta0.05": {
+      "rays": 0.683,
+      "A": 0.67,
+      "C": 0.622,
+      "B": 0.924,
+      "delay_rms_wave": 1.101,
+      "delay_rms_rays": 0.689,
+      "corr": 0.017
+     },
+     "cells10_delta0.02_check": {
+      "rays": 0.869,
+      "A": 0.862,
+      "C": 0.965,
+      "B": 0.979,
+      "corr": 0.944
+     },
+     "cells20_delta0.02_check": {
+      "rays": 0.699,
+      "A": 0.699,
+      "C": 0.983,
+      "B": 0.99,
+      "corr": 0.988
+     }
+    },
+    "tenth_lost_at_delta_fit_1_over_1_plus_k_delta2": {
+     "2": 0.031,
+     "3": 0.025,
+     "4": 0.023
+    },
+    "tenth_lost_with_measured_times_B_about": 0.05,
+    "one_half_written": {
+     "g0.1": {
+      "rays": 0.975,
+      "A": 0.975,
+      "C": 1.0,
+      "B": 1.0
+     },
+     "g0.3": {
+      "rays": 0.804,
+      "A": 0.803,
+      "C": 0.999,
+      "B": 1.0
+     },
+     "g1.0": {
+      "rays": 0.421,
+      "A": 0.425,
+      "C": 0.993,
+      "C_weakest": 0.959,
+      "B": 0.997
+     }
+    },
+    "grid_check_cells3_delta0.05_A_at_ppw_6_8_10": [
+     0.707,
+     0.71,
+     0.708
+    ]
+   },
+   "readings_of_4_percent_between_cells_rays_cells_2_3_4": {
+    "each_cell_4pct_rms_speed_used_here": {
+     "rms_delta": 0.04,
+     "share": [
+      0.84,
+      0.78,
+      0.73
+     ],
+     "lost_pct": [
+      16,
+      27
+     ],
+     "times_under_1pct": [
+      16,
+      27
+     ]
+    },
+    "rms_difference_two_cells_4pct": {
+     "rms_delta": 0.028,
+     "share_about": [
+      0.91,
+      0.88,
+      0.84
+     ],
+     "lost_pct": [
+      9,
+      16
+     ],
+     "times_under_1pct": [
+      9,
+      16
+     ]
+    },
+    "written_vs_empty_speed_differs_4pct_g0.58": {
+     "rms_delta": 0.02,
+     "share": [
+      0.955,
+      0.935,
+      0.914
+     ],
+     "lost_pct": [
+      4.5,
+      9
+     ],
+     "times_under_1pct": [
+      4.5,
+      9
+     ]
+    },
+    "written_vs_empty_compliance_differs_4pct_g0.28": {
+     "rms_delta": 0.01,
+     "share": [
+      0.988,
+      0.983,
+      0.977
+     ],
+     "lost_pct": [
+      1.2,
+      2.3
+     ],
+     "times_under_1pct": [
+      1.2,
+      2.3
+     ]
+    },
+    "source_of_lower_rows": "independent check h170_check.md (binary-cell rays, seed 21; 2.8 % row interpolated)",
+    "verdict": "refuted under every reading in speed: 4.5 to 27 times"
+   },
+   "contrast_cells_written_at_random_rms": {
+    "small_g": "0.036 g",
+    "g1": "0.032 g"
+   },
+   "loss_set_by_reach_along_path": {
+    "beta_b_for_cubes": "0.85 b",
+    "smooth_field_matched_to_cells3_rays_share_at_4pct": [
+     0.8,
+     0.795
+    ],
+    "cubes_3_share_at_4pct_check_seeds": [
+     0.782,
+     0.791
+    ]
+   },
+   "wave_over_ray_loss": {
+    "2d_this": [
+     1.0,
+     1.27
+    ],
+    "2d_check": [
+     0.98,
+     1.2
+    ],
+    "3d_check_block40_cells3_delta6pct": [
+     0.81,
+     1.02
+    ],
+    "3d_grid_uncertainty": 0.06,
+    "overall": [
+     0.8,
+     1.3
+    ],
+    "3d_B_wins_back": [
+     0.46,
+     0.67
+    ],
+    "credit": "3D from the independent check"
+   },
+   "modal_ceilings_dollars": 0.142
+  },
+  "H171_lasting_stream_thousands_of_writes": {
+   "setup": {
+    "writes": 4000,
+    "cells": 4096,
+    "cell_spacing_widths": 3,
+    "random_places": 1500,
+    "places": 5596,
+    "sets": [
+     171,
+     17,
+     5
+    ],
+    "threshold": 0.4,
+    "element": "ideal threshold (H131), no grain"
+   },
+   "typical_field": {
+    "98": {
+     "6": 0.0477,
+     "4": 0.0585,
+     "3": 0.0675
+    },
+    "218": {
+     "6": 0.0336,
+     "4": 0.041,
+     "3": 0.0474
+    }
+   },
+   "typical_field_foretold": {
+    "98": {
+     "6": 0.046,
+     "4": 0.056,
+     "3": 0.065
+    },
+    "218": {
+     "6": 0.036,
+     "4": 0.044,
+     "3": 0.051
+    }
+   },
+   "targets_lost_of_4000": {
+    "98": {
+     "6": [
+      0,
+      0,
+      0
+     ],
+     "4": [
+      2,
+      1,
+      1
+     ],
+     "3": [
+      0,
+      0,
+      2
+     ]
+    },
+    "218": {
+     "6": [
+      0,
+      0,
+      0
+     ],
+     "4": [
+      3,
+      0,
+      0
+     ],
+     "3": [
+      0,
+      0,
+      2
+     ]
+    }
+   },
+   "weakest_target": {
+    "98": {
+     "6": [
+      0.501,
+      0.442,
+      0.465
+     ],
+     "4": [
+      0.263,
+      0.383,
+      0.369
+     ],
+     "3": [
+      0.428,
+      0.43,
+      0.35
+     ]
+    },
+    "218": {
+     "6": [
+      0.512,
+      0.449,
+      0.484
+     ],
+     "4": [
+      0.297,
+      0.438,
+      0.446
+     ],
+     "3": [
+      0.484,
+      0.459,
+      0.372
+     ]
+    }
+   },
+   "cells_passed_0.4_not_own_moment_of_4096": {
+    "98": {
+     "6": [
+      15,
+      12,
+      15
+     ],
+     "4": [
+      64,
+      69,
+      63
+     ],
+     "3": [
+      164,
+      224,
+      164
+     ]
+    },
+    "218": {
+     "6": [
+      0,
+      2,
+      1
+     ],
+     "4": [
+      4,
+      7,
+      6
+     ],
+     "3": [
+      23,
+      11,
+      18
+     ]
+    }
+   },
+   "written_cells_hit_again": {
+    "98": {
+     "6": [
+      3,
+      6,
+      6
+     ],
+     "4": [
+      18,
+      27,
+      19
+     ],
+     "3": [
+      56,
+      82,
+      61
+     ]
+    },
+    "218": {
+     "6": [
+      0,
+      2,
+      0
+     ],
+     "4": [
+      1,
+      1,
+      3
+     ],
+     "3": [
+      6,
+      1,
+      7
+     ]
+    }
+   },
+   "cells_past_0.4_next_cell_writing_3_widths": {
+    "98": {
+     "6": [
+      15,
+      12,
+      15
+     ],
+     "4": [
+      62,
+      64,
+      62
+     ],
+     "3": [
+      153,
+      209,
+      146
+     ]
+    },
+    "218": {
+     "6": [
+      0,
+      2,
+      1
+     ],
+     "4": [
+      4,
+      7,
+      6
+     ],
+     "3": [
+      22,
+      11,
+      16
+     ]
+    }
+   },
+   "cells_past_0.4_diagonal_3.5_to_5_widths": {
+    "98": {
+     "6": [
+      0,
+      0,
+      0
+     ],
+     "4": [
+      0,
+      4,
+      1
+     ],
+     "3": [
+      8,
+      14,
+      14
+     ]
+    },
+    "218": {
+     "6": [
+      0,
+      0,
+      0
+     ],
+     "4": [
+      0,
+      0,
+      0
+     ],
+     "3": [
+      1,
+      0,
+      2
+     ]
+    }
+   },
+   "worst_background_no_write_within_10_widths": {
+    "98": {
+     "6": [
+      0.311,
+      0.328,
+      0.32
+     ],
+     "4": [
+      0.346,
+      0.412,
+      0.363
+     ],
+     "3": [
+      0.425,
+      0.414,
+      0.425
+     ]
+    },
+    "218": {
+     "6": [
+      0.231,
+      0.22,
+      0.236
+     ],
+     "4": [
+      0.24,
+      0.262,
+      0.28
+     ],
+     "3": [
+      0.283,
+      0.28,
+      0.29
+     ]
+    }
+   },
+   "background_places_past_0.4_of_5596": {
+    "98": {
+     "6": [
+      0,
+      0,
+      0
+     ],
+     "4": [
+      0,
+      1,
+      0
+     ],
+     "3": [
+      2,
+      1,
+      2
+     ]
+    },
+    "218": {
+     "6": [
+      0,
+      0,
+      0
+     ],
+     "4": [
+      0,
+      0,
+      0
+     ],
+     "3": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "creep_fitted_change_of_worst_background_over_stream": {
+    "98": {
+     "6": [
+      -0.001,
+      -0.015,
+      0.015
+     ],
+     "4": [
+      0.008,
+      0.039,
+      -0.011
+     ],
+     "3": [
+      0.018,
+      0.024,
+      -0.011
+     ]
+    },
+    "218": {
+     "6": [
+      -0.015,
+      -0.008,
+      -0.01
+     ],
+     "4": [
+      -0.01,
+      -0.006,
+      0.008
+     ],
+     "3": [
+      -0.016,
+      -0.003,
+      0.005
+     ]
+    }
+   },
+   "worst_so_far_rise_per_tenfold_writes_40_to_4000": {
+    "98": {
+     "6": [
+      0.021,
+      0.01,
+      0.027
+     ],
+     "4": [
+      0.022,
+      0.047,
+      0.013
+     ],
+     "3": [
+      0.037,
+      0.036,
+      0.035
+     ]
+    },
+    "218": {
+     "6": [
+      0.023,
+      0.02,
+      0.025
+     ],
+     "4": [
+      0.01,
+      0.023,
+      0.038
+     ],
+     "3": [
+      0.025,
+      0.02,
+      0.012
+     ]
+    }
+   },
+   "lost_target_cause_first_run": {
+    "every_4_under_0.45": 22,
+    "of_which_next_write_to_next_cell": 19,
+    "every_3_under_0.45": 11,
+    "of_which_next_write_same_cell": 5,
+    "next_cell": 2,
+    "by_hand_lowering_next_cell_write": {
+     "6": 0.025,
+     "4": 0.18,
+     "3": 0.11
+    }
+   },
+   "order_rule_apart_2": {
+    "targets_lost_of_4000": {
+     "98": {
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "3": [
+       1,
+       0,
+       0
+      ]
+     },
+     "218": {
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "3": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "weakest_target": {
+     "98": {
+      "4": [
+       0.44,
+       0.459,
+       0.432
+      ],
+      "3": [
+       0.396,
+       0.431,
+       0.405
+      ]
+     },
+     "218": {
+      "4": [
+       0.465,
+       0.478,
+       0.495
+      ],
+      "3": [
+       0.484,
+       0.459,
+       0.461
+      ]
+     }
+    },
+    "cells_hit_of_4096": {
+     "98": {
+      "4": [
+       63,
+       70,
+       64
+      ],
+      "3": [
+       166,
+       219,
+       161
+      ]
+     },
+     "218": {
+      "4": [
+       3,
+       7,
+       6
+      ],
+      "3": [
+       20,
+       11,
+       18
+      ]
+     }
+    },
+    "the_one_lost": {
+     "write": 229,
+     "level": 0.396,
+     "rest_of_stream": -0.269,
+     "rest_sd": 0.065
+    }
+   },
+   "independent_check_h171_check": {
+    "brute_1000_writes": {
+     "98_every4_set171": {
+      "weakest": 0.3809,
+      "cells_hit": 19,
+      "function_cells_hit": 18
+     },
+     "98_every3_set17": {
+      "weakest": 0.4629,
+      "cells_hit": 74,
+      "function_cells_hit": 74
+     }
+    },
+    "typical_ratio_98_over_218": [
+     1.42,
+     1.427,
+     1.424
+    ],
+    "root_law_ratio": 1.284,
+    "inverse_root_senders_ratio": 1.491,
+    "uncorrelated_sum_matches_typical_within": {
+     "98": 0.013,
+     "218": 0.06
+    },
+    "next_write_to_next_cell_lowering_real_senders": {
+     "6": 0.021,
+     "4": 0.21,
+     "4_range": [
+      0.126,
+      0.276
+     ],
+     "3": 0.1,
+     "same_cell_3": 0.2
+    },
+    "threshold_shift_0.01_changes_neighbour_hits_by": 0.4,
+    "set_2026": {
+     "98_every4": {
+      "lost": 1,
+      "weakest": 0.356,
+      "cells_hit": 54
+     },
+     "98_every3": {
+      "lost": 1,
+      "weakest": 0.364,
+      "cells_hit": 190
+     },
+     "218_every4": {
+      "lost": 1,
+      "weakest": 0.352,
+      "cells_hit": 6
+     },
+     "218_every3": {
+      "lost": 0,
+      "weakest": 0.415,
+      "cells_hit": 10
+     }
+    },
+    "lattice_4_widths_set171_1728_cells": {
+     "98": {
+      "cells_hit": {
+       "6": 0,
+       "4": 3,
+       "3": 47
+      },
+      "lost": {
+       "6": 0,
+       "4": 0,
+       "3": 1
+      },
+      "weakest": {
+       "6": 0.416,
+       "4": 0.476,
+       "3": 0.366
+      }
+     },
+     "218": {
+      "cells_hit": {
+       "6": 0,
+       "4": 0,
+       "3": 1
+      },
+      "lost": {
+       "6": 0,
+       "4": 0,
+       "3": 0
+      }
+     }
+    },
+    "mean_nearest_distance_5000_random_targets_widths": 1.6
+   },
+   "modal_ceilings_dollars": {
+    "check": 0.0316,
+    "stream": 0.0737,
+    "lost": 0.0422,
+    "stream_rule": 0.0553,
+    "lost_rule": 0.0106,
+    "total": 0.2134
+   },
+   "checks": {
+    "H131_set_131_repeated": {
+     "weakest": 0.542,
+     "worst": 0.273,
+     "typical": 0.046
+    },
+    "plain_sum_largest_difference": 0.00016,
+    "grid_1_20_vs_1_40_largest_level_change": 0.0006
+   }
   },
   "coincidences": {
    "koide_Q": [

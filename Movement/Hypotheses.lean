@@ -2002,4 +2002,391 @@ theorem heat_displacement_is_flat (ρ c k w : ℝ) (hρ : ρ ≠ 0) (hc : c ≠ 
   have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
   first | (field_simp; ring) | field_simp
 
+/-! ### H163: more listeners -/
+
+/-- **Why the listener told all goes as √N (H163).** With `N` listeners and
+noise independent from listener to listener, a cell's heard noise is
+`σ₁ A / √N` (each listener's noise `σ₁` times the answer `A`, added over `N`
+records and divided by `N`). A listener misreads a given share when that
+noise reaches the error `e` it stands, so the `σ₁` it stands is `e √N / A`,
+and from `M` to `N` listeners it grows by `√(N / M)` whenever `e` and `A`
+stay. For the listener told all the other cells they do: `e` is one half and
+`A` is the cell's own sound at its own focus, where the delays cancel. So in
+this model that listener's √N is an identity, not a finding; the runs show
+only that two rounds keep reaching it. -/
+theorem listeners_gain (N M e A : ℝ) (hN : 0 ≤ N) (hM : 0 < M) (he : e ≠ 0) (hA : A ≠ 0) :
+    (e * Real.sqrt N / A) / (e * Real.sqrt M / A) = Real.sqrt (N / M) := by
+  have hsM : Real.sqrt M ≠ 0 := (Real.sqrt_pos.mpr hM).ne'
+  rw [Real.sqrt_div hN]
+  first | (field_simp; ring) | field_simp
+
+/-- **More listeners, the counts (H163).** Two rounds at 3 widths with a read
+every 3 pulse lengths stand 6.72 with 98 listeners and 33.26 with 2402: the
+square of the ratio is the ratio of the counts within 1 % (the identity
+above, reached by the rounds). On the quiet block at 3 widths the others'
+part goes from 0.258 and 0.255 to 0.246 and 0.268, within 6 % (records begun
+early enough); in the stream with a read every pulse length at 2 widths the
+far cells' share falls from 0.570 to 0.312, under 0.55 of itself; the plain
+listener there gains 10 bits (137 to 147 of 162), more than the 6 foretold. -/
+theorem more_listeners_account :
+    (33.26 / 6.72 : ℝ) ^ 2 > 0.99 * (2402 / 98) ∧ (33.26 / 6.72 : ℝ) ^ 2 < 1.01 * (2402 / 98) ∧
+    (0.258 : ℝ) - 0.246 < 0.06 * 0.258 ∧ (0.268 : ℝ) - 0.255 < 0.06 * 0.255 ∧
+    (0.312 : ℝ) / 0.570 < 0.55 ∧ (147 : ℝ) - 137 > 6 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! H165: how well the listener who knows must know the block.
+Pure arithmetic behind the result; not built here (the Lean build happens on Modal later). -/
+
+/-- A speed wrong by eps moves a cell's answer by eps times the way there and back
+(64 pulse widths each way by the mean of one over the distance): at eps = 0.3 % that is
+0.384 pulse widths (3.8 time units), and at 0.1 % it is 0.128 (1.3 time units). -/
+theorem shift_of_a_wrong_speed :
+    (3 : ℚ) / 1000 * (64 + 64) = 48 / 125 ∧ (1 : ℚ) / 1000 * (64 + 64) = 16 / 125 := by
+  constructor <;> norm_num
+
+/-- What decides the count is the shift at which an empty cell's share crosses the line at 0.5:
+about 2.2 time units on the quiet answer at the strength 0.2 (the independent check; the sign
+changes only at about 3.4). The answer as it comes swings at 0.514 (its main frequency in the
+streams) to 0.644 radians a time unit (the check, from the quiet answer), and with either
+frequency that crossing lies between a sixth and a quarter of a swing: 2 p / 6 < 2.2 * w and
+2.2 * w < 2 p / 4. The bound is stated for any p between 3.14 and 3.15 (which contains pi), not
+for `Real.pi` itself. -/
+theorem phase_of_a_shift (p : ℝ) (h1 : 3.14 < p) (h2 : p < 3.15) :
+    2 * p / 6 < (2.2 : ℝ) * 0.514 ∧ (2.2 : ℝ) * 0.644 < 2 * p / 4 := by
+  constructor <;> linarith
+
+/-- One clock serves the whole stream: each cell's shift is eps times its own way there and back,
+and those ways run from 130 to 138 pulse widths (10 time units each). At eps = 1 % the cells'
+shifts differ by 0.8 time units and at 0.3 % by 0.24, both under the 2.2 at which a share
+crosses 0.5. -/
+theorem one_clock_for_the_stream :
+    (1 : ℚ) / 100 * (138 - 130) * 10 = 4 / 5 ∧ (4 / 5 : ℚ) < 22 / 10 ∧
+    (3 : ℚ) / 1000 * (138 - 130) * 10 = 6 / 25 := by
+  norm_num
+
+/-- H155's law for the speed of a block with grains, c / sqrt(1 + g chi), chi = 0.1944 for an
+empty grain and 0.0498 for a written one: timed for the empty block and read half written at
+g = 0.26, the square of the true speed over the taken one lies between 1.009^2 and 1.0095^2,
+so the speed is wrong by 0.90 to 0.95 %. -/
+theorem written_share_speed_g026 :
+    let r : ℚ := (1 + 1944 / 10000 * (26 / 100)) /
+      (1 + 26 / 100 * (1944 / 10000 * (1 / 2) + 498 / 10000 * (1 / 2)))
+    (1009 / 1000 : ℚ) ^ 2 < r ∧ r < (10095 / 10000 : ℚ) ^ 2 := by
+  norm_num
+
+/-- The same at g = 0.04: between 1.0014^2 and 1.0015^2, the speed wrong by 0.14 to 0.15 %. -/
+theorem written_share_speed_g004 :
+    let r : ℚ := (1 + 1944 / 10000 * (4 / 100)) /
+      (1 + 4 / 100 * (1944 / 10000 * (1 / 2) + 498 / 10000 * (1 / 2)))
+    (10014 / 10000 : ℚ) ^ 2 < r ∧ r < (10015 / 10000 : ℚ) ^ 2 := by
+  norm_num
+
+/-! ### H166: the grains of one clump acting on each other -/
+
+/-- **The dipole number (H166).** The field of grain `j` at grain `i`, in units
+of the anisotropy field, is `(M_s/B_k)·V/(4π r³)` times the angle's factor; with
+grains filling the share `f` of the clump and `r` counted in the clump's volume
+per grain `a` (`a³ = V/f`), it is `D·(a/r)³` with `D = (M_s/B_k)·f/(4π)`. -/
+theorem dipole_number (ratio V f a r pi : ℝ) (hf : f ≠ 0) (ha : a ≠ 0) (hr : r ≠ 0)
+    (hpi : pi ≠ 0) (hV : V = f * a ^ 3) :
+    ratio * V / (4 * pi * r ^ 3) = ratio * f / (4 * pi) * (a / r) ^ 3 := by
+  subst hV
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **The two couplings in a fixed ratio (H166).** With the hold
+`K = B_k·M_s/(2μ₀)`, the strain's number `κ = ((3/2)λ)²·C/K` (H155) over the
+magnets' number `M_s/B_k` is `(9/2)·λ²·C·μ₀/M_s²`: the anisotropy field drops
+out, so for one material the sound's coupling within a clump is a fixed share of
+the magnets' at every grain hardness (0.17 for Terfenol-D, 0.0075 for Galfenol,
+with H130's values). -/
+theorem couplings_in_a_fixed_ratio (lam C Bk Ms mu : ℝ) (hB : Bk ≠ 0) (hM : Ms ≠ 0)
+    (hmu : mu ≠ 0) :
+    ((3 / 2 * lam) ^ 2 * C / (Bk * Ms / (2 * mu))) / (Ms / Bk) =
+      9 / 2 * lam ^ 2 * C * mu / Ms ^ 2 := by
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **A cube of eight feels nothing along its axis (H166).** For eight grains on
+the corners of a cube, all standing alike along `z`, the field along `z` at one
+grain from the other seven, in units of `D`: the neighbour end to end gives `2`,
+the two side by side `−1` each, the two face diagonals across the axis
+`(3·½ − 1)/(√2)³` each, the one in the plane across it `−1/(√2)³`, the body
+diagonal `(3·⅓ − 1)/(√3)³ = 0`. They add to nothing. (`s` and `t` stand for
+`√2` and `√3` but are left free: this is the algebra only. It covers the field
+along `z` only; sideways each grain feels about 0.72·D per axis, from the
+independent check.) -/
+theorem cube_of_eight_feels_nothing (s t : ℝ) (hs : s ≠ 0) (ht : t ≠ 0) :
+    2 - 1 - 1 + 2 * ((3 * (1 / 2) - 1) / s ^ 3) + (0 - 1) / s ^ 3 +
+      (3 * (1 / 3) - 1) / t ^ 3 = 0 := by
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **How little of a clump may be grain (H166).** A clump of 64 grains is
+still written as one up to the dipole number `D = 0.02`. For Terfenol-D grains
+of 0.1 T (`M_s/B_k = 10`, `M_s` from memory) that is a share of grain between
+0.025 and 0.026, since `D = 10·f/(4π)`; with `3.14 < π < 3.15`. -/
+theorem share_written_as_one (p : ℝ) (h1 : 3.14 < p) (h2 : p < 3.15) :
+    10 * 0.025 / (4 * p) < 0.02 ∧ 0.02 < 10 * 0.026 / (4 * p) := by
+  have hp : 0 < 4 * p := by linarith
+  constructor
+  · rw [div_lt_iff₀ hp]; linarith
+  · rw [lt_div_iff₀ hp]; linarith
+
+/-- **Two touching grains (H166).** For two round grains of diameter `d`
+touching, the field of one at the other, in units of `M_s/B_k`, is
+`V/(4π d³)` with `V = π d³/6`, that is `1/24` side by side (and twice that end
+to end), whatever share of the clump is grain: 0.42 and 0.83 for Terfenol-D of
+0.1 T (`M_s/B_k = 10`). -/
+theorem touching_grains (p d : ℝ) (hp : p ≠ 0) (hd : d ≠ 0) :
+    (p * d ^ 3 / 6) / (4 * p * d ^ 3) = 1 / 24 := by
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **The ceiling on a clump's strength is free of the hold (H166).** A clump's
+number for its sound is `q = κ·f·V`. With `κ = ((3/2)λ)²·C/K`,
+`K = B_k·M_s/(2μ₀)` (H155) and the largest share the magnets allow,
+`f_max = 0.02·4π·B_k/M_s`, the strength per unit volume `κ·f_max` is
+`0.16·π·μ₀·((3/2)λ)²·C/M_s²`: the anisotropy field cancels. With H130's values
+that is 0.0426 per width³ for Terfenol-D and 0.0019 for Galfenol, at every
+`B_k`. -/
+theorem ceiling_free_of_the_hold (lam C Bk Ms mu p : ℝ) (hB : Bk ≠ 0) (hM : Ms ≠ 0)
+    (hmu : mu ≠ 0) :
+    ((3 / 2 * lam) ^ 2 * C / (Bk * Ms / (2 * mu))) * (0.02 * 4 * p * Bk / Ms) =
+      0.16 * p * mu * (3 / 2 * lam) ^ 2 * C / Ms ^ 2 := by
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **H157's clump at the share the magnets allow is too faint (H166).** At
+`f = 0.025` a clump 0.83 widths on a side of Terfenol-D grains of 0.1 T
+(κ = 1.695) has `q = 1.695·0.025·0.83³ < 0.025`. That is over 40 times under
+H161's 1.04 and over 60 times under H168's 1.51. -/
+theorem clump_too_faint :
+    (1.695 : ℝ) * 0.025 * 0.83 ^ 3 < 0.025 ∧
+    40 * ((1.695 : ℝ) * 0.025 * 0.83 ^ 3) < 1.04 ∧
+    60 * ((1.695 : ℝ) * 0.025 * 0.83 ^ 3) < 1.51 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-! ### H167: writing and reading in the same stream -/
+
+/-- **The written cells' sound taken away (H167).** What the array hears is a
+sum: the read cell's own answer `a`, the sound of the cells written in the
+stream `w`, and the rest `r`. A listener who knows what it sent and takes `w`
+away is left with `a + r` exactly; what still spoils its reads is `r`, the
+unwritten cells leaning under the passing write pulses. -/
+theorem written_sound_taken_away (a w r : ℝ) : (a + w + r) - w = a + r := by
+  ring
+
+/-- **A burst's reach at three widths (H167).** A clump with `q = 1`, pulses
+10 time units wide, lowers the hold of a grain 3 pulse widths away by
+`100 s'' / (12 π)` (H157's law): more than twice the second rate of change of
+its own `m_z²`. Only the coefficient; it says nothing about many senders
+together (a model of point senders without radiation damping is unstable for
+reasons of its own and was not taken as physics). -/
+theorem burst_reach_at_three_widths : (2 : ℝ) < 100 / (12 * Real.pi) := by
+  have h4 := Real.pi_le_four
+  have hp := Real.pi_pos
+  rw [lt_div_iff₀ (by positivity)]
+  nlinarith
+
+/-- **Writing and reading together, the counts (H167).** With a write every 3
+pulse lengths and cells 3 widths apart (two sets, 80 reads, q = 0), the
+listener who knows what was sent and takes the cell alone reads 63 right
+against 80 with the writes left out: more than 5 % misread. Taking the written
+cells' sound away gives 75, more than one short of 80; after two rounds 79. -/
+theorem writing_and_reading_account :
+    (80 - 63 : ℝ) / 80 > 0.05 ∧ (80 : ℝ) - 75 > 1 ∧ (79 : ℝ) / 80 > 0.98 ∧
+    (0.473 : ℝ) > 0.4 ∧ (0.375 : ℝ) < 0.4 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! ### H168: the burst and the answer of a clump that is not small against the wavelength -/
+
+/-- **The shell theorem for the retarded sum (H168).** A uniform ball of radius `a`
+seen from a point at the distance `ρ > a` from its centre: the share of the ball at
+the distance `r` from the point, each part weighted by one over its distance, is
+`π (a² − (r − ρ)²) / ρ` (per unit `r`), a parabola in `r` centred on `ρ` — the same
+parabola a far listener sees in the delays. Its integral, by the antiderivative
+`a² r − (r − ρ)³ / 3` taken from `ρ − a` to `ρ + a`, is `4 a³ / 3`, so times `π / ρ` it
+is the ball's volume over `ρ`: the near neighbour hears the point source times the
+far form factor `3 (sin x − x cos x) / x³`, for any `ρ > a`. -/
+theorem shell_parabola_mass (a ρ : ℝ) :
+    (a ^ 2 * (ρ + a) - ((ρ + a) - ρ) ^ 3 / 3) - (a ^ 2 * (ρ - a) - ((ρ - a) - ρ) ^ 3 / 3)
+      = 4 * a ^ 3 / 3 := by
+  ring
+
+/-- **A wide clump is heard at its two edges (H168).** The delays of a ball of radius
+`a` (in pulse widths, `W` time units each) fill the parabola
+`p(t) = 3 (a² W² − t²) / (4 a³ W³)` on `|t| ≤ a W`; it holds all of the clump
+(`∫ p = 1`, by the antiderivative below), and its slope jumps at the edges by
+`3 / (2 a² W²)`. Since the clump's sound is `s'' ∗ p = s ∗ p''`, a ball much wider
+than the burst is heard as two copies of `s` (`m_z²` itself), at its near and far
+edge, each `3 / (2 a² W²)` strong: it falls as one over the square of the clump's
+size. -/
+theorem parabola_holds_all (a W : ℝ) (ha : a ≠ 0) (hW : W ≠ 0) :
+    3 * (a ^ 2 * W ^ 2 * (a * W) - (a * W) ^ 3 / 3) / (4 * a ^ 3 * W ^ 3)
+      - 3 * (a ^ 2 * W ^ 2 * (-(a * W)) - (-(a * W)) ^ 3 / 3) / (4 * a ^ 3 * W ^ 3) = 1 ∧
+    -6 * (-(a * W)) / (4 * a ^ 3 * W ^ 3) = 3 / (2 * a ^ 2 * W ^ 2) := by
+  have hd : (4 * a ^ 3 * W ^ 3 : ℝ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 3 ha)) (pow_ne_zero 3 hW)
+  have he : (2 * a ^ 2 * W ^ 2 : ℝ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 ha)) (pow_ne_zero 2 hW)
+  constructor
+  · rw [div_sub_div_same, div_eq_one_iff_eq hd]
+    ring
+  · rw [div_eq_div_iff hd he]
+    ring
+
+/-- **A sweep at the speed of sound keeps the clump in step ahead of it (H168).** A part
+of the clump `x` widths along the sweep turns `x W` later and lies `x` widths nearer a
+neighbour straight ahead: the two cancel, and what is left is only the spread across
+the line of sight. -/
+theorem sweep_keeps_step (ρ x W : ℝ) : (ρ - x) * W + x * W = ρ * W := by
+  ring
+
+/-- **The clump's account, like for like (H168).** Terfenol-D at 0.1 T, pulses 10 wide:
+the read's answer of a solid ball 0.60 widths in radius keeps 0.69 of its size, so
+H161's q of 1.04 becomes under 1.51. With cells 3 widths apart the nearest grain of the
+next clump (2.4 widths from the centre) first turns at q 3.79 on the axes and 2.66 with
+the write's sweep pointed at it (true thresholds, scan in steps of 1.04): over 2.4 and
+1.7 times the q needed. H161's room measured the same way (the point at 3 widths first
+turns at 1.538) is under 1.5, so the clump's size gains between 1.15 and 1.75 times.
+With pulses 30 wide a ball 1 width in radius keeps 0.012 of the point's burst (over 80
+times less) but turns a neighbour at 1.94 against the point's 0.086 (under 24 times):
+the burst rides on what the write leaves. Cells 2 widths apart are left out: there the
+next clump's near edge lies inside the write's own spot (H156). -/
+theorem clump_room_account :
+    (1.04 : ℝ) / 0.69 < 1.51 ∧
+    (3.79 : ℝ) / 1.51 > 2.4 ∧ (2.66 : ℝ) / 1.51 > 1.7 ∧ (1.538 : ℝ) / 1.04 < 1.5 ∧
+    ((2.66 : ℝ) / 1.51) / ((1.538 : ℝ) / 1.04) > 1.15 ∧
+    ((3.79 : ℝ) / 1.51) / ((1.538 : ℝ) / 1.04) < 1.75 ∧
+    (1 : ℝ) / 0.012 > 80 ∧ (1.94 : ℝ) / 0.086 < 24 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! H169: the push with a long weak pull in the lasting stream. Plain algebra behind the run
+(not built here; the Lean build happens on Modal later). -/
+
+/-- One step of the exponential memory (step `h`, `l = exp (-h / τ)`), stepped exactly for a field
+that is straight between grid points, weighs the field at the step's two ends by `A - B` and `B`,
+with `A = τ (1 - l)` and `B = τ - τ² (1 - l) / h`. The two weights add to `A`, and `A / (1 - l)`
+is `τ`. This is only that algebra: the geometric series of later steps, and with it the claim that
+the pull's area equals the push's on the grid, is not proved here. -/
+theorem memory_weights_sum (τ h l : ℝ) (hl : l ≠ 1) :
+    ((τ * (1 - l) - (τ - τ ^ 2 * (1 - l) / h)) + (τ - τ ^ 2 * (1 - l) / h)) / (1 - l) = τ := by
+  have h1 : (1 - l) ≠ 0 := sub_ne_zero.mpr (Ne.symm hl)
+  rw [div_eq_iff h1]
+  ring
+
+/-- The push alone in the stream of 98 senders: the mean field is `full * amp * sqrt (2 π) / s`
+for a write every `s` pulse lengths. Take `full = 2/3`, `sqrt (2 π)` between 2.506 and 2.507, and
+the mean amplitude ratio `amp` between 1.04 and 1.053 (the run's means of 0.291 to 0.293 at
+`s = 6` give 1.045 to 1.052). Then every 6 gives a mean between 0.289 and 0.294, and every 18
+between 0.096 and 0.098, against the run's 0.097 and 0.098. -/
+theorem push_alone_mean (amp r : ℝ) (ha : 1.04 ≤ amp) (hb : amp ≤ 1.053)
+    (hr1 : 2.506 ≤ r) (hr2 : r ≤ 2.507) :
+    (0.289 ≤ (2 / 3 : ℝ) * amp * r / 6 ∧ (2 / 3 : ℝ) * amp * r / 6 ≤ 0.294) ∧
+    (0.096 ≤ (2 / 3 : ℝ) * amp * r / 18 ∧ (2 / 3 : ℝ) * amp * r / 18 ≤ 0.098) := by
+  have h1 : 1.04 * 2.506 ≤ amp * r := mul_le_mul ha hr1 (by norm_num) (by linarith)
+  have h2 : amp * r ≤ 1.053 * 2.507 := mul_le_mul hb hr2 (by linarith) (by norm_num)
+  refine ⟨⟨by nlinarith, by nlinarith⟩, ⟨by nlinarith, by nlinarith⟩⟩
+
+/-! H170: cells that differ one from the next. Pure algebra behind the counts (not built here). -/
+
+/-- Only the arithmetic of the tenth: 1 / (1 + 1/9) = 9/10. The share law itself (the pulse of
+H115, spread by timing errors that fall as a bell of variance s, keeps the share 1 / (1 + s) of its
+top) is worked out by hand and not proved here; its algebraic steps are the two theorems after this. -/
+theorem uneven_share_tenth (s : ℝ) (h : s = 1 / 9) : 1 / (1 + s) = 9 / 10 := by
+  subst h; norm_num
+
+/-- The spread pulse is c^(-3/2) x exp(-x^2/(2c)) e^(1/2), with c = 1 + s. Its slope is the
+exponential times c^(-3/2) (1 - x^2/c), so the top lies where x^2 = c. -/
+theorem spread_pulse_top_where (c x : ℝ) (hc : 0 < c) : 1 - x ^ 2 / c = 0 ↔ x ^ 2 = c := by
+  constructor
+  · intro h
+    have hc0 : c ≠ 0 := hc.ne'
+    field_simp at h
+    linarith
+  · intro h
+    rw [h, div_self hc.ne']
+    norm_num
+
+/-- At the top, x = r with r^2 = c: the factor before the exponential is c^(-3/2) r = 1 / c, and
+the exponential there, exp(-1/2), cancels against the e^(1/2) of the pulse's normalisation. So the
+top is 1 / (1 + s). -/
+theorem spread_pulse_top_value (r : ℝ) (hr : 0 < r) : 1 / (r ^ 2 * r) * r = 1 / r ^ 2 := by
+  have hr0 : r ≠ 0 := hr.ne'
+  field_simp <;> ring
+
+/-- One half written (slowness nw), the other empty (ne), timed for the mean slowness: a path of
+length L with the share f of it in the written half arrives late by L (nw - ne) (f - 1/2). -/
+theorem half_written_delay (L nw ne f : ℝ) :
+    L * (nw * f + ne * (1 - f)) - (nw + ne) / 2 * L = L * (nw - ne) * (f - 1 / 2) := by
+  ring
+
+/-- If a path's timing error has variance beta a L delta^2, the same loss on paths twice as long
+needs delta^2 halved. -/
+theorem longer_paths_need_less_contrast (beta a L d1 d2 : ℝ) (hb : 0 < beta) (ha : 0 < a) (hL : 0 < L)
+    (h : beta * a * (2 * L) * d2 ^ 2 = beta * a * L * d1 ^ 2) : d2 ^ 2 = d1 ^ 2 / 2 := by
+  have hp : 0 < beta * a * L := by positivity
+  have h2 : beta * a * L * (2 * d2 ^ 2 - d1 ^ 2) = 0 := by linear_combination h
+  rcases mul_eq_zero.mp h2 with h3 | h3
+  · exact absurd h3 hp.ne'
+  · linarith
+
+/-! ### H171: the lasting stream with thousands of writes -/
+
+/-- **The store's lattice (H171).** Cells 3 pulse widths apart fit 16 to a side in the
+middle half (50 widths across), 4096 in all; an inner cell's next cells lie at 3 widths and
+its diagonal cells at `3√2`, whose square 18 lies between 3.5² and 5², the band 3.5 to 5. -/
+theorem lattice_of_cells :
+    (16 : ℝ) * 3 ≤ 50 ∧ (50 : ℝ) < 17 * 3 ∧ (16 : ℝ) ^ 3 = 4096 ∧
+    (3.5 : ℝ) ^ 2 < 3 ^ 2 + 3 ^ 2 ∧ (3 : ℝ) ^ 2 + 3 ^ 2 < 5 ^ 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- **The root law carried to the stream (H171's prediction).** With the typical field's
+square `(99 / s) / 40 · (0.359 / N + 0.00148)` (H128, H131), 218 senders with a write every
+3 pulse lengths are foretold between 0.0505 and 0.0510, and 98 senders with a write every 6
+between 0.0455 and 0.0465. (Measured 0.0474 and 0.0477: right in size, but the law's
+dependence on the senders is not what the stream shows.) -/
+theorem stream_root_law :
+    (0.0505 : ℝ) ^ 2 < (99 / 3) / 40 * (0.359 / 218 + 0.00148) ∧
+    (99 / 3 : ℝ) / 40 * (0.359 / 218 + 0.00148) < 0.0510 ^ 2 ∧
+    (0.0455 : ℝ) ^ 2 < (99 / 6) / 40 * (0.359 / 98 + 0.00148) ∧
+    (99 / 6 : ℝ) / 40 * (0.359 / 98 + 0.00148) < 0.0465 ^ 2 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- **The pulse pulls before it pushes (H171).** The pulse's shape `(x + 1)·exp(-(x + 1)²/2)`
+(x in pulse widths from its top) is below zero for every `x < -1`: the part that arrives
+before the top lowers the field. So the next write, meeting a few widths after a target's
+moment at a cell 3 widths away, reaches the target with that part first (H171's lost
+targets). -/
+theorem pulse_pulls_first (x : ℝ) (hx : x < -1) :
+    (x + 1) * Real.exp (-(x + 1) ^ 2 / 2) < 0 :=
+  mul_neg_of_neg_of_pos (by linarith) (Real.exp_pos _)
+
+/-- **The next write lowers most at a spacing of 4 (H171, after the run).** With senders
+spread evenly round, the next write's pulses reach a cell `r = 3` widths from its target
+shifted evenly over `x ∈ [-s - 3, -s + 3]`, and the mean of the shape there is
+`(exp(-(a+1)²/2) - exp(-(b+1)²/2))·√e / 6`. Its size is `1 - exp(-18)` for s = 4
+(from -7 to -1) and `exp(-1/2) - exp(-25/2)` for s = 3 (from -6 to 0): the first is the
+larger, so a write every 4 pulse lengths loses more to its next write than every 3. This gives
+the order of the lowering only, not its size: by this hand estimate 0.18 and 0.11, with the
+real senders on the cube's faces 0.21 and 0.10 (the independent check). -/
+theorem next_write_lowers_most_at_four :
+    Real.exp (-(1 / 2 : ℝ)) - Real.exp (-(25 / 2)) < 1 - Real.exp (-18) := by
+  have h1 : Real.exp (-(1 / 2 : ℝ)) < 1 := by
+    rw [← Real.exp_zero]; exact Real.exp_lt_exp.mpr (by norm_num)
+  have h2 : Real.exp (-18 : ℝ) < Real.exp (-(25 / 2)) := Real.exp_lt_exp.mpr (by norm_num)
+  linarith
+
+/-- **The worst so far is the worst of the parts (H171).** Over a stream cut into parts, the
+worst level so far is the largest of the parts' worst levels; so if the parts show no trend,
+the worst so far can rise only because more parts are tried. -/
+theorem worst_so_far_of_parts (a b : ℝ) : a ≤ max a b ∧ b ≤ max a b :=
+  ⟨le_max_left a b, le_max_right a b⟩
+
 end Movement
