@@ -190,6 +190,12 @@
     hypotheses.py long_pull_in_the_lasting_stream H169: the push with a long weak pull (H124) in the lasting stream
     hypotheses.py uneven_cells_and_the_timing H170: cells that differ by a few per cent: what the senders' sum loses
     hypotheses.py lasting_stream_thousands_of_writes H171: a lasting stream of 4000 writes, 98 and 218 senders
+    hypotheses.py cold_block_materials H173: a cold block (77 K, 4 K) with the materials' own numbers from sources
+    hypotheses.py measured_gaps H174: measured superconducting gaps (tunnelling and other methods) against 3.528 and H108
+    hypotheses.py string_whip_limit H177: the tapered string's excess over the rho^(-1/4) rule carried to zero grid spacing (H14a)
+    hypotheses.py freed_levels_larger_n H175: H42's remainder followed to larger n: the freed share of one level swings (sudden change of charge)
+    hypotheses.py plate_sync_threshold H176: the threshold of H64's pendulums on a plate derived before the scan (plate mass, swing)
+    hypotheses.py heat_as_one_field H172: the block's heat as one field: correlated between listeners, and the best listener that uses it
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -12519,6 +12525,2523 @@ def lasting_stream_thousands_of_writes(part="all", writes=4000, seeds=(171, 17),
                         stream(edge, spacing, seed, writes, extra, fine, place_idx=None if limit is None else list(range(0, nc, max(1, nc // limit))) + list(range(nc, nc + extra)))
 
 
+def cold_block_materials(temps=(300.0, 77.0, 4.0), listeners=98, f_cap=0.5, terfenol_ms_cold=(1.0, 1.3),
+                         terfenol_holds=(0.1, 1.0, 10.0), tensile_terfenol=28e6, tensile_galfenol=515e6, largest_assumed=120e6,
+                         terfenol_lam=(0.2, 0.8), galfenol_base=(250e-6, 1.7, 7800.0, 2800.0), tb_rich_lam=(1.0, 1.5, 2.0, 2.4)):
+    """H173: does a cold block help as much once the materials' own numbers at low temperature are
+    used? H161 found the q a clump needs over the block's heat goes as sqrt(T) at fixed material, and
+    H166 counted a block at 77 K as a factor sqrt(77/300) = 0.507 in q (0.797 in the radius of a
+    loose-grain ball), holding every material number fixed. Here the numbers are taken at 300, 77
+    and 4 K from sources, and put through the repo's own formulas: H161's q for 1 % misread at the
+    reading strength 0.2 with 98 listeners (the noise kT w^2 / (2 pi^2 C c^3), the answer
+    q W^2 s'' / (4 pi rho) of the hold, the hold in strain K / (1.5 lambda C), the time unit
+    1 / (gamma B_k), H160's top 0.00884 and sigma_1 = 6.34); H166's ceiling kappa f_max with
+    f_max = 0.02 4 pi B_k / M_s (D = (M_s/B_k) f / (4 pi) <= 0.02), capped at f_cap; the radius of a
+    loose-grain ball with q = ceiling (4 pi / 3) r^3 (point law), and with H168's shrinking answer
+    (the kept share 0.75 at r = 0.5 (assumed in H166), 0.69 at 0.60, 0.47 at 1, 0.37 at 1.25,
+    0.29 at 1.5, straight lines between, r^-1.2 beyond); and H130's write condition: the stress
+    where the pulses meet, sigma = 0.667 K / (1.5 lambda), K = B_k M_s / (2 mu_0), set against the
+    material's tensile strength (the pulses pull as hard as they push, H124) and against the
+    largest stress the repo has assumed (120 MPa, Galfenol at 0.1 T, H130).
+
+    The 300 K values are the repo's (H130, H161; some from memory, marked there): Terfenol-D
+    lambda 1000e-6, M_s 1.0 T, rho 9250, c 1800; Galfenol 250e-6, 1.7 T, 7800, 2800. The low
+    temperatures enter as ratios to 300 K taken from sources (fetched 5 Dec 2026):
+    Galfenol, from Restorff et al., J. Appl. Phys. 111, 023905 (2012), Table III (quenched, form
+    effect corrected, room temperature and 77 K): Fe81.8Ga18.2 (1000 C, water) (3/2)lambda_100 332 ->
+    375 microstrain, M_s 1.62 -> 1.67 T, c' 21.25 -> 21.9 GPa; Fe79.4Ga20.6 (800 C) 370 -> 402,
+    1.53 -> 1.58 T, 16.9 -> 18.3 GPa. At 4 K: Clark et al., Materials Transactions 43, 881 (2002),
+    quenched Fe0.81Ga0.19 about 400 at room temperature and "> 420" at -269 C, and the magnetisation
+    of Fe-Ga (x < 0.20) "decreases only a few percent" from -268 C to 27 C. Crystal anisotropy:
+    Rafique, M.S. thesis, Univ. of Maryland 2003, Table 2: Fe-18Ga K1 = 3.49e4 J/m^3 at room
+    temperature, M_s 1406 emu/cc; Fe-20Ga K1 = -2e3 ({110} disk) and 3.2e2 ({100} disk). Its rise on
+    cooling is taken as the Callen-Callen power M(T)^10 (the exponent from memory; Clark et al.,
+    J. Appl. Phys. 97, 10M316 (2005), abstract only, say Fe83.4Ga16.6's K1 fits a power law in the
+    magnetisation "very closely"). Fe-17Ga crystals at room temperature reach 515 MPa in tension
+    ([100] axis, broken after 2 % elongation) and 580 MPa ([110], unbroken at 1.6 %, yielding from
+    450 MPa) (Kellogg et al., Acta Mater. 52, 5043 (2004)); at 77 K not looked up.
+    Terfenol-D: US patent 6,451,131 B1 (text read on patents.google.com): Tb0.27Dy0.73Fe2 "exhibits
+    a saturation magnetostriction of less than 200 ppm at 77K and 800 ppm at 4.2K";
+    magnetostriction "decreases rapidly below 250K". (Added after an independent check read the
+    patent's figures: Fig. 2, 77 K, 300 psi = 2.1 MPa, fields to about 11 kOe: Tb0.27Dy0.73 stays
+    under about 200 ppm over the whole sweep; Fig. 3, 4.2 K, 1300 psi = 9 MPa: no composition strains
+    below about 2 to 3 kOe; Fig. 1, Tb0.3Dy0.7Fe1.95: (3/2)lambda_111 at 220 K about 400 ppm at 3 kOe
+    and 1800 at 10 kOe. So the 200 ppm is a rod strain limited by the field, not an intrinsic lambda;
+    the lambda ratios 0.2 and 0.1 used here stand for the coupling through lambda_100, of which 0.1
+    is the closer. Claim 3: Tb0.45Dy0.55Fe1.9 has "at least 2000 ppm at 4.2K and 77K"; claim 1, at
+    least about 1000 ppm from below 250 K to 293 K; Fig. 4 at 77 K rises from about 500 Oe as at
+    293 K, about 2000 ppm at 5 kOe, 2400 at 11 kOe. The maker's curves (ETREMA, on tdvib.com) show
+    Tb0.4Dy0.6Fe1.9 peaking near -145 C at about 2190 ppm and keeping about 900 at -200 C. The
+    maker's table gives Terfenol-D tensile 28 to 40 MPa, compressive 300 to 880 MPa. A measured
+    order of magnitude for the anisotropy: Clark, Abbundi and Gillmor, IEEE Trans. Magn. 14, 542
+    (1978), abstract: K1(0) ~ 5e8 erg/cm^3 = 50 MJ/m^3 for single crystals of TbFe2, DyFe2 and
+    Tb0.27Dy0.73Fe2, from the fields needed for saturation.) The easy axis of bulk Terfenol-D is <100> at 4.2 K and <111> at room temperature (Oderno
+    et al., MRS Proc. 475, 181 (1997), abstract); lambda_100 = 90e-6 against lambda_111 = 1600e-6 at
+    room temperature (Dapino 2002, Table 2), so below the turn of the easy axis the hold couples to
+    strain through the small lambda_100. Room temperature K1 = -40 to -60 kJ/m^3 (Thoelke, M.S. thesis,
+    Ames Laboratory IS-T 1538, 1993, p. 75), M_s 7.3e5 to 7.7e5 A/m (0.92 to 0.97 T; its Table 9);
+    density 9250 kg/m^3 (qcwlc.us, composition page; Dapino 2002, Table 1); tensile strength 28 MPa,
+    compressive 700 MPa (qcwlc.us, fracture page, citing the Handbook of Giant Magnetostrictive
+    Materials p. 108). K1 at 77 K and 4 K: NOT found in a source that could be read. An estimate
+    from first-principles constants (Patrick, Marchant, Staunton, arXiv:2007.15266, Table I, 0 K,
+    computed; K1 = -2 (K_a4 + K_a6 / 22)): TbFe2 -29.2, DyFe2 +39.0 MJ/m^3, mixed at x = 0.73 by
+    their single-ion rule: +20.6 MJ/m^3; scaled by TbFe2's measured -12 MJ/m^3 (Mougin et al. 2000,
+    as quoted in arXiv:1812.01512; its temperature not stated there) over the computed -29.2: about
+    +8.5 MJ/m^3 at 0 K. Terfenol-D's M_s and sound speed at 77 K and 4 K: not found; M_s is tried at
+    1.0 and 1.3 times its room temperature value (1.3 from memory: the rare-earth moment grows on
+    cooling), c held fixed. Terfenol-D's lambda ratio is taken as 200/1000 at 77 K (an upper bound,
+    "less than 200 ppm") and 800/1000 at 4 K. Galfenol's modulus ratio is the c' ratio (a stand-in).
+
+    Predictions, written after the values above were fetched and before this code was first run,
+    from arithmetic by hand (q needed goes as sqrt(T B_k) lambda sqrt(rho / c) / M_s; the ceiling as
+    lambda^2 rho c^2 / M_s^2; so the needed volume goes as sqrt(T B_k) M_s / (lambda rho^0.5 c^2.5)):
+    (1) Check: at 300 K the code gives H161's q (1.04, 0.57, 0.33 Terfenol-D; 0.11, 0.04 Galfenol)
+    and H166's ceiling (0.0426, 0.0019) and point-law radii (1.80, 1.47, 1.23; 2.43, 1.66) within 1 %;
+    with every material number held, 77 K gives 0.507 in q and 0.797 in the radius.
+    (2) Galfenol (Fe-18 to 21 % Ga) at 77 K: lambda +8 to +13 %, M_s +3 %, modulus +3 to +8 %; the q
+    needed falls by 0.52 to 0.58 (a little less than 0.507, the larger lambda raises it), the ceiling
+    rises 1.15 to 1.25 times, and the point-law radius falls by 0.76 to 0.79 (H166: 0.797). Its
+    crystal anisotropy field rises by about 1.3 (0.050 to 0.065 T for Fe-18Ga) and stays under 0.1 T,
+    so the 0.1 T grain stays possible; its write stress falls by 5 to 12 % (120 to 105-115 MPa),
+    far under the 515 MPa tensile strength. At 4 K within 2 % of 77 K.
+    (3) Terfenol-D as made for room temperature (Tb0.3Dy0.7) at 77 K: even if the hold could stay at
+    0.1 T, the lambda <= 0.2 of 300 K makes the needed volume grow by 2.5 times or more (radius
+    1.35 to 1.5 times larger, not 0.80) and the write stress at least 88 MPa, over 3 times the
+    tensile strength 28 MPa. The grain's writable hold falls under K = 12.6 kJ/m^3 (B_k 0.032 T),
+    a third of room temperature's |K1|, while the crystal anisotropy at 77 K is the one left
+    uncompensated (easy axis turned to <100>), estimated at MJ/m^3: holds of 1 T and more, writes of
+    1 GPa and more. So the cold block is no way out for Terfenol-D: it cannot be written, and if it
+    could, the clump would have to be larger, not smaller. At 4 K (lambda 0.8) the same, by the
+    anisotropy alone.
+    (4) The radius factor for a 77 K block, against H166's 0.797: Galfenol 0.76 to 0.79; Terfenol-D
+    none (unwritable), and over 1.3 even at a hold of 0.1 T.
+    Not looked up and not claimed: what liquid-nitrogen cooling does to the sensors' own noise
+    (H164); Terfenol-D's M_s, sound speed and strength at low temperature; Galfenol's strength and
+    friction at low temperature; any Tb-richer alloy made for 77 K (the patent's Tb0.45Dy0.55Fe1.9,
+    'at least about 1000 ppm' at 77 K) beyond that one figure. [Corrected after an independent
+    check: that quote was wrong; claim 1 gives at least about 1000 ppm from below 250 K to 293 K,
+    claim 3 at least 2000 ppm at 4.2 K and 77 K.]
+    After the run: (1) holds (H161's q and H166's radii back to the digit; Galfenol 0.01 T 1.65 for
+    H166's 1.66); held numbers give 0.507 and 0.797 (0.685 with the shrinking answer). (2) holds for
+    Fe-18Ga (q 0.551, ceiling 1.24 times, radius 0.764, crystal hold 0.050 -> 0.065 T, write
+    120 -> 110 MPa) and is just outside for Fe-20.6Ga's radius (0.758 for 0.76 to 0.79); "at 4 K
+    within 2 % of 77 K" was wrong as written: the heat keeps falling as sqrt(T) (radius 0.47 to 0.48
+    of 300 K at 4 K), and the two sources' lambda ratios (1.05 and 1.13) differ by 7 %. (3) holds
+    (radius 1.36 to 1.49 times larger at a hold of 0.1 T, write 88 to 115 MPa, writable only under
+    12.6 kJ/m^3) but for "1 T gives 1 GPa": 0.88 GPa with M_s held, 1.15 with 1.3 times. With the
+    shrinking answer the factors are 0.638 (Galfenol, against 0.685 held) and 1.68 (Terfenol-D).
+    After an independent check (it reproduced every number): (a) over all seven quenched 18 to 21 %
+    Ga crystals of Restorff's Table III with 77 K data, lambda rises 7 to 22 % and the radius factor is
+    0.746 to 0.773 (0.613 to 0.651 shrinking), writes 102 to 116 MPa, about 4 times under the 450 MPa
+    yield; (b) the verdict on Terfenol-D holds only for the alloy made for room temperature
+    (Tb0.27 to 0.3): the patent's Tb0.45Dy0.55Fe1.9 (at least 2000 ppm at 77 K), if its hold at 77 K is
+    as soft as its Fig. 4 suggests, gives by the same arithmetic 0.60 to 0.76 in the radius (0.42 to
+    0.63 shrinking) and writes of 7 to 15 MPa, better than H166 assumed and better than Galfenol; not
+    shown, since its M_s, speed of sound, strength and anisotropy at 77 K are unknown, and at 4.2 K it
+    is hard again (Fig. 3 and 4); so the prediction's "no way out for Terfenol-D" is narrowed to the
+    room-temperature alloy; (c) the 4 K verdict for that alloy rests on measured curves (Fig. 3), not
+    only on the estimate; (d) the 8.5 MJ/m^3 estimate is rough (the same paper's computed DyFe2
+    lambda_100 is -780 ppm against -70 measured), and the measured 50 MJ/m^3 of Clark 1978 gives the
+    order of magnitude; (e) H166's 'all three ways' row with Galfenol's own 77 K numbers: 0.1 T needs
+    about 1.38 widths with the shrinking answer (1.50 held; 0.95 by the point law), still over 1."""
+    import scipy.constants as C
+    gam = C.physical_constants["electron gyromag. ratio"][0]
+    mu0, kB = C.mu_0, C.k
+    W, rho_w = 10.0, 64.0
+    a1, t1, t01 = 0.00884, 6.34, 4.33                                     # H160: top summed once, sigma_1 for 1 %, 0.1 % (strength 0.2)
+    sqT = lambda T: np.sqrt(T / 300.0)
+
+    def q_needed(lam, Ms, rho, c, Bk, T, which=t1):
+        """H161's formula, line by line."""
+        K = Bk * Ms / (2 * mu0)
+        Cm = rho * c * c
+        tu = 1 / (gam * Bk)
+        hold = K / (1.5 * lam) / Cm
+        sig_p = np.sqrt(kB * T / (2 * np.pi * Cm * c ** 3 * 0.5 * tu)) * np.sqrt(98.0 / listeners)
+        s1 = sig_p / (W * W / (4 * np.pi * rho_w) * hold * a1 * tu)
+        return s1 / which
+
+    def ceiling(lam, Ms, rho, c, Bk):
+        K = Bk * Ms / (2 * mu0)
+        kappa = (1.5 * lam) ** 2 * rho * c * c / K
+        f = min(0.02 * 4 * np.pi * Bk / Ms, f_cap)
+        return kappa * f, kappa, f
+
+    def kept(r):
+        pts = [(0.5, 0.75), (0.60, 0.69), (1.0, 0.47), (1.25, 0.37), (1.5, 0.29)]
+        if r <= pts[0][0]:
+            return pts[0][1]
+        if r >= 1.5:
+            return 0.29 * (r / 1.5) ** -1.2
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if x0 <= r <= x1:
+                return y0 + (y1 - y0) * (r - x0) / (x1 - x0)
+
+    def radii(q, ceil_):
+        r_point = (3 * q / (4 * np.pi * ceil_)) ** (1 / 3)
+        g = lambda r: ceil_ * 4 * np.pi / 3 * r ** 3 * kept(r) - q
+        r_shrink = brentq(g, 0.05, 1e4)
+        return r_point, r_shrink
+
+    def write_stress(lam, Ms, Bk):
+        K = Bk * Ms / (2 * mu0)
+        return 0.667 * K / (1.5 * lam), K
+
+    def heat_grain(K, T):
+        return (kB * T * 553 / (0.1331 * 2 * K)) ** (1 / 3)              # H125 / H130's grain that stands heat, at T
+
+    base = {"Terfenol-D": (1000e-6, 1.0, 9250.0, 1800.0), "Galfenol": tuple(galfenol_base)}
+    # ratios to 300 K: (lambda, M_s, modulus C); and the crystal's own hold where known (T)
+    gal18 = {300.0: (1.0, 1.0, 1.0), 77.0: (375 / 332, 1.67 / 1.62, 21.9 / 21.25), 4.0: (420 / 400, 1.67 / 1.62, 21.9 / 21.25)}
+    gal18_hi = {4.0: (375 / 332, 1.67 / 1.62, 21.9 / 21.25)}             # 4 K taken at least as the 77 K value
+    gal20 = {300.0: (1.0, 1.0, 1.0), 77.0: (402 / 370, 1.58 / 1.53, 18.3 / 16.9), 4.0: (402 / 370, 1.58 / 1.53, 18.3 / 16.9)}
+    Ms_raf = 1406e3                                                      # A/m, Rafique Table 2, Fe-18Ga
+    floor_gal = {T: 2 * 3.49e4 * (gal18[T][1]) ** 10 / (Ms_raf * gal18[T][1]) for T in gal18}   # 2 K1 / M (M in A/m) is in tesla
+    print("H173: material numbers at low temperature in H161's and H166's formulas; strength 0.2, 1 % misread, "
+          f"{listeners} listeners, f capped at {f_cap}")
+    print()
+    print("check: 300 K, the repo's values (H161 q, H166 ceiling and point-law radius); and 77 K with every number held (H166's assumption)")
+    print("material     B_k (T)   q 300 K   ceiling   f_max    radius (point)   radius (shrinking)   q 77 K held   radius 77 K held   factor in q   factor in radius (point; shrinking)")
+    out = {"check": {}}
+    for name, grains in (("Terfenol-D", (0.1, 0.03, 0.01)), ("Galfenol", (0.1, 0.01))):
+        lam, Ms, rho, c = base[name]
+        for Bk in grains:
+            q3 = q_needed(lam, Ms, rho, c, Bk, 300.0)
+            ce, ka, f = ceiling(lam, Ms, rho, c, Bk)
+            rp, rs = radii(q3, ce)
+            q7 = q_needed(lam, Ms, rho, c, Bk, 77.0)
+            rp7, rs7 = radii(q7, ce)
+            out["check"][f"{name} {Bk}"] = dict(q300=round(q3, 4), ceiling=round(ce, 5), radius_point=round(rp, 3), radius_shrink=round(rs, 2),
+                                                 q_factor_77_held=round(q7 / q3, 4), radius_factor_77_held=round(rp7 / rp, 4), radius_factor_77_held_shrink=round(rs7 / rs, 4))
+            print(f"{name:11s}  {Bk:5.2f}     {q3:6.3f}   {ce:.4f}   {f:.4f}       {rp:5.2f}              {rs:5.2f}            {q7:6.3f}          {rp7:5.2f}          {q7 / q3:.3f}        {rp7 / rp:.3f}; {rs7 / rs:.3f}")
+    print()
+
+    print("Galfenol with its own numbers at each temperature (ratios to 300 K from Restorff 2012 Table III and Clark 2002; the repo's 300 K base)")
+    print("alloy (grain)          T (K)   lambda, M_s, C ratio   crystal hold 2K1/M_s (T)   q needed   ceiling   radius point (shrinking)   "
+          "factor on q vs 300 K   factor on radius (point; shrinking)   write stress (MPa)   / tensile 515 MPa   grain that stands heat (nm)")
+    out["Galfenol"] = {}
+    for label, Bk, table in (("Fe-18Ga (0.1 T)", 0.1, gal18), ("Fe-18Ga (0.1 T), 4 K hi", 0.1, {**gal18, **gal18_hi}), ("Fe-20.6Ga (0.01 T)", 0.01, gal20)):
+        lam0, Ms0, rho, c0 = base["Galfenol"]
+        ref = None
+        for T in temps:
+            if "4 K hi" in label and T == 77.0:
+                continue
+            rl, rm, rc = table[T]
+            lam, Ms, c = lam0 * rl, Ms0 * rm, c0 * np.sqrt(rc)
+            q = q_needed(lam, Ms, rho, c, Bk, T)
+            ce, ka, f = ceiling(lam, Ms, rho, c, Bk)
+            rp, rs = radii(q, ce)
+            sig, K = write_stress(lam, Ms, Bk)
+            if ref is None:
+                ref = (q, rp, rs)
+            fl = floor_gal[T] if "18" in label else float("nan")
+            hg = heat_grain(K, T)
+            out["Galfenol"][f"{label} {T:g} K"] = dict(q=round(q, 4), ceiling=round(ce, 5), radius_point=round(rp, 3), radius_shrink=round(rs, 2),
+                                                        q_factor=round(q / ref[0], 4), radius_factor_point=round(rp / ref[1], 4), radius_factor_shrink=round(rs / ref[2], 4),
+                                                        write_MPa=round(sig / 1e6, 1), crystal_hold_T=None if np.isnan(fl) else round(fl, 4), heat_grain_nm=round(hg * 1e9, 1))
+            print(f"{label:22s} {T:6.0f}   {rl:.3f}, {rm:.3f}, {rc:.3f}       {fl:6.3f}                  {q:6.4f}   {ce:.5f}   {rp:5.2f} ({rs:5.2f})              "
+                  f"{q / ref[0]:.3f}                  {rp / ref[1]:.3f}; {rs / ref[2]:.3f}                         {sig / 1e6:6.1f}             {sig / tensile_galfenol:.3f}             {hg * 1e9:5.1f}")
+    print()
+    # every quenched 18-21 % Ga crystal of Restorff's Table III with 77 K data: (lambda, M_s, c') at 300 K and 77 K
+    restorff = (("Fe82.1Ga17.9 800C", (303, 369), (1.63, 1.68), (21.7, 22.3)), ("Fe81.8Ga18.2 1000C", (332, 375), (1.62, 1.67), (21.25, 21.9)),
+                ("Fe81.4Ga18.6 1000C", (337, 378), (1.60, 1.66), (20.5, 21.2)), ("Fe81Ga19 1000C", (340, 364), (1.59, 1.64), (19.7, 20.6)),
+                ("Fe79.4Ga20.6 1000C", (320, 346), (1.53, 1.58), (16.9, 18.3)), ("Fe79.4Ga20.6 800C a", (331, 365), (1.53, 1.58), (16.9, 18.3)),
+                ("Fe79.4Ga20.6 800C b", (370, 402), (1.53, 1.58), (16.9, 18.3)))
+    print("Galfenol at 77 K, every quenched 18 to 21 % Ga crystal of Restorff's Table III with 77 K data (0.1 T grain; the radius factor is the same at 0.01 T)")
+    print("crystal                 lambda, M_s, c' ratio     q factor   radius factor point (shrinking)   write stress (MPa)   radius factor with c' held")
+    lam0, Ms0, rho, c0 = base["Galfenol"]
+    q3g = q_needed(lam0, Ms0, rho, c0, 0.1, 300.0)
+    rp3g, rs3g = radii(q3g, ceiling(lam0, Ms0, rho, c0, 0.1)[0])
+    spread = []
+    for lab, (l3, l7), (m3, m7), (c3_, c7_) in restorff:
+        rl, rm, rc = l7 / l3, m7 / m3, c7_ / c3_
+        lam, Ms = lam0 * rl, Ms0 * rm
+        rows_ = []
+        for cc in (c0 * np.sqrt(rc), c0):
+            q = q_needed(lam, Ms, rho, cc, 0.1, 77.0)
+            rows_.append((q,) + radii(q, ceiling(lam, Ms, rho, cc, 0.1)[0]))
+        (q, rp, rs), (_, rpc, _) = rows_
+        sig = write_stress(lam, Ms, 0.1)[0]
+        spread.append((rp / rp3g, rs / rs3g, q / q3g, sig / 1e6, rl))
+        print(f"{lab:22s}  {rl:.3f}, {rm:.3f}, {rc:.3f}      {q / q3g:.3f}      {rp / rp3g:.3f} ({rs / rs3g:.3f})                     {sig / 1e6:6.1f}               {rpc / rp3g:.3f}")
+    sp = np.array(spread)
+    print(f"over the {len(sp)} crystals: lambda ratio {sp[:, 4].min():.3f} to {sp[:, 4].max():.3f}; radius factor {sp[:, 0].min():.3f} to {sp[:, 0].max():.3f} (shrinking {sp[:, 1].min():.3f} to {sp[:, 1].max():.3f}); "
+          f"q factor {sp[:, 2].min():.3f} to {sp[:, 2].max():.3f}; write {sp[:, 3].min():.1f} to {sp[:, 3].max():.1f} MPa (Kellogg 2004: yield from 450 MPa, [110], room temperature)")
+    out["Galfenol"]["Restorff seven crystals 77 K"] = dict(lambda_ratio=[round(sp[:, 4].min(), 3), round(sp[:, 4].max(), 3)], radius_factor_point=[round(sp[:, 0].min(), 3), round(sp[:, 0].max(), 3)],
+                                                           radius_factor_shrink=[round(sp[:, 1].min(), 3), round(sp[:, 1].max(), 3)], q_factor=[round(sp[:, 2].min(), 3), round(sp[:, 2].max(), 3)],
+                                                           write_MPa=[round(sp[:, 3].min(), 1), round(sp[:, 3].max(), 1)])
+    print()
+    # H166's row "all three ways": best listener (1/1.49) and 2402 listeners (1/4.95) together 0.135 on q, times the 77 K factor
+    print("H166's row 'all three ways' (best listener and 2402 listeners: 0.135 on q; then the 77 K block), radius in widths, point (shrinking)")
+    out["Galfenol"]["all three ways"] = {}
+    for lab, Bk, table in (("Galfenol 0.1 T, Fe-18Ga", 0.1, gal18), ("Galfenol 0.01 T, Fe-20.6Ga", 0.01, gal20)):
+        rl, rm, rc = table[77.0]
+        lam, Ms, c = lam0 * rl, Ms0 * rm, c0 * np.sqrt(rc)
+        q_own = 0.135 * q_needed(lam, Ms, rho, c, Bk, 77.0)
+        rp_own, rs_own = radii(q_own, ceiling(lam, Ms, rho, c, Bk)[0])
+        q_held = 0.135 * q_needed(lam0, Ms0, rho, c0, Bk, 77.0)
+        rp_held, rs_held = radii(q_held, ceiling(lam0, Ms0, rho, c0, Bk)[0])
+        out["Galfenol"]["all three ways"][lab] = dict(own_point=round(rp_own, 2), own_shrink=round(rs_own, 2), held_point=round(rp_held, 2), held_shrink=round(rs_held, 2))
+        print(f"  {lab:28s} own 77 K numbers: {rp_own:.2f} ({rs_own:.2f});  numbers held (H166): {rp_held:.2f} ({rs_held:.2f})")
+    print()
+
+    print("Terfenol-D (Tb0.3Dy0.7Fe2) with its own numbers: lambda ratio 1.0, 0.2 (upper bound at 77 K), 0.8 (4.2 K); M_s ratio as given; c held;")
+    print("the hold B_k as given (0.1 T would need the crystal's own anisotropy under 0.1 T at that temperature, which is not known)")
+    print("T (K)   lambda ratio   M_s ratio   B_k (T)   q needed   ceiling (f)   radius point (shrinking)   factor on radius vs 300 K, 0.1 T (point; shrinking)   "
+          "write stress (MPa)   / tensile 28 MPa   / 120 MPa   grain that stands heat (nm)")
+    out["Terfenol-D"] = {}
+    lam0, Ms0, rho, c = base["Terfenol-D"]
+    q3 = q_needed(lam0, Ms0, rho, c, 0.1, 300.0)
+    ce3 = ceiling(lam0, Ms0, rho, c, 0.1)[0]
+    rp3, rs3 = radii(q3, ce3)
+    rows = [(300.0, 1.0, 1.0, 0.1)]
+    for msr in terfenol_ms_cold:
+        for Bk in terfenol_holds:
+            rows.append((77.0, terfenol_lam[0], msr, Bk))
+    for msr in terfenol_ms_cold:
+        for Bk in terfenol_holds:
+            rows.append((4.0, terfenol_lam[1], msr, Bk))
+    for T, rl, rm, Bk in rows:
+        lam, Ms = lam0 * rl, Ms0 * rm
+        q = q_needed(lam, Ms, rho, c, Bk, T)
+        ce, ka, f = ceiling(lam, Ms, rho, c, Bk)
+        rp, rs = radii(q, ce)
+        sig, K = write_stress(lam, Ms, Bk)
+        hg = heat_grain(K, T)
+        out["Terfenol-D"][f"{T:g} K, lambda {rl}, Ms {rm}, B_k {Bk}"] = dict(q=round(q, 4), ceiling=round(ce, 5), f=round(f, 4), radius_point=round(rp, 3), radius_shrink=round(rs, 2),
+                                                                        radius_factor_point=round(rp / rp3, 3), radius_factor_shrink=round(rs / rs3, 3),
+                                                                        write_MPa=round(sig / 1e6, 1), over_tensile=round(sig / tensile_terfenol, 2), heat_grain_nm=round(hg * 1e9, 1))
+        print(f"{T:5.0f}   {rl:5.2f}          {rm:4.2f}       {Bk:5.2f}    {q:7.3f}   {ce:.4f} ({f:.3f})   {rp:6.2f} ({rs:6.2f})            {rp / rp3:6.2f}; {rs / rs3:6.2f}                                        "
+              f"{sig / 1e6:8.1f}           {sig / tensile_terfenol:7.2f}          {sig / largest_assumed:6.2f}       {hg * 1e9:5.1f}")
+    print()
+    # the writable hold: sigma <= tensile
+    for T, rl in ((300.0, 1.0), (77.0, terfenol_lam[0]), (4.0, terfenol_lam[1])):
+        for msr in ((1.0,) if T == 300.0 else terfenol_ms_cold):
+            Kmax = tensile_terfenol * 1.5 * lam0 * rl / 0.667
+            Bmax = Kmax * 2 * mu0 / (Ms0 * msr)
+            out["Terfenol-D"][f"writable hold at {T:g} K, Ms {msr}"] = dict(K_max_J_m3=round(Kmax), B_k_max_T=round(Bmax, 4))
+            print(f"Terfenol-D, {T:5.0f} K, lambda ratio {rl}, M_s ratio {msr}: the stress stays under the tensile 28 MPa only for K <= {Kmax / 1e3:6.1f} kJ/m^3 (B_k <= {Bmax:.4f} T); "
+                  f"room temperature |K1| is 40 to 60 kJ/m^3 (Thoelke 1993)")
+    for rl in terfenol_lam[:1] + (0.1,):
+        Kmax40 = 40e6 * 1.5 * lam0 * rl / 0.667
+        out["Terfenol-D"][f"writable hold at 77 K, lambda {rl}, tensile 40 MPa"] = dict(K_max_J_m3=round(Kmax40))
+        print(f"with the maker's upper tensile figure 40 MPa, 77 K, lambda ratio {rl}: K <= {Kmax40 / 1e3:.1f} kJ/m^3")
+    print("measured order of magnitude: Clark, Abbundi and Gillmor 1978 (abstract): K1(0) ~ 5e8 erg/cm^3 = 50 MJ/m^3 for these Laves crystals")
+    # the estimate of the crystal's own anisotropy at 0 K
+    Ktb, Kdy = -2 * (14.10 + 11.20 / 22), -2 * (-17.34 - 47.52 / 22)
+    Kmix = 0.27 * Ktb + 0.73 * Kdy
+    Kest = Kmix * 12.0 / abs(Ktb)
+    for msr in terfenol_ms_cold:
+        B_est = 2 * Kest * 1e6 * mu0 / (Ms0 * msr)
+        sig_est = 0.667 * Kest * 1e6 / (1.5 * lam0 * terfenol_lam[1])
+        print(f"estimate, 0 K (computed constants, Patrick et al. Table I): K1 TbFe2 {Ktb:.1f}, DyFe2 {Kdy:.1f}, Tb0.27Dy0.73 {Kmix:.1f} MJ/m^3; scaled by 12/{abs(Ktb):.1f}: {Kest:.1f} MJ/m^3; "
+              f"with M_s ratio {msr}: hold 2K1/M_s = {B_est:.1f} T, write stress (lambda {terfenol_lam[1]}) {sig_est / 1e9:.1f} GPa")
+    out["Terfenol-D"]["K1_estimate_0K_MJ_m3"] = dict(TbFe2_computed=round(Ktb, 2), DyFe2_computed=round(Kdy, 2), x073_computed=round(Kmix, 2), scaled=round(Kest, 2))
+    # a factor of ten down in the estimate still:
+    print(f"a tenth of that estimate, {Kest / 10:.2f} MJ/m^3, needs {0.667 * Kest / 10 * 1e6 / (1.5 * lam0 * terfenol_lam[0]) / 1e6:.0f} MPa at lambda {terfenol_lam[0]} (77 K), "
+          f"{0.667 * Kest / 10 * 1e6 / (1.5 * lam0 * terfenol_lam[0]) / tensile_terfenol:.0f} times the tensile strength")
+    print()
+    # a Tb-richer alloy made for 77 K (patent: Tb0.45Dy0.55Fe1.9, claim 3 'at least 2000 ppm at 4.2K and 77K'; Fig. 4 about 2400 at 11 kOe)
+    print("a Tb-richer alloy made for 77 K (Tb0.45Dy0.55Fe1.9), 0.1 T grain at 77 K, IF its hold stays as soft as the patent's Fig. 4 suggests;")
+    print("lambda ratio = its 77 K strain over the 1000 ppm used at 300 K; rho, c held; its M_s, speed of sound, strength and anisotropy at 77 K are unknown")
+    print("lambda ratio   M_s ratio   q factor   radius factor point (shrinking)   radius in widths, point (shrinking)   write stress (MPa)   / tensile 28 MPa")
+    out["Tb-richer alloy 77 K"] = {}
+    for rl in tb_rich_lam:
+        for msr in terfenol_ms_cold:
+            lam, Ms = lam0 * rl, Ms0 * msr
+            q = q_needed(lam, Ms, rho, c, 0.1, 77.0)
+            rp, rs = radii(q, ceiling(lam, Ms, rho, c, 0.1)[0])
+            sig = write_stress(lam, Ms, 0.1)[0]
+            out["Tb-richer alloy 77 K"][f"lambda {rl}, Ms {msr}"] = dict(q_factor=round(q / q3, 3), radius_factor_point=round(rp / rp3, 3), radius_factor_shrink=round(rs / rs3, 3),
+                                                                       radius_point=round(rp, 2), radius_shrink=round(rs, 2), write_MPa=round(sig / 1e6, 1))
+            print(f"   {rl:4.2f}         {msr:4.2f}       {q / q3:.3f}      {rp / rp3:.3f} ({rs / rs3:.3f})                      {rp:5.2f} ({rs:5.2f})                       {sig / 1e6:5.1f}             {sig / tensile_terfenol:.2f}")
+    print()
+    g = out["Galfenol"]
+    print("the factor a 77 K block gives in the needed radius (point law; shrinking answer), against H166's 0.797 (= 0.507^(1/3)):")
+    print(f"  Galfenol Fe-18Ga, 0.1 T: {g['Fe-18Ga (0.1 T) 77 K']['radius_factor_point']:.3f}; {g['Fe-18Ga (0.1 T) 77 K']['radius_factor_shrink']:.3f}   "
+          f"(q factor {g['Fe-18Ga (0.1 T) 77 K']['q_factor']:.3f})")
+    print(f"  Galfenol Fe-20.6Ga, 0.01 T: {g['Fe-20.6Ga (0.01 T) 77 K']['radius_factor_point']:.3f}; {g['Fe-20.6Ga (0.01 T) 77 K']['radius_factor_shrink']:.3f}   "
+          f"(q factor {g['Fe-20.6Ga (0.01 T) 77 K']['q_factor']:.3f})")
+    t = out["Terfenol-D"]
+    k1, k13 = f"77 K, lambda {terfenol_lam[0]}, Ms 1.0, B_k 0.1", f"77 K, lambda {terfenol_lam[0]}, Ms 1.3, B_k 0.1"
+    print(f"  Terfenol-D, if the hold stayed 0.1 T: {t[k1]['radius_factor_point']:.3f}; {t[k1]['radius_factor_shrink']:.3f} "
+          f"(M_s ratio 1.3: {t[k13]['radius_factor_point']:.3f}; {t[k13]['radius_factor_shrink']:.3f}), write stress "
+          f"{t[k1]['write_MPa']:.0f} MPa against the tensile 28")
+    s7 = g["Restorff seven crystals 77 K"]
+    print(f"  Galfenol over Restorff's seven quenched 18-21 % Ga crystals: {s7['radius_factor_point'][0]:.3f} to {s7['radius_factor_point'][1]:.3f} "
+          f"(shrinking {s7['radius_factor_shrink'][0]:.3f} to {s7['radius_factor_shrink'][1]:.3f})")
+    tr = out["Tb-richer alloy 77 K"]
+    rf = [v["radius_factor_point"] for k, v in tr.items() if not k.startswith("lambda 1.0")]
+    rfs = [v["radius_factor_shrink"] for k, v in tr.items() if not k.startswith("lambda 1.0")]
+    wr = [v["write_MPa"] for k, v in tr.items() if not k.startswith("lambda 1.0")]
+    print(f"  Tb-richer alloy made for 77 K, lambda 1.5 to 2.4, M_s 1.0 to 1.3 (not shown: its hold, M_s, c, strength at 77 K unknown): "
+          f"{min(rf):.3f} to {max(rf):.3f} (shrinking {min(rfs):.3f} to {max(rfs):.3f}), writes {min(wr):.1f} to {max(wr):.1f} MPa")
+    return out
+
+
+def measured_gaps():
+    """H174: the measured gaps of real superconductors against 3.528 (H73) and against H108's column.
+    H73 found 2 gap(0) / k T_c = 2 pi / e^gamma = 3.528 for weak attraction, rising for strong attraction
+    (3.82 at lam = 1). H108 read the gap off each metal's critical field through the weak-attraction
+    formula and got 3.63, 3.32, 3.01, 3.37, 3.80, 3.63, 4.03, 4.00 for Al, Zn, Ga, Cd, In, Sn, Hg, Pb,
+    which puts Zn, Cd and Ga below 3.53 and Hg and Pb above. Here the gaps measured directly (by
+    tunnelling, and separately labelled by other methods: absorption of infrared and microwaves,
+    ultrasound, the heat capacity) are compared number by number with 3.528 and with that column.
+    Predictions, written before the numbers were fetched (the expected values are from memory):
+    (1) the weak-attraction metals (Al, Zn, Ga, Cd, In, Sn, and V and Ta if found) lie within 5 % of 3.528
+        by tunnelling, taking the mean of the sources for each metal;
+    (2) Pb lies at 4.3 to 4.5 and Hg at 4.4 to 4.7 (from memory: 4.3 and 4.6), 20 to 30 % above 3.528;
+        Nb at 3.7 to 3.9;
+    (3) H108's column agrees with tunnelling within 10 % for the weak-attraction metals, but is low by 7 to
+        15 % for Pb and Hg (its 4.0 against 4.3 to 4.6), since the critical field does not grow with the
+        gap squared alone when the attraction is strong;
+    (4) of H108's claim: Zn and Cd are measured below 3.53 (from memory near 3.2 to 3.4), holds; Ga is
+        measured near 3.5, so H108's 3.01 for Ga comes from the critical field of 51 gauss and not from
+        the gap, and the other table's 58 gauss is the one that agrees with the gap;
+    (5) two tunnelling sources for one metal differ by at most 3 %, more (up to 10 %) for metals whose
+        gap differs along the crystal's axes (Zn, Ga, Cd, Sn) and for aluminium in thin films (whose T_c
+        is raised).
+    The table below holds the fetched numbers with their sources; no network inside the function.
+    After the run (revised after an independent check, which fetched every value again and added four
+    sources: Giaever and Megerle's films, Gregory, Sheahen and Cochran's measured field of gallium,
+    Leupold and Boorse's T_c of niobium, and Granqvist and Claeson's disordered films): (1) holds for the
+    seven metals with a tunnelling value; indium is +4.2 % with three sources but +5.6 % without
+    Giaever and Megerle's films, so that verdict depends on which films are counted; for bulk cadmium no
+    tunnelling value was found (the compilation, method unknown, is -9 %, -5 % with T_c 0.52 K).
+    (2) holds: Pb 4.32 to 4.49 (mean 4.37), Hg 4.60, Nb 3.73 to 3.93 (mean 3.83 with T_c 9.50 K, 3.89
+    with 9.20 K). (3) holds for seven of eight; gallium is 14 % off, as (4) foretold. (4) gallium holds:
+    three tunnelling values 3.43 to 3.60, and the field itself was measured (56.5 and 57.8 gauss at
+    T = 0, T_c 1.0833 K), so the 58-gauss table is right and the 51-gauss one is not; with the measured
+    field H108's route gives 3.36 to 3.44, still a few per cent under the tunnelling gap. Zinc is not
+    settled: the one tunnelling source is on films (3.53), disordered films give less, no bulk tunnelling
+    value was found; the compilation (3.2) and microwaves (3.0 to 3.1) are below. Cadmium: nothing
+    direct on bulk metal. (5) refuted by In (7.9 %) and Pb (3.9 %); Nb is over the limit only with
+    T_c 9.50 K (5.3 %), within it with 9.20 K (2.1 %); Al with Giaever and Megerle's film gap is 8.2 % with
+    T_c 1.140 K and 11.1 % (over its 10 %) with 1.175 K. Seen only after the run: Kittel's gaps for Sn, Ta, Nb equal Townsend
+    and Sutton's (Kittel's own figure of the gap against temperature credits them for these three), for
+    Hg the 1964 paper's and for In Giaever and Megerle's; four of Kittel's printed ratios (Al, Sn, Nb,
+    Pb) do not follow from its gaps and its own table of T_c even allowing for rounding.
+    Sources (all fetched as text: abstracts through the OpenAlex catalogue, two arXiv sources, one
+    HyperPhysics page; Kittel's Table 3 was read off a scan of the printed page, the one source here
+    read from an image):
+      K   Kittel, Introduction to Solid State Physics, ch. 12, Table 3 "Energy gaps in superconductors,
+          at T = 0": E_g(0) = 2 gap in 1e-4 eV and E_g(0) / k T_c, a compilation (the page does not say
+          by which method).
+      HP  HyperPhysics, table of superconducting elements (from Kittel, 7th ed.): T_c, used to turn a
+          gap in meV into a ratio where a paper gives no ratio. Measured T_c used as the alternative:
+          Al 1.175 K (Biondi et al., Phys. Rev. 136, A1471 (1964)), Nb 9.20 K (Leupold and Boorse,
+          Phys. Rev. 134, A1322 (1964), single crystal).
+      G61 Giaever and Megerle, Phys. Rev. 122, 1101 (1961), tunnelling into films 1000-3000 A thick:
+          2 gap of Pb 2.68 +- 0.06, Sn 1.11 +- 0.03, In 1.05 +- 0.03, Al 0.32 +- 0.03 meV.
+      T62 Townsend and Sutton, Phys. Rev. 128, 591 (1962), tunnelling, bulk: 2 gap of Nb, Ta, Sn, Pb.
+      T63 Zavaritskii, Zh. Eksp. Teor. Fiz. 45, 1839 (1963), tunnelling into tin single crystals: 2.7 to
+          4.3 by the crystal axis (T_c 3.73 K).
+      T64 Bermon and Ginsberg, Phys. Rev. 135, A306 (1964), mercury films: 1.65 +- 0.04 meV = 4.60 +- 0.11.
+      T67 Walmsley and Campbell, Can. J. Phys. 45, 1541 (1967), thin (isotropic) films of Sn, In, Pb.
+      T70 Wells, Jackson and Mitchell, Phys. Rev. B 1, 3636 (1970), aluminium films, by the crystal axis.
+      T71 Keister, Straus and Gregory, J. Appl. Phys. 42, 642 (1971), bulk gallium single crystals.
+      T72 Averill, Straus and Gregory, Appl. Phys. Lett. 20, 55 (1972), bulk polycrystalline indium.
+      T73 Bostock et al., J. Appl. Phys. 44, 5567 (1973), niobium single crystals.
+      T75 Noer, Phys. Rev. B 12, 4882 (1975), vanadium films; T78 Vedeneev and Pogrebnyakov (1978),
+          vanadium films.
+      T79 Chubov, Sov. J. Low Temp. Phys. 5, 273 (1979), Al and Zn films.
+      T24 Fohn et al., arXiv:2409.05758 (2024), Phys. Rev. B 110, 174516, scanning tunnelling,
+          alpha-gallium; it also quotes Yoshihiro and Sasaki (J. Phys. Soc. Japan 26, 860 (1969); 28, 262
+          (1970)): bulk gallium crystals, gap about 160 micro-eV, +- 5 % by axis; and its lead tip: 1.34 meV.
+      GC  Granqvist and Claeson, J. Low Temp. Phys. 10, 735 (1973): disordered (quench-condensed) Cd and
+          Zn films, the ratio "considerably lower than 3.53" (no number taken; the authors blame uneven
+          films).
+      GSC Gregory, Sheahen and Cochran, Phys. Rev. 150, 315 (1966): gallium's critical field measured
+          from 0.82 K to T_c = 1.0833 K; fits give 56.48 and 57.807 gauss at T = 0 (a third, quadratic in
+          1 - t, is meant only near T_c); their gap estimate from the curve's shape 3.32.
+      IR  far infrared: Richards and Tinkham, Phys. Rev. 119, 575 (1960), bulk; Ginsberg and Tinkham,
+          Phys. Rev. 118, 990 (1960), films. MW microwaves: Phys. Rev. 116, 853 (1959) and 136, A1471
+          (1964) (Al); Phys. Rev. 146, 309 (1966) and Phys. Rev. B 1, 3629 (1970) (Zn).
+      US  ultrasound: Zn, a 1965 thesis (Naval Postgraduate School); Zn and Cd, Proc. R. Soc. A (1973)
+          rspa.1973.0098; V, Phys. Rev. 132, 1062 (1963); Ta, Phys. Rev. 132, 1073 (1963).
+      HC  heat capacity: Nb, Phys. Rev. 134, A1322 (1964). TC thermal conductivity: Ta and Nb, Proc. R.
+          Soc. A (1962) rspa.1962.0071; Sn, Phys. Rev. 154, 329 (1967)."""
+    from scipy import constants as C
+    kB = C.k / C.e * 1e3                                # Boltzmann's constant in meV per kelvin
+    BCS = 2 * np.pi / np.exp(np.euler_gamma)            # H73's 3.528
+    Tc_HP = {"Al": 1.140, "Zn": 0.875, "Ga": 1.091, "Cd": 0.56, "In": 3.4035, "Sn": 3.722, "Hg": 4.153, "Pb": 7.193,
+             "V": 5.38, "Nb": 9.50, "Ta": 4.483}
+    Tc_meas = dict(Tc_HP, Al=1.175, Nb=9.20)            # measured T_c (Biondi 1964; Leupold and Boorse 1964) where HP's look off
+    metals = ("Al", "Zn", "Ga", "Cd", "In", "Sn", "V", "Ta", "Nb", "Pb", "Hg")
+    weak = ("Al", "Zn", "Ga", "Cd", "In", "Sn", "V", "Ta")
+    # Kittel's Table 3: (2 gap in 1e-4 eV, printed ratio), as printed (the digits matter for rounding)
+    kittel = {"Al": ("3.4", "3.3"), "Zn": ("2.4", "3.2"), "Ga": ("3.3", "3.5"), "Cd": ("1.5", "3.2"), "In": ("10.5", "3.6"), "Sn": ("11.5", "3.5"),
+              "Hg": ("16.5", "4.6"), "Pb": ("27.3", "4.38"), "V": ("16.", "3.4"), "Nb": ("30.5", "3.80"), "Ta": ("14.", "3.60")}
+    half = lambda t: 0.5 * 10.0 ** -(len(t.split(".")[1]) if t.split(".")[1] else 0)
+    # tunnelling: (metal, ratio or None, 2 gap in meV or None, T_c the paper used or None, sample, source)
+    tun = [("Al", 3.54, None, None, "films, two junctions (3.55, 3.53 +- 0.04)", "T79 Chubov"),
+           ("Al", 3.52, None, None, "films, 'isotropic'; [111] 3.41, [100] 3.64", "T70 Wells"),
+           ("Al", None, 0.32, None, "films, film T_c not given (+- 0.03 meV)", "G61 Giaever"),
+           ("Zn", 3.53, None, None, "films (+- 0.06)", "T79 Chubov"),
+           ("Ga", 3.50, 2 * 0.163, 1.08, "alpha-Ga crystal, scanning tip (+- 0.3)", "T24 Fohn"),
+           ("Ga", 3.6, None, None, "bulk crystals, flat faces 3.4-3.8 (round faces 2.9-3.5)", "T71 Keister"),
+           ("Ga", None, 2 * 0.160, 1.083, "bulk crystals, +- 5 % by axis (as quoted)", "T24 quoting Yoshihiro"),
+           ("In", 3.58, None, None, "bulk polycrystal", "T72 Averill"),
+           ("In", 3.87, None, None, "thin films (+- 0.08)", "T67 Walmsley"),
+           ("In", None, 1.05, None, "films (+- 0.03 meV)", "G61 Giaever"),
+           ("Sn", None, 1.15, None, "bulk (+- 0.06 meV)", "T62 Townsend"),
+           ("Sn", 3.67, None, None, "thin films (+- 0.07)", "T67 Walmsley"),
+           ("Sn", 3.5, None, None, "bulk crystals, 2.7 to 4.3 by axis (middle)", "T63 Zavaritskii"),
+           ("Sn", None, 1.11, None, "films (+- 0.03 meV)", "G61 Giaever"),
+           ("V", 3.5, None, None, "films (+- 0.1)", "T75 Noer"),
+           ("V", 3.5, None, None, "films, T_c 5.0-5.25 K", "T78 Vedeneev"),
+           ("Ta", None, 1.40, None, "bulk (+- 0.05 meV)", "T62 Townsend"),
+           ("Nb", None, 3.05, None, "bulk (+- 0.05 meV)", "T62 Townsend"),
+           ("Nb", 3.93, 3.12, None, "single crystals, 26 axes (3.12 +- 0.05 meV)", "T73 Bostock"),
+           ("Pb", None, (2.67 + 2.90) / 2, None, "bulk, two gaps 2.67 and 2.90 meV (mean)", "T62 Townsend"),
+           ("Pb", None, 2.70, None, "thin films (+- 0.02 meV)", "T67 Walmsley"),
+           ("Pb", None, 2 * 1.34, None, "tip, measured on gold (+- 0.015 meV)", "T24 Fohn"),
+           ("Pb", None, 2.68, None, "films (+- 0.06 meV)", "G61 Giaever"),
+           ("Hg", 4.60, 1.65, None, "films (+- 0.11)", "T64 Bermon")]
+    # other methods: (metal, method, ratio, note, an upper bound only?)
+    other = [("Al", "microwave", 3.2, "1959, +- 0.1, T_c 1.178", 0), ("Al", "microwave", 3.27, "1964, all axes 3.04 to 3.50 (mid), T_c 1.175", 0),
+             ("Zn", "microwave", 3.00, "1964, +- 0.15", 0), ("Zn", "microwave", 3.01, "1966, +- 0.09", 0), ("Zn", "microwave", 3.1, "1970, smallest and main gap", 0),
+             ("Zn", "ultrasound", 3.36, "1965 thesis, [0001], +- 0.13", 0), ("Zn", "ultrasound", 3.61, "1973, three axes 3.41, 3.79, 3.64 (mean)", 0),
+             ("Ga", "critical field", 3.32, "1966, from the field curve's shape (GSC)", 0),
+             ("Cd", "ultrasound", 3.32, "1973, three axes 3.29, 2.80, 3.87 (mean)", 0),
+             ("In", "infrared", 4.1, "bulk, +- 0.2", 0), ("In", "infrared", 3.9, "films, +- 0.3", 0),
+             ("Sn", "infrared", 3.6, "bulk, +- 0.2", 0), ("Sn", "infrared", 3.3, "films, +- 0.2", 0), ("Sn", "heat flow", 3.3, "pure samples (impure 3.9)", 0),
+             ("V", "infrared", 3.4, "bulk, +- 0.2", 0), ("V", "ultrasound", 3.47, "three samples 3.4, 3.5, 3.5 (mean)", 0),
+             ("Ta", "infrared", 3.0, "bulk, an upper bound (<= 3.0), left out of the mean", 1), ("Ta", "ultrasound", 3.45, "two samples 3.4, 3.5 (mean)", 0),
+             ("Ta", "heat flow", 3.8, "+- 0.2", 0),
+             ("Nb", "infrared", 2.8, "bulk, +- 0.3", 0), ("Nb", "heat capacity", 3.69, "single crystal, T_c 9.20", 0), ("Nb", "heat flow", 3.5, "+- 0.2", 0),
+             ("Pb", "infrared", 4.1, "bulk, +- 0.2", 0), ("Pb", "infrared", 4.0, "films, +- 0.5", 0), ("Hg", "infrared", 4.6, "bulk, +- 0.2", 0)]
+    f = lambda v, fmt: "   -  " if not np.isfinite(v) else format(v, fmt)
+
+    def ratios(tcmap):
+        by = {m: [] for m in metals}
+        for m, r, g, tc, note, src in tun:
+            by[m].append(r if r is not None else g / (kB * (tc if tc else tcmap[m])))
+        out = {}
+        for m in metals:
+            t = by[m]
+            tm = np.mean(t) if t else np.nan
+            out[m] = dict(vals=t, tun=tm, n=len(t), spread=(max(t) - min(t)) / tm if len(t) > 1 else np.nan)
+        return out
+
+    print(f"2 pi / e^gamma = {BCS:.4f}; k = {kB:.6f} meV per K")
+    print("\nKittel's Table 3 (a compilation): the printed ratio against 2 gap / k T_c from its own gap and its own T_c (HyperPhysics),")
+    print("allowing for the rounding of both printed numbers; and the T_c the printed ratio implies")
+    print("metal   2 gap (1e-4 eV)   T_c (K)   printed   from the gap (range from rounding)   follows?   T_c implied   same gap as")
+    for m in metals:
+        gs, rs = kittel[m]
+        g, r = float(gs), float(rs)
+        lo, hi = (g - half(gs)) * 0.1 / (kB * Tc_HP[m]), (g + half(gs)) * 0.1 / (kB * Tc_HP[m])
+        ok = hi >= r - half(rs) and lo <= r + half(rs)
+        same = [src for mm, _, gg, _, _, src in tun if mm == m and gg is not None and abs(gg / (g * 0.1) - 1) < 0.005]
+        print(f"{m:5s}   {gs:6s}            {Tc_HP[m]:6.3f}    {rs:5s}     {g * 0.1 / (kB * Tc_HP[m]):5.3f} ({lo:5.3f} to {hi:5.3f})            "
+              f"{'yes' if ok else 'NO '}        {g * 0.1 / (kB * r):6.3f}        {', '.join(same)}")
+    print(f"   Al with T_c 1.180 K (Kittel's own figure of the critical field, as read by the independent check): {0.34 / (kB * 1.180):.3f}")
+    res = ratios(Tc_HP)
+    resm = ratios(Tc_meas)
+    print("\nTunnelling, each source (where only a gap is given: the ratio with HyperPhysics' T_c, and with the measured T_c for Al and Nb)")
+    print("metal   source                    2 gap (meV)   T_c used   2 gap / k T_c   over 3.528   with measured T_c   sample")
+    cnt = {m: 0 for m in metals}
+    for m, r, g, tc, note, src in tun:
+        x, xm = res[m]["vals"][cnt[m]], resm[m]["vals"][cnt[m]]
+        cnt[m] += 1
+        gs = f"{g:6.3f}" if g is not None else "   -  "
+        tcs = f"{(tc if tc else Tc_HP[m]):6.3f}" if r is None else ("  own " if tc is None else f"{tc:6.3f}")
+        print(f"{m:5s}   {src:24s}  {gs}        {tcs}     {x:5.3f}          {x / BCS - 1:+6.1%}      "
+              f"{(f'{xm:5.3f}' if abs(xm - x) > 1e-9 else '  same'):>9s}           {note}")
+    # the H108 column, recomputed from H108's own numbers (T_c, B_c, gamma, atomic weight, density)
+    h108 = {"Al": (1.140, 105, 1.35, 26.98, 2.70), "Zn": (0.875, 53, 0.64, 65.38, 7.14), "Ga": (1.091, 51, 0.596, 69.72, 5.91),
+            "Cd": (0.56, 30, 0.688, 112.41, 8.65), "In": (3.4035, 293, 1.69, 114.82, 7.31), "Sn": (3.722, 309, 1.78, 118.71, 7.29),
+            "Hg": (4.153, 412, 1.79, 200.59, 14.2), "Pb": (7.193, 803, 2.98, 207.2, 11.34)}
+    def from_field(tc, bc, gm, aw, rho):
+        gv = gm * 1e-3 / (aw / rho * 1e-6)
+        return 2 * np.sqrt((bc * 1e-4) ** 2 / (C.mu_0 * gv * tc * tc) * 2 * np.pi ** 2 / 3)
+    col = {m: from_field(*v) for m, v in h108.items()}
+    print("\nPer metal: tunnelling (mean, spread), with HyperPhysics' T_c [and with the measured T_c for Al, Nb], the compilation, other methods, H108's column")
+    print("metal   tunnelling mean      spread    n   [measured T_c: mean, spread]   Kittel printed   other methods (mean, n)   H108 column   H108 over tunnelling")
+    for m in metals:
+        a, b = res[m], resm[m]
+        o = [x for mm, _, x, _, bound in other if mm == m and not bound]
+        om = np.mean(o) if o else np.nan
+        c = col.get(m, np.nan)
+        res[m].update(other=om, h108=c, kittel=float(kittel[m][1]))
+        mk = f"[{f(b['tun'], '5.3f')}, {f(b['spread'], '5.1%')}]" if m in ("Al", "Nb") else "                "
+        print(f"{m:5s}   {f(a['tun'], '5.3f')} ({f(a['tun'] / BCS - 1, '+6.1%')})   {f(a['spread'], '6.1%')}    {a['n']}   {mk:28s}   "
+              f"{kittel[m][1]:4s} ({float(kittel[m][1]) / BCS - 1:+6.1%})   {f(om, '5.2f')} ({len(o)})                  {f(c, '5.2f')}         {f(c / a['tun'] - 1, '+6.1%')}")
+    print("\nOther methods, each source")
+    for mm, meth, x, note, bound in other:
+        print(f"{mm:5s}   {meth:14s} {'<=' if bound else '  '}{x:4.2f}   {note}")
+    print("Cadmium and zinc, disordered (quench-condensed) films (GC): the ratio 'considerably lower than 3.53' in all of them, T_c raised to")
+    print("   about 0.9 K (Cd) and 1.4 K (Zn); the authors take it as a sign of uneven films. No number taken. No bulk tunnelling value found for Cd or Zn.")
+    # the predictions
+    for lab, rr in (("HyperPhysics' T_c", res), ("measured T_c for Al and Nb", resm)):
+        print(f"\nPrediction (1), {lab}: weak-attraction metals within 5 % of 3.528 by tunnelling (Cd: no tunnelling value, the compilation shown)")
+        for m in weak:
+            x = rr[m]["tun"] if rr[m]["n"] else float(kittel[m][1])
+            d = x / BCS - 1
+            print(f"   {m:3s} {x:5.3f}  {d:+6.1%}  {'within' if abs(d) <= 0.05 else 'OUTSIDE'}{'' if rr[m]['n'] else '  (compilation, method unknown: not a test)'}")
+        x2 = np.mean([v for v, (mm, _, _, _, _, src) in zip(rr["In"]["vals"], [t for t in tun if t[0] == "In"]) if not src.startswith("G61")])
+        print(f"   In without G61's films: {x2:.3f} ({x2 / BCS - 1:+.1%})")
+        print(f"Prediction (5), {lab}: spread at most 3 % (10 % for Zn, Ga, Cd, Sn and Al films)")
+        for m in metals:
+            if rr[m]["n"] > 1:
+                lim = 0.10 if m in ("Zn", "Ga", "Cd", "Sn", "Al") else 0.03
+                print(f"   {m:3s} spread {rr[m]['spread']:6.1%} over {rr[m]['n']} sources (limit {lim:.0%}) {'within' if rr[m]['spread'] <= lim else 'OVER'}")
+    print("\nPrediction (2): Pb 4.3-4.5, Hg 4.4-4.7, Nb 3.7-3.9 (each tunnelling source, then the mean)")
+    for m, lo, hi in (("Pb", 4.3, 4.5), ("Hg", 4.4, 4.7), ("Nb", 3.7, 3.9)):
+        for lab, rr in (("HP T_c", res), ("measured T_c", resm)):
+            if lab == "measured T_c" and m != "Nb":
+                continue
+            print(f"   {m:3s} ({lab}) sources {', '.join(f'{x:.3f}' for x in rr[m]['vals'])}; mean {rr[m]['tun']:.3f} "
+                  f"{'inside' if lo <= rr[m]['tun'] <= hi else 'OUTSIDE'} [{lo}, {hi}]")
+    print("Prediction (3): H108's column within 10 % of tunnelling for weak attraction (Cd: of the compilation); 7-15 % low for Pb and Hg")
+    err = []
+    for m in ("Al", "Zn", "Ga", "Cd", "In", "Sn", "Pb", "Hg"):
+        for lab, rr in (("HP T_c", res), ("measured T_c", resm)):
+            if lab == "measured T_c" and m != "Al":
+                continue
+            ref = rr[m]["tun"] if rr[m]["n"] else float(kittel[m][1])
+            d = col[m] / ref - 1
+            ok = abs(d) <= 0.10 if m not in ("Pb", "Hg") else -0.15 <= d <= -0.07
+            if m in ("Al", "Zn", "In", "Sn"):
+                err.append(d)
+            print(f"   {m:3s} ({lab}) column {col[m]:.3f} against {ref:.3f}: {d:+6.1%}  {'as foretold' if ok else 'NOT as foretold'}")
+    print("   pointer for H108 (not an H174 claim): with T_c 1.175 K for Al (fetched here) and 0.850 K for Zn (fetched by the independent check),")
+    print(f"   H108's column would be Al {from_field(1.175, *h108['Al'][1:]):.3f} and Zn {from_field(0.850, *h108['Zn'][1:]):.3f}")
+    print("Prediction (4): below 3.528? Zn, Cd (and Ga), each kind of measurement")
+    for m in ("Zn", "Cd", "Ga"):
+        bits = [f"tunnelling {', '.join(f'{x:.2f}' for x in res[m]['vals']) or 'none found on bulk metal'}", f"Kittel {kittel[m][1]}",
+                f"other {', '.join(f'{x:.2f}' for mm, _, x, _, _ in other if mm == m) or 'none found'}"]
+        print(f"   {m}: " + "; ".join(bits))
+    print("Gallium:")
+    gtc, gbc, ggm, gaw, grho = h108["Ga"]
+    for tc, bc, lab in ((1.091, 51, "HyperPhysics (Kittel)"), (1.083, 58, "Wikipedia list"),
+                        (1.0833, 56.48, "measured, GSC 1966, fit 1"), (1.0833, 57.807, "measured, GSC 1966, fit 3"),
+                        (1.0833, 100.86 - 36.18, "GSC's quadratic fit at t = 0 (meant only near T_c)")):
+        print(f"   {lab:50s} T_c {tc} K, B_c {bc:6.2f} gauss: H108's route gives 2 gap / k T_c = {from_field(tc, bc, ggm, gaw, grho):.3f}"
+              f" ({from_field(tc, bc, ggm, gaw, grho) / BCS - 1:+.1%})")
+    gv = ggm * 1e-3 / (gaw / grho * 1e-6)
+    bfield = lambda x, tc: np.sqrt(3 / (2 * np.pi ** 2) * (x / 2) ** 2 * C.mu_0 * gv * tc * tc) * 1e4
+    gm_, glo, ghi = res["Ga"]["tun"], min(res["Ga"]["vals"]), max(res["Ga"]["vals"])
+    print(f"   the field the tunnelling gaps mean through H108's formula at T_c 1.0833: mean {gm_:.3f} -> {bfield(gm_, 1.0833):.1f} gauss;"
+          f" range {glo:.3f} to {ghi:.3f} -> {bfield(glo, 1.0833):.1f} to {bfield(ghi, 1.0833):.1f}")
+    print(f"   that formula's own error on Al, Zn, In, Sn (column over tunnelling, HP T_c and Al also with 1.175 K): {min(err):+.1%} to {max(err):+.1%};"
+          f" widened by it, the mean gap means {bfield(gm_, 1.0833) * (1 + min(err)):.1f} to {bfield(gm_, 1.0833) * (1 + max(err)):.1f} gauss")
+    ga2 = np.mean([3.50, (2.9 + 3.8) / 2, res["Ga"]["vals"][2]])
+    print(f"   T71 with its round-faced crystals counted (2.9 to 3.8, middle 3.35): Ga mean {ga2:.3f} ({ga2 / BCS - 1:+.1%}), field {bfield(ga2, 1.0833):.1f} gauss")
+    print("Sensitivity to the T_c used for converting a gap:")
+    print(f"   Nb (T62) 3.05 meV: T_c 9.20 (Leupold and Boorse) {3.05 / (kB * 9.20):.3f}; 9.21 (what T73 implies) {3.05 / (kB * 9.21):.3f}; 9.50 (HyperPhysics) {3.05 / (kB * 9.50):.3f}")
+    print(f"   Al (G61) 0.32 meV: T_c 1.140 {0.32 / (kB * 1.140):.3f}; 1.175 {0.32 / (kB * 1.175):.3f}")
+    print(f"   Ga (T24 quoting Yoshihiro) with T_c 1.091: {0.320 / (kB * 1.091):.3f}; with 1.083: {0.320 / (kB * 1.083):.3f}")
+    print(f"   Ga: 163 micro-eV with T_c 1.08 gives {0.326 / (kB * 1.08):.3f} (the paper states 3.50 +- 0.3)")
+    print(f"   Pb (T62) the two gaps alone: {2.67 / (kB * 7.193):.3f} and {2.90 / (kB * 7.193):.3f}; the spread of all five lead gaps taken one by one: "
+          f"{(2.90 - 2.67) / np.mean([2.67, 2.90, 2.70, 2.68, 2.68]):.1%} of the mean")
+    print(f"   Hg (T64) 1.65 meV with HyperPhysics' T_c: {1.65 / (kB * 4.153):.3f} (the paper states 4.60)")
+    print(f"   Cd (Kittel's 1.5e-4 eV) with T_c 0.56 (HyperPhysics): {0.15 / (kB * 0.56):.3f}; with 0.52 (Wikipedia list, as in H108): {0.15 / (kB * 0.52):.3f}")
+
+
+def string_whip_limit(tapers=(3.0, 10.0, 30.0), hs=(1e-3, 5e-4, 2.5e-4, 1.25e-4, 6.25e-5), width=0.01, ratio=1e-3,
+                      probes=(0.25, 0.5, 1.0, 2.0), extra_t=0.04, courant=0.9, jobs="all", workers=2):
+    """H177: the tapered string's excess over the rho^(-1/4) rule, carried to zero grid spacing.
+    H14a measured the tip speed of a pulse sent along a string (tension 1) whose mass per length falls
+    exponentially from 1 to 1/1000 over the length `taper`: 5.87, 5.84, 6.00 for tapers 3, 10, 30
+    (grid spacing h = 5e-4, pulse width 0.01), 2 to 7 % above the rule; halving the spacing at taper 10
+    gave 5.84 -> 5.73; "not resolved".
+    The rule. A wave going on keeps its energy flux Z u_t^2 (Z = sqrt(T rho) = sqrt(rho)), and a pulse
+    keeps its length in time (its frequencies do not change), so the sideways speed grows as Z^(-1/2) =
+    rho^(-1/4). It depends only on the two ends, not on the taper's length: 1000^(1/4) = 5.623 for tapers
+    3, 10 and 30 alike. It is the limit of short waves (pulse much shorter than the taper's scale).
+    The correction to it, derived here before the run. In the travel time tau (d tau = dx / c, c =
+    rho^(-1/2)) the string is Z u_tt = (Z u_tau)_tau, and u = Z^(-1/2) psi gives psi_tt = psi_tautau -
+    V psi with V = (Z^(1/2))'' / Z^(1/2) (derivatives in tau). For the exponential taper Z = 1 - kappa
+    tau / 2 is straight in tau (kappa = ln(1/ratio) / taper), so V = -kappa^2 c^2 / 16 along the taper,
+    plus two spikes where the taper starts and ends (the slope of Z^(1/2) jumps there), of weights
+    -kappa / 4 and +kappa c_tip / 4, c_tip = ratio^(-1/2) = 31.62. The whole of V adds up to
+    kappa (c_tip - 1) / 8. A wave of frequency omega then goes through with the extra phase
+    -beta / omega, beta = kappa (c_tip - 1) / 16 (to first order in 1/omega), and that phase is the same
+    as adding -beta times the time integral of the wave: the tip's sideways speed becomes
+    rule x (u_t - beta u) at a fixed place. For the incoming Gaussian u = exp(-t^2 / 2 sigma^2)
+    (sigma = the pulse width, speed 1 in the heavy part) u is positive where the trailing lobe of u_t
+    is negative, so the largest |u_t| grows by beta sigma: tip speed = 5.623 (1 + beta sigma), with
+    beta sigma = ln(1000) x 30.62 x 0.01 / (16 taper) = 0.1322 / taper.
+    Predictions, written before the run:
+    (1) The excess does not vanish at zero spacing. Its limit is physical (the delay of the low
+    frequencies, set by the taper's ends and its curvature) and falls as 1 / taper: 5.871, 5.697, 5.648
+    for tapers 3, 10, 30 at width 0.01 (4.4, 1.3, 0.44 % above the rule); for taper 10, 5.772 at width
+    0.02 and 5.660 at width 0.005. At taper 3 the left-out second order (the tip end sends back a share
+    |R| ~ kappa c_tip / (8 omega), about 0.09 at the pulse's main frequency) may take 0.2 to 0.5 % off.
+    The pointer from the mapping (second order in the spacing, 5.69 at taper 10) fits this; first
+    order (5.62) does not.
+    (2) The wave equation solved by frequencies (Bessel functions J0, Y0 of 2 omega e^(-kappa x/2) /
+    kappa on the taper, plane waves outside; no grid in space) gives these limits, within 0.3 % of
+    (1) for tapers 10 and longer, and comes down to 5.623 for long tapers (taper 300: 5.626); with no
+    taper it gives the step's 2 Z1 / (Z1 + Z2) = 1.939.
+    (3) The grid's part is second order in the spacing: the observed order from three spacings each
+    halved lies between 1.5 and 2.5 at the finest three, the grid makes the tip speed too large, and its
+    part grows with the taper's length (the pulse runs farther while it is short against the grid);
+    so H14a's 6.00 at taper 30 is mostly grid, and the limit there lies below taper 10's.
+    (4) Probe position (0.25 to 2 past the taper's end) and stopping time (0.1 later) change the
+    number by less than 0.05 % (beyond the taper the pulse is 30 times longer and the grid's error
+    there small); halving the time step at a fixed spacing changes less than a tenth of the grid's
+    part (the time step is 0.03 of the spacing over the heavy part, where the error is made).
+    Numerics: the grid runs are H14a's scheme exactly (string_whip: same grid, time step 0.9 h
+    sqrt(ratio), same start, probe at 0.5 past the taper, same stopping time), computed only up to the
+    pulse's front (cells ahead of it are below 1e-250 and set to 0) to save time; one setting is
+    repeated with string_whip itself. Spacings h, h/2, h/4 give the observed order
+    p = log2((f1 - f2) / (f2 - f3)) and the limit f3 + (f3 - f2) / (2^p - 1).
+    After the run (numbers by frequencies as corrected after an independent check: the first version
+    took the top from time samples w/50 apart, up to 2.6e-4 low; the top is now refined between them):
+    (1) holds in what it says of the cause (the limit stays above the rule, by 3.05, 1.18, 0.42,
+    0.13, 0.04 % for tapers 3, 10, 30, 100, 300, taper x excess going to 13.2 % as foretold), and its
+    numbers hold where beta sigma is 0.013 or less (5.6897 against 5.698 at taper 10, 5.6472 against
+    5.648 at taper 30, 5.6585 against 5.661 at width 0.005); they miss where it is larger: 5.7951
+    against 5.874 at taper 3 (1.3 % lower; 0.2 to 0.5 % was allowed) and 5.7421 against 5.773 at
+    width 0.02. (2) holds. (3) holds: observed order 2.00, 2.00, 1.99 at the finest three for tapers
+    3, 10, 30 (it reaches 2 only from h = 2.5e-4 down: 1.77 at taper 10 with 1e-3 to 2.5e-4, so H14a's
+    5e-4 was not yet where the order is 2), and the grid's limits (5.79509, 5.68968, 5.64719) meet the
+    frequencies' (5.79510, 5.68968, 5.64725) to 0.001 %. (4) holds (the later stop was 0.04, not 0.1:
+    after that the reflection from the string's far end reaches the farther probes).
+    After the independent check, found after the run: the second order. The large-omega series of the
+    transfer (without echoes) is rule x exp(-i beta / omega - 2 alpha / omega^2), alpha = (kappa / 16)^2
+    (c_tip^2 + 1), the amplitude lost at the taper's two ends (here measured: omega^2 x loss / 2 alpha
+    = 0.998 to 1.000). As a causal kernel in time this is delta - beta theta(t) + K t theta(t),
+    K = beta^2 / 2 + 2 alpha, so the tip's speed is the rule x (u_t - beta u + K x integral of u). With
+    b = beta sigma the top moves by -b/2 (gain b^2 / 4) and the last term takes off K sigma^2
+    sqrt(2 pi) Phi(1) e^(1/2) = 3.477 K sigma^2, K sigma^2 = b^2 (1/2 + 2 (c_tip^2 + 1) / (c_tip - 1)^2):
+    excess = b - 8.91 b^2, the same for every taper. The exact solution gives (excess - b) / b^2 =
+    -6.97, -8.22, -8.67, -8.84, -8.89 at tapers 3, 10, 30, 100, 300, going to -8.91; at taper 3 the
+    rest is +44 b^3 (a third order, about +50 by an independent fit, not derived).
+    The rule is about energy flux: the amplitude carrying the same energy as the pulse that came
+    through is 5.590, 5.620, 5.623 for tapers 3, 10, 30, at or below the rule. The excess in the top
+    is a change of the pulse's shape (the taper deepens its trailing half), not more energy."""
+    from scipy.special import j0, j1, y0, y1
+    rule = ratio ** -0.25
+    c_tip = ratio ** -0.5
+    lnr = np.log(1 / ratio)
+
+    def first_order(taper, w):
+        eps = lnr / taper * (c_tip - 1) / 16 * w
+        s = (-eps + np.sqrt(eps * eps + 4)) / 2                  # top of (s + eps) exp(-s^2/2)
+        return rule * (s + eps) * np.exp(-s * s / 2) / np.exp(-0.5), eps
+
+    def by_frequencies(taper, w, span=80.0, window=0.117):
+        """Tip speed / incoming from the exact solution at each frequency (time dependence e^(-i omega t)).
+        Returns the top (refined between the time samples by golden section on the summed spectrum), the
+        energy flux's worst miss, the high-frequency transfer's worst miss against rule x e^(-i beta/omega),
+        the amplitude carrying the same energy as the pulse that came through (from 1 before the top to
+        `window` after it: H14a stops 0.117 after the top at the probe 0.5), and, averaged over omega from
+        3/w to 12/w, omega x phase / beta and omega^2 x (1 - |T| / rule) / (2 alpha)."""
+        dts = w / 50
+        N = 1 << int(np.ceil(np.log2(span / dts)))
+        t = np.arange(N) * dts
+        u = np.exp(-0.5 * ((t - 10.0) / w) ** 2)                 # the incoming pulse where the taper starts
+        U = np.fft.rfft(u)
+        om = 2 * np.pi * np.fft.rfftfreq(N, dts)
+        m = (om > 0) & (om * w < 12)
+        o = om[m]
+        if taper == 0:
+            Tt = np.full(o.shape, 2 / (1 + np.sqrt(ratio)), complex)
+            R = (1 - np.sqrt(ratio)) / (1 + np.sqrt(ratio)) * np.ones_like(o)
+        else:
+            kap = lnr / taper
+            za, zb = 2 * o / kap, 2 * o / kap * np.sqrt(ratio)
+            Mx = np.zeros((len(o), 4, 4), complex)
+            rhs = np.zeros((len(o), 4), complex)
+            # unknowns R, A, B, Tt: u = e^{i w x} + R e^{-i w x}; A J0(z) + B Y0(z); Tt e^{i k2 (x - end)}
+            # du/dx on the taper = omega e^(-kappa x / 2) (A J1 + B Y1); rows 2 and 4 divided by omega, omega sqrt(ratio)
+            Mx[:, 0, 0], Mx[:, 0, 1], Mx[:, 0, 2] = 1, -j0(za), -y0(za)
+            rhs[:, 0] = -1
+            Mx[:, 1, 0], Mx[:, 1, 1], Mx[:, 1, 2] = -1j, -j1(za), -y1(za)
+            rhs[:, 1] = -1j
+            Mx[:, 2, 1], Mx[:, 2, 2], Mx[:, 2, 3] = j0(zb), y0(zb), -1
+            Mx[:, 3, 1], Mx[:, 3, 2], Mx[:, 3, 3] = j1(zb), y1(zb), -1j     # k2 = omega sqrt(ratio)
+            sol = np.linalg.solve(Mx, rhs[..., None])[..., 0]
+            R, Tt = sol[:, 0], sol[:, 3]
+            Tt = Tt * np.exp(-1j * o * 2 / kap * (1 - np.sqrt(ratio)))   # take out the travel time through the taper
+        flux = np.max(np.abs(1 - np.abs(R) ** 2 - np.sqrt(ratio) * np.abs(Tt) ** 2))
+        hf = Tt[o * w > 3] * np.exp(1j * lnr / taper * (c_tip - 1) / 16 / o[o * w > 3]) / rule if taper else None
+        V = np.zeros_like(U)
+        V[m] = U[m] * np.conj(Tt) * (1j * o)                     # numpy's transform runs e^(+i omega t): conjugate
+        ut = np.fft.irfft(V, N)
+        i = int(np.argmax(np.abs(ut)))
+        Vm = V[m]
+        F = lambda tt: abs(2.0 / N * np.real(np.sum(Vm * np.exp(1j * o * tt))))   # the same sum at any time
+        lo, hi_ = (i - 1) * dts, (i + 1) * dts
+        gr = (np.sqrt(5) - 1) / 2
+        for _ in range(60):                                      # golden section for the top between samples
+            t1, t2 = hi_ - gr * (hi_ - lo), lo + gr * (hi_ - lo)
+            if F(t1) > F(t2):
+                hi_ = t2
+            else:
+                lo = t1
+        top = max(F(0.5 * (lo + hi_)), abs(ut[i]))
+        v_in = np.exp(-0.5) / w
+        sel = (t > t[i] - 1.0) & (t < t[i] + window)
+        e_amp = np.sqrt(np.sum(ut[sel] ** 2) * dts / (np.sqrt(np.pi) / (2 * w)))   # incoming: integral of u_t^2 = sqrt(pi) / (2 w)
+        if taper:
+            kap = lnr / taper
+            beta, alpha = kap * (c_tip - 1) / 16, (kap / 16) ** 2 * (c_tip ** 2 + 1)
+            hb = (o * w > 3) & (o * w < 12)
+            tr = Tt[hb] / rule
+            ph = np.mean(-np.angle(tr) * o[hb]) / beta
+            am = np.mean((1 - np.abs(tr)) * o[hb] ** 2) / (2 * alpha)
+        else:
+            ph = am = float("nan")
+        return top / v_in, flux, (np.max(np.abs(hf - 1)) if taper else 0.0), e_amp, abs(ut[i]) / v_in, ph, am
+
+    def grid(taper, h, w, cour):
+        """H14a's string_whip, with several probes, a later stopping time, and work only up to the front."""
+        a, rest = 0.5, 4.0
+        L = a + taper + rest
+        x = np.arange(0, L, h)
+        n = len(x)
+        s = np.clip((x - a) / taper, 0, 1)
+        rho = ratio ** s
+        dt = cour * h * np.sqrt(ratio)
+        g = lambda z: np.exp(-0.5 * (z / w) ** 2)
+        x0 = 0.2
+        prev = g(x - x0 + dt)
+        cur = g(x - x0)
+        v0 = np.max(np.abs(np.gradient(cur, h)))
+        tiny = 1e-250
+        for arr in (prev, cur):
+            arr[np.abs(arr) < tiny] = 0.0
+            arr[0] = arr[-1] = 0.0
+        P = np.array([np.searchsorted(x, a + taper + p) for p in probes])
+        t_end = (a - x0) + taper * 2 / lnr * (1 - np.sqrt(ratio)) + 2.0 * np.sqrt(ratio) + 0.08
+        n_def = int(t_end / dt)
+        n_all = int((t_end + extra_t) / dt)
+        cc = dt * dt / (h * h * rho)
+        d = 2 - 2 * cc
+        hi = min(n - 1, int(max(np.nonzero(cur)[0].max(), np.nonzero(prev)[0].max())) + 2)
+        y = np.empty((n_all + 2, len(P)))
+        y[0], y[1] = prev[P], cur[P]
+        t1, t2 = np.empty(n), np.empty(n)
+        cells = 0
+        for k in range(n_all):
+            mm = hi
+            q1, q2 = t1[:mm - 1], t2[:mm - 1]
+            np.add(cur[2:mm + 1], cur[0:mm - 1], out=q1)
+            q1 *= cc[1:mm]
+            np.multiply(d[1:mm], cur[1:mm], out=q2)
+            q1 += q2
+            np.subtract(q1, prev[1:mm], out=prev[1:mm])          # prev now holds the next step
+            y[k + 2] = prev[P]
+            if hi < n - 1 and abs(prev[mm - 1]) > tiny:
+                hi += 1
+            cells += mm
+            prev, cur = cur, prev
+        sp = np.abs(y[2:] - y[:-2]) / (2 * dt)                   # sp[k]: speed at step k (k = 0 .. n_all - 1)
+        out = {}
+        for i, p in enumerate(probes):
+            kd = int(np.argmax(sp[:n_def, i]))
+            ka = int(np.argmax(sp[:, i]))
+            out[p] = (sp[kd, i] / v0, sp[ka, i] / v0, kd * dt - t_end, ka * dt - t_end)
+        return out, cells / (n_all * (n - 2))
+
+    def richardson(f):
+        r = []
+        for i in range(len(f) - 2):
+            f1, f2, f3 = f[i], f[i + 1], f[i + 2]
+            if (f1 - f2) * (f2 - f3) <= 0:
+                r.append((float("nan"), float("nan")))
+                continue
+            p = np.log2((f1 - f2) / (f2 - f3))
+            r.append((p, f3 + (f3 - f2) / (2 ** p - 1)))
+        return r
+
+    print(f"H177: tapered string, mass per length 1 -> {ratio:g}; rule rho^(-1/4) = {rule:.4f} for every taper length")
+    if jobs in ("all", "exact"):
+        print("\n(a) solved by frequencies (no grid) against the rule and the first-order correction 5.623 (1 + beta sigma)")
+        from scipy.special import ndtr
+        c2 = 0.25 - np.sqrt(2 * np.pi) * ndtr(1.0) * np.exp(0.5) * (0.5 + 2 * (c_tip ** 2 + 1) / (c_tip - 1) ** 2)
+        print(f"second order (an independent check's derivation, rederived here): excess = b + c2 b^2, b = beta sigma, c2 = 1/4 - sqrt(2 pi) Phi(1) e^(1/2) "
+              f"(1/2 + 2 (c_tip^2 + 1) / (c_tip - 1)^2) = {c2:.3f}")
+        print("taper  width  span  first order (b)    b + c2 b^2   by frequencies (top refined; on samples)  excess    (excess - b)/b^2  excess x taper  "
+              "same-energy amplitude  flux kept to  high-freq. transfer miss  omega x phase / beta  omega^2 x loss / 2 alpha")
+        rows = [(0.0, width, 80.0)] + [(T, width, 320.0) for T in (1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 30.0, 50.0, 100.0, 300.0)] + \
+               [(300.0, width, 80.0), (300.0, width, 160.0)] + [(T, wd, 160.0) for T in (3.0, 10.0, 30.0) for wd in (width / 2, width * 2)]
+        for T, wd, span in rows:
+            ex, flux, hf, e_amp, on_s, ph, am = by_frequencies(T, wd, span)
+            fo, eps = first_order(T, wd) if T else (2 / (1 + np.sqrt(ratio)), 0.0)
+            e = ex / rule - 1
+            so = (e - eps) / eps ** 2 if T else float("nan")
+            print(f"{T:6.1f} {wd:.4f} {span:4.0f}  {fo:.5f} ({eps:.5f})  {rule * (1 + eps + c2 * eps ** 2):.5f}    {ex:.6f} ({on_s:.6f})                 "
+                  f"{100 * e:+7.4f} %   {so:8.3f}        {100 * e * T:7.3f} %       {e_amp:.5f}             {flux:.1e}       {hf:.1e}                "
+                  f"{ph:.5f}              {am:.3f}", flush=True)
+
+    if jobs == "exact":
+        return
+    if jobs == "fine30":                                         # the costliest run alone (a separate launch)
+        jl = [(max(tapers), min(hs), width, courant)]
+    elif jobs == "test":                                         # the given tapers and spacings only
+        jl = [(T, h, width, courant) for T in tapers for h in hs]
+    else:                                                        # "all", or "rest" (all but the costliest)
+        jl = [(T, h, width, courant) for T in tapers for h in hs if not (jobs == "rest" and T == max(tapers) and h == min(hs))]
+        jl += [(10.0, h * 2, width * 2, courant) for h in hs[:4]]
+        jl += [(10.0, h / 2, width / 2, courant) for h in hs[1:4]]
+        jl += [(T, hs[1], width, courant / 2) for T in tapers]
+    jl = list(dict.fromkeys(jl))
+    cost = lambda j: (j[0] + 4.5) * (0.28 * j[0] + 0.5) / j[1] ** 2 / j[3]
+    groups = [[] for _ in range(workers)]
+    load = [0.0] * workers
+    for j in sorted(jl, key=cost, reverse=True):
+        i = int(np.argmin(load))
+        groups[i].append(j)
+        load[i] += cost(j)
+    import multiprocessing as mp, time as _time
+    ctx = mp.get_context("fork")
+    qu = ctx.Queue()
+
+    def worker(group):
+        for j in group:
+            t0 = _time.time()
+            res, frac = grid(*j)
+            qu.put((j, res, frac, _time.time() - t0))
+    procs = [ctx.Process(target=worker, args=(gp,)) for gp in groups if gp]
+    for pr in procs:
+        pr.start()
+    results = {}
+    for _ in range(len(jl)):
+        j, res, frac, sec = qu.get()
+        results[j] = res
+        print(f"  done: taper {j[0]:g}, h {j[1]:.4g}, width {j[2]:g}, time step factor {j[3]:g}: {res[0.5][0]:.5f} "
+              f"(share of cells worked {frac:.2f}, {sec:.0f} s)", flush=True)
+    for pr in procs:
+        pr.join()
+
+    print("\n(b) tip speed / incoming at the probe 0.5 past the taper (H14a's number), spacings halved, time step 0.9 h sqrt(ratio)")
+    print("width 0.01 unless given; observed order p and limit from each three successive spacings; first-order correction for comparison")
+    series = [(T, width, hs) for T in tapers] + [(10.0, width * 2, tuple(h * 2 for h in hs[:4])), (10.0, width / 2, tuple(h / 2 for h in hs[1:4]))]
+    for T, wd, hh in series:
+        f = [results[(T, h, wd, courant)][0.5][0] for h in hh if (T, h, wd, courant) in results]
+        hh = [h for h in hh if (T, h, wd, courant) in results]
+        if not f:
+            continue
+        fo, _ = first_order(T, wd)
+        print(f"taper {T:g}, width {wd:g}: " + ", ".join(f"h {h:.4g}: {v:.5f}" for h, v in zip(hh, f))
+              + f"   (by frequencies {by_frequencies(T, wd)[0]:.5f}, first order {fo:.4f}, rule {rule:.4f})")
+        for (p, lim), h in zip(richardson(f), hh[2:]):
+            lim2 = f[hh.index(h)] + (f[hh.index(h)] - f[hh.index(h) - 1]) / 3
+            print(f"    down to h {h:.4g}: observed order {p:.2f}, limit {lim:.5f}  (order 2 assumed: {lim2:.5f}; "
+                  f"order 1 assumed: {2 * f[hh.index(h)] - f[hh.index(h) - 1]:.5f})")
+        if len(f) >= 2:
+            diffs = [f[i] - f[i + 1] for i in range(len(f) - 1)]
+            print("    differences between successive spacings: " + ", ".join(f"{dd:+.5f}" for dd in diffs))
+
+    print(f"\n(c) probe position and stopping time: tip speed / incoming at each probe (stopping time as H14a, then {extra_t:g} later);"
+          " times of the largest speed counted from H14a's stopping time")
+    for j in sorted(results):
+        if j[3] != courant or j[2] != width:
+            continue
+        res = results[j]
+        print(f"taper {j[0]:g}, h {j[1]:.4g}: " + "; ".join(
+            f"+{p:g}: {res[p][0]:.5f} / {res[p][1]:.5f} (at {res[p][2]:+.4f} / {res[p][3]:+.4f})" for p in probes))
+
+    print("\n(d) time step halved at a fixed spacing (factor 0.45 instead of 0.9), probe 0.5")
+    for j in sorted(results):
+        if j[3] == courant:
+            continue
+        base = (j[0], j[1], j[2], courant)
+        if base in results:
+            b = results[base][0.5][0]
+            fo, _ = first_order(j[0], j[2])
+            print(f"taper {j[0]:g}, h {j[1]:.4g}: factor 0.9: {b:.5f}, factor 0.45: {results[j][0.5][0]:.5f}, change {results[j][0.5][0] - b:+.5f}"
+                  f" (grid's part at 0.9 against the first-order limit: {b - fo:+.5f})")
+
+    if jobs in ("all", "rest", "test"):
+        t0 = _time.time()
+        old = string_whip(3.0, ratio=ratio, h=1e-3, width=width)
+        new = grid(3.0, 1e-3, width, courant)[0][0.5][0]
+        print(f"\n(e) string_whip itself, taper 3, h 1e-3: {old:.12f}; this function's grid: {new:.12f}; difference {new - old:.1e} ({_time.time() - t0:.0f} s)")
+
+
+def freed_levels_larger_n(part="packets", packets=((30, 2.5), (60, 5.0)), variants=("base", "fine", "box"), Z1=0.8,
+                          h_per_n=1 / 120, box=3.5, box_wide=5.0, ecut_scaled=18.0, N=400000, seeds=(5, 6),
+                          quad_n=281, quad_eta=200000, fs=(0.375, 0.4375, 0.5, 0.5625, 0.625), fix_signs=True,
+                          levels=tuple(range(16, 132, 2)), level_boxes=(3.5, 5.0), level_fine=(30, 60, 90, 120)):
+    """H175: the amounts left over in H42 (third round), followed to larger n. At n = 60, spread 5, the
+    waves' freed energy ran from 0.76 to 0.53 (in units of 1 / n^2) through the passage and the classical
+    ensemble's from 0.84 to 0.64, and the freed share at the passage was 0.205 against 0.177: a difference
+    of 10 to 20 % in the amounts, not followed to larger n. The same passage (the charge drops suddenly
+    from 1 to 0.8 while a radial packet of s levels passes the nucleus) for packets of the same shape,
+    n = 30, 60, 90, 120 with spread n / 12 (2.5, 5, 7.5, 10), levels n +- 3.2 spreads.
+    The cut: the earlier waves counted only free states between 0 and the cut (18 / n^2), the ensemble's
+    share every E > 0 but its energy only below the cut. Here both sides are given both ways: "cut"
+    (0 < E < 18 / n^2) and "all" (every E > 0). The waves' "all" share is 1 minus what the packet keeps in
+    the bound states of charge 0.8 in the box, and the waves' "all" energy is (the packet's mean energy
+    in the new atom minus the bound part) over that share, with no free states needed.
+    Checks (variants): "base" the grid spacing n / 120 (0.25 at n = 30 as in H42) and the box
+    3.5 (n + span)^2; "fine" half that spacing; "box" the box 5 (n + span)^2. Two seeds for the ensemble.
+    Two diagnostics: (a) the single level n (no packet, no timing): the quantum freed share and energy
+    against the classical orbit of that n sampled evenly in time, for which the share is
+    (eta - sin eta) / pi with 1 - cos eta = 2 (1 - Z1), 0.0405 at any n; this splits the difference
+    into a part in the sudden change itself and a part in how the ensemble copies the packet. (b) the
+    share of the cloud inside r = 0.4 n^2 (the place where an orbit of n is freed), waves against
+    ensemble. The sign of each level's vector is fixed so that its largest lobe (at the outer turning
+    point) is positive; the number of vectors the solver gave with the other sign is printed, since the
+    older code took the solver's signs as they came.
+    Predictions, written before the first run:
+    (1) Matching the cut does not close the gap: counting the ensemble's share only below the cut lowers
+        it by less than 0.005 at the passage, and the waves' share counted over every E > 0 is larger
+        than the cut one by less than 0.01, so waves > ensemble stays either way.
+    (2) The difference is a quantum correction that shrinks about as 1 / n: the waves' share over the
+        ensemble's at the passage, 1.16 at n = 60, is 1.08 +- 0.04 at n = 120 (1.11 +- 0.04 at 90); the
+        waves' energy over the ensemble's, about 0.90 at n = 60, is 0.95 +- 0.03 at 120.
+    (3) The levels and the shares change by less than 1 % between the two spacings and between the two
+        boxes at every n.
+    (4) The single level shows the same sign (the waves free more, with less energy) and about the same
+        relative size, shrinking alike: the difference sits in the sudden change, not in the packet.
+    (5) The share of the cloud inside 0.4 n^2 agrees between waves and ensemble to 2 % at the passage.
+    (6) The solver's signs: all positive at the outer lobe (no flips), so the older runs stand.
+    Added after a first small run at n = 30 (which gave H42's numbers back: shares 0.052 to 0.097, energies
+    11.76 to 6.28 x 1e-4, fall 1.873), before any larger run: the drawn ensemble's mean energies scatter by
+    2 to 4 % between seeds at 100 000 orbits (the freed energy has a heavy tail), so the ensemble is now
+    also computed without drawing, by quadrature, and the ratios are taken against that; the draws stay
+    as a check.
+    After the run at n = 30 and 60 (before any run at 90 or 120): the single level frees 1.03 times the
+    orbit's share at n = 30 but 1.17 times at n = 60, and the packet at the passage 1.04 and 1.17 times:
+    the same numbers. A direct check of single levels against the box (n = 20, 30, 40, 60, boxes 2.5 to
+    7 n^2) gave shares 0.0225, 0.0399, 0.0472, 0.0479 (the orbit: 0.0405 at every n), steady in the box
+    once the box level that straddles zero is split at zero (raw, the box moves the share by up to 6 %
+    at n = 30). So the difference does not shrink steadily with n; it swings. A reading formed after
+    seeing this (not foretold): the new atom's level of energy E and the old level n cross in the
+    plane of place and motion at two points (going in and coming out), and the two ways interfere with
+    the phase n A(E), A the area between the two orbits (in units of n). Summed over the free levels,
+    the swing survives only from the edge at zero, a share P(0) sin(n A(0) + phase) / (n |A'(0)|), with
+    P(0) the orbit's share per unit energy at zero (0.1273), A(0) = 0.2546 and |A'(0)| = 0.2667 (both
+    from the two orbits, below): relative to the orbit's share 11.8 / n, with the period 2 pi / A(0) =
+    24.7 in n. Predictions for this reading, written before the runs that test it:
+    (7) part "levels": the single level's share over the orbit's, minus 1, swings with the period
+        24.7 +- 1.5 in n, and the envelope of its swing is 11.8 / n within 30 % from n = 20 to 130; the
+        phase is not foretold (fitted once, from n = 16 to 70 only, and then used from 70 to 130).
+    (8) The packet's share at the passage follows the single level's swing: waves over ensemble at
+        n = 90 and 120 is 1 + (the fitted swing at that n) within 0.03, whatever that gives, instead of
+        prediction (2).
+    (9) The levels' energies swing opposite to the shares (more freed share, less mean energy).
+    Before the runs at n = 90 and 120 (a small run of part "levels" at n = 16, 20, 24, 30, 40, 50, 60
+    fitted a = 1.02, phase -1.11): the fit gives the single level's swing +0.024 at n = 90 and -0.092
+    at n = 120, so (8) says waves over ensemble at the passage 1.02 +- 0.03 at n = 90 and 0.91 +- 0.03
+    at n = 120. A doubt written at the same time: in this family the packet gets narrower in time as n
+    grows (its angle spread is 1 / (sigma sqrt 2)), and the swing needs the packet to be at r = 0.4 n^2
+    going in and coming out at once (about 0.04 of a period apart), so in the packets at 90 and 120
+    the swing may be damped below the level's. The packet runs also print the plain average of the
+    levels' own swings, weighted by the packet's shares of them.
+    After the runs: (1) holds (the cut moves the ensemble's share by 0.0007 and the waves' by 0.0010 to
+    0.0013). (2) refuted: waves over ensemble at the passage 1.039 (raw; 0.994 split), 1.172, 1.067, 0.932
+    at n = 30, 60, 90, 120, energies (cut) 0.98, 0.78, 0.87, 1.08. (3) holds for the spacing (under 0.3 %
+    in shares and energies) and for the box from n = 60 on (under 1 %); at n = 30 the box moves the raw
+    share by 6 % and the raw energy by 7 % (the box level that straddles zero; the split share is steady).
+    (4) holds, more closely than foretold: the packet at the passage equals its middle level to 0.01 at
+    every n. (5) holds from n = 60 on (1.016, 0.990, 1.008), not at n = 30 (0.965). (6) holds (no flips).
+    (7) holds: fitted a = 1.005 on n <= 70, foretold part rms 0.026; free period 25.3, free amplitude
+    11.9 / n. (8) refuted at n = 90 (1.067 against 1.02 +- 0.03), holds at 120 (0.932 against 0.91 +-
+    0.03); the packet followed the level's own swing (+0.070, -0.068), the fit's phase drifted (true
+    period 25.3, not 24.7). The doubt (damping in narrow packets) was wrong. (9) holds at 54 of 58
+    levels; the 4 others have swings under 0.035. Seen after the runs, not foretold: A(0) = 2 (eta - sin eta)
+    = 2 pi x the orbit's share, so the period in n is 1 / 0.0405; the fall of the freed energy, waves
+    over ensemble, also swings: 1.505, 1.102, 0.821, 0.913.
+    After an independent check (box-free: exact bound s functions and a free part shot outward from the
+    nucleus; completeness to 5e-5), which confirmed the split at zero, the envelope, the period, the
+    ensemble quadrature and packet = middle level: (a) the numbers above at n = 30 (and the n = 60 fall)
+    were the raw box's; the headline now uses the split at zero for shares and energies (energies of
+    the straddling level's part above zero at the middle of that part), at every n: waves over ensemble
+    at the passage 0.99, 1.18, 1.07, 0.93, cut energies 1.03, 0.77, 0.87, 1.08, falls 1.505, 1.096,
+    0.821, 0.910 (the box-free check: within 0.001). (b) The phase is foretold, not only fitted, as the
+    check found: near the nucleus every s wave of a Coulomb charge goes as sin(int p dr - pi/4) (the
+    zero-energy wave sqrt(r) J1(sqrt(8 Z r)), J1(z) ~ sin(z - pi/4)), the same for both charges, so at
+    the one crossing the overlap is cos(A/2 - pi/4), the density of the freed part P(E)(1 + sin(n A(E)))
+    and the swing (11.8 / n) sin(0.2546 n - pi/2). Part "levels" now prints that and the full integral
+    of P(E) sin(n A(E)) with no fitted number. With the foretold phase, (8) would have given 1.079 at
+    n = 90 and 0.936 at 120, both within 0.03 of what was found; the prediction stays as written."""
+    from scipy.linalg import eigh_tridiagonal
+    import time
+    vals = {}
+    # the classical orbit of any n (units 1/n^2, places in n^2): freed while 1 - cos eta < rx = 2 (1 - Z1)
+    rx = 2 * (1 - Z1)
+    etac = np.arccos(1 - rx)
+    share_orb = (etac - np.sin(etac)) / np.pi
+    e_orb = -0.5 + (1 - Z1) * etac / (etac - np.sin(etac))
+    P0 = rx / np.pi * (1 - Z1) / (0.25 * np.sin(etac))                    # share per unit energy at zero
+    th = np.arcsin(np.sqrt(rx / 2))
+    A0 = 2 * ((2 * th + np.sin(2 * th)) - 2 * np.sqrt(2 * Z1 * rx))      # area between the orbits at E = 0
+    A1 = 2 * (2 / 3) * rx ** 1.5 / np.sqrt(2 * Z1)                        # minus its slope in E
+    env = P0 / (A1 * share_orb)
+    if part == "levels":
+        print(f"orbit: share {share_orb:.5f}, mean freed energy {e_orb:.4f}; P(0) {P0:.4f}, A(0) {A0:.4f}, |A'(0)| {A1:.4f}: "
+              f"swing envelope {env:.2f} / n, period {2 * np.pi / A0:.2f} in n")
+        print("  n   spacing  | box 3.5 n^2: share  split share  energy split | box 5 n^2: split share  energy split | "
+              "share/orbit - 1   envelope   energy/orbit - 1   (fine grid: split share, energy)")
+        rows = []
+        for nl in levels:
+            res = []
+            for bf in level_boxes + ((level_boxes[0], 0.5),) if nl in level_fine else level_boxes:
+                bfac, hf = (bf if isinstance(bf, tuple) else (bf, 1.0))
+                h = h_per_n * nl * hf
+                R = bfac * nl * nl
+                r = h * np.arange(1, int(R / h))
+                off = np.full(len(r) - 1, -0.5 / h ** 2)
+                e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r, off, select="i", select_range=(nl - 1, nl - 1))
+                v = v[:, 0]
+                eb, vb = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(-1.0, 0.0))
+                ef, vf = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="i", select_range=(len(eb), len(eb) + 1))
+                pb, pf = (vb.T @ v) ** 2, (vf.T @ v) ** 2
+                sa = 1 - pb.sum()
+                ea = (e[0] + (1 - Z1) * np.sum(v * v / r) - np.sum(pb * eb)) / sa
+                # each box level spread evenly over the cell between the midpoints to its neighbours; zero
+                # falls in the top bound level's cell or in the lowest free level's cell
+                mid = 0.5 * (eb[-1] + ef[0])
+                if mid > 0:
+                    a_ = 0.5 * (eb[-2] + eb[-1]); frac = mid / (mid - a_)
+                    ss = sa + frac * pb[-1]; es = (sa * ea + frac * pb[-1] * 0.5 * mid) / ss
+                else:
+                    b_ = 0.5 * (ef[0] + ef[1]); frac = -mid / (b_ - mid)
+                    ss = sa - frac * pf[0]; es = (sa * ea - pf[0] * ef[0] + (1 - frac) * pf[0] * 0.5 * b_) / ss
+                res.append((sa, ss, es * nl * nl, h))
+            q = res[0][1] / share_orb - 1
+            rows.append(dict(n=nl, share_raw=res[0][0], share=res[0][1], energy=res[0][2], share_box5=res[1][1],
+                             energy_box5=res[1][2], share_fine=res[2][1] if len(res) > 2 else None,
+                             energy_fine=res[2][2] if len(res) > 2 else None, swing=q))
+            fine = f"   ({res[2][1]:.5f}, {res[2][2]:.4f})" if len(res) > 2 else ""
+            print(f"{nl:4d}  {res[0][3]:.4f}  |  {res[0][0]:.5f}   {res[0][1]:.5f}     {res[0][2]:.4f}     |  {res[1][1]:.5f}     "
+                  f"{res[1][2]:.4f}      |  {q:+.4f}          {env / nl:.4f}     {res[0][2] / e_orb - 1:+.4f}{fine}", flush=True)
+        # one phase (and, as a check, a free amplitude) fitted on n <= 70, the rest foretold
+        nn = np.array([rw["n"] for rw in rows], float); qq = np.array([rw["swing"] for rw in rows])
+        fit = nn <= 70
+        X = np.c_[env / nn * np.sin(A0 * nn), env / nn * np.cos(A0 * nn)]
+        coef, *_ = np.linalg.lstsq(X[fit], qq[fit], rcond=None)
+        amp, phase = np.hypot(*coef), np.arctan2(coef[1], coef[0])
+        pred = X @ coef
+        print(f"fit on n <= 70 of swing = a x {env:.2f}/n x sin({A0:.4f} n + phase): a = {amp:.3f}, phase = {phase:.3f}")
+        print("   n   swing    foretold from the fit   difference")
+        for x_, y_, p_ in zip(nn, qq, pred):
+            print(f"{x_:4.0f}   {y_:+.4f}   {p_:+.4f}                  {y_ - p_:+.4f}{'   (fitted)' if x_ <= 70 else ''}")
+        print(f"rms difference, fitted part {np.sqrt(np.mean((qq - pred)[fit] ** 2)):.4f}, foretold part {np.sqrt(np.mean((qq - pred)[~fit] ** 2)):.4f}")
+        # the period, free: scan the frequency and fit amplitude and phase at each
+        best = []
+        for k in np.linspace(0.15, 0.40, 251):
+            Xk = np.c_[np.sin(k * nn) / nn, np.cos(k * nn) / nn]
+            ck, *_ = np.linalg.lstsq(Xk, qq, rcond=None)
+            best.append((np.sum((qq - Xk @ ck) ** 2), k, np.hypot(*ck)))
+        b = min(best)
+        print(f"free frequency over all n: best {b[1]:.4f} (period {2 * np.pi / b[1]:.2f}), amplitude {b[2]:.2f} / n, rms {np.sqrt(b[0] / len(nn)):.4f}")
+        hi_n = nn >= 70
+        bh = []
+        for k in np.linspace(0.15, 0.40, 2501):
+            Xk = np.c_[np.sin(k * nn[hi_n]) / nn[hi_n], np.cos(k * nn[hi_n]) / nn[hi_n]]
+            ck, *_ = np.linalg.lstsq(Xk, qq[hi_n], rcond=None)
+            bh.append((np.sum((qq[hi_n] - Xk @ ck) ** 2), k, np.hypot(*ck)))
+        bh = min(bh)
+        print(f"free frequency on n >= 70: best {bh[1]:.4f} (period {2 * np.pi / bh[1]:.2f}), amplitude {bh[2]:.2f} / n")
+        # the phase foretold (added after an independent check): near the nucleus every s wave of a Coulomb
+        # charge goes as sin(int p dr - pi/4), the same for both charges, so at the one crossing the overlap
+        # is cos(A/2 - pi/4) (the phase difference has its top there) and the freed part's density is
+        # P(E) (1 + sin(n A(E))); integrated from zero by parts: swing = (env / n) sin(A(0) n - pi/2)
+        fore = env / nn * np.sin(A0 * nn - np.pi / 2)
+        # the same with no expansion: s + int P(E) sin(n A(E)) dE over the free energies (units 1/n^2)
+        xq = np.linspace(0, 30, 600001)[1:]
+        epq = xq ** 2
+        wq = 2 * xq * (xq[1] - xq[0])
+        rxe = (1 - Z1) / (epq + 0.5)                                   # where the orbit is freed at energy E
+        etae = np.arccos(1 - rxe)
+        Pe = (1 - np.cos(etae)) / np.pi * (1 - Z1) / ((epq + 0.5) ** 2 * np.sin(etae))
+        a_, b2 = 2 * epq, 2 * Z1
+        Nnew = np.sqrt(rxe * (a_ * rxe + b2)) + b2 / np.sqrt(a_) * np.arcsinh(np.sqrt(a_ * rxe / b2))
+        Ae = 2 * ((etae + np.sin(etae)) - Nnew)
+        full = np.array([np.sum(wq * Pe * np.sin(m * Ae)) for m in nn]) / share_orb
+        print(f"checks of the integral: int P dE = {np.sum(wq * Pe):.6f} (orbit {share_orb:.6f}); A at E -> 0: {Ae[0]:.5f} (A(0) {A0:.5f})")
+        print("   n   swing    foretold (11.8/n) sin(0.2546 n - pi/2)   full integral, no fitted number   fit on n <= 70")
+        for x_, y_, f_, g_, p_ in zip(nn, qq, fore, full, pred):
+            print(f"{x_:4.0f}   {y_:+.4f}   {f_:+.4f}                                {g_:+.4f}                            {p_:+.4f}")
+        rms = lambda d, m: np.sqrt(np.mean(d[m] ** 2))
+        for lab, m in (("all", nn > 0), ("n >= 30", nn >= 30), ("n >= 70", nn >= 70), ("n >= 100", nn >= 100)):
+            print(f"rms difference, {lab:8s}: foretold phase -pi/2 {rms(qq - fore, m):.4f}, full integral {rms(qq - full, m):.4f}, "
+                  f"fit on n <= 70 (phase {phase:.3f}) {rms(qq - pred, m):.4f}")
+        win = []
+        for lo_ in range(16, int(nn.max()) - 22, 12):
+            m = (nn >= lo_) & (nn <= lo_ + 24)
+            cw, *_ = np.linalg.lstsq(X[m], qq[m], rcond=None)
+            win.append((lo_, lo_ + 24, np.arctan2(cw[1], cw[0])))
+        print("phase fitted in sliding windows (amplitude free, period 1/0.0405): "
+              + ", ".join(f"n {a1}-{a2}: {p:.2f}" for a1, a2, p in win) + f"   (-pi/2 = {-np.pi / 2:.3f})")
+        return dict(orbit=dict(share=share_orb, energy=e_orb, P0=P0, A0=A0, A1=A1, envelope=env), rows=rows,
+                    fit=dict(a=amp, phase=phase, coef=coef.tolist()), free_frequency=b[1], free_amplitude=b[2],
+                    free_frequency_70=bh[1], free_amplitude_70=bh[2], foretold=fore.tolist(), full=full.tolist(),
+                    windows=win)
+    for n0, sigma in packets:
+        span = int(round(3.2 * sigma))
+        lo, hi = n0 - span, n0 + span
+        n = np.arange(lo, hi + 1)
+        c = np.exp(-0.5 * ((n - n0) / sigma) ** 2); c /= np.linalg.norm(c)
+        T = 2 * np.pi * n0 ** 3
+        ecut = ecut_scaled / n0 ** 2
+        s2 = n0 ** 2
+        # the classical ensemble (as freed_classical, with both cuts and the cloud inside 0.4 n0^2)
+        sn = sigma / np.sqrt(2)
+        ens = {}
+        for seed in seeds:
+            rng = np.random.default_rng(seed)
+            nc = rng.normal(n0, sn, N)
+            phi0 = rng.normal(np.pi, 1 / (2 * sn), N)
+            rows = []
+            for f in fs:
+                M = np.mod(phi0 + f * T / nc ** 3, 2 * np.pi)
+                a, b = np.zeros_like(M), np.full_like(M, 2 * np.pi)
+                for _ in range(60):
+                    mid = 0.5 * (a + b)
+                    g = mid - np.sin(mid) - M
+                    a, b = np.where(g < 0, mid, a), np.where(g < 0, b, mid)
+                rr = nc ** 2 * (1 - np.cos(0.5 * (a + b)))
+                E = -0.5 / nc ** 2 + (1 - Z1) / np.maximum(rr, 1e-9)
+                free = E > 0
+                cut = free & (E < ecut)
+                rows.append(dict(share_all=free.mean(), share_cut=cut.mean(), e_all=E[free].mean() * s2,
+                                 e_cut=E[cut].mean() * s2, inside=(rr < 0.4 * s2).mean()))
+            ens[seed] = rows
+        # the same ensemble without drawing: n on Gauss-Hermite nodes, the time along each orbit on an even
+        # grid of the eccentric angle (dM = (1 - cos eta) d eta), the starting angle's Gaussian as the weight;
+        # the freed energy's heavy tail (density ~ E^-5/2) makes the drawn mean energy noisy
+        sphi = 1 / (2 * sn)
+        def quadrature(qn, qe):
+            xg = np.linspace(-7, 7, qn)                       # n = n0 + sn x on an even grid (the starting
+            wg = np.exp(-0.5 * xg ** 2); wg /= wg.sum()       # angle swings fast with n, so not Gauss-Hermite)
+            de = 2 * np.pi / qe
+            etq = de * (np.arange(qe) + 0.5)
+            Mq, jq = etq - np.sin(etq), 1 - np.cos(etq)
+            rows = []
+            for f in fs:
+                acc = np.zeros(6)
+                for x, w in zip(xg, wg):
+                    nn = n0 + sn * x
+                    d = np.mod(Mq - (np.pi + f * T / nn ** 3) + np.pi, 2 * np.pi) - np.pi
+                    wt = w * np.exp(-0.5 * (d / sphi) ** 2) / (np.sqrt(2 * np.pi) * sphi) * jq * de
+                    Esc = (-0.5 + (1 - Z1) / jq) * s2 / nn ** 2
+                    fr = Esc > 0
+                    ct = fr & (Esc < ecut_scaled)
+                    acc += [wt.sum(), wt[fr].sum(), wt[ct].sum(), (wt * Esc)[fr].sum(), (wt * Esc)[ct].sum(),
+                            wt[nn ** 2 * jq < 0.4 * s2].sum()]
+                rows.append(dict(share_all=acc[1] / acc[0], share_cut=acc[2] / acc[0], e_all=acc[3] / acc[1],
+                                 e_cut=acc[4] / acc[2], inside=acc[5] / acc[0], norm=acc[0]))
+            return rows
+        ens["quad"] = quadrature(quad_n, quad_eta)
+        half = quadrature(quad_n // 2, quad_eta // 2)
+        qdev = max(abs(a_[k] / b_[k] - 1) for a_, b_ in zip(half, ens["quad"]) for k in ("share_all", "share_cut", "e_all", "e_cut", "inside"))
+        # the classical single orbit of n0, sampled evenly in time (quadrature in the eccentric angle)
+        eta = np.linspace(0, np.pi, 2000001)[1:]
+        wt = 1 - np.cos(eta)
+        Es = -0.5 + (1 - Z1) / wt
+        fr, ct = Es > 0, (Es > 0) & (Es < ecut_scaled)
+        orbit = dict(share_all=np.trapezoid(wt * fr, eta) / np.trapezoid(wt, eta),
+                     share_cut=np.trapezoid(wt * ct, eta) / np.trapezoid(wt, eta),
+                     e_all=np.trapezoid(wt * Es * fr, eta) / np.trapezoid(wt * fr, eta),
+                     e_cut=np.trapezoid(wt * Es * ct, eta) / np.trapezoid(wt * ct, eta))
+        etac = np.arccos(1 - 2 * (1 - Z1))
+        print(f"\n=== n = {n0}, spread {sigma}: levels {lo}..{hi}, cut {ecut_scaled}/n^2 = {ecut:.3e} ===")
+        print(f"classical single orbit: share all {orbit['share_all']:.5f} (closed form (eta - sin eta)/pi = "
+              f"{(etac - np.sin(etac)) / np.pi:.5f}; mean energy all {orbit['e_all']:.4f}, closed form "
+              f"{-0.5 + (1 - Z1) * etac / (etac - np.sin(etac)):.4f}), share cut {orbit['share_cut']:.5f}, energy cut {orbit['e_cut']:.4f}")
+        for seed in ("quad",) + tuple(seeds):
+            lab = f"ensemble drawn, seed {seed} ({N} orbits)" if seed != "quad" else f"ensemble by quadrature ({quad_n} x {quad_eta}; weight sum {min(rw['norm'] for rw in ens['quad']):.6f}; half the nodes and points change it by at most {qdev:.1e} relative)"
+            print(f"{lab}:\n        time   share all  share cut  energy all  energy cut  inside 0.4 n^2")
+            for f, rw in zip(fs, ens[seed]):
+                print(f"        {f:6.4f}  {rw['share_all']:.4f}     {rw['share_cut']:.4f}     {rw['e_all']:7.4f}     {rw['e_cut']:7.4f}     {rw['inside']:.4f}")
+        vals[n0] = dict(sigma=sigma, ensemble={str(s): ens[s] for s in ens}, orbit=orbit, waves={})
+        for var in variants:
+            h = h_per_n * n0 * (0.5 if var == "fine" else 1.0)
+            R = (box_wide if var == "box" else box) * hi ** 2
+            t0 = time.time()
+            r = h * np.arange(1, int(R / h))
+            off = np.full(len(r) - 1, -0.5 / h ** 2)
+            e, v = eigh_tridiagonal(1 / h ** 2 - 1 / r, off, select="i", select_range=(lo - 1, hi - 1))
+            flips = int(np.sum(v[np.argmax(np.abs(v), axis=0), np.arange(v.shape[1])] < 0))
+            if fix_signs:
+                v = v * np.sign(v[np.argmax(np.abs(v), axis=0), np.arange(v.shape[1])])
+            defect = n0 - 1 / np.sqrt(-2 * e[n0 - lo])
+            eb, vb = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(-1.0, 0.0))
+            B = vb.T @ v
+            del vb
+            K = v.T @ (v / r[:, None])
+            H1 = np.diag(e) + (1 - Z1) * K                       # the new atom's energy among the packet's levels
+            ef, vf = eigh_tridiagonal(1 / h ** 2 - Z1 / r, off, select="v", select_range=(0.0, ecut))
+            F = vf.T @ v
+            del vf
+            inside_mask = r < 0.4 * s2
+            mid = 0.5 * (eb[-1] + ef[0])
+            def split(pb, pf, sa, eall_sum):
+                """the box level that straddles zero spread evenly over its cell (midpoints to its neighbours)
+                and split at zero: share all, share cut, energy all, energy cut (units 1/n0^2)"""
+                if mid > 0:                       # zero in the top bound level's cell: its part above zero is freed
+                    add = mid / (mid - 0.5 * (eb[-2] + eb[-1])) * pb[-1]
+                    ds, de = add, add * 0.5 * mid
+                else:                             # zero in the lowest free level's cell: its part below zero is bound
+                    b_ = 0.5 * (ef[0] + ef[1])
+                    frac = -mid / (b_ - mid)
+                    ds, de = -frac * pf[0], -pf[0] * ef[0] + (1 - frac) * pf[0] * 0.5 * b_
+                return (sa + ds, pf.sum() + ds, (eall_sum + de) / (sa + ds) * s2, (np.sum(pf * ef) + de) / (pf.sum() + ds) * s2)
+            # the single level n0
+            k0 = n0 - lo
+            pf0, pb0 = F[:, k0] ** 2, B[:, k0] ** 2
+            sa0 = 1 - pb0.sum()
+            sp0 = split(pb0, pf0, sa0, H1[k0, k0] - np.sum(pb0 * eb))
+            lvl = dict(share_cut=pf0.sum(), share_all=sa0, e_cut=np.sum(pf0 * ef) / pf0.sum() * s2,
+                       e_all=(H1[k0, k0] - np.sum(pb0 * eb)) / sa0 * s2, share_split=sp0[0], e_all_split=sp0[2],
+                       e_cut_split=sp0[3])
+            print(f"\n-- waves, {var}: spacing {h:.4f}, box {R:.0f} ({len(r)} points), {len(ef)} free states below the cut, "
+                  f"{len(eb)} bound states of charge {Z1}; solver signs flipped at the outer lobe: {flips} of {len(n)}; "
+                  f"level {n0} sits at n - ({defect:.4f}) on this grid; {time.time() - t0:.0f} s")
+            print(f"single level {n0}: share all {lvl['share_all']:.5f} (orbit {orbit['share_all']:.5f}, ratio {lvl['share_all'] / orbit['share_all']:.4f}), "
+                  f"share cut {lvl['share_cut']:.5f}, energy all {lvl['e_all']:.4f} (orbit {orbit['e_all']:.4f}, ratio {lvl['e_all'] / orbit['e_all']:.4f}), "
+                  f"energy cut {lvl['e_cut']:.4f} (orbit {orbit['e_cut']:.4f}, ratio {lvl['e_cut'] / orbit['e_cut']:.4f}); "
+                  f"split at zero: share {lvl['share_split']:.5f} (ratio {lvl['share_split'] / orbit['share_all']:.4f}), "
+                  f"energy all {lvl['e_all_split']:.4f} (ratio {lvl['e_all_split'] / orbit['e_all']:.4f}), "
+                  f"energy cut {lvl['e_cut_split']:.4f} (ratio {lvl['e_cut_split'] / orbit['e_cut']:.4f})")
+            each = np.array([split(B[:, k] ** 2, F[:, k] ** 2, 1 - np.sum(B[:, k] ** 2), H1[k, k] - np.sum(B[:, k] ** 2 * eb))[0]
+                             for k in range(len(n))])
+            lvl["levels_weighted"] = float(np.sum(c ** 2 * each))
+            print(f"the levels' own split shares averaged with the packet's weights: {lvl['levels_weighted']:.5f} "
+                  f"(over the orbit's {lvl['levels_weighted'] / orbit['share_all']:.4f}); each level's: "
+                  + " ".join(f"{x / orbit['share_all']:.3f}" for x in each))
+            print("raw (each box level counted whole on its side): time  share all  share cut  energy all  energy cut  inside 0.4 n^2  mean r / n^2")
+            rows = []
+            for i, f in enumerate(fs):
+                psi = c * np.exp(-1j * e * f * T)
+                pf, pb = np.abs(F @ psi) ** 2, np.abs(B @ psi) ** 2
+                sa = 1 - pb.sum()
+                esum = np.real(np.conj(psi) @ H1 @ psi) - np.sum(pb * eb)
+                cloud = np.abs(v @ psi) ** 2
+                sp = split(pb, pf, sa, esum)
+                rw = dict(share_all=sa, share_cut=pf.sum(), e_all=esum / sa * s2, e_cut=np.sum(pf * ef) / pf.sum() * s2,
+                          inside=cloud[inside_mask].sum(), mean_r=np.sum(cloud * r) / s2, share_split=sp[0],
+                          share_cut_split=sp[1], e_all_split=sp[2], e_cut_split=sp[3])
+                rows.append(rw)
+                print(f"        {f:6.4f}  {rw['share_all']:.4f}     {rw['share_cut']:.4f}     {rw['e_all']:7.4f}     {rw['e_cut']:7.4f}     "
+                      f"{rw['inside']:.4f}          {rw['mean_r']:.4f}")
+            print("split at zero (the headline): time  share all  share cut  energy all  energy cut | waves/ensemble (quadrature): "
+                  "share all  share cut  energy all  energy cut  inside 0.4 n^2")
+            for f, rw, q in zip(fs, rows, ens["quad"]):
+                print(f"        {f:6.4f}  {rw['share_split']:.4f}     {rw['share_cut_split']:.4f}     {rw['e_all_split']:7.4f}     "
+                      f"{rw['e_cut_split']:7.4f}   |  {rw['share_split'] / q['share_all']:.4f}   {rw['share_cut_split'] / q['share_cut']:.4f}   "
+                      f"{rw['e_all_split'] / q['e_all']:.4f}   {rw['e_cut_split'] / q['e_cut']:.4f}   {rw['inside'] / q['inside']:.4f}", flush=True)
+            fall_c = ens["quad"][0]["e_cut"] / ens["quad"][-1]["e_cut"]
+            fall_raw = rows[0]["e_cut"] / rows[-1]["e_cut"]
+            fall_w = rows[0]["e_cut_split"] / rows[-1]["e_cut_split"]
+            print(f"fall of the freed energy (cut, split): waves {fall_w:.3f}, ensemble {fall_c:.3f}, ratio {fall_w / fall_c:.3f} "
+                  f"(raw: waves {fall_raw:.3f}, ratio {fall_raw / fall_c:.3f})")
+            vals[n0]["waves"][var] = dict(h=h, R=R, free_states=len(ef), flips=flips, defect=defect, level=lvl, rows=rows,
+                                          fall_waves=fall_w, fall_ensemble=fall_c)
+            del F, B, v
+    return vals
+
+
+def plate_sync_threshold(N=10, seeds=(19, 20), part="all", mu=0.1, th0_mass=0.6, M_swing=30.0,
+                         masses=(1500.0, 1000.0, 800.0, 650.0, 550.0, 470.0, 400.0, 350.0, 300.0, 260.0, 220.0, 180.0),
+                         th0s=(0.22, 0.25, 0.27, 0.28, 0.285, 0.29, 0.295, 0.30, 0.305, 0.31, 0.32, 0.35),
+                         in_step_th0s=(0.15, 0.20, 0.25), light=(20.0, 15.0, 10.0, 8.0),
+                         T=3000.0, T_long=12000.0, rtols=(1e-8, 1e-10), workers=4, npts=2048,
+                         diag_seeds=(19, 20, 21, 22, 23, 24), diag_th0s=(0.29, 0.30, 0.31, 0.32, 0.33, 0.34),
+                         swaps=((19, 20), (20, 19)), reduced_th0s=(0.26, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.36),
+                         start_seeds=tuple(range(31, 43)), start_th0s=(0.20, 0.25, 0.28, 0.31, 0.34, 0.37, 0.40, 0.44),
+                         floquet_cases=((0.40, 30.0), (0.58, 30.0), (0.60, 30.0), (0.64, 30.0), (0.60, 300.0))):
+    """H176: the two thresholds of H64's pendulums on a rolling plate, derived. H64 found (real
+    pendulums, sin x, each kept going by its escapement x'' + mu ((x / th0)^2 - 1) x', the plate free
+    to roll) that they fall into step only on a plate lighter than between 1000 and 300 times one
+    pendulum (swing 1.26), and, on a plate of 30, only above a largest swing between 0.52 and 0.63;
+    below it they settle where their pushes on the plate cancel. It attributed this to the swing-
+    dependent frequency by switching terms on and off, without a derivation.
+    The derivation (first order in m / M and in the escapement; pendulum mass m = 1, length 1, plate
+    mass M). The plate's momentum gives X = -(m / (M + N m)) sum sin x_j exactly, and pendulum i feels
+    the force F_i = (m / M) cos x_i sum_j (sin x_j)'' to first order (the denominator M + m sum sin^2 x_j
+    taken as M). Averaged over one swing (each pendulum's own swing worked out exactly, with Jacobi's
+    functions; first Fourier parts only): the plate passes on the first part of (sin x_j)'', -Omega^2
+    s1 cos phi_j, and the receiving pendulum's cos x_i = C0 + C2 cos 2 phi_i + ... turns it into a pull
+    on its swing size, weight (C0 - C2 / 2), and on its phase, weight (C0 + C2 / 2). Directly the push
+    only shifts the frequency (cos of the phase difference: no pull into step). What pulls into step is
+    the swing: a pendulum ahead of the others is pushed to a larger swing (relaxing at the escapement's
+    rate mu') and a larger swing is a slower pendulum (Omega(a) falls with a, b = -a dOmega/da, a^2/8 for
+    small swings). Taking the swing as following (pull small against mu') leaves Kuramoto's model with
+    a phase lag: per pair k_s sin(dphase) + k_r cos(dphase),
+        k_s = (m / M) (A_I s1 / 2) (b / mu') (C0 - C2 / 2),   k_r = (m / M) (A_I s1 / 2) (C0 + C2 / 2),
+    A_I = dA / dI the change of the swing's first part with the action (1 / a for small swings).
+    For small swings k_s = (m / M) a^2 / (16 mu): heavier plate, smaller swing, stronger escapement:
+    weaker pull. Mapping: K = (N - 1) k_s against K_c = 2 / (pi g(0)) = sqrt(8 / pi) sigma for a bell of
+    width sigma (the realised spread times Omega(a)), or with the lag and the bell exactly (Kuramoto-
+    Sakaguchi), or for the ten drawn frequencies the coupling where all ten lock. On a light plate the
+    swing does not follow the pull and the full averaged equations are needed: the state where the
+    pushes cancel (the mean push zero) is then stable when the pull through the swing is weaker than
+    the plate's direct frequency shift: for small swings and alike pendulums it is unstable only if
+    b > k (1/2 - 9 a^2 / 16), k = (N - 1) m / (2 M), i.e. above a^2 = (k / 2) / (1/8 + 9 k / 16) (a
+    turning angle of 0.60 at M = 30, from small-swing formulas without the pendulum's own share of
+    the plate's push). Both thresholds come out of one stability condition of the cancelling
+    state, solved here with the swing's averages worked out at its full size (the dispersion relation
+    1 + i kA gR G1 + i kP gP G0 + b kA gP G2 = 0 over the bell of frequencies; the state is unstable
+    when a root lies to the right; counted by the winding of the left side along the imaginary axis).
+    The in-step state, by the same equations, is stable at every swing (the swing's slowing b > 0), so
+    below the swing threshold both are stable and the start decides.
+    Predictions, written before any new run (the numbers are the derived formulas evaluated, printed
+    by part="predict"; seeds 19 (H64's) and 20 differ only in the draw of frequencies and starts):
+    (1) Plate mass, th0 = 0.6 (turning angle 1.210; Omega 0.909, so the realised spreads 0.00737 and
+        0.00867 become 0.00670 and 0.00788). The cancelling state turns unstable below M = 467 (seed 19)
+        and 393 (seed 20) (plain Kuramoto, K = 9 k_s against sqrt(8/pi) sigma, the lag left out: 478 and
+        407; with the drawn width 0.01 instead of the realised one: 338); all ten lock (phase model,
+        the ten drawn frequencies) below M = 274 (seed 19) and 347 (seed 20). Testable: (1a) the
+        heaviest plate on which all ten lock (spread of frequencies under a tenth of the natural one)
+        lies within 20 % of 274 and 347; (1b) on plates of 1.5 times the onset or heavier (700 and
+        590) the spread stays at 0.9 of the natural one or more; (1c) in step their mean frequency is
+        0.9098 + 2.074 / M (seed 19; 0.9096 for seed 20) within 0.001 and a tenth of the shift.
+        This places H64's bracket (1000 to 300) at its light end: the threshold is near 300 to 450,
+        not near 1000. (A first rough estimate by hand, with small-swing formulas at swing 1.26, gave
+        830; the swing's exact averages take a third off the pull.)
+    (2) Swing, plate mass 30: the cancelling state turns unstable above a turning angle 0.603 (th0 =
+        0.301) to first order and 0.593 (th0 = 0.296) with the denominator M + m sum sin^2 x (second
+        order); the same for both seeds (the spread is small against the plate's shift here). The
+        small-swing closed form gives 0.598. Testable: from random starts the change from the
+        cancelling state (order under 0.2) to step (order over 0.9) lies between th0 = 0.285 and 0.315
+        (turning angle 0.57 to 0.63) for both seeds. Note: to first order th0 = 0.30 is just below
+        the threshold, while H64 saw it in step; only with the second-order shift is it above.
+        The same relation gives 7 of H64's 8 switched cases (plate mass 30) right: cancelling for a
+        linear restoring force at both swings, for the linear push at th0 0.3, in step for the real
+        force at 0.6 with either push; the eighth (real force, real push, th0 0.3) is the marginal one.
+    (3) Below the swing threshold the in-step state is also stable: started in step at th0 = 0.15, 0.2
+        and 0.25 (M = 30) they stay in step (order above 0.9), both seeds.
+    (4) On light plates at th0 = 0.6 no return of the cancelling state (to first order it stays
+        unstable down to M = 2): in step at M = 20, 15, 10, 8 (low confidence below 15, where N m / M
+        nears 1 and the first order fails).
+    (5) The integrator's tolerance (1e-8 and 1e-10), the run length (3000 and 12000) and the window
+        (last quarter or last half) move no threshold by more than one step of the scans.
+    After the first run (written then, before the second and third): (1) holds: all ten lock on
+    plates of 260 and lighter (seed 19; 300 in one column) and 300 and lighter (seed 20; 350 in two
+    columns), against 274 and 347. (2) holds for seed 19 (cancelling at th0 0.295, in step at 0.300)
+    but is refuted by seed 20 (cancelling up to th0 0.32, in step at 0.35). The cause is looked for
+    in a second run: the cancelling state of exactly ten (not a continuum) in the averaged
+    equations, for several arrangements of the phases; the averaged equations of ten run from the
+    same starts; and the starts of seed 19 swapped with those of seed 20.
+    After the second run (written then, before the third): the start decides, not the frequencies
+    (seed 19's frequencies with seed 20's starts stay cancelling to th0 0.34; seed 20's with seed
+    19's starts are in step from 0.29), and for exactly ten the evenly spread cancelling state is
+    unstable only above a turning angle 0.650, the arrangement 4 + 3 + 3 above 0.664 and two opposite
+    groups of five above 0.801, while the in-step state is stable at every swing. So H64's swing
+    threshold is no threshold: below 0.65 both states are stable and the start decides; between 0.65
+    and 0.80 some cancelling arrangements survive. Foretold for a third run, twelve new draws (seeds
+    31 to 42) at plate mass 30: all twelve in step at th0 0.40 and 0.44 (turning angle 0.80 and
+    0.89); some, but not all, in step at th0 0.28 to 0.34; fewer in step the smaller the swing.
+    After the third run: holds. All twelve in step at th0 0.40 and 0.44 (and already at 0.37, turning
+    angle 0.74: the two-group arrangements are not reached from random starts); in step 1, 1, 1, 2, 7
+    of 12 at th0 0.20, 0.25, 0.28, 0.31, 0.34 (one draw, seed 40, in step at every swing tried). Half
+    the draws are in step between turning angles 0.62 and 0.68, about the exact threshold 0.650 of the
+    evenly spread state (a pattern seen after the run). (3), (4) and (5) hold; (1b) is missed by a hair
+    (24 of 28 entries at 0.90 of the natural spread or more, four at 0.888 to 0.892).
+    After an independent check (its own averaging, Floquet multipliers of the full equations, 744 runs
+    of its own integrator), written then: (a) the mass threshold's variants of equal standing (first
+    order in m / M; first harmonic or all harmonics; swing following or free) give all ten locked below
+    M = 245 to 319 (seed 19) and 346 to 364 (seed 20); its first-harmonic phase model gives 279 and 350
+    (here 274 and 347), its k_s and k_r at th0 0.6 are 0.5758 and 0.1977 per unit m / M (here 0.5684
+    and 0.2074). The higher harmonics are not small at a turning angle of 1.21, so the derived mass
+    threshold is good to about 15 %, and its closeness to the brackets is partly where the series was
+    cut. (b) The evenly spread ten and the two opposite groups of five are exact solutions of the full
+    equations with the plate still (odd harmonics only, summing to zero), so their stability needs no
+    averaging: part="floquet" (written after the check, to verify it) gives for the evenly spread ten
+    at M = 30 a slow growing pair at every turning angle tried (+8.7e-4 at 0.40, +2.2e-3 at 0.58,
+    +2.4e-3 at 0.60, +3.0e-3 at 0.64; an e-fold in some 60 swings at 0.60): the third harmonic of the
+    push, which the first-harmonic averaged equations hold exactly neutral and the criterion of
+    part="after" (largest real part above 1e-7) counted as stable. The oscillating first-harmonic
+    pair is stable at 0.58 and grows at 0.64 (+3.6e-3; the check: crossing at 0.612, not 0.650). The
+    check gives two groups of five stable to 0.780 (not 0.801) but with nine multipliers exactly 1
+    (five opposite pairs at any phases are all plate-still states). So the claim of the second note,
+    "below 0.65 both states are stable", is wrong for the evenly spread state: what the runs settle in
+    below about 0.65 are drifting states (frequencies spread, order 0.03 to 0.06) whose pushes nearly
+    cancel. (c) At turning angles 0.68 and above, T = 3000 leaves some runs on their way (the check:
+    24 of 240 at 0.70 went into step between T = 3000 and 6000), so the in-step counts there are lower
+    bounds. The check confirms the structure of the derivation, the stability of the in-step state in
+    the full equations, and the multistability (in step 19 of 240 at turning angle 0.5, 33 at 0.6, 199
+    to 223 at 0.7; three frequency draws; step halving changed no outcome)."""
+    from scipy.special import ellipk, ellipj, wofz
+    import multiprocessing as mp
+    Np = N - 1
+    hd = 1e-4
+
+    def lone(a, spring="real", push="real"):
+        """one swing of a lone pendulum of turning angle a (frequency 1 for small swings)"""
+        ph = 2 * np.pi * np.arange(npts) / npts
+        if spring == "real":
+            k = np.sin(a / 2); K = ellipk(k * k); W = np.pi / (2 * K)
+            sn, cn, dn, _ = ellipj(ph / W + K, k * k)
+            x, v, dE = 2 * np.arcsin(k * sn), 2 * k * cn, np.sin(a)
+        else:
+            W, x, v, dE = 1.0, a * np.cos(ph), -a * np.sin(ph), a
+        four = lambda f, n=1: 2 * np.mean(f * np.cos(n * ph))
+        x1 = four(x)
+        if push == "real":
+            s1, C0, C2, cx = W * W * four(np.sin(x)), np.mean(np.cos(x)), four(np.cos(x), 2), np.cos(x)
+        else:
+            s1, C0, C2, cx = four(np.sin(x) if spring == "real" else x), 1.0, 0.0, 1.0
+        return dict(W=W, x1=x1, s1=s1, C0=C0, C2=C2, x=x, v=v, ph=ph, cx=cx, dI=dE / W)
+
+    def th0_of(a, spring="real"):
+        L = lone(a, spring)
+        return np.sqrt(np.mean(L["x"] ** 2 * L["v"] ** 2) / np.mean(L["v"] ** 2))
+
+    def a_of(th0, spring="real"):
+        return brentq(lambda a: th0_of(a, spring) - th0, 1e-3, 3.0)
+
+    def coeffs(a, spring="real", push="real"):
+        """the averaged coefficients at turning angle a; everything per unit m / M where it scales"""
+        L, Lp, Lm = lone(a, spring, push), lone(a + hd, spring, push), lone(a - hd, spring, push)
+        d = lambda key: (Lp[key] - Lm[key]) / (2 * hd)
+        th0 = th0_of(a, spring)
+        x1a = d("x1")
+        AI = x1a / L["dI"]
+        b_own = -L["x1"] * d("W") / x1a
+        fself = lambda Q, Qp, Qm: 0.5 * ((Qp["x1"] - Qm["x1"]) / (2 * hd) / Q["dI"]) * (Q["C0"] + Q["C2"] / 2) * Q["s1"]
+        Lpp, Lmm = lone(a + 2 * hd, spring, push), lone(a - 2 * hd, spring, push)
+        f_p, f_m = fself(Lp, Lpp, L), fself(Lm, L, Lmm)
+        b_self = -L["x1"] * (f_p - f_m) / (2 * hd) / x1a
+        Dfun = lambda Q: np.mean((Q["x"] ** 2 / th0 ** 2 - 1) * Q["v"] ** 2)
+        mu_e = mu * (Dfun(Lp) - Dfun(Lm)) / (2 * hd) / L["dI"] / L["W"]
+        dv = 2 * np.mean(-L["cx"] * L["v"] * (3 * L["x"] ** 2 / th0 ** 2 - 1) * np.exp(-1j * L["ph"]))
+        mu_self = -(AI / 2) * mu * np.imag(L["C0"] * dv + L["C2"] / 2 * np.conj(dv))
+        Sg = -L["s1"]
+        gR = (-(Lp["s1"] - Lm["s1"]) / (2 * hd)) / x1a + mu * dv / L["x1"]
+        gP = Sg / L["x1"]
+        kA = Np * AI * L["x1"] * (L["C0"] - L["C2"] / 2) / 4
+        kP = Np * AI * L["x1"] * (L["C0"] + L["C2"] / 2) / 4
+        ks = (AI * L["s1"] / 2) * (L["C0"] - L["C2"] / 2)          # times (m / M) b / mu'
+        kr = (AI * L["s1"] / 2) * (L["C0"] + L["C2"] / 2)          # times (m / M)
+        return dict(a=a, th0=th0, W=L["W"], AI=AI, b_own=b_own, b_self=b_self, mu_e=mu_e, mu_self=mu_self,
+                    gR=gR, gP=gP, kA=kA, kP=kP, ks=ks, kr=kr, sin2=np.mean(np.sin(L["x"]) ** 2), C0=L["C0"], C2=L["C2"])
+
+    ys = np.concatenate([np.linspace(2.0, 0.4, 4001)[:-1], np.linspace(0.4, -0.4, 80001), np.linspace(-0.4, -2.0, 4001)[1:]])
+
+    def unstable(c, eps, sigma):
+        """roots of the dispersion relation to the right of the imaginary axis (winding count)"""
+        b, mup = c["b_own"] + eps * c["b_self"], c["mu_e"] + eps * c["mu_self"]
+        G = lambda lam: np.sqrt(np.pi / 2) / sigma * wofz(1j * lam / (sigma * np.sqrt(2)))
+        lam = 1j * ys
+        G0, G1 = G(lam), G(lam + mup)
+        G2 = (G0 - G1) / mup
+        F = 1 + eps * (1j * c["kA"] * c["gR"] * G1 + 1j * c["kP"] * c["gP"] * G0 + b * c["kA"] * c["gP"] * G2)
+        return int(np.round((np.unwrap(np.angle(F))[-1] - np.angle(F[0])) / (2 * np.pi)))
+
+    def unstable_band(c, sigma, lo=1e-4, hi=0.5, n=60):
+        """the range of m / M over which the cancelling state is unstable (edges by halving)"""
+        es = np.geomspace(lo, hi, n)
+        u = [unstable(c, e, sigma) > 0 for e in es]
+        edges = []
+        for i in range(n - 1):
+            if u[i] != u[i + 1]:
+                e1, e2 = es[i], es[i + 1]
+                for _ in range(30):
+                    em = np.sqrt(e1 * e2)
+                    if (unstable(c, em, sigma) > 0) == u[i]:
+                        e1 = em
+                    else:
+                        e2 = em
+                edges.append((np.sqrt(e1 * e2), u[i]))
+        return edges, u
+
+    def lock_eps(c, nus):
+        """the m / M above which all N lock in the phase model (Kuramoto-Sakaguchi, the drawn frequencies)"""
+        nus = np.asarray(nus) - np.mean(nus)
+        def kfor(eps):
+            b, mup = c["b_own"] + eps * c["b_self"], c["mu_e"] + eps * c["mu_self"]
+            return eps * c["ks"] * b / mup, eps * c["kr"]
+        def can_lock(eps):
+            ks, kr = kfor(eps)
+            k, al = np.hypot(ks, kr), np.arctan2(kr, ks)
+            spanu = np.ptp(nus) / 2
+            for u in np.linspace(spanu * 1.000001, spanu * 6, 400):
+                f = lambda Om: np.sum(np.sin(al - np.arcsin(np.clip((Om - nus) / u, -1, 1))))
+                o1, o2 = nus.max() - u, nus.min() + u
+                if f(o1) * f(o2) > 0:
+                    continue
+                Om = brentq(f, o1, o2)
+                R = np.sum(np.cos(al - np.arcsin(np.clip((Om - nus) / u, -1, 1))))
+                if R > 0 and u / R <= k:
+                    return True
+            return False
+        e1, e2 = 1e-5, 0.5
+        for _ in range(40):
+            em = np.sqrt(e1 * e2)
+            if can_lock(em):
+                e2 = em
+            else:
+                e1 = em
+        return e2
+
+    def draw(seed):
+        rng = np.random.default_rng(seed)
+        ws = 1 + 0.01 * rng.normal(size=N)
+        return ws, rng.uniform(0, 2 * np.pi, N), rng.uniform(0, 2 * np.pi, N)
+
+    # ---------------------------------------------------------------- the derived thresholds
+    print("H176: the thresholds of H64 derived (first order in m / M and mu; the swing's averages exact)")
+    print("  small-swing check of the averages (turning angle 0.05): should be b = a^2/8, A_I s1 = 1, C0 = 1, mu_e = mu")
+    c = coeffs(0.05)
+    print(f"    b_own = {c['b_own']:.3e} (a^2/8 = {0.05 ** 2 / 8:.3e})  A_I s1 = {c['AI'] * lone(0.05)['s1']:.5f}  C0 = {c['C0']:.5f}  mu_e = {c['mu_e']:.5f}  th0 = {c['th0']:.5f} (a/2 = 0.025)")
+    print("  the swing's averages:")
+    print("    th0     turning a   Omega(a)   b_own     b_self    mu_e     mu_self   k_s/(eps b/mu')  k_r/eps   C0      C2")
+    for th0 in (0.15, 0.2, 0.25, 0.27, 0.3, 0.4, 0.6):
+        c = coeffs(a_of(th0))
+        print(f"    {th0:.2f}    {c['a']:.4f}      {c['W']:.4f}     {c['b_own']:.4f}    {c['b_self']:.4f}    {c['mu_e']:.4f}   {c['mu_self']:.4f}    "
+              f"{c['ks']:.4f}           {c['kr']:.4f}    {c['C0']:.4f}  {c['C2']:.4f}")
+    pred = {}
+    for seed in seeds:
+        ws = draw(seed)[0]
+        a_m = a_of(th0_mass)
+        c = coeffs(a_m)
+        sig = ws.std() * c["W"]
+        print(f"  seed {seed}: own frequencies spread {ws.std():.5f} (drawn 0.01); at th0 = {th0_mass} (turning angle {a_m:.4f}) spread {sig:.5f}")
+        edges, _ = unstable_band(c, sig)
+        e_on = [e for e, was in edges if not was]
+        e_off = [e for e, was in edges if was]
+        Kc = np.sqrt(8 / np.pi) * sig
+        e_kur = Kc / (Np * c["ks"] * c["b_own"] / c["mu_e"])
+        e_lock = lock_eps(c, ws * c["W"])
+        sig_d = 0.01 * c["W"]
+        edges_d, _ = unstable_band(c, sig_d)
+        e_on_d = [e for e, was in edges_d if not was]
+        print(f"    plain Kuramoto: K = 9 k_s = 2/(pi g(0)) = {Kc:.5f} at M = {1 / e_kur:.0f}")
+        print(f"    cancelling state unstable for M between {', '.join(f'{1 / e:.1f}' for e in e_off + e_on)} (edges, light to heavy; full dispersion relation, bell of the realised width)")
+        print(f"    the same with the drawn width 0.01: heavy edge M = {1 / e_on_d[0]:.0f}")
+        print(f"    all ten lock (phase model, the ten drawn frequencies) below M = {1 / e_lock:.0f}")
+        # light edge with the denominator M + m sum sin^2 x (second order)
+        light_1 = 1 / e_off[0] if e_off else float("nan")
+        light_2 = light_1 + N * c["sin2"]
+        if e_off:
+            print(f"    light edge with the plate's denominator M + m sum sin^2 x: M = {light_2:.1f}")
+        else:
+            print("    no light edge: the cancelling state stays unstable on every lighter plate (searched to M = 2)")
+        print(f"    their mean frequency, in step: {np.mean(ws) * c['W']:.5f} + {N * c['kr']:.4f} / M; apart: {np.mean(ws) * c['W']:.5f} + {c['kr']:.4f} / M")
+        # swing threshold at M_swing
+        def edge_at(a, extra=0.0):
+            cc = coeffs(a)
+            eps = 1.0 / (M_swing + extra * N * cc["sin2"])
+            return unstable(cc, eps, ws.std() * cc["W"]) > 0
+        lo, hi = 0.3, 1.0
+        assert not edge_at(lo) and edge_at(hi)
+        for _ in range(25):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (lo, mid) if edge_at(mid) else (mid, hi)
+        a_sw = 0.5 * (lo + hi)
+        lo, hi = 0.3, 1.0
+        for _ in range(25):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (lo, mid) if edge_at(mid, 1.0) else (mid, hi)
+        a_sw2 = 0.5 * (lo + hi)
+        print(f"    M = {M_swing:.0f}: cancelling state unstable above a turning angle {a_sw:.4f} (th0 = {th0_of(a_sw):.4f}); "
+              f"with the denominator {a_sw2:.4f} (th0 = {th0_of(a_sw2):.4f})")
+        # small-swing closed form for comparison
+        k = Np / (2 * M_swing)
+        print(f"    closed form for small swings, alike pendulums: a = {np.sqrt((k / 2) / (1 / 8 + 9 * k / 16)):.4f}")
+        pred[seed] = dict(spread=sig, M_kur=1 / e_kur, f0=np.mean(ws) * c["W"], kr=c["kr"], M_on=1 / e_on[0], M_on_drawn=1 / e_on_d[0], M_lock=1 / e_lock,
+                          M_light=light_1, M_light2=light_2, a_swing=a_sw, th0_swing=th0_of(a_sw), a_swing2=a_sw2)
+    print("  H64's switches (plate mass 30), from the same relation (not predictions: these were seen in H64):")
+    print("    th0   restoring   push     turning a   cancelling state")
+    ws = draw(seeds[0])[0]
+    for th0 in (0.3, 0.6):
+        for spring, push in (("real", "real"), ("linear", "real"), ("real", "linear"), ("linear", "linear")):
+            a = a_of(th0, spring)
+            cc = coeffs(a, spring, push)
+            u = unstable(cc, 1.0 / M_swing, ws.std() * cc["W"])
+            print(f"    {th0:.1f}   {spring:6s}      {push:6s}   {a:.4f}      {'unstable (into step)' if u else 'stable (cancelling)'}")
+    if part == "predict":
+        return pred
+
+    # ---------------------------------------------------------------- the runs (H64's model as it is)
+    def run_mixed(ws, a0, b0, M, th0, Tr, rtol):
+        def rhs(t, y):
+            x, v, V = y[:N], y[N:2 * N], y[-1]
+            g = -mu * ((x / th0) ** 2 - 1) * v - ws ** 2 * np.sin(x)
+            cx, cf = np.cos(x), np.sin(x) * v * v
+            A = (-np.sum(cx * g - cf)) / (M + N - np.sum(cx ** 2))
+            return np.concatenate([v, g - cx * A, [V, A]])
+        sol = solve_ivp(rhs, (0, Tr), np.concatenate([th0 * np.cos(a0), th0 * np.sin(b0), [0, 0]]), method="DOP853", rtol=rtol,
+                        atol=rtol * 1e-2, t_eval=np.linspace(0, Tr, int(Tr * 4) + 1))
+        x, v = sol.y[:N], sol.y[N:2 * N]
+        ph = np.unwrap(np.arctan2(-v, x), axis=1)
+        late = sol.t > 0.75 * Tr
+        freq = np.array([np.polyfit(sol.t[late], ph[i, late], 1)[0] for i in range(N)])
+        return (freq.std(), np.abs(np.exp(1j * ph[:, late]).mean(0)).mean(), np.abs(np.exp(2j * ph[:, late]).mean(0)).mean(),
+                np.mod(ph[:, -1], 2 * np.pi))
+
+    def run(seed, M, th0, Tr, rtol, fracs=(0.75,), in_step=False):
+        ws, a0, b0 = draw(seed)
+        if in_step:
+            a0 = 0.01 * np.random.default_rng(seed + 1000).normal(size=N); b0 = np.full(N, np.pi / 2)
+        m = 1.0
+        def rhs(t, y):
+            x, v, V = y[:N], y[N:2 * N], y[-1]
+            g = -mu * ((x / th0) ** 2 - 1) * v - ws ** 2 * np.sin(x)
+            cx, cf = np.cos(x), np.sin(x) * v * v
+            A = (-m * np.sum(cx * g - cf)) / (M + N * m - m * np.sum(cx ** 2))
+            return np.concatenate([v, g - cx * A, [V, A]])
+        y0 = np.concatenate([th0 * np.cos(a0), th0 * np.sin(b0), [0, 0]])
+        if in_step:
+            y0 = np.concatenate([2 * th0 * np.cos(a0), np.zeros(N), [0, 0]])
+        sol = solve_ivp(rhs, (0, Tr), y0, method="DOP853", rtol=rtol, atol=rtol * 1e-2, t_eval=np.linspace(0, Tr, int(Tr * 4) + 1))
+        x, v = sol.y[:N], sol.y[N:2 * N]
+        ph = np.unwrap(np.arctan2(-v, x), axis=1)
+        order = np.abs(np.exp(1j * ph).mean(0))
+        out = []
+        for fr in fracs:
+            late = sol.t > fr * Tr
+            freq = np.array([np.polyfit(sol.t[late], ph[i, late], 1)[0] for i in range(N)])
+            amp = np.abs(x[:, late]).max(1)
+            out.append((freq.std(), order[late].mean(), np.abs(x[:, late]).max(), amp.mean(), freq.mean(),
+                        np.abs(np.exp(2j * ph[:, late]).mean(0)).mean(), np.mod(ph[:, -1], 2 * np.pi)))
+        return out
+
+    # ------------------------------------------------ after the run: the exact averaged equations for ten
+    def props(a):
+        L, Lp, Lm = lone(a), lone(a + hd), lone(a - hd)
+        return dict(A=L["x1"], W=L["W"], AI=(Lp["x1"] - Lm["x1"]) / (2 * hd) / L["dI"], C0=L["C0"], C2=L["C2"], s1=L["s1"])
+
+    def make_field(phases, M, a, ws_=None):
+        """the N averaged equations (first harmonic, first order in m / M), swing size to first order about A*"""
+        n = len(phases)
+        P, Pp, Pm = props(a), props(a + 1e-3), props(a - 1e-3)
+        dAda = (Pp["A"] - Pm["A"]) / 2e-3
+        lin = lambda key, dA: P[key] + (Pp[key] - Pm[key]) / 2e-3 / dAda * dA
+        cc = coeffs(a)
+        th0 = cc["th0"]
+        L = lone(a)
+        dv = 2 * np.mean(-L["cx"] * L["v"] * (3 * L["x"] ** 2 / th0 ** 2 - 1) * np.exp(-1j * L["ph"]))
+        eps = 1.0 / M
+        wsv = np.ones(n) if ws_ is None else ws_
+        def field(y):
+            rho, psi = y[:n], y[n:]
+            dA = P["A"] * rho
+            ph_ = phases + psi
+            sig = (-lin("s1", dA) + mu * dv * rho) * np.exp(1j * ph_)
+            Wt = sig.sum()
+            Y = lin("C0", dA) * Wt * np.exp(-1j * ph_) + lin("C2", dA) / 2 * np.exp(1j * ph_) * np.conj(Wt)
+            AI = lin("AI", dA)
+            return np.concatenate([-cc["mu_e"] * rho + eps / 2 * AI * np.imag(Y), wsv * lin("W", dA) - P["W"] - eps / 2 * AI * np.real(Y)])
+        return field
+
+    def reduced_run(seed, a, M, Tr):
+        """the averaged equations of ten run from H64's starts (each pendulum's phase where it starts)"""
+        ws_, a0_, b0_ = draw(seed)
+        th0 = th0_of(a)
+        x0, v0 = th0 * np.cos(a0_), th0 * np.sin(b0_)
+        field = make_field(np.mod(np.arctan2(-v0, x0), 2 * np.pi), M, a, ws_)
+        sol = solve_ivp(lambda t, y: field(y), (0, Tr), np.zeros(2 * N), method="RK45", rtol=1e-8, atol=1e-10,
+                        t_eval=np.linspace(0, Tr, int(Tr) + 1))
+        ph = np.mod(np.arctan2(-v0, x0), 2 * np.pi)[:, None] + sol.y[N:]
+        late = sol.t > 0.75 * Tr
+        freq = np.array([np.polyfit(sol.t[late], ph[i, late], 1)[0] for i in range(N)])
+        return freq.std(), np.abs(np.exp(1j * ph[:, late]).mean(0)).mean()
+
+    def jac_max(phases, M, a, ws_=None):
+        """largest growth rate of a state of the N averaged equations"""
+        n = len(phases)
+        field = make_field(phases, M, a, ws_)
+        y0 = np.zeros(2 * n)
+        f0 = field(y0)
+        J = np.zeros((2 * n, 2 * n))
+        for k_ in range(2 * n):
+            e = np.zeros(2 * n); e[k_] = 1e-7
+            J[:, k_] = (field(y0 + e) - field(y0 - e)) / 2e-7
+        ev = np.linalg.eigvals(J)
+        return ev.real.max(), np.ptp(f0[n:]), np.abs(f0[:n]).max()
+
+    if part == "floquet":
+        print("after the independent check: the plate-still states in the full equations (no averaging), alike pendulums (frequency 1)")
+        print("    the evenly spread ten: every pendulum on the lone escapement cycle, pendulum j a tenth of a period behind j - 1;")
+        print("    sin x has only odd harmonics and their sum over the ten vanishes, so the plate stays still and this is an exact periodic solution")
+        print("    turning angle  M      th0      period     |y(T) - y(0)|   multipliers above 1 + 1e-6 (modulus, angle in degrees, growth ln|m| / period)")
+        for a_t, M in floquet_cases:
+            th0 = th0_of(a_t)
+            def lone1(t, y):
+                return [y[1], -mu * ((y[0] / th0) ** 2 - 1) * y[1] - np.sin(y[0])]
+            s1_ = solve_ivp(lone1, (0, 800), [a_t, 0], method="DOP853", rtol=1e-12, atol=1e-13)
+            evt = lambda t, y: y[1]
+            evt.direction = -1
+            s2_ = solve_ivp(lone1, (0, 60), s1_.y[:, -1], method="DOP853", rtol=1e-12, atol=1e-13, events=evt, dense_output=True)
+            te = s2_.t_events[0]
+            Tp, t0_ = te[2] - te[1], te[1]
+            st = np.array([s2_.sol(t0_ - j * Tp / N) for j in range(N)])
+            def full(t, y):
+                x, v, V = y[:N], y[N:2 * N], y[-1]
+                g = -mu * ((x / th0) ** 2 - 1) * v - np.sin(x)
+                cx, cf = np.cos(x), np.sin(x) * v * v
+                A = -np.sum(cx * g - cf) / (M + N - np.sum(cx ** 2))
+                return np.concatenate([v, g - cx * A, [V, A]])
+            y0 = np.concatenate([st[:, 0], st[:, 1], [0, 0]])
+            flow = lambda y: solve_ivp(full, (0, Tp), y, method="DOP853", rtol=1e-12, atol=1e-14).y[:, -1]
+            gap = np.abs(flow(y0) - y0).max()
+            n_ = len(y0)
+            Mo = np.zeros((n_, n_))
+            for k_ in range(n_):
+                e = np.zeros(n_); e[k_] = 1e-6
+                Mo[:, k_] = (flow(y0 + e) - flow(y0 - e)) / 2e-6
+            mult = np.linalg.eigvals(Mo)
+            mult = mult[np.argsort(-np.abs(mult))]
+            print(f"    {a_t:.2f}           {M:5.0f}  {th0:.5f}  {Tp:.6f}   {gap:.1e}        "
+                  + "; ".join(f"{abs(m_):.5f} {np.degrees(np.angle(m_)):+.1f} {np.log(abs(m_)) / Tp:+.2e}" for m_ in mult if abs(m_) > 1 + 1e-6), flush=True)
+        return pred
+
+    if part == "starts":
+        print("the start decides: twelve new draws (frequencies and starts), plate mass %.0f, T %d: number of draws in step (order > 0.9) / cancelling (order < 0.2)" % (M_swing, T))
+        sjobs = [(sd, th0) for sd in start_seeds for th0 in start_th0s]
+        ctx = mp.get_context("fork")
+        qout = ctx.Queue()
+        def swork(mine):
+            for j in mine:
+                sd, th0 = sjobs[j]
+                ws_, a0_, b0_ = draw(sd)
+                qout.put((j, run_mixed(ws_, a0_, b0_, M_swing, th0, T, rtols[0])))
+        ps = [ctx.Process(target=swork, args=(list(range(i, len(sjobs), workers)),)) for i in range(workers)]
+        for p_ in ps:
+            p_.start()
+        sres = {}
+        for _ in range(len(sjobs)):
+            j, r = qout.get(); sres[j] = r
+        for p_ in ps:
+            p_.join()
+        print("    th0     turning   in step   cancelling   other   orders")
+        for th0 in start_th0s:
+            os_ = [sres[j][1] for j in range(len(sjobs)) if sjobs[j][1] == th0]
+            print(f"    {th0:.2f}    {a_of(th0):.3f}     {sum(o > 0.9 for o in os_):3d}       {sum(o < 0.2 for o in os_):3d}        {sum(0.2 <= o <= 0.9 for o in os_):3d}     "
+                  + " ".join(f"{o:.2f}" for o in os_), flush=True)
+        return pred
+
+    if part == "after":
+        print("after the run: the cancelling state of ten as it is (not a continuum), exact averaged equations, plate mass %.0f" % M_swing)
+        print("    configuration                       growth rate at turning angle 0.55 / 0.60 / 0.65 / 0.70        threshold (turning angle)")
+        n = N
+        confs = [("evenly spread (splay)", 2 * np.pi * np.arange(n) / n),
+                 ("two opposite groups of five", np.r_[np.zeros(5), np.full(5, np.pi)]),
+                 ("groups 4 + 3 + 3 at 0, 132, -132 deg", np.r_[np.zeros(4), np.full(3, np.arccos(-2 / 3)), np.full(3, -np.arccos(-2 / 3))])]
+        def thr(ph_):
+            lo_, hi_ = 0.3, 1.2
+            if jac_max(ph_, M_swing, hi_)[0] < 1e-7:
+                return float("nan")
+            for _ in range(22):
+                mid = 0.5 * (lo_ + hi_)
+                lo_, hi_ = (lo_, mid) if jac_max(ph_, M_swing, mid)[0] > 1e-7 else (mid, hi_)
+            return 0.5 * (lo_ + hi_)
+        for name, ph_ in confs:
+            g = [jac_max(ph_, M_swing, a)[0] for a in (0.55, 0.60, 0.65, 0.70)]
+            print(f"    {name:36s} {g[0]: .2e} {g[1]: .2e} {g[2]: .2e} {g[3]: .2e}        {thr(ph_):.4f}", flush=True)
+        print("    in step (all phases equal), largest growth rate at 0.30 / 0.45 / 0.60:",
+              " ".join(f"{jac_max(np.zeros(n), M_swing, a)[0]: .2e}" for a in (0.30, 0.45, 0.60)))
+        print("  the averaged equations of ten themselves, run from H64's starts with each seed's frequencies (T = %d): order" % T)
+        print("    seed   " + "  ".join(f"th0 {t_:.3f}" for t_ in reduced_th0s))
+        for sd in diag_seeds:
+            row = [reduced_run(sd, a_of(t_), M_swing, T) for t_ in reduced_th0s]
+            print(f"    {sd:4d}   " + "  ".join(f"{o_:9.3f}" for _, o_ in row), flush=True)
+        print("  the runs again, the state reached and its own threshold (identical frequencies at that state):")
+        print("    seed  starts  th0    order  second-harmonic order  spread      threshold of the configuration reached (turning angle)")
+        djobs = []
+        for sf in diag_seeds:
+            for th0 in diag_th0s:
+                djobs.append((sf, sf, th0))
+        for sf, ss in swaps:
+            for th0 in diag_th0s:
+                djobs.append((sf, ss, th0))
+        ctx = mp.get_context("fork")
+        qout = ctx.Queue()
+        def dwork(mine):
+            for j in mine:
+                sf, ss, th0 = djobs[j]
+                ws_, _, _ = draw(sf)
+                _, a0_, b0_ = draw(ss)
+                qout.put((j, run_mixed(ws_, a0_, b0_, M_swing, th0, T, rtols[0])))
+        ps = [ctx.Process(target=dwork, args=(list(range(i, len(djobs), workers)),)) for i in range(workers)]
+        for p_ in ps:
+            p_.start()
+        dres = {}
+        for _ in range(len(djobs)):
+            j, r = qout.get(); dres[j] = r
+        for p_ in ps:
+            p_.join()
+        for j, (sf, ss, th0) in enumerate(djobs):
+            sp, o, r2, phf = dres[j]
+            t_ = thr(phf - phf[0]) if o < 0.5 else float("nan")
+            print(f"    {sf:4d}  {ss:4d}    {th0:.3f}  {o:.3f}  {r2:.3f}                  {sp:.5f}     {t_:.4f}", flush=True)
+        return pred
+
+    jobs = []
+    for seed in seeds:
+        for M in masses:
+            jobs += [("mass", seed, M, th0_mass, T, rtols[0], (0.75,), False), ("mass", seed, M, th0_mass, T, rtols[1], (0.75,), False),
+                     ("mass", seed, M, th0_mass, T_long, rtols[0], (0.75, 0.5), False)]
+        for th0 in th0s:
+            jobs += [("swing", seed, M_swing, th0, T, rtols[0], (0.75,), False), ("swing", seed, M_swing, th0, T, rtols[1], (0.75,), False),
+                     ("swing", seed, M_swing, th0, T_long, rtols[0], (0.75, 0.5), False)]
+        for th0 in in_step_th0s:
+            jobs += [("instep", seed, M_swing, th0, T, rtols[0], (0.75,), True)]
+        for M in light:
+            jobs += [("light", seed, M, th0_mass, T, rtols[0], (0.75,), False)]
+    order_jobs = sorted(range(len(jobs)), key=lambda j: -(jobs[j][4] / jobs[j][2] ** 0.0))
+    t0 = time.time()
+    res = {}
+    ctx = mp.get_context("fork")
+    qout = ctx.Queue()
+    def worker(mine):
+        for j in mine:
+            jb = jobs[j]
+            qout.put((j, run(jb[1], jb[2], jb[3], jb[4], jb[5], jb[6], jb[7])))
+    ps = [ctx.Process(target=worker, args=(order_jobs[i::workers],)) for i in range(workers)]
+    for p_ in ps:
+        p_.start()
+    for n_ in range(len(jobs)):
+        j, r = qout.get()
+        res[j] = r
+        if (n_ + 1) % 20 == 0:
+            print(f"   {n_ + 1} of {len(jobs)} runs done ({time.time() - t0:.0f} s)", flush=True)
+    for p_ in ps:
+        p_.join()
+    look = {jobs[j][:6]: res[j] for j in res}
+
+    print("(1) plate mass, th0 = %.2f: spread of their frequencies at the end / order" % th0_mass)
+    print("    columns: T %d rtol %.0e | T %d rtol %.0e | T %d rtol %.0e last quarter | same, last half | largest swing | mean frequency (foretold in step / apart)" % (T, rtols[0], T, rtols[1], T_long, rtols[0]))
+    for seed in seeds:
+        p = pred[seed]
+        print(f"  seed {seed} (natural spread {p['spread']:.5f}; foretold: unstable below M = {p['M_on']:.0f}, all lock below M = {p['M_lock']:.0f})")
+        for M in masses:
+            r1 = look[("mass", seed, M, th0_mass, T, rtols[0])][0]
+            r2 = look[("mass", seed, M, th0_mass, T, rtols[1])][0]
+            r3, r4 = look[("mass", seed, M, th0_mass, T_long, rtols[0])]
+            print(f"    M = {M:6.0f}   {r1[0]:.5f} / {r1[1]:.3f}   {r2[0]:.5f} / {r2[1]:.3f}   {r3[0]:.5f} / {r3[1]:.3f}   {r4[0]:.5f} / {r4[1]:.3f}   {r1[2]:.3f}   "
+                  f"{r3[4]:.5f} ({p['f0'] + N * p['kr'] / M:.5f} / {p['f0'] + p['kr'] / M:.5f})", flush=True)
+    print("(2) swing, plate mass %.0f: spread / order; mean of each pendulum's largest swing and the largest of all (T %d, rtol %.0e)" % (M_swing, T, rtols[0]))
+    for seed in seeds:
+        p = pred[seed]
+        print(f"  seed {seed} (foretold: into step above a turning angle {p['a_swing']:.3f}, th0 = {p['th0_swing']:.3f}; {p['a_swing2']:.3f} with the denominator)")
+        for th0 in th0s:
+            r1 = look[("swing", seed, M_swing, th0, T, rtols[0])][0]
+            r2 = look[("swing", seed, M_swing, th0, T, rtols[1])][0]
+            r3, r4 = look[("swing", seed, M_swing, th0, T_long, rtols[0])]
+            print(f"    th0 = {th0:.2f} (turning {a_of(th0):.3f})   {r1[0]:.5f} / {r1[1]:.3f}   {r2[0]:.5f} / {r2[1]:.3f}   {r3[0]:.5f} / {r3[1]:.3f}   "
+                  f"{r4[0]:.5f} / {r4[1]:.3f}   swing {r1[3]:.3f}, largest {r1[2]:.3f}", flush=True)
+    print("(3) started in step, plate mass %.0f: spread / order" % M_swing)
+    for seed in seeds:
+        for th0 in in_step_th0s:
+            r1 = look[("instep", seed, M_swing, th0, T, rtols[0])][0]
+            print(f"    seed {seed}  th0 = {th0:.2f}   {r1[0]:.5f} / {r1[1]:.3f}   swing {r1[3]:.3f}   mean frequency {r1[4]:.5f}", flush=True)
+    print("(4) very light plates, th0 = %.2f: spread / order" % th0_mass)
+    for seed in seeds:
+        print(f"  seed {seed} (foretold, first order: in step on every lighter plate)")
+        for M in light:
+            r1 = look[("light", seed, M, th0_mass, T, rtols[0])][0]
+            print(f"    M = {M:5.1f}   {r1[0]:.5f} / {r1[1]:.3f}   mean frequency {r1[4]:.5f} (first order in step {pred[seed]['f0'] + N * pred[seed]['kr'] / M:.5f})", flush=True)
+    print(f"total {time.time() - t0:.0f} s")
+    return pred
+
+
+def heat_as_one_field(part="main", sides=(5, 7, 14), scattered=(980,), seeds=(172, 17), strengths=(0.2, 0.3), cell_step=14.0,
+                      h=0.001, h_best=0.002, top_fit=2.5, top_best=1.6, eps=(1e-3, 0.07), patch_n=32, patch_steps=(0.5, 1.0, 2.0, 3.0),
+                      windows=((-30.0, 40.0), (-20.0, 30.0), (-30.0, 70.0)), T=300.0, quick=False,
+                      wsets=(("patch", 15, 2.0), ("patch", 15, 1.0)), wwins=((-30.0, 40.0), (-40.0, 80.0), (-50.0, 110.0)), dT=2.0, wshift=(0.0, 0.0, 0.0)):
+    """H172: the block's heat as one field. H161 took the least noise in the listening to be the
+    block's own heat: each standing wave holds kT, which gives at one point the strain noise
+    kT w^2 / (2 pi^2 C c^3) a unit of frequency, flat in the sound summed once; and it then took
+    that noise as independent from listener to listener, so that N listeners stand sqrt(N) more
+    (H163 found sqrt(N) from 98 to 2402 listeners, but with that independence put in). The heat
+    is one field. Here it is built as one: the sum over the block's standing waves, each holding
+    kT, with H161's count of them, which is the count for a point inside the block (the bulk:
+    H161 used no face; the strain at a free face is nil and at a held face twice, H161's caution).
+    By the image identity the sum over the standing waves of a box is the sum over mirror images
+    of the field of an unbounded block; for H161's point inside the block only the direct term is
+    left, and the heat at two listeners a distance d apart has, at the frequency w, the shared
+    part sin(kd)/(kd) of its power (k = w/c), in every quantity a listener measures (the sound
+    as it comes: strain, pressure, velocity; summed once: displacement; H164). Over time the
+    noise at one listener is flat in the sound summed once up to the sensor's band, cut at the
+    sampling (a sample every half time unit, as in H160 and H161). The listener's record is
+    taken at the exact delay from the cell (H160 rounded it to the record's grid; with
+    independent noise that changes nothing).
+    The q a clump needs for 1 % (and 0.1 %) misread, Terfenol-D at B_k = 0.1, 0.03 and 0.01 T
+    (H161's values; 300 K), read at the strength 0.2 and 0.3 on a quiet block (one grain of hold
+    1, H123's pulse laid as H160's code laid it, so that H160's tops come back), the listener told
+    everything but the cell's own bit (H160's floor, which two rounds reach); three ways:
+    (a) H161's rule: the noise independent between listeners (q = 1.04 sqrt(98/N) as H161 and
+    H163 had it, and the same worked out here for each cell's own distances);
+    (b) the true covariance with H160's fit (the records added at their delays, then a least-
+    squares fit of the cell's answer with a level and a slope, listening summed twice as H161
+    did, and as it comes);
+    (c) the true covariance with the best linear listener that uses it (generalised least
+    squares over all listeners and all times: the matched filter, worked out frequency by
+    frequency, the whole answer heard, no level or slope fitted), with a sensor floor of 0.001
+    and 0.07 of the heat in power (0.07 is the optical SWED's 0.26 of the heat in amplitude,
+    H164), and the same listener with independent noise for comparison.
+    Listeners: H163's lattices on the faces (n x n x n, n = 5, 7, 14, 21: 98, 218, 1016, 2402)
+    and 980 scattered at random over the faces (two draws); 27 cells on a 3 x 3 x 3 lattice 14
+    widths apart about the middle (where H159's cells lie). The effective number of independent
+    listeners is N times the square of q(independent) over q(true), same listeners and listener.
+    And a dense patch: 32 x 32 = 1024 listeners on one face, 0.5, 1, 2 and 3 widths apart.
+    Worked out: (b) as an integral over frequency of the fit's response times the focused
+    heat, sum_ij sin(k d_ij)/(k d_ij) cos(w (tau_i - tau_j)) (the part with i = j done exactly
+    over time); (c) as an integral of |S1(w)|^2 v^H Gamma^-1 v, Gamma_ij = sin(k d_ij)/(k d_ij) +
+    floor, v_i = exp(-i w tau_i)/rho_i, solved at each frequency.
+    Checks (part="checks"): the standing waves of a small held cube (side 10 widths, a smooth
+    band) summed one by one against the sum over images, and the single term against both inside
+    and on a face; the covariance of the heat at two points in both quantities; the frequency
+    route for (b) against the exact time route (sine integrals, pair by pair, lag by lag); the
+    focused heat by plane waves from 1 to 4 million directions against the matrix; the frequency
+    step doubled; the band cut at 1.5 instead of 2 pi; a sample every quarter time unit; the
+    fit's window; the answer's window for (c).
+    Predictions, written before the first run:
+    (1) Checks. The standing waves of the small cube summed one by one equal the image sum to
+    1e-6 of the one-point variance; inside the block the single term gives H161's one-point
+    figure within 0.1 %, on a held face twice that, at an edge four times. The frequency route
+    for (b) agrees with the exact time route within 0.5 %, the plane waves with the matrix
+    within 1 %. With independent heat and 98 listeners my quiet-block q (told all, summed twice,
+    0.2) lies within 5 % of H161's 1.04 (H162's check: 0.99 to 1.01 for such a case).
+    (2) The heat at two points: at zero lag, as it comes (strain), band cut at 2 pi, the share
+    is under 0.05 in size beyond 1 width; summed once (displacement) it is under 0.01 at every
+    lag beyond 1 width, but it lasts over all lags under d/c.
+    (3) H160's fit summed twice (H161's listener), strength 0.2, 1 %: with 98 listeners the true
+    covariance raises q by under 2 %; with 2402 by 5 to 40 % (the fit weighs the low
+    frequencies, under w = 0.15, where the displacement heat is shared over 5 widths and more),
+    an effective number of 1200 to 2200 of 2402, and a gain from 98 to 2402 of 3.5 to 4.7, not
+    4.95. The guess handed to me (well under 4.95, perhaps 2) I expect refuted: the 2402
+    listeners lie 5 widths apart, two to five of the answer's wavelengths (1 to 3 widths), not
+    closer than half of one.
+    (4) H160's fit listening as it comes: the correlation costs less than summed twice at every
+    count, under 10 % in q at 2402.
+    (5) The best linear listener with the true covariance at 2402: q 0.55 to 0.75 of H160's fit
+    summed twice with independent noise at 2402; its own cost from the correlation (against the
+    best listener with independent noise) under 10 %, either sign possible; the floor 0.001
+    against 0.07 changes it by under 5 % beyond the 0.07's own 3.4 %.
+    (6) Strength 0.3: the costs within 5 % of those at 0.2.
+    (7) 980 scattered listeners (two draws): q within 5 % of the lattice of 1016 times
+    sqrt(1016/980), in (b) and (c).
+    (8) The dense patch (1024 on one face): effective number of the fit summed twice 0.4 to
+    0.85 of 1024 at 2 widths apart, 0.15 to 0.5 at 1, 0.05 to 0.2 at 0.5: closer than half a
+    wavelength they share their noise, as guessed; the best listener with the floor 0.07 has at
+    least 1.5 times the fit's effective number at 0.5 and 1 width, and more with 0.001.
+    (9) For H166's ceiling: Terfenol-D 0.1 T, 2402 listeners, the best listener: q 0.11 to 0.18
+    for 1 %; 0.01 T: 0.035 to 0.06. The ceiling q = 0.0426 (4 pi/3) r^3 is 0.35 at r = 1.25 by
+    the point law (0.128 with H168's shrinking answer): the 0.1 T grain fits by the point law
+    (r 0.85 to 1.0) and is short of or at the edge with the shrinking answer; 0.01 T fits
+    either way.
+    After the run (strength 0.2, 1 %, Terfenol-D 0.1 T, quiet block): the checks hold (the
+    standing waves equal the images to six digits, inside 1, face 2, edge 4, corner 8 times
+    H161's figure; frequency and time routes agree to five digits; my independent q at 98 is
+    1.008). With 98, 218, 1016, 2402 listeners: (a) 1.008, 0.668, 0.307, 0.200; (b) the fit
+    summed twice 1.008, 0.669, 0.322, 0.236 (worth 98, 217, 924, 1717 listeners; 980 scattered
+    0.371 and 0.365, worth 703 and 720); as it comes no cost at any count; (c) the best
+    listener, floor 0.07: 0.676, 0.446, 0.197, 0.118 against 0.678, 0.450, 0.207, 0.135 with
+    independent heat (worth 99, 222, 1121, 3105); floor 0.001: 0.092 at 2402 (worth 4771). Not
+    foretold: the best listener gains from the correlation. Checked after the run by a best
+    listener over time with finite records and the whole covariance matrix (part="window",
+    added then; patch of 225 at 2 widths: worth 307, 318, 322 with records 70, 120, 160 time
+    units long, 332 endless). Read after the run, not tested: closely spaced listeners can be
+    combined into directional listeners, and the heat comes from all sides while the answer
+    comes from one; the gain needs a low sensor floor. The dense patch: the fit summed twice
+    worth 17, 60, 217, 422 of 1024 at 0.5, 1, 2, 3 widths apart; as it comes 891 to 1098; the
+    best listener 355, 857, 1300, 1275 (floor 0.07).
+    After an independent check: the best listener's gain at 2402 lies at w = 0.03 to 0.15 and
+    needs records far longer than H159's window. On closed sets of listeners 5 widths apart
+    (wsets with "cube"; the 2402 lattice's spacing), the best listener over time is worth about
+    N with records 70 time units long: a cube of side 20, 98 listeners, worth 100 to 101 (floor
+    0.001) and 99 to 100 (0.07) at three places of the cell, against 159 to 228 and 116 to 133
+    with endless records, and 108 to 119 with records 250 long. So for practical records the
+    best listener at 2402 needs q of about 0.133 to 0.136 (0.1 T), 0.042 to 0.043 (0.01 T); the
+    endless-record 0.118 needs records some 1000 time units long, sensors near the heat and a
+    nearly lossless block. "The best listener heard only on H159's window" cuts the answer but
+    takes the heat over endless records, so it does not test this."""
+    import time
+    import scipy.constants as Cst
+    from scipy.linalg import cho_factor, cho_solve
+    from scipy.special import ndtr, sici
+    from scipy.optimize import brentq
+    t_start = time.time()
+    W, cw, dl = 10.0, 0.1, 0.5                                        # pulse width (time units), speed (widths a time unit), sample step
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    out = {}
+
+    # ---------------- the grain's quiet answer (one grain of hold 1, up and down) ----------------
+    def follow(strs, dt=0.05, centre=400.0, grid=2.0, rest_at=60.0, end=900.0, alpha=0.1):
+        S = len(strs)
+        amp = np.repeat(np.asarray(strs, float), 2)
+        sg = np.tile([1.0, -1.0], S)
+        m = np.stack([np.full(2 * S, 1e-3), np.zeros(2 * S), sg], axis=1)
+        m /= np.linalg.norm(m, axis=1)[:, None]
+        d45 = np.array([np.sin(np.pi / 4), 0.0, -np.cos(np.pi / 4)])
+        def rhs(m_, tau):
+            if tau <= centre - 100.0:
+                e = 0.0
+            else:
+                x = (tau - centre) / grid
+                f = x - np.floor(x)
+                e = amp * ((1 - f) * shape(np.floor(x) * grid / W) + f * shape((np.floor(x) + 1) * grid / W))
+            H = 0.3 * min(tau / 50.0, 1.0) * d45[None] + ((1.0 - e) * m_[:, 2])[:, None] * np.array([0.0, 0.0, 1.0])[None]
+            t_ = np.cross(m_, H)
+            return -(t_ + alpha * np.cross(m_, t_)) / (1 + alpha * alpha)
+        nst = int(round(end / dt))
+        i0, ir = int(round((centre - 100.0) / dt)), int(round(rest_at / dt))
+        rec = np.zeros((2 * S, nst - i0 + 1))
+        rest = None
+        for i in range(nst + 1):
+            tau = i * dt
+            if i == ir:
+                rest = m[:, 2] ** 2
+            if i >= i0:
+                rec[:, i - i0] = m[:, 2] ** 2 - rest
+            if i == nst:
+                break
+            a = rhs(m, tau); b = rhs(m + 0.5 * dt * a, tau + 0.5 * dt); c = rhs(m + 0.5 * dt * b, tau + 0.5 * dt); d = rhs(m + dt * c, tau + dt)
+            m = m + dt / 6 * (a + 2 * b + 2 * c + d)
+            m /= np.linalg.norm(m, axis=1)[:, None]
+        tt = np.arange(nst - i0 + 1) * dt + (centre - 100.0) - centre    # time from the read
+        return tt, {s: (rec[2 * j], rec[2 * j + 1]) for j, s in enumerate(strs)}, np.sign(m[:, 2]) != sg
+
+    tt, quiet, turned = follow(strengths)
+    def sample(x, w0, w1, step):
+        idx = np.rint((np.arange(w0, w1 + 1e-9, step) - tt[0]) / 0.05).astype(int)
+        return x[idx]
+    for s in strengths:
+        u, d = sample(quiet[s][0], -30.0, 40.0, dl), sample(quiet[s][1], -30.0, 40.0, dl)
+        dd = u - d
+        print(f"grain of hold 1, strength {s}: tops of the quiet up-less-down answer as it comes {np.abs(np.diff(dd, 2)).max() / dl ** 2:.5f}, summed once {np.abs(np.diff(dd)).max() / dl:.5f}, "
+              f"summed twice {np.abs(dd).max():.4f} (H160: 0.00282, 0.00884, 0.0587 at 0.2; 0.0148, 0.0344, 0.156 at 0.3); turned {turned.astype(int).tolist()}", flush=True)
+
+    # ---------------- the material: noise a sample over the answer of a q = 1 clump (H161) ----------------
+    gam = Cst.physical_constants["electron gyromag. ratio"][0]
+    def unit(Bk, lam=1000e-6, Ms=1.0, rho=9250.0, c=1800.0, step=dl):
+        K = Bk * Ms / (2 * Cst.mu_0)
+        Cm = rho * c * c
+        tu = 1 / (gam * Bk)
+        hold = K / (1.5 * lam) / Cm
+        sig = np.sqrt(Cst.k * T / (2 * np.pi * Cm * c ** 3 * step * tu))   # flat summed once, one sample, strain seconds
+        return sig / (hold * W * W * tu / (4 * np.pi))                     # over the summed-once answer of q = 1 at 1 width (per time unit)
+    mats = {0.1: unit(0.1), 0.03: unit(0.03), 0.01: unit(0.01)}
+    print(f"Terfenol-D, {T:g} K: heat a sample over a q = 1 answer at one width (summed once): {mats[0.1]:.4e} (0.1 T), {mats[0.03]:.4e}, {mats[0.01]:.4e}; at 64 widths {64 * mats[0.1]:.5f} (H162's check: 0.05831)")
+
+    # ---------------- H160's fit: weights on the summed-once samples ----------------
+    def fit_weights(d, dom, step):
+        n = len(d)
+        if dom == "summed twice":
+            Tm, M = d, step * np.tril(np.ones((n, n - 1)), -1)
+        else:
+            Tm = (d[2:] - 2 * d[1:-1] + d[:-2]) / step ** 2
+            M = (np.eye(n - 1)[1:] - np.eye(n - 1)[:-1]) / step
+        X = np.stack([Tm, np.ones(len(Tm)), np.linspace(-1, 1, len(Tm))], axis=1)
+        return np.linalg.pinv(X)[0] @ M
+
+    def Gw(g, om, step):                                              # the fit's response at each frequency
+        return np.exp(1j * np.outer(om, np.arange(len(g)) * step)) @ g
+
+    def diag_exact(g, step, wc):                                      # sum_kl g_k g_l r(0, (k - l) step), r(0, 0) = 1 at the sampling's band
+        m = np.arange(-(len(g) - 1), len(g))
+        hh = np.correlate(g, g, mode="full")
+        tau = m * step
+        r0 = np.where(m == 0, step * wc / np.pi, step / np.pi * np.sin(wc * tau) / np.where(m == 0, 1.0, tau))
+        return float(hh @ r0)
+
+    # ---------------- listeners and cells ----------------
+    def lattice(n):
+        g_ = np.linspace(0, 100.0, n)
+        return np.array([[x, y, z] for x in g_ for y in g_ for z in g_ if min(x, y, z) == 0 or max(x, y, z) == 100.0])
+    def scatter(M, seed):
+        r = np.random.default_rng(seed)
+        f = r.integers(0, 6, M)
+        uv = r.random((M, 2)) * 100.0
+        P = np.zeros((M, 3))
+        for j in range(M):
+            ax = f[j] % 3
+            o = [a for a in range(3) if a != ax]
+            P[j, ax] = 0.0 if f[j] < 3 else 100.0
+            P[j, o] = uv[j]
+        return P
+    def patch(n, step):
+        g_ = (np.arange(n) - (n - 1) / 2) * step + 50.0
+        return np.array([[x, y, 0.0] for x in g_ for y in g_])
+    cg = 50.0 + cell_step * np.array([-1.0, 0.0, 1.0])
+    cells = np.array([[x, y, z] for x in cg for y in cg for z in cg])
+    if quick:
+        cells = cells[::9]
+
+    # ---------------- the heavy part: focused heat B(w) and v^H Gamma^-1 v at each frequency ----------------
+    om_fit = np.arange(0.0, top_fit + h / 2, h)
+    kb = max(1, int(round(h_best / h)))                               # the best listener on every kb-th frequency of the fit's grid
+    best_at = (np.arange(len(om_fit)) % kb == 0) & (om_fit > 0) & (om_fit <= top_best + 1e-12)
+    om_best = om_fit[best_at]
+    def focused(P, tau, om):                                          # B(w) = Re u^H Gamma u, u_i = exp(i w tau_i), for one set of delays
+        D = np.sqrt(((P[:, None, :] - P[None, :, :]) ** 2).sum(axis=2))
+        X = np.empty_like(D)
+        B = np.zeros(len(om))
+        N = len(P)
+        for i, w in enumerate(om):
+            if w == 0:
+                B[i] = N * N
+                continue
+            np.multiply(D, w / cw, out=X); np.fill_diagonal(X, 1.0)
+            Kx = np.sin(X) / X; np.fill_diagonal(Kx, 1.0)
+            U = np.exp(1j * w * tau)
+            B[i] = float(np.real(np.conj(U) @ (Kx @ U)))
+        return B, D
+    def field(P, label):
+        t0 = time.time()
+        N = len(P)
+        D = np.sqrt(((P[:, None, :] - P[None, :, :]) ** 2).sum(axis=2))
+        rho = np.sqrt(((cells[:, None, :] - P[None, :, :]) ** 2).sum(axis=2))
+        tau = rho / cw
+        X = np.empty_like(D)
+        Kx = np.empty_like(D)
+        B = np.zeros((len(cells), len(om_fit)))
+        J = np.zeros((len(eps), len(cells), len(om_best)))
+        jb = 0
+        for i, w in enumerate(om_fit):
+            k = w / cw
+            if w == 0:
+                Kx[:] = 1.0
+            else:
+                np.multiply(D, k, out=X)
+                np.fill_diagonal(X, 1.0)
+                np.sin(X, out=Kx)
+                Kx /= X
+                np.fill_diagonal(Kx, 1.0)
+            U = np.exp(1j * w * tau)
+            UU = np.concatenate([U.real, U.imag], axis=0).T
+            KU = Kx @ UU
+            B[:, i] = (UU * KU).sum(axis=0).reshape(2, -1).sum(axis=0)
+            if best_at[i]:
+                V = np.exp(-1j * w * tau) / rho
+                VV = np.concatenate([V.real, V.imag], axis=0).T
+                for e_, ep in enumerate(eps):
+                    A = Kx.copy()
+                    A.flat[::N + 1] += ep
+                    cf = cho_factor(A, lower=False, overwrite_a=True, check_finite=False)
+                    Y = cho_solve(cf, VV, check_finite=False)
+                    J[e_, :, jb] = (VV * Y).sum(axis=0).reshape(2, -1).sum(axis=0)
+                jb += 1
+        print(f"    [{label}: {N} listeners, {len(om_fit)} frequencies, {time.time() - t0:.0f} s]", flush=True)
+        return dict(N=N, rho=rho, tau=tau, B=B, J=J, D=D)
+
+    # ---------------- turning the field into q ----------------
+    Z = {0.01: 2.3263479, 0.001: 3.0902323}
+    def q_from(sd_or_dp, target, kind):                               # sd: share error at q = 1 (margin 0.5); dp: d' at q = 1
+        x = np.asarray(sd_or_dp)
+        f = (lambda q: ndtr(-0.5 * q / x).mean() - target) if kind == "fit" else (lambda q: ndtr(-0.5 * q * x).mean() - target)
+        return float(np.exp(brentq(lambda lq: f(np.exp(lq)), -12, 12)))
+
+    trap = lambda y, x: float(np.sum((y[..., 1:] + y[..., :-1]) * np.diff(x) / 2, axis=-1)) if np.ndim(y) == 1 else np.sum((y[..., 1:] + y[..., :-1]) * np.diff(x) / 2, axis=-1)
+    def fit_q(F, s, dom, win=(-30.0, 40.0), step=dl, wc=None, every=1):
+        """q for 1 % and 0.1 %, H160's fit: independent and true covariance; per-cell share errors"""
+        wc = np.pi / step if wc is None else wc
+        u, d = sample(quiet[s][0], win[0], win[1], step), sample(quiet[s][1], win[0], win[1], step)
+        g = fit_weights(u - d, dom, step)
+        dg = diag_exact(g, step, wc)
+        sel = om_fit <= wc + 1e-12
+        om = om_fit[sel][::every]
+        G2 = np.abs(Gw(g, om, step)) ** 2
+        N = F["N"]
+        Bo = F["B"][:, sel][:, ::every]
+        off = step / np.pi * trap(G2[None] * (Bo - N), om)
+        quad = step / np.pi * trap(G2 * N, om) / (N * dg)
+        norm = (1.0 / F["rho"]).sum(axis=1)
+        un = mats[0.1] * np.sqrt(dl / step)                           # heat a sample grows as 1/sqrt(step) at one spectral level
+        s_ind = un * np.sqrt(N * dg) / norm
+        s_cor = un * np.sqrt(N * dg + off) / norm
+        res = {}
+        for tg in (0.01, 0.001):
+            res[tg] = (q_from(s_ind, tg, "fit"), q_from(s_cor, tg, "fit"))
+        return res, quad, (N * dg + off) / (N * dg)
+
+    def S1hat(s, om, win=None):
+        du = quiet[s][0] - quiet[s][1]
+        c0 = du[(tt > -100) & (tt < -70)].mean()
+        if win is None:
+            x_, t_ = du - c0, tt
+        else:
+            k_ = (tt >= win[0]) & (tt <= win[1])
+            x_, t_ = np.gradient(du, 0.05)[k_], tt[k_]
+        res = np.zeros(len(om), complex)
+        for c0_ in range(0, len(om), 200):
+            res[c0_:c0_ + 200] = np.exp(-1j * np.outer(om[c0_:c0_ + 200], t_)) @ x_ * 0.05
+        if win is None:
+            return 1j * om * res, du[-200:].std(), du[-1] - c0
+        return res, None, None
+
+    def best_q(F, s, win=None, every=1):
+        om = om_best[::every]
+        S2 = np.abs(S1hat(s, om, win)[0]) ** 2
+        res = {}
+        ind = (1.0 / F["rho"] ** 2).sum(axis=1)
+        for e_, ep in enumerate(eps):
+            Jc = F["J"][e_][:, ::every]
+            dp_c = np.sqrt(trap(S2[None] * Jc, om) / (np.pi * dl)) / mats[0.1]
+            dp_i = np.sqrt(trap(S2, om) * ind / (1 + ep) / (np.pi * dl)) / mats[0.1]
+            res[ep] = {tg: (q_from(dp_i, tg, "best"), q_from(dp_c, tg, "best")) for tg in (0.01, 0.001)}
+        return res
+
+    def windowed_gls_ind(s, step=dl):
+        """H162 check's best listener for one equivalent listener: whitened least squares with a level and a slope, the H159 window, independent noise"""
+        u, d = sample(quiet[s][0], -30.0, 40.0, step), sample(quiet[s][1], -30.0, 40.0, step)
+        n = len(u)
+        A2 = step * np.tril(np.ones((n, n - 1)), -1)
+        X = np.stack([u - d, np.ones(n), np.linspace(-1, 1, n)], axis=1)
+        S = A2 @ A2.T + 1e-12 * np.eye(n) * np.trace(A2 @ A2.T) / n
+        Si = np.linalg.pinv(S, rcond=1e-10)
+        r = np.linalg.solve(X.T @ Si @ X, X.T @ Si)[0]
+        return np.linalg.norm(r @ A2)
+
+    def report(F, label, full=True):
+        N = F["N"]
+        rows = {}
+        print(f"  {label}: {N} listeners; mean distance to a cell {F['rho'].mean():.1f} widths; mean of one over it over 1/64: {64 * (1 / F['rho']).mean():.4f}")
+        mb = F["B"].mean(axis=0) / N
+        jb = F["J"][-1].mean(axis=0) / ((1.0 / F["rho"] ** 2).sum(axis=1).mean() / (1 + eps[-1]))
+        pick = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0]
+        print("    focused heat over the independent N, mean over cells, at w = " + ", ".join(f"{w}: {np.interp(w, om_fit, mb):.3f}" for w in pick))
+        print(f"    best listener's v^H Gamma^-1 v over the independent, floor {eps[-1]}, at w = " + ", ".join(f"{w}: {np.interp(w, om_best, jb):.3f}" for w in pick if w <= top_best))
+        for s in strengths:
+            for dom in ("summed twice", "as it comes"):
+                res, quad, ratio = fit_q(F, s, dom)
+                res2, _, _ = fit_q(F, s, dom, every=2)
+                a1, b1 = res[0.01]; a01, b01 = res[0.001]
+                rows[(s, dom)] = dict(ind=res[0.01][0], cor=res[0.01][1], ind01=a01, cor01=b01, neff=N * (a1 / b1) ** 2)
+                print(f"    strength {s}, H160's fit listening {dom:12s}: q for 1 % (0.1 %), 0.1 T: independent {a1:.4f} ({a01:.4f}), true covariance {b1:.4f} ({b01:.4f}); "
+                      f"cost {b1 / a1:.4f} ({b01 / a01:.4f}); effective listeners {N * (a1 / b1) ** 2:.0f}; frequency step doubled: true {res2[0.01][1]:.4f}; "
+                      f"share-error variance ratio over cells {ratio.min():.4f} to {ratio.max():.4f}; diagonal by frequencies over exact {quad:.5f}", flush=True)
+            bq = best_q(F, s)
+            bq2 = best_q(F, s, every=2)
+            for ep in eps:
+                a1, b1 = bq[ep][0.01]; a01, b01 = bq[ep][0.001]
+                rows[(s, "best", ep)] = dict(ind=a1, cor=b1, ind01=a01, cor01=b01, neff=N * (a1 / b1) ** 2)
+                print(f"    strength {s}, best linear listener, floor {ep}: q for 1 % (0.1 %), 0.1 T: independent {a1:.4f} ({a01:.4f}), true covariance {b1:.4f} ({b01:.4f}); "
+                      f"cost {b1 / a1:.4f}; effective listeners {N * (a1 / b1) ** 2:.0f}; frequency step doubled: true {bq2[ep][0.01][1]:.4f}", flush=True)
+            if full:
+                bw = best_q(F, s, win=(-30.0, 40.0))
+                ep = eps[-1]
+                print(f"    strength {s}, answer cut to H159's window (the heat still over endless records), floor {ep}: independent {bw[ep][0.01][0]:.4f}, true {bw[ep][0.01][1]:.4f}")
+                for win in windows[1:]:
+                    r_ = fit_q(F, s, "summed twice", win=win)[0]
+                    print(f"    strength {s}, H160's fit summed twice on the window {win}: independent {r_[0.01][0]:.4f}, true {r_[0.01][1]:.4f}, cost {r_[0.01][1] / r_[0.01][0]:.4f}")
+                for wc in (1.5,):
+                    r_ = fit_q(F, s, "summed twice", wc=wc)[0]
+                    r2 = fit_q(F, s, "as it comes", wc=wc)[0]
+                    print(f"    strength {s}, the sensor's band cut at w = {wc}: summed twice independent {r_[0.01][0]:.4f}, true {r_[0.01][1]:.4f} (cost {r_[0.01][1] / r_[0.01][0]:.4f}); "
+                          f"as it comes {r2[0.01][0]:.4f}, {r2[0.01][1]:.4f} (cost {r2[0.01][1] / r2[0.01][0]:.4f})")
+        return rows
+
+    if part in ("main", "patch"):
+        S1f, tail_sd, tail_off = S1hat(strengths[0], om_best)
+        ext = np.arange(0.0005, 6.0, 0.001)
+        Se = np.abs(S1hat(strengths[0], ext)[0]) ** 2
+        print(f"the answer's whole course (strength {strengths[0]}): up-less-down at the end against before the read {tail_off:+.2e}, its scatter over the last 10 time units {tail_sd:.1e}; "
+              f"share of |S1|^2 below w = {om_best[0]}: {trap(Se[ext < om_best[0]], ext[ext < om_best[0]]) / trap(Se, ext):.1e}, above {top_best}: {trap(Se[ext > top_best], ext[ext > top_best]) / trap(Se, ext):.1e}")
+        for s in strengths:
+            sd1 = windowed_gls_ind(s)
+            u, d = sample(quiet[s][0], -30.0, 40.0, dl), sample(quiet[s][1], -30.0, 40.0, dl)
+            g = fit_weights(u - d, "summed twice", dl)
+            qa = 2 * Z[0.01] * 64 * mats[0.1] * np.linalg.norm(g) / np.sqrt(98)
+            qg = 2 * Z[0.01] * 64 * mats[0.1] * sd1 / np.sqrt(98)
+            print(f"one equivalent listener at 64 widths, 98 of them, independent heat, strength {s}: H160's fit summed twice q {qa:.4f}; whitened fit with level and slope (H162's check's listener) {qg:.4f}; ratio {qg / qa:.3f}")
+
+    if part == "main":
+        sets = [(f"lattice n = {n}", lattice(n)) for n in sides] + [(f"{M} scattered, draw {sd}", scatter(M, sd)) for M in scattered for sd in seeds]
+        allrows = {}
+        for lab, P in sets:
+            F = field(P, lab)
+            allrows[lab] = (F["N"], report(F, lab, full=(lab.startswith("lattice"))))
+        print("\nsummary, 1 % misread, Terfenol-D 0.1 T (0.03 T, 0.01 T as q times " + f"{mats[0.03] / mats[0.1]:.4f}, {mats[0.01] / mats[0.1]:.4f}" + "); H161's rule 1.04 sqrt(98/N):")
+        for lab, (N, rows) in allrows.items():
+            for s in strengths:
+                fs, fa, bb = rows[(s, "summed twice")], rows[(s, "as it comes")], rows[(s, "best", eps[-1])]
+                b0 = rows[(s, "best", eps[0])]
+                print(f"  {lab:24s} N {N:5d} strength {s}: H161 rule {1.04 * np.sqrt(98 / N) if s == 0.2 else 0.37 * np.sqrt(98 / N):.4f}; (a) {fs['ind']:.4f}; (b) summed twice {fs['cor']:.4f} [eff. {fs['neff']:.0f}], "
+                      f"as it comes {fa['cor']:.4f} (ind. {fa['ind']:.4f}) [eff. {fa['neff']:.0f}]; (c) floor {eps[-1]}: {bb['cor']:.4f} (ind. {bb['ind']:.4f}) [eff. {bb['neff']:.0f}], floor {eps[0]}: {b0['cor']:.4f} [eff. {b0['neff']:.0f}]; "
+                      f"0.01 T (c): {bb['cor'] * mats[0.01] / mats[0.1]:.4f}")
+                out[f"{lab}, {s}"] = dict(N=N, a=fs["ind"], b_twice=fs["cor"], b_comes=fa["cor"], b_comes_ind=fa["ind"], c=bb["cor"], c_ind=bb["ind"], c_floor_small=b0["cor"],
+                                          eff_b_twice=fs["neff"], eff_b_comes=fa["neff"], eff_c=bb["neff"], eff_c_small=b0["neff"],
+                                          a01=fs["ind01"], b01=fs["cor01"], c01=bb["cor01"])
+    if part == "patch":
+        for st in patch_steps:
+            P = patch(patch_n, st)
+            F = field(P, f"patch {patch_n} x {patch_n}, {st} widths apart")
+            rows = report(F, f"patch {st} widths apart", full=False)
+            out[f"patch {st}"] = {f"{k}": v for k, v in rows.items()}
+        F = field(lattice(5), "lattice n = 5 (for comparison)")
+        report(F, "lattice n = 5", full=False)
+
+    if part == "window":
+        # the best listener with records of finite length, worked out over time with the whole covariance matrix
+        # (an added check, after the main runs showed the best listener gaining from the correlation)
+        # sets: ("patch", n, apart) on one face of the block, cell in the middle; ("cube", side, apart): listeners on all
+        # faces of a smaller closed cube, apart widths apart, cell at its centre (added after the independent check)
+        s = strengths[0]
+        wcT = np.pi / dT                                              # dT = 2: band to pi/2 (the answer has 2e-6 of its power above 1.6); dT = 4: pi/4
+        du = quiet[s][0] - quiet[s][1]
+        s1f = np.gradient(du, 0.05)
+        for (kind, pn, pst) in wsets:
+            if kind == "patch":
+                pn = 5 if quick else pn
+                P = patch(pn, pst)
+                cen = np.array([50.0, 50.0, 50.0])
+            else:
+                g_ = np.arange(0.0, pn + 1e-9, pst)
+                P = np.array([[x, y, z] for x in g_ for y in g_ for z in g_ if min(x, y, z) == 0 or max(x, y, z) == g_[-1]])
+                cen = np.full(3, g_[-1] / 2) + np.asarray(wshift, float)
+            N = len(P)
+            rho = np.linalg.norm(P - cen, axis=1)
+            tau = rho / cw
+            D = np.sqrt(((P[:, None, :] - P[None, :, :]) ** 2).sum(axis=2))
+            om = np.arange(h_best, wcT, h_best)
+            S2 = np.abs(S1hat(s, om)[0]) ** 2
+            for ep in eps:
+                Jf = np.zeros(len(om))
+                for i, w in enumerate(om):
+                    X = D * (w / cw); np.fill_diagonal(X, 1.0)
+                    A = np.sin(X) / X; np.fill_diagonal(A, 1.0 + ep)
+                    V = np.exp(-1j * w * tau) / rho
+                    Jf[i] = float(np.real(np.conj(V) @ np.linalg.solve(A, V)))
+                dpf = np.sqrt(trap(S2 * Jf, om) / (np.pi * dl)) / mats[0.1]
+                dpf_i = np.sqrt(trap(S2, om) * (1 / rho ** 2).sum() / (1 + ep) / (np.pi * dl)) / mats[0.1]
+                lab_ = f"patch {pn} x {pn}" if kind == "patch" else f"closed cube of side {pn:g}"
+                row = [f"{lab_}, {pst} widths apart ({N}), floor {ep}, a sample every {dT:g}: endless records (by frequency): q independent {2 * Z[0.01] / dpf_i:.4f}, true {2 * Z[0.01] / dpf:.4f}, effective {N * (dpf / dpf_i) ** 2:.0f}"]
+                for win in wwins:
+                    tk = np.arange(win[0], win[1] + 1e-9, dT)
+                    n = len(tk)
+                    ik = np.rint((tk - tt[0]) / 0.05).astype(int)
+                    sk = np.where((ik >= 0) & (ik < len(s1f)), s1f[np.clip(ik, 0, len(s1f) - 1)], 0.0)   # nothing before the record starts (100 before the read)
+                    lagk = np.arange(-(n - 1), n) * dT
+                    a_ = D / cw
+                    Rl = np.zeros((N, N, 2 * n - 1))
+                    for i in range(N):
+                        lg = lagk[None, :] + (tau[i] - tau)[:, None]
+                        ai = a_[i][:, None]
+                        with np.errstate(divide="ignore", invalid="ignore"):
+                            r = dT / np.pi / (2 * ai) * (sici(wcT * (ai + lg))[0] + sici(wcT * (ai - lg))[0])
+                        r[i] = np.where(lagk == 0, 1.0, dT / np.pi * np.sin(wcT * lagk) / np.where(lagk == 0, 1.0, lagk))
+                        Rl[i] = r
+                    idx = np.arange(n)[:, None] - np.arange(n)[None, :] + n - 1
+                    Sg = np.empty((N * n, N * n))
+                    for i in range(N):
+                        Sg[i * n:(i + 1) * n] = Rl[i][:, idx].transpose(1, 0, 2).reshape(n, N * n)
+                    del Rl
+                    Sg.flat[::N * n + 1] += ep
+                    sv = (sk[None, :] / rho[:, None]).ravel()
+                    cf = cho_factor(Sg, lower=False, overwrite_a=True, check_finite=False)
+                    quad_c = float(sv @ cho_solve(cf, sv, check_finite=False))
+                    del Sg, cf
+                    quad_i = float(sv @ sv) / (1 + ep)
+                    un = mats[0.1] * np.sqrt(dl / dT)
+                    q_i, q_c = 2 * Z[0.01] * un / np.sqrt(quad_i), 2 * Z[0.01] * un / np.sqrt(quad_c)
+                    row.append(f"window {win}, {n} samples: q independent {q_i:.4f}, true {q_c:.4f}, effective {N * (q_i / q_c) ** 2:.0f}")
+                print("  " + ";  ".join(row), flush=True)
+
+    if part == "checks":
+        # (i) a small held cube: the standing waves one by one against the images and the single term
+        L, w0 = 10.0, 20 * np.pi * cw / 10.0
+        Mx = 60 if quick else 110
+        nn = np.arange(Mx + 1)
+        epsn = np.where(nn == 0, 1.0, 2.0)
+        n1, n2, n3 = np.meshgrid(nn, nn, nn, indexing="ij")
+        wn = cw * np.pi / L * np.sqrt(n1 ** 2 + n2 ** 2 + n3 ** 2)
+        Fw = np.exp(-(wn / w0) ** 2)
+        print(f"(i) a held cube of side {L:g} widths, the power of each standing wave weighted exp(-(w/w0)^2), w0 = {w0:.4f} (k0 L / pi = 20), {(Mx + 1) ** 3} standing waves; strain covariance in units of kT/C")
+        def modesum(x, y, tau):
+            a = [epsn * np.cos(nn * np.pi * x[j] / L) * np.cos(nn * np.pi * y[j] / L) for j in range(3)]
+            return float(np.einsum("i,j,k,ijk->", a[0], a[1], a[2], Fw * np.cos(wn * tau)) / L ** 3)
+        omg = np.arange(0.0, 7 * w0, 0.0005)
+        def free(dd, tau):
+            k = omg / cw
+            sn = np.where(dd > 0, np.sin(k * dd) / np.where(k * dd == 0, 1.0, k * dd), 1.0)
+            sn[0] = 1.0
+            return trap(omg ** 2 / (2 * np.pi ** 2 * cw ** 3) * np.exp(-(omg / w0) ** 2) * sn * np.cos(omg * tau), omg)
+        def images(x, y, tau):
+            tot = 0.0
+            for m1 in range(-2, 3):
+                for m2 in range(-2, 3):
+                    for m3 in range(-2, 3):
+                        for s1 in (1, -1):
+                            for s2 in (1, -1):
+                                for s3 in (1, -1):
+                                    im = np.array([2 * L * m1 + s1 * y[0], 2 * L * m2 + s2 * y[1], 2 * L * m3 + s3 * y[2]])
+                                    dd = np.linalg.norm(np.asarray(x) - im)
+                                    if dd / cw < abs(tau) + 40 / w0:
+                                        tot += free(dd, tau)
+            return tot
+        bulk = (np.sqrt(np.pi) / 4) * w0 ** 3 / (2 * np.pi ** 2 * cw ** 3)
+        A_ = (3.1, 4.7, 5.3)
+        pairs = [("inside, one point", A_, A_), ("inside, 0.5 apart", A_, (3.6, 4.7, 5.3)), ("inside, 1 apart", A_, (3.1, 5.7, 5.3)), ("inside, 2 apart", A_, (3.1, 4.7, 7.3)),
+                 ("on a face, one point", (0.0, 4.7, 5.3), (0.0, 4.7, 5.3)), ("on a face, 0.5 apart along it", (0.0, 4.7, 5.3), (0.0, 5.2, 5.3)),
+                 ("on a face, 2 apart along it", (0.0, 4.7, 5.3), (0.0, 4.7, 7.3)), ("on an edge", (0.0, 0.0, 5.3), (0.0, 0.0, 5.3)), ("at a corner", (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))]
+        print(f"    the bulk formula (H161's count, this band) at one point: {bulk:.6e}")
+        for name, x, y in pairs:
+            row = []
+            for tau in (0.0, 5.0, 10.0, 20.0):
+                ms, ims, single = modesum(x, y, tau), images(x, y, tau), free(np.linalg.norm(np.subtract(x, y)), tau)
+                row.append(f"lag {tau:g}: waves {ms / bulk:+.6f}, images {ims / bulk:+.6f}, single term {single / bulk:+.6f}")
+            print(f"    {name:30s} (over the bulk one-point figure) " + ";  ".join(row), flush=True)
+        # (ii) the covariance of the heat between two points, in both quantities
+        print("(ii) the heat at two points d apart in the unbounded block (H161's point inside), share of the one-point power: zero lag; largest over all lags (at lag)")
+        om2 = np.arange(0.0, 2 * np.pi, 0.0005)
+        for qname, wt in (("summed once (displacement)", np.ones_like(om2)), ("as it comes (strain)", om2 ** 2)):
+            for band in (2 * np.pi, 1.0):
+                sel = om2 <= band
+                wsel, osel = wt[sel], om2[sel]
+                norm0 = trap(wsel, osel)
+                row = []
+                for dd in (0.5, 1.0, 2.0, 5.0, 10.0, 25.0):
+                    k = osel / cw
+                    sn = np.sin(k * dd) / np.where(k == 0, 1.0, k * dd); sn[0] = 1.0
+                    lags = np.linspace(0, dd / cw + 20, 801)
+                    vals = np.array([trap(wsel * sn * np.cos(osel * lg), osel) for lg in lags]) / norm0
+                    j = int(np.argmax(np.abs(vals)))
+                    row.append(f"{dd:g}: {vals[0]:+.4f}; {vals[j]:+.4f} (at {lags[j]:.1f})")
+                print(f"    {qname}, band to w = {band:.3g}: " + ";  ".join(row), flush=True)
+        # (iii) the frequency route against the exact time route, and plane waves against the matrix
+        s = strengths[0]
+        u, d = sample(quiet[s][0], -30.0, 40.0, dl), sample(quiet[s][1], -30.0, 40.0, dl)
+        wc = np.pi / dl
+        print(f"(iii) H160's fit, strength {s}: share-error variance with the true covariance over the independent: by frequency (step {h:g}; {2 * h:g}; {4 * h:g}) | by time, pair by pair (sine integrals, band to 2 pi)")
+        for n in sides:
+            P = lattice(n)
+            N = len(P)
+            for cen in (np.array([50.0, 50.0, 50.0]), np.array([50.0 + cell_step] * 3)):
+                rho = np.linalg.norm(P - cen, axis=1)
+                tau = rho / cw
+                B, D = focused(P, tau, om_fit)
+                iu = np.triu_indices(N, 1)
+                dij, dtij = D[iu], (tau[:, None] - tau[None, :])[iu]
+                for dom in ("summed twice", "as it comes"):
+                    g = fit_weights(u - d, dom, dl)
+                    hh = np.correlate(g, g, mode="full")
+                    mlag = np.arange(-(len(g) - 1), len(g)) * dl
+                    tot = 0.0
+                    for c0 in range(0, len(dij), 20000):
+                        a_ = dij[c0:c0 + 20000][:, None] / cw
+                        lg = mlag[None, :] + dtij[c0:c0 + 20000][:, None]
+                        r = dl / np.pi / (2 * a_) * (sici(wc * (a_ + lg))[0] + sici(wc * (a_ - lg))[0])
+                        tot += 2 * (r @ hh).sum()
+                    diag = N * diag_exact(g, dl, wc)
+                    G2 = np.abs(Gw(g, om_fit, dl)) ** 2
+                    offs = [dl / np.pi * trap((G2 * (B - N))[::e], om_fit[::e]) for e in (1, 2, 4)]
+                    print(f"    n = {n} ({N} listeners), cell at {cen[0]:g}, listening {dom}: " + "; ".join(f"{(diag + o) / diag:.5f}" for o in offs) + f" | {(diag + tot) / diag:.5f}", flush=True)
+            if n in (5, 7):
+                cen = np.array([50.0, 50.0, 50.0])
+                rho = np.linalg.norm(P - cen, axis=1)
+                tau = rho / cw
+                X = np.empty_like(D)
+                for w, Mdir in ((0.05, 1_000_000), (0.1, 2_000_000), (0.2, 4_000_000)):
+                    Mdir = Mdir // 100 if quick else Mdir
+                    k = w / cw
+                    i_ = np.arange(Mdir) + 0.5
+                    ph = np.arccos(1 - 2 * i_ / Mdir); th = np.pi * (1 + 5 ** 0.5) * i_
+                    tot = 0.0
+                    for c0 in range(0, Mdir, 50000):
+                        uu = np.stack([np.cos(th[c0:c0 + 50000]) * np.sin(ph[c0:c0 + 50000]), np.sin(th[c0:c0 + 50000]) * np.sin(ph[c0:c0 + 50000]), np.cos(ph[c0:c0 + 50000])], axis=1)
+                        amp_ = np.exp(1j * (w * tau[None, :] - k * uu @ P.T)).sum(axis=1)
+                        tot += (np.abs(amp_) ** 2).sum()
+                    np.multiply(D, k, out=X); np.fill_diagonal(X, 1.0)
+                    Kx = np.sin(X) / X; np.fill_diagonal(Kx, 1.0)
+                    U = np.exp(1j * w * tau)
+                    print(f"    n = {n}, w = {w}: focused heat over N, plane waves ({Mdir} directions) {tot / Mdir / N:.5f} | matrix {float(np.real(np.conj(U) @ (Kx @ U))) / N:.5f}", flush=True)
+        # (iv) a sample every quarter time unit, against every half (lattice n = 7)
+        F = field(lattice(7), "lattice n = 7 for the sampling check")
+        for dom in ("summed twice", "as it comes"):
+            r5 = fit_q(F, s, dom)[0][0.01]
+            r25 = fit_q(F, s, dom, step=0.25)[0][0.01]
+            print(f"(iv) lattice n = 7, strength {s}, listening {dom}: a sample every 0.5: independent {r5[0]:.4f}, true {r5[1]:.4f}; every 0.25 (band to 4 pi, same heat a unit of band): {r25[0]:.4f}, {r25[1]:.4f}")
+    print(f"wall time {time.time() - t_start:.0f} s")
+    return out
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -14137,7 +16660,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block", "unlike_grains_against_the_heat", "sensor_noise_against_heat", "more_listeners", "how_well_the_listener_knows", "grains_of_one_clump", "writing_and_reading_together", "burst_from_a_clump", "clump_turning_times", "long_pull_in_the_lasting_stream", "uneven_cells_and_the_timing", "lasting_stream_thousands_of_writes"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block", "unlike_grains_against_the_heat", "sensor_noise_against_heat", "more_listeners", "how_well_the_listener_knows", "grains_of_one_clump", "writing_and_reading_together", "burst_from_a_clump", "clump_turning_times", "long_pull_in_the_lasting_stream", "uneven_cells_and_the_timing", "lasting_stream_thousands_of_writes", "cold_block_materials", "measured_gaps", "string_whip_limit", "freed_levels_larger_n", "plate_sync_threshold", "heat_as_one_field"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

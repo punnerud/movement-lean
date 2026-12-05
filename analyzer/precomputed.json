@@ -15392,6 +15392,1545 @@
     "grid_1_20_vs_1_40_largest_level_change": 0.0006
    }
   },
+  "H173_cold_block_materials": {
+   "check_300K_repo_values": {
+    "q": {
+     "Terfenol-D 0.1 T": 1.04,
+     "Terfenol-D 0.03 T": 0.57,
+     "Terfenol-D 0.01 T": 0.329,
+     "Galfenol 0.1 T": 0.113,
+     "Galfenol 0.01 T": 0.036
+    },
+    "ceiling_per_width3": {
+     "Terfenol-D": 0.0426,
+     "Galfenol": 0.0019
+    },
+    "radius_point": {
+     "Terfenol-D 0.1 T": 1.8,
+     "Terfenol-D 0.03 T": 1.47,
+     "Terfenol-D 0.01 T": 1.23,
+     "Galfenol 0.1 T": 2.43,
+     "Galfenol 0.01 T": 1.65
+    },
+    "radius_shrinking": {
+     "Terfenol-D 0.1 T": 4.04,
+     "Terfenol-D 0.03 T": 2.89,
+     "Terfenol-D 0.01 T": 2.13,
+     "Galfenol 0.1 T": 6.66,
+     "Galfenol 0.01 T": 3.51
+    }
+   },
+   "H166_assumption_77K_numbers_held": {
+    "q_factor": 0.507,
+    "radius_factor_point": 0.797,
+    "radius_factor_shrinking": 0.685
+   },
+   "Galfenol_ratios_77K_to_300K": {
+    "source": "Restorff et al., J. Appl. Phys. 111, 023905 (2012), Table III, quenched",
+    "Fe81.8Ga18.2": {
+     "lambda": 1.13,
+     "Ms": 1.031,
+     "c_prime": 1.031
+    },
+    "Fe79.4Ga20.6": {
+     "lambda": 1.086,
+     "Ms": 1.033,
+     "c_prime": 1.083
+    }
+   },
+   "Galfenol_4K_lambda_ratio": {
+    "Clark 2002 (Fe0.81Ga0.19, about 400 -> >420)": 1.05,
+    "taken at least as 77 K": 1.13
+   },
+   "Galfenol_crystal_hold_T": {
+    "300 K (Rafique 2003, Fe-18Ga, K1 3.49e4 J/m3, Ms 1406 emu/cc)": 0.05,
+    "77 K and 4 K (Callen-Callen M^10, exponent from memory)": 0.065
+   },
+   "Galfenol_Fe18Ga_0.1T": {
+    "q": {
+     "300": 0.1127,
+     "77": 0.0621,
+     "4": 0.0132
+    },
+    "q_factor_77": 0.551,
+    "ceiling": {
+     "300": 0.00188,
+     "77": 0.00233
+    },
+    "radius_factor_77_point": 0.764,
+    "radius_factor_77_shrinking": 0.638,
+    "radius_factor_4_point": [
+     0.478,
+     0.466
+    ],
+    "radius_factor_4_shrinking": [
+     0.292,
+     0.281
+    ],
+    "write_MPa": {
+     "300": 120.3,
+     "77": 109.8,
+     "4": [
+      118.1,
+      109.8
+     ]
+    },
+    "tensile_300K_Kellogg_2004": {
+     "[100] broken after 2 %": 515,
+     "[110] unbroken at 1.6 %": 580,
+     "yield_from_MPa": 450
+    }
+   },
+   "Galfenol_Restorff_seven_crystals_77K_0.1T": {
+    "lambda_ratio": [
+     1.071,
+     1.218
+    ],
+    "q_factor": [
+     0.52,
+     0.595
+    ],
+    "radius_factor_point": [
+     0.746,
+     0.773
+    ],
+    "radius_factor_shrinking": [
+     0.613,
+     0.651
+    ],
+    "write_MPa": [
+     101.8,
+     115.9
+    ],
+    "radius_factor_point_c_held": [
+     0.754,
+     0.787
+    ]
+   },
+   "Galfenol_all_three_ways_77K": {
+    "note": "0.135 on q (best listener, 2402 listeners) times the 77 K q; radius in widths",
+    "0.1 T Fe-18Ga": {
+     "own_point": 0.95,
+     "own_shrinking": 1.38,
+     "held_point": 0.99,
+     "held_shrinking": 1.5
+    },
+    "0.01 T Fe-20.6Ga": {
+     "own_point": 0.64,
+     "own_shrinking": 0.76,
+     "held_point": 0.68,
+     "held_shrinking": 0.81
+    }
+   },
+   "Galfenol_Fe20.6Ga_0.01T": {
+    "q_factor_77": 0.523,
+    "radius_factor_77_point": 0.758,
+    "radius_factor_77_shrinking": 0.63,
+    "radius_factor_4_point": 0.463,
+    "write_MPa": {
+     "300": 12.0,
+     "77": 11.4
+    }
+   },
+   "Galfenol_variant_sourced_300K_base_fcap0.3": {
+    "radius_factor_77_point": 0.764,
+    "radius_factor_77_shrinking": 0.638,
+    "write_MPa_300": 129.7
+   },
+   "Terfenol-D_low_T_values": {
+    "lambda_77K_ppm": "< 200 (US 6451131 B1; rod strain limited by the field, under about 200 up to 11 kOe at 2.1 MPa, Fig. 2)",
+    "lambda_4.2K_ppm": 800,
+    "4.2K_onset_kOe": "2 to 3, no composition strains below (Fig. 3, 9 MPa)",
+    "easy_axis": "<100> at 4.2 K, <111> at room temperature (Oderno 1997)",
+    "lambda_100_lambda_111_300K_ppm": [
+     90,
+     1600
+    ],
+    "K1_300K_kJ_m3": [
+     -40,
+     -60
+    ],
+    "tensile_MPa": [
+     28,
+     40
+    ],
+    "compressive_MPa": [
+     300,
+     880
+    ],
+    "K1_77K": "not found",
+    "Ms_77K": "not found (1.0 and 1.3 times tried)",
+    "c_77K": "not found (held)"
+   },
+   "Terfenol-D_77K_hold_0.1T": {
+    "lambda_ratio": 0.2,
+    "radius_factor_point": [
+     1.363,
+     1.488
+    ],
+    "radius_factor_shrinking": [
+     1.676,
+     1.939
+    ],
+    "write_MPa": [
+     88.5,
+     115.0
+    ],
+    "over_tensile": [
+     3.16,
+     4.11
+    ]
+   },
+   "Terfenol-D_77K_lambda_0.1": {
+    "radius_factor_point": [
+     1.717,
+     1.874
+    ],
+    "write_MPa": [
+     176.9,
+     230.0
+    ]
+   },
+   "Terfenol-D_writable_hold": {
+    "300K": {
+     "K_max_kJ_m3": 63.0,
+     "B_k_max_T": 0.158
+    },
+    "77K": {
+     "K_max_kJ_m3": 12.6,
+     "B_k_max_T": [
+      0.0317,
+      0.0243
+     ]
+    },
+    "4K": {
+     "K_max_kJ_m3": 50.4,
+     "B_k_max_T": [
+      0.127,
+      0.097
+     ]
+    },
+    "77K_tensile_40MPa": {
+     "lambda_0.2_K_max_kJ_m3": 18.0,
+     "lambda_0.1_K_max_kJ_m3": 9.0
+    }
+   },
+   "Terfenol-D_K1_estimate_0K_MJ_m3": {
+    "TbFe2_computed": -29.2,
+    "DyFe2_computed": 39.0,
+    "Tb0.27Dy0.73_computed": 20.6,
+    "scaled_by_measured_TbFe2": 8.5,
+    "hold_T": [
+     21.2,
+     16.3
+    ],
+    "write_GPa_lambda_0.8": 4.7,
+    "note": "rough: the same paper's DyFe2 lambda_100 is -780 ppm against -70 measured",
+    "measured_order_Clark_Abbundi_Gillmor_1978": 50
+   },
+   "Tb_richer_alloy_77K_0.1T": {
+    "alloy": "Tb0.45Dy0.55Fe1.9 (US 6451131 B1 claim 3: at least 2000 ppm at 4.2 K and 77 K; Fig. 4 about 2400 at 11 kOe)",
+    "assumption": "hold as soft as Fig. 4 suggests; rho, c held; M_s 1.0 or 1.3 times; factors against Terfenol-D at 300 K",
+    "unknown": [
+     "M_s at 77 K",
+     "speed of sound at 77 K",
+     "strength at 77 K",
+     "anisotropy at 77 K"
+    ],
+    "rows": {
+     "lambda 1.0": {
+      "radius_factor_point": [
+       0.797,
+       0.87
+      ],
+      "radius_factor_shrinking": [
+       0.685,
+       0.793
+      ],
+      "write_MPa": [
+       17.7,
+       23.0
+      ]
+     },
+     "lambda 1.5": {
+      "radius_factor_point": [
+       0.696,
+       0.76
+      ],
+      "radius_factor_shrinking": [
+       0.547,
+       0.633
+      ],
+      "write_MPa": [
+       11.8,
+       15.3
+      ]
+     },
+     "lambda 2.0": {
+      "radius_factor_point": [
+       0.633,
+       0.691
+      ],
+      "radius_factor_shrinking": [
+       0.466,
+       0.54
+      ],
+      "write_MPa": [
+       8.8,
+       11.5
+      ]
+     },
+     "lambda 2.4": {
+      "radius_factor_point": [
+       0.595,
+       0.65
+      ],
+      "radius_factor_shrinking": [
+       0.421,
+       0.488
+      ],
+      "write_MPa": [
+       7.4,
+       9.6
+      ]
+     }
+    },
+    "status": "computed, not shown"
+   },
+   "Terfenol-D_77K_hold_1T": {
+    "write_MPa": [
+     884.6,
+     1150.0
+    ],
+    "radius_factor_point": [
+     2.0,
+     2.18
+    ]
+   },
+   "verdict": {
+    "Galfenol": "77 K gives 0.746 to 0.773 in the needed radius over seven quenched 18-21 % Ga crystals (point law; 0.61 to 0.65 with the shrinking answer) against H166's 0.797 (0.685): a little better than assumed; with all three ways the 0.1 T grain still needs 1.38 widths (shrinking)",
+    "Terfenol-D as made for room temperature": "no way out: it cannot be written at 77 K (writable only below 12.6 to 18 kJ/m3, a third of its room-temperature |K1|), and even at a hold of 0.1 T the radius would grow 1.36 to 1.49 times; at 4 K the patent's Fig. 3 shows no strain below 2 to 3 kOe",
+    "Tb-richer alloy made for 77 K": "not ruled out: 0.60 to 0.76 in the radius (0.42 to 0.63 shrinking), writes 7 to 15 MPa, if its hold is soft; not shown"
+   }
+  },
+  "H174_measured_gaps": {
+   "status": "(1) holds for the seven metals with a tunnelling value (In +4.2 % with three sources, +5.6 % without Giaever and Megerle's films); bulk Cd: no tunnelling value (compilation -9 %); (2) holds; (3) holds for seven of eight, Ga -14 %; (4) Ga holds and the field itself was measured (56.5, 57.8 G), so the 58-G table is right; Zn not settled (films only); Cd open; (5) refuted by In (7.9 %) and Pb (3.9 %); Nb over only with T_c 9.50 K; Al over only with T_c 1.175 K",
+   "bcs": 3.5278,
+   "tunnelling_mean_HP_Tc": {
+    "Al": 3.439,
+    "Zn": 3.53,
+    "Ga": 3.51,
+    "In": 3.677,
+    "Sn": 3.554,
+    "V": 3.5,
+    "Ta": 3.624,
+    "Nb": 3.828,
+    "Pb": 4.374,
+    "Hg": 4.6
+   },
+   "tunnelling_mean_measured_Tc": {
+    "Al": 3.407,
+    "Nb": 3.889
+   },
+   "In_without_Giaever_Megerle": 3.725,
+   "tunnelling_sources_HP_Tc": {
+    "Al": [
+     3.54,
+     3.52,
+     3.257
+    ],
+    "Zn": [
+     3.53
+    ],
+    "Ga": [
+     3.5,
+     3.6,
+     3.429
+    ],
+    "Cd": [],
+    "In": [
+     3.58,
+     3.87,
+     3.58
+    ],
+    "Sn": [
+     3.585,
+     3.67,
+     3.5,
+     3.461
+    ],
+    "V": [
+     3.5,
+     3.5
+    ],
+    "Ta": [
+     3.624
+    ],
+    "Nb": [
+     3.726,
+     3.93
+    ],
+    "Pb": [
+     4.493,
+     4.356,
+     4.324,
+     4.324
+    ],
+    "Hg": [
+     4.6
+    ]
+   },
+   "tunnelling_spread_HP_Tc": {
+    "Al": 0.082,
+    "Ga": 0.049,
+    "In": 0.079,
+    "Sn": 0.059,
+    "V": 0.0,
+    "Nb": 0.053,
+    "Pb": 0.039,
+    "Pb_all_five_gaps_apart": 0.084
+   },
+   "tunnelling_spread_measured_Tc": {
+    "Al": 0.111,
+    "Nb": 0.021
+   },
+   "Tc_measured_used": {
+    "Al": [
+     1.175,
+     "Biondi et al. PR 136 A1471 (1964)"
+    ],
+    "Nb": [
+     9.2,
+     "Leupold and Boorse PR 134 A1322 (1964)"
+    ]
+   },
+   "kittel_printed": {
+    "Al": 3.3,
+    "Zn": 3.2,
+    "Ga": 3.5,
+    "Cd": 3.2,
+    "In": 3.6,
+    "Sn": 3.5,
+    "V": 3.4,
+    "Ta": 3.6,
+    "Nb": 3.8,
+    "Pb": 4.38,
+    "Hg": 4.6
+   },
+   "kittel_worked_out_from_its_gap_and_Table1_Tc": {
+    "Al": 3.461,
+    "Zn": 3.183,
+    "Ga": 3.51,
+    "Cd": 3.108,
+    "In": 3.58,
+    "Sn": 3.585,
+    "V": 3.451,
+    "Ta": 3.624,
+    "Nb": 3.726,
+    "Pb": 4.404,
+    "Hg": 4.611
+   },
+   "kittel_printed_not_following_with_rounding": {
+    "Al": 1.196,
+    "Sn": 3.813,
+    "Nb": 9.314,
+    "Pb": 7.233,
+    "note": "values are the T_c the printed ratio implies; Al with Kittel's Fig. 7 T_c 1.180 K gives 3.344"
+   },
+   "kittel_same_gap_as": {
+    "Sn": "Townsend and Sutton 1962",
+    "Ta": "Townsend and Sutton 1962 (two digits)",
+    "Nb": "Townsend and Sutton 1962",
+    "Hg": "Bermon and Ginsberg 1964",
+    "In": "Giaever and Megerle 1961"
+   },
+   "other_methods_mean": {
+    "Al": 3.24,
+    "Zn": 3.22,
+    "Ga": 3.32,
+    "Cd": 3.32,
+    "In": 4.0,
+    "Sn": 3.4,
+    "V": 3.44,
+    "Ta": 3.62,
+    "Nb": 3.33,
+    "Pb": 4.05,
+    "Hg": 4.6
+   },
+   "h108_column_recomputed": {
+    "Al": 3.626,
+    "Zn": 3.316,
+    "Ga": 3.01,
+    "Cd": 3.369,
+    "In": 3.798,
+    "Sn": 3.634,
+    "Hg": 4.033,
+    "Pb": 4.001
+   },
+   "h108_over_tunnelling": {
+    "Al": 0.054,
+    "Al_measured_Tc": 0.064,
+    "Zn": -0.061,
+    "Ga": -0.142,
+    "In": 0.033,
+    "Sn": 0.022,
+    "Pb": -0.085,
+    "Hg": -0.123,
+    "Cd_over_kittel": 0.053
+   },
+   "h108_pointer_Tc": {
+    "Al_with_1.175K": 3.518,
+    "Zn_with_0.850K": 3.413
+   },
+   "gallium": {
+    "measured_field_gauss": {
+     "fit1": 56.48,
+     "fit3": 57.807,
+     "quadratic_near_Tc_only": 64.68,
+     "Tc": 1.0833,
+     "source": "Gregory, Sheahen and Cochran, PR 150, 315 (1966)"
+    },
+    "h108_route_with_measured_field": [
+     3.357,
+     3.436
+    ],
+    "gsc_own_gap_estimate": 3.32,
+    "ratio_from_51_gauss": 3.01,
+    "ratio_from_58_gauss": 3.448,
+    "field_meant_by_tunnelling_gaps_gauss": [
+     57.7,
+     60.6
+    ],
+    "field_meant_by_mean_gap_gauss": 59.0,
+    "formula_error_on_Al_Zn_In_Sn": [
+     -0.061,
+     0.064
+    ],
+    "field_widened_gauss": [
+     55.5,
+     62.9
+    ],
+    "T71_with_round_faces_mean": 3.426
+   },
+   "sensitivity": {
+    "Nb_T62_Tc_9.20": 3.847,
+    "Nb_T62_Tc_9.50": 3.726,
+    "Al_G61_Tc_1.140": 3.257,
+    "Al_G61_Tc_1.175": 3.16,
+    "Cd_kittel_Tc_0.56": 3.108,
+    "Cd_kittel_Tc_0.52": 3.347
+   },
+   "sources": "tunnelling: Giaever & Megerle PR 122 1101 (1961); Townsend & Sutton PR 128 591 (1962); Zavaritskii ZhETF 45 1839 (1963); Bermon & Ginsberg PR 135 A306 (1964); Walmsley & Campbell CJP 45 1541 (1967); Wells et al. PRB 1 3636 (1970); Keister et al. JAP 42 642 (1971); Averill et al. APL 20 55 (1972); Bostock et al. JAP 44 5567 (1973); Noer PRB 12 4882 (1975); Vedeneev & Pogrebnyakov (1978); Chubov SJLTP 5 273 (1979); Fohn et al. arXiv:2409.05758 (2024); Granqvist & Claeson JLTP 10 735 (1973, disordered films, no number). Compilation: Kittel ISSP ch. 12 Table 3 (scan). T_c: HyperPhysics (Kittel 7th ed.), Biondi 1964 (Al), Leupold & Boorse 1964 (Nb). Ga field: Gregory, Sheahen & Cochran PR 150 315 (1966). Other: Richards & Tinkham PR 119 575; Ginsberg & Tinkham PR 118 990; microwave PR 116 853, PR 136 A1471, PR 146 309, PRB 1 3629; ultrasound Zn 1965 thesis, Proc R Soc A 1973, PR 132 1062, PR 132 1073; heat capacity PR 134 A1322; thermal conductivity Proc R Soc A 1962, PR 154 329"
+  },
+  "H177_string_whip_limit": {
+   "setup": {
+    "ratio": 0.001,
+    "rule": 5.623413,
+    "width": 0.01,
+    "time_step": "0.9 h sqrt(ratio)",
+    "probe": "0.5 past the taper",
+    "spacings": [
+     0.001,
+     0.0005,
+     0.00025,
+     0.000125,
+     6.25e-05
+    ]
+   },
+   "first_order": {
+    "formula": "top of (s + b) exp(-s^2/2), b = beta sigma, beta = kappa (c_tip - 1) / 16, kappa = ln(1000) / taper",
+    "b_times_taper": 0.1322,
+    "3": 5.874,
+    "10": 5.698,
+    "30": 5.6482,
+    "10_width_0.005": 5.6607,
+    "10_width_0.02": 5.7731
+   },
+   "second_order": {
+    "formula": "excess = b + c2 b^2, c2 = 1/4 - sqrt(2 pi) Phi(1) e^(1/2) (1/2 + 2 (c_tip^2 + 1) / (c_tip - 1)^2)",
+    "c2": -8.912,
+    "found": "after the run, by an independent check; rederived here",
+    "exact_(excess-b)/b^2": {
+     "1": -4.89,
+     "2": -6.3,
+     "3": -6.97,
+     "5": -7.63,
+     "10": -8.22,
+     "20": -8.55,
+     "30": -8.67,
+     "50": -8.76,
+     "100": -8.84,
+     "300": -8.89
+    },
+    "taper_300_span_80_160_320": [
+     -8.93,
+     -8.88,
+     -8.89
+    ],
+    "third_order_at_taper_3_b3_coefficient": 44,
+    "third_order_independent_fit": 50,
+    "high_freq_phase_over_beta": [
+     0.9995,
+     1.0
+    ],
+    "high_freq_loss_over_2alpha": [
+     0.998,
+     1.0
+    ]
+   },
+   "by_frequencies_top_refined": {
+    "0": 1.938693,
+    "1": 5.886515,
+    "2": 5.840378,
+    "3": 5.795096,
+    "5": 5.742112,
+    "10": 5.689684,
+    "20": 5.658486,
+    "30": 5.647249,
+    "50": 5.637938,
+    "100": 5.630761,
+    "300": 5.625882,
+    "3_width_0.005": 5.725988,
+    "3_width_0.02": 5.868067,
+    "10_width_0.005": 5.658486,
+    "10_width_0.02": 5.742112,
+    "30_width_0.005": 5.635564,
+    "30_width_0.02": 5.669293,
+    "flux_kept_to": 2e-12,
+    "first_version_on_samples_superseded": {
+     "3": 5.79504,
+     "10": 5.68942,
+     "30": 5.64722
+    }
+   },
+   "excess_over_rule_percent": {
+    "3": 3.053,
+    "10": 1.1785,
+    "30": 0.4239,
+    "100": 0.1307,
+    "300": 0.0439
+   },
+   "excess_times_taper_percent": {
+    "3": 9.16,
+    "10": 11.79,
+    "30": 12.72,
+    "100": 13.07,
+    "300": 13.17,
+    "limit": 13.22
+   },
+   "same_energy_amplitude": {
+    "3": 5.58992,
+    "10": 5.61965,
+    "30": 5.62296,
+    "100": 5.62337,
+    "300": 5.62341
+   },
+   "grid": {
+    "3": {
+     "values": [
+      6.06557,
+      5.86528,
+      5.81274,
+      5.79951,
+      5.7962
+     ],
+     "observed_order": [
+      1.93,
+      1.99,
+      2.0
+     ],
+     "limit": 5.79509
+    },
+    "10": {
+     "values": [
+      6.21468,
+      5.83787,
+      5.72719,
+      5.69908,
+      5.69203
+     ],
+     "observed_order": [
+      1.77,
+      1.98,
+      2.0
+     ],
+     "limit": 5.68968
+    },
+    "30": {
+     "values": [
+      6.49488,
+      6.00151,
+      5.74063,
+      5.67073,
+      5.65312
+     ],
+     "observed_order": [
+      0.92,
+      1.9,
+      1.99
+     ],
+     "limit": 5.64719
+    },
+    "10_width_0.02_h_2e-3_to_2.5e-4": {
+     "values": [
+      6.03375,
+      5.81798,
+      5.76118,
+      5.74688
+     ],
+     "observed_order": [
+      1.93,
+      1.99
+     ],
+     "limit": 5.74208
+    },
+    "10_width_0.005_h_2.5e-4_to_6.25e-5": {
+     "values": [
+      5.94485,
+      5.73268,
+      5.67711
+     ],
+     "observed_order": [
+      1.93
+     ],
+     "limit": 5.6574,
+     "limit_order_2": 5.65859
+    }
+   },
+   "grid_limit_vs_frequencies_worst_percent": 0.001,
+   "order_2_reached_from_h": 0.00025,
+   "grid_part_at_h_5e-4": {
+    "3": 0.07,
+    "10": 0.148,
+    "30": 0.354
+   },
+   "probe_0.25_to_2_spread": 1e-05,
+   "stop_0.04_later_change": 0.0,
+   "max_before_stop": [
+    0.07,
+    0.125
+   ],
+   "time_step_halved_at_h_5e-4_change": {
+    "3": 8e-05,
+    "10": 0.00022,
+    "30": 0.00053
+   },
+   "agrees_with_string_whip_taper_3_h_1e-3": 4.5e-10,
+   "verdicts": {
+    "1_excess_physical_falls_as_1_over_taper": "holds; first-order numbers hold for beta sigma <= 0.013, miss by 1.3 % at taper 3 and 0.5 % at width 0.02 (explained after the run by the second order)",
+    "2_by_frequencies": "holds",
+    "3_grid_second_order": "holds",
+    "4_probe_stop_time_step": "holds"
+   },
+   "modal_ceilings_dollars": [
+    0.0527,
+    0.0464,
+    0.0316
+   ]
+  },
+  "H175_freed_levels_larger_n": {
+   "setup": {
+    "Z": "1 -> 0.8 sudden",
+    "packets": {
+     "30": 2.5,
+     "60": 5.0,
+     "90": 7.5,
+     "120": 10.0
+    },
+    "levels": "n +- 3.2 spreads",
+    "spacing": "n/120 and n/240",
+    "box": "3.5 and 5 (n+span)^2",
+    "cut_scaled": 18,
+    "times": [
+     0.375,
+     0.4375,
+     0.5,
+     0.5625,
+     0.625
+    ],
+    "headline": "box level that straddles zero spread over its cell and split at zero (shares and energies)",
+    "ensemble": "quadrature 281 x 200000 (half: <= 1.2e-4 relative); draws 400000, seeds 5 and 6 as a check"
+   },
+   "orbit": {
+    "share": 0.040519,
+    "energy_all": 0.9569,
+    "energy_cut": 0.7308,
+    "P0": 0.1273,
+    "A0": 0.25459,
+    "A1": 0.26667,
+    "envelope_per_n": 11.78,
+    "period_in_n": 24.68
+   },
+   "passage_share": {
+    "waves_split_all": {
+     "30": 0.1616,
+     "60": 0.2081,
+     "90": 0.1911,
+     "120": 0.1679
+    },
+    "waves_split_cut": {
+     "30": 0.1606,
+     "60": 0.2068,
+     "90": 0.1902,
+     "120": 0.1674
+    },
+    "waves_raw_all": {
+     "30": 0.1689,
+     "60": 0.2067,
+     "90": 0.1911,
+     "120": 0.168
+    },
+    "ensemble_all": {
+     "30": 0.1626,
+     "60": 0.1763,
+     "90": 0.1791,
+     "120": 0.1801
+    },
+    "ensemble_cut": {
+     "30": 0.1619,
+     "60": 0.1756,
+     "90": 0.1784,
+     "120": 0.1794
+    },
+    "ratio_split": {
+     "30": 0.994,
+     "60": 1.181,
+     "90": 1.067,
+     "120": 0.932
+    },
+    "ratio_raw": {
+     "30": 1.039,
+     "60": 1.172,
+     "90": 1.067,
+     "120": 0.933
+    }
+   },
+   "passage_energy_cut": {
+    "waves_split": {
+     "30": 0.7535,
+     "60": 0.563,
+     "90": 0.6398,
+     "120": 0.7943
+    },
+    "ensemble": {
+     "30": 0.7318,
+     "60": 0.7342,
+     "90": 0.7349,
+     "120": 0.7351
+    },
+    "ratio_split": {
+     "30": 1.03,
+     "60": 0.767,
+     "90": 0.871,
+     "120": 1.081
+    },
+    "ratio_raw": {
+     "30": 0.985,
+     "60": 0.772,
+     "90": 0.871,
+     "120": 1.08
+    }
+   },
+   "energy_cut_first_last": {
+    "waves_split": {
+     "30": [
+      1.1056,
+      0.5904
+     ],
+     "60": [
+      0.7524,
+      0.5302
+     ],
+     "90": [
+      0.7154,
+      0.6677
+     ],
+     "120": [
+      0.7726,
+      0.6484
+     ]
+    },
+    "ensemble": {
+     "30": [
+      0.8197,
+      0.6588
+     ],
+     "60": [
+      0.8384,
+      0.6481
+     ],
+     "90": [
+      0.8424,
+      0.6456
+     ],
+     "120": [
+      0.8438,
+      0.6447
+     ]
+    }
+   },
+   "fall_ratio_waves_over_ensemble": {
+    "split": {
+     "30": 1.505,
+     "60": 1.097,
+     "90": 0.821,
+     "120": 0.91
+    },
+    "raw": {
+     "30": 1.505,
+     "60": 1.106,
+     "90": 0.821,
+     "120": 0.913
+    }
+   },
+   "single_level_n0_over_orbit": {
+    "share_split": {
+     "30": 0.984,
+     "60": 1.182,
+     "90": 1.07,
+     "120": 0.932
+    },
+    "energy_cut_split": {
+     "30": 1.041,
+     "60": 0.764,
+     "90": 0.869,
+     "120": 1.081
+    }
+   },
+   "inside_0.4n2_waves_over_ensemble_at_passage": {
+    "30": 0.965,
+    "60": 1.016,
+    "90": 0.99,
+    "120": 1.008
+   },
+   "level_scan": {
+    "n": "16 to 130 step 2",
+    "swing": {
+     "20": -0.444,
+     "24": -0.514,
+     "36": 0.311,
+     "48": -0.245,
+     "62": 0.182,
+     "74": -0.16,
+     "86": 0.135,
+     "98": -0.121,
+     "110": 0.104,
+     "124": -0.094
+    },
+    "foretold": "(11.78/n) sin(0.25459 n - pi/2), no free number (phase from the -pi/4 of every Coulomb s wave at the nucleus)",
+    "rms_foretold": {
+     "n>=30": 0.021,
+     "n>=70": 0.0064,
+     "n>=100": 0.004
+    },
+    "rms_full_integral": {
+     "all": 0.0075,
+     "n>=30": 0.0048,
+     "n>=70": 0.0016
+    },
+    "fit_n_le_70": {
+     "a": 1.005,
+     "phase": -1.203,
+     "rms": {
+      "n>=30": 0.0325,
+      "n>=70": 0.0257,
+      "n>=100": 0.024
+     }
+    },
+    "free_period_all": 25.34,
+    "free_amplitude_all": 11.91,
+    "free_period_n_ge_70": 24.76,
+    "free_amplitude_n_ge_70": 11.81,
+    "window_phases": [
+     -1.15,
+     -1.39,
+     -1.41,
+     -1.46,
+     -1.47,
+     -1.5,
+     -1.5,
+     -1.51
+    ],
+    "energy_opposite_sign_of_58": 54
+   },
+   "prediction_8_with_foretold_phase": {
+    "90": 1.079,
+    "120": 0.936,
+    "found": {
+     "90": 1.067,
+     "120": 0.932
+    }
+   },
+   "grid_box": {
+    "spacing_halved_max_change": 0.003,
+    "box_n30_raw_share_change": 0.06,
+    "box_n30_raw_energy_change": 0.067,
+    "box_n30_split_share_change": 0.001,
+    "box_n30_split_energy_cut_change": 0.0016,
+    "box_n60_raw": 0.009,
+    "box_n90_n120_raw": 0.003,
+    "solver_sign_flips": 0
+   },
+   "independent_check_box_free": {
+    "ratio_share": {
+     "30": 0.993,
+     "60": 1.181,
+     "90": 1.067,
+     "120": 0.932
+    },
+    "ratio_energy_cut": {
+     "30": 1.03,
+     "60": 0.766,
+     "90": 0.871,
+     "120": 1.082
+    },
+    "fall_ratio": {
+     "30": 1.505,
+     "60": 1.096,
+     "90": 0.821,
+     "120": 0.911
+    }
+   },
+   "draw_noise_of_older_ensemble_energies": "2 to 4 % between seeds at 100000 orbits; older H42 ensemble 9.00 -> 7.40 e-4 against quadrature 9.11 -> 7.32 e-4; H42 third round's n = 30 ensemble fall 1.216 drawn against 1.244 by quadrature"
+  },
+  "H176_plate_sync_threshold": {
+   "model": "H64 (b): N = 10, mu = 0.1, plate free to roll, pendulum mass 1, length 1",
+   "derived_mass_threshold_th0_0.6": {
+    "turning_angle": 1.21,
+    "Omega": 0.9091,
+    "realised_spread_seed19_20": [
+     0.00737,
+     0.00867
+    ],
+    "spread_at_swing": [
+     0.0067,
+     0.00788
+    ],
+    "plain_kuramoto_M": [
+     478,
+     407
+    ],
+    "cancelling_unstable_below_M": [
+     467,
+     393
+    ],
+    "with_drawn_width_0.01_M": 338,
+    "all_ten_lock_below_M_phase_model": [
+     274,
+     347
+    ],
+    "in_step_mean_frequency": "0.9098 + 2.074 / M (seed 19), 0.9096 + 2.074 / M (seed 20)",
+    "independent_check": {
+     "k_s": 0.5758,
+     "k_r": 0.1977,
+     "k_s_here": 0.5684,
+     "k_r_here": 0.2074,
+     "lock_first_harmonic_phase_model": [
+      279,
+      350
+     ],
+     "variants_range_seed19": [
+      245,
+      319
+     ],
+     "variants_range_seed20": [
+      346,
+      364
+     ],
+     "precision": "about 15 %"
+    }
+   },
+   "measured_mass_threshold": {
+    "heaviest_all_locked_M_all_columns": [
+     260,
+     300
+    ],
+    "heaviest_all_locked_M_some_columns": [
+     300,
+     350
+    ],
+    "spread_over_natural_at_M1000_seed19_seed20": [
+     0.96,
+     0.96
+    ],
+    "in_step_mean_frequency_slope_seed19_M260_to_180": {
+     "measured": 0.00363,
+     "foretold": 0.00355
+    },
+    "in_step_mean_frequency_offset": [
+     -0.001,
+     -0.0015
+    ]
+   },
+   "derived_swing_threshold_M30": {
+    "continuum_turning_angle": 0.603,
+    "continuum_th0": 0.301,
+    "with_denominator_turning": 0.593,
+    "with_denominator_th0": 0.296,
+    "small_swing_closed_form": 0.598,
+    "in_step_state": "stable at every swing (growth rate 0 to rounding at turning 0.30, 0.45, 0.60)",
+    "averaged_first_order_exact_ten_after_run": {
+     "evenly_spread": 0.65,
+     "groups_4_3_3": 0.664,
+     "two_groups_of_five": 0.801
+    },
+    "full_equations_floquet": {
+     "evenly_spread_first_harmonic_crossing": 0.612,
+     "two_groups_of_five": 0.78,
+     "two_groups_of_five_note": "nine multipliers exactly 1 (five opposite pairs at any phases are plate-still states)",
+     "evenly_spread_third_harmonic_growth_M30": {
+      "0.40": 0.000868,
+      "0.58": 0.0022,
+      "0.60": 0.00243,
+      "0.64": 0.00296
+     },
+     "evenly_spread_first_harmonic_growth_M30": {
+      "0.58": "stable",
+      "0.64": 0.00362
+     },
+     "growth_at_0.60_M300": {
+      "third_harmonic": 0.000249,
+      "first_harmonic": 0.00295
+     }
+    }
+   },
+   "measured_swing_M30": {
+    "seed19": {
+     "cancelling_up_to_th0": 0.295,
+     "in_step_from_th0": 0.3
+    },
+    "seed20": {
+     "cancelling_up_to_th0": 0.32,
+     "in_step_from_th0": 0.35
+    },
+    "swapped_starts": {
+     "freq19_starts20": "cancelling to th0 0.34",
+     "freq20_starts19": "in step from th0 0.29"
+    },
+    "seeds_21_22_23_24_in_step_from_th0": [
+     0.34,
+     0.34,
+     "0.29 or lower",
+     "above 0.34"
+    ],
+    "twelve_new_draws_in_step_count": {
+     "0.20": 1,
+     "0.25": 1,
+     "0.28": 1,
+     "0.31": 2,
+     "0.34": 7,
+     "0.37": 12,
+     "0.40": 12,
+     "0.44": 12
+    },
+    "turning_angle_for_th0": {
+     "0.20": 0.4,
+     "0.25": 0.501,
+     "0.28": 0.561,
+     "0.31": 0.621,
+     "0.34": 0.682,
+     "0.37": 0.742,
+     "0.40": 0.803,
+     "0.44": 0.884
+    },
+    "note": "in-step counts at turning angle 0.68 and above are lower bounds (T = 3000)"
+   },
+   "started_in_step_M30_th0_0.15_0.20_0.25": "order 0.999 to 1.000, both seeds",
+   "light_plates_th0_0.6_M_20_15_10_8": "in step, both seeds",
+   "settings": "rtol 1e-8 and 1e-10 identical to the digits shown; T 3000 and 12000, last quarter and last half move the mass threshold by one step at most, the swing outcome not at all",
+   "modal_ceilings_dollars": 0.221,
+   "independent_check_multistability_in_step_of_240": {
+    "0.5": 19,
+    "0.6": 33,
+    "0.7_T3000": 199,
+    "0.7_T6000": 223
+   }
+  },
+  "H172_heat_as_one_field": {
+   "note": "q for 1 % misread (0.1 % where given), told-all listener, one read on a quiet block, Terfenol-D 0.1 T, 300 K; 0.03 T and 0.01 T are 0.5477 and 0.3162 times; heat built as one field (bulk, as H161), 27 cells 14 widths apart about the middle",
+   "checks": {
+    "mode_sum_over_bulk_inside_face_edge_corner": [
+     1.0,
+     2.0,
+     4.0,
+     8.0
+    ],
+    "mode_sum_equals_image_sum_digits": 6,
+    "fit_variance_ratio_by_frequency_vs_time_n14_centre_summed_twice": [
+     1.07801,
+     1.07801
+    ],
+    "plane_waves_vs_matrix_n7_w0.1": [
+     0.936,
+     0.936
+    ],
+    "own_independent_q_98_vs_H161": [
+     1.0079,
+     1.04
+    ],
+    "heat_shared_zero_lag_displacement_band_2pi_at_1_2_5_widths": [
+     0.0247,
+     0.0124,
+     0.005
+    ],
+    "heat_shared_zero_lag_strain_band_2pi_at_1_widths": -0.0008
+   },
+   "strength_0.2": {
+    "N": [
+     98,
+     218,
+     1016,
+     2402
+    ],
+    "H161_rule": [
+     1.04,
+     0.6973,
+     0.323,
+     0.2101
+    ],
+    "a_independent": [
+     1.0079,
+     0.6681,
+     0.3072,
+     0.1996
+    ],
+    "b_fit_summed_twice_true": [
+     1.008,
+     0.6693,
+     0.3222,
+     0.2361
+    ],
+    "b_fit_summed_twice_effective": [
+     98,
+     217,
+     924,
+     1717
+    ],
+    "b_fit_as_it_comes_independent": [
+     1.122,
+     0.7437,
+     0.342,
+     0.2222
+    ],
+    "b_fit_as_it_comes_true": [
+     1.122,
+     0.7437,
+     0.342,
+     0.2221
+    ],
+    "c_best_independent_floor_0.07": [
+     0.678,
+     0.4501,
+     0.2072,
+     0.1346
+    ],
+    "c_best_true_floor_0.07": [
+     0.6756,
+     0.4463,
+     0.1972,
+     0.1184
+    ],
+    "c_best_true_floor_0.07_effective": [
+     99,
+     222,
+     1121,
+     3105
+    ],
+    "c_best_true_floor_0.001": [
+     0.6529,
+     0.4294,
+     0.1787,
+     0.0924
+    ],
+    "c_best_true_floor_0.001_effective": [
+     99,
+     224,
+     1278,
+     4771
+    ],
+    "q_0.1pct_2402_a_b_c": [
+     0.2651,
+     0.3136,
+     0.1573
+    ],
+    "scattered_980_draws_172_17": {
+     "a": [
+      0.3139,
+      0.3127
+     ],
+     "b_twice": [
+      0.3706,
+      0.3648
+     ],
+     "b_twice_effective": [
+      703,
+      720
+     ],
+     "b_comes": [
+      0.3505,
+      0.349
+     ],
+     "c_floor_0.07": [
+      0.2058,
+      0.2039
+     ],
+     "c_effective": [
+      1038,
+      1050
+     ]
+    },
+    "gain_98_to_2402": {
+     "a": 5.05,
+     "b_twice": 4.27,
+     "b_comes": 5.05,
+     "c_floor_0.07": 5.71,
+     "c_floor_0.001": 7.07,
+     "sqrt_N_ratio": 4.95
+    }
+   },
+   "strength_0.3": {
+    "N": [
+     98,
+     218,
+     1016,
+     2402
+    ],
+    "a_independent": [
+     0.398,
+     0.2639,
+     0.1213,
+     0.0788
+    ],
+    "b_fit_summed_twice_true": [
+     0.3981,
+     0.2643,
+     0.1269,
+     0.0925
+    ],
+    "b_fit_as_it_comes_true": [
+     0.2865,
+     0.1899,
+     0.0873,
+     0.0567
+    ],
+    "c_best_independent_floor_0.07": [
+     0.2126,
+     0.1411,
+     0.065,
+     0.0422
+    ],
+    "c_best_true_floor_0.07": [
+     0.2122,
+     0.1405,
+     0.0633,
+     0.0394
+    ],
+    "c_best_true_floor_0.001": [
+     0.2051,
+     0.1354,
+     0.0589,
+     0.0336
+    ]
+   },
+   "patch_1024_one_face_strength_0.2_effective": {
+    "spacing_widths": [
+     0.5,
+     1.0,
+     2.0,
+     3.0
+    ],
+    "b_fit_summed_twice": [
+     17,
+     60,
+     217,
+     422
+    ],
+    "b_fit_as_it_comes": [
+     891,
+     1098,
+     1034,
+     1027
+    ],
+    "c_best_floor_0.07": [
+     355,
+     857,
+     1300,
+     1275
+    ],
+    "c_best_floor_0.001": [
+     374,
+     906,
+     1367,
+     1326
+    ]
+   },
+   "finite_window_check_patch_225_2_widths_floor_0.001_effective": {
+    "endless": 332,
+    "window_70": 307,
+    "window_120": 318,
+    "window_160": 322
+   },
+   "finite_records_closed_cube_side_20_98_listeners_5_apart": {
+    "note": "effective number, floor 0.001 (0.07), a sample every 4; cell at the centre plus the shift",
+    "shift_0_0_0": {
+     "endless": [
+      228,
+      133
+     ],
+     "window_70": [
+      101,
+      100
+     ],
+     "window_250": [
+      119,
+      115
+     ]
+    },
+    "shift_1.3_-0.9_0.7": {
+     "endless": [
+      196,
+      122
+     ],
+     "window_70": [
+      100,
+      100
+     ],
+     "window_250": [
+      112,
+      110
+     ]
+    },
+    "shift_3_2_1": {
+     "endless": [
+      159,
+      116
+     ],
+     "window_70": [
+      100,
+      99
+     ],
+     "window_250": [
+      108,
+      106
+     ]
+    },
+    "independent_check_shift_3_2_1": {
+     "endless": [
+      161,
+      116
+     ],
+     "window_70": [
+      100,
+      99
+     ],
+     "window_250": [
+      108,
+      106
+     ],
+     "window_700": [
+      121,
+      113
+     ]
+    },
+    "independent_check_side_50_602": {
+     "endless": [
+      1159,
+      763
+     ],
+     "window_70": [
+      612,
+      611
+     ]
+    }
+   },
+   "H166_ceiling": {
+    "headline_practical_records_2402_best_q_0.1T_0.03T_0.01T": [
+     [
+      0.133,
+      0.136
+     ],
+     [
+      0.073,
+      0.074
+     ],
+     [
+      0.042,
+      0.043
+     ]
+    ],
+    "practical_radius_point_law": [
+     0.91,
+     0.74,
+     0.62
+    ],
+    "practical_radius_with_H168_kept_share": [
+     [
+      1.27,
+      1.29
+     ],
+     0.93,
+     0.73
+    ],
+    "endless_records_best_2402_q_0.1T_floor_0.07": 0.1184,
+    "endless_records_best_2402_q_0.01T_floor_0.07": 0.0374,
+    "endless_radius_point_law_0.1T_0.03T_0.01T": [
+     0.87,
+     0.71,
+     0.59
+    ],
+    "endless_radius_with_H168_kept_share_0.1T_0.03T_0.01T": [
+     1.19,
+     0.875,
+     0.69
+    ],
+    "ceiling_q_at_r_1.25_point_law_and_kept": [
+     0.3485,
+     0.129
+    ],
+    "factor_on_H161_q_practical_endless_H166": [
+     [
+      0.128,
+      0.131
+     ],
+     0.114,
+     0.135
+    ]
+   },
+   "independent_check_endless_2402_floors": {
+    "floor": [
+     1e-06,
+     0.0001,
+     0.001,
+     0.01,
+     0.07,
+     0.15,
+     0.3
+    ],
+    "effective": [
+     7666,
+     6269,
+     4691,
+     3634,
+     3091,
+     2905,
+     2745
+    ],
+    "rough_covariance_floor_0.07": [
+     3005,
+     3078
+    ],
+    "rough_covariance_floor_0.001": [
+     3385,
+     4176
+    ],
+    "damping_Q_1000_300_floor_0.07": [
+     3060,
+     3017
+    ],
+    "one_face_open_over_N_floor_0.07": 1.23
+   },
+   "modal_ceilings_dollars": 0.253
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

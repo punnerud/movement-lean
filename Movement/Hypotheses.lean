@@ -2389,4 +2389,328 @@ the worst so far can rise only because more parts are tried. -/
 theorem worst_so_far_of_parts (a b : ℝ) : a ≤ max a b ∧ b ≤ max a b :=
   ⟨le_max_left a b, le_max_right a b⟩
 
+/-! ### H173: a cold block with the materials' own numbers -/
+
+/-- **What the needed volume goes as (H173).** H161's `q` needed goes as
+`a·λ/M_s` (with `a` standing for `√(T·B_k)·√(ρ/c)` and the constants), and H166's
+ceiling as `λ²/M_s²` (times `ρc²` and constants). Their ratio, the volume a
+loose-grain ball must have, goes as `a·M_s/λ`: a larger magnetostriction
+shrinks the ball, a larger magnetisation swells it, and the temperature enters
+only through `a`. -/
+theorem needed_volume_scaling (a lam Ms : ℝ) (hl : lam ≠ 0) (hM : Ms ≠ 0) :
+    (a * lam / Ms) / (lam ^ 2 / Ms ^ 2) = a * Ms / lam := by
+  first
+    | (field_simp; ring)
+    | field_simp
+
+/-- **Terfenol-D at 77 K cannot be written (H173).** H130's stress where the
+pulses meet is `0.667·K/(1.5·λ)`. With Terfenol-D's magnetostriction at 77 K at
+most a fifth of the `10⁻³` used at 300 K (`λ = 2·10⁻⁴`), a hold as small as
+room temperature's least `|K1|` (40 kJ/m³) already needs more than three times
+the tensile strength of 28 MPa, and a hold of 12.6 kJ/m³ is about the most that
+stays under it. -/
+theorem terfenol_cold_unwritable :
+    (0.667 : ℝ) * 40000 / (1.5 * 0.0002) > 3 * 28000000 ∧
+    (0.667 : ℝ) * 12600 / (1.5 * 0.0002) < 28100000 := by
+  constructor <;> norm_num
+
+/-- **Galfenol's radius factor at 77 K (H173).** With Restorff's 77 K ratios
+(λ 1.130, M_s 1.031, modulus 1.031) the q needed falls to 0.551 of 300 K and the
+ceiling rises 1.2385 times; the point-law radius goes as the cube root of their
+ratio, which lies between 0.76 and 0.77, against H166's assumed `0.797`. -/
+theorem galfenol_cold_radius :
+    (0.76 : ℝ) ^ 3 < 0.551 / 1.2385 ∧ (0.551 : ℝ) / 1.2385 < 0.77 ^ 3 := by
+  constructor <;> norm_num
+
+/-- **Galfenol's spread over seven crystals (H173).** Over the seven quenched
+18 to 21 % Ga crystals of Restorff's Table III with 77 K data the point-law
+radius factor runs from 0.746 to 0.773: every one lies under H166's assumed
+`0.797`, whose cube is `0.507`. -/
+theorem galfenol_spread_under_assumed :
+    (0.773 : ℝ) < 0.797 ∧ (0.746 : ℝ) ^ 3 < 0.507 ∧ (0.773 : ℝ) ^ 3 < 0.507 := by
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+
+/-- **The Tb-richer cold alloy writes (H173).** H130's write stress
+`0.667·K/(1.5·λ)` with `K = B_k·M_s/(2μ₀)` is 17.7 MPa for Terfenol-D's 300 K
+numbers at 0.1 T and goes as `M_s/λ`. With 1.5 times the magnetostriction and
+1.3 times the magnetisation (the worst row computed) it stays under the 28 MPa
+tensile strength; with 2.4 times it is above 7 MPa. This is arithmetic on an
+assumed soft hold, not a property of the alloy, whose hold at 77 K is unknown. -/
+theorem tb_rich_writable :
+    (17.7 : ℝ) * 1.3 / 1.5 < 28 ∧ (17.7 : ℝ) / 2.4 > 7 := by
+  constructor <;> norm_num
+
+/-! ### H174: the measured gaps against 3.528 -/
+
+/-- **From a gap in meV to the ratio (H174).** A tunnelling paper that gives only the gap is read
+with the metal's T_c and Boltzmann's constant `k = 0.0861733` meV per kelvin: lead's thin-film
+2·gap of 2.70 meV at T_c = 7.193 K is between 4.35 and 4.36 times k·T_c, 23 to 24 % above the
+weak-attraction 3.528; mercury's 4.60 is more than 30 % above it. -/
+theorem gap_in_meV_to_ratio :
+    (4.35 : ℝ) < 2.70 / (0.0861733 * 7.193) ∧ 2.70 / (0.0861733 * 7.193) < (4.36 : ℝ) ∧
+    (1.23 : ℝ) * 3.528 < 4.35 ∧ (4.36 : ℝ) < 1.24 * 3.528 ∧ (1.30 : ℝ) * 3.528 < 4.60 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- **Gallium's measured field at T = 0 (H174).** Gregory, Sheahen and Cochran (1966) fit the
+measured field as `H_c(t) = 56.48·((1 − t²) − 0.0314·sin(π(1 − t²)))`; at `t = 0` the sine is
+`sin π = 0`, so the field at T = 0 is 56.48 gauss. -/
+theorem gallium_field_at_zero :
+    (56.48 : ℝ) * ((1 - 0 ^ 2) - 0.0314 * Real.sin (Real.pi * (1 - 0 ^ 2))) = 56.48 := by
+  norm_num [Real.sin_pi]
+
+/-- **Gallium through H108's route (H174).** H108 reads the ratio as `2·√(2π²C/3)` with
+`C = B_c² / (μ₀ γ T_c²)`, so the ratio goes as `B_c / T_c`. From 3.010 with 51 gauss at 1.091 K,
+the measured 56.48 and 57.807 gauss at 1.0833 K give more than 0.95 and less than 0.98 of 3.528:
+the right field brings H108's gallium within a few per cent of weak attraction, still below it.
+And 51 gauss lies more than 8 % under 55.5 gauss, the lowest field the tunnelling gaps allow
+through that formula with its own error on Al, Zn, In and Sn. -/
+theorem gallium_measured_field :
+    (0.95 : ℝ) * 3.528 < 3.010 * (56.48 / 51) * (1.091 / 1.0833) ∧
+    3.010 * (57.807 / 51) * (1.091 / 1.0833) < (0.98 : ℝ) * 3.528 ∧
+    (51 : ℝ) * 1.08 < 55.5 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-! ### H177: the tapered string carried to zero grid spacing -/
+
+/-- **The rule (H177).** The sideways speed grows as `ρ^(-1/4)`; from 1 to 1/1000 that is
+`1000^(1/4)`, which lies between 5.623 and 5.624, for every taper length. -/
+theorem whip_rule_bounds :
+    (5.623 : ℝ) ^ 4 < 1000 ∧ (1000 : ℝ) < 5.624 ^ 4 := by
+  constructor <;> norm_num
+
+/-- **What the taper adds up to (H177).** In the travel time the string is a wave with the
+term `V ψ`; for the exponential taper `V = -κ²c²/16` along it, whose sum over the taper is
+`-(κ/8)(c_tip - 1)`, and the two ends add `-κ/4` and `+κ c_tip/4`. Together `(κ/8)(c_tip - 1)`:
+a wave of frequency `ω` comes through with the extra phase `-β/ω`, `β = (κ/16)(c_tip - 1)`
+(half the total over `ω`); in time this adds `-β` times the running integral of the wave. -/
+theorem taper_potential_total (κ c : ℝ) :
+    -(κ / 8) * (c - 1) + (-(κ / 4)) + κ * c / 4 = (κ / 8) * (c - 1) := by
+  ring
+
+/-- **The top of the corrected pulse (H177).** The tip's sideways speed in time is
+`(s + ε)·exp(-s²/2)` (s in pulse widths, `ε = β σ`); its top is where `s² + ε s - 1 = 0`,
+at `s = (-ε + √(ε² + 4))/2`. -/
+theorem corrected_top (ε : ℝ) :
+    ((-ε + Real.sqrt (ε ^ 2 + 4)) / 2) ^ 2 + ε * ((-ε + Real.sqrt (ε ^ 2 + 4)) / 2) - 1 = 0 := by
+  have h : Real.sqrt (ε ^ 2 + 4) ^ 2 = ε ^ 2 + 4 := Real.sq_sqrt (by positivity)
+  linear_combination (1 / 4 : ℝ) * h
+
+/-- **Richardson's step (H177).** If the error goes as `C h^p` with `2^p = q`, three spacings
+each halved (errors `C e q²`, `C e q`, `C e`) give differences in the ratio `q`, and
+`f₃ + (f₃ - f₂)/(q - 1)` is the limit. -/
+theorem richardson_step (L C e q : ℝ) (hq : q ≠ 1) (he : e ≠ 0) (hC : C ≠ 0) :
+    ((L + C * e * q ^ 2) - (L + C * e * q)) / ((L + C * e * q) - (L + C * e)) = q ∧
+    (L + C * e) + ((L + C * e) - (L + C * e * q)) / (q - 1) = L := by
+  have hq' : q - 1 ≠ 0 := sub_ne_zero.mpr hq
+  constructor
+  · have hd : (L + C * e * q) - (L + C * e) = C * e * (q - 1) := by ring
+    rw [hd, div_eq_iff (mul_ne_zero (mul_ne_zero hC he) hq')]
+    ring
+  · have hd : (L + C * e) - (L + C * e * q) = -(C * e) * (q - 1) := by ring
+    rw [hd, mul_div_assoc, div_self hq']
+    ring
+
+/-- **The second order's amplitude part in units of `b` (H177, found after the run by an
+independent check).** With `β = κ(c - 1)/16`, `b = βσ` and the amplitude lost at the taper's ends
+`2α/ω²`, `α = (κ/16)²(c² + 1)`, the term `2ασ²` of `Kσ² = b²/2 + 2ασ²` is
+`2 b² (c² + 1)/(c - 1)²`: like `b²`, it does not depend on the taper's length. -/
+theorem second_order_amplitude_term (κ c σ : ℝ) (hc : c - 1 ≠ 0) :
+    2 * ((κ / 16) ^ 2 * (c ^ 2 + 1)) * σ ^ 2 =
+      2 * (κ * (c - 1) / 16 * σ) ^ 2 * (c ^ 2 + 1) / (c - 1) ^ 2 := by
+  rw [eq_div_iff (pow_ne_zero 2 hc)]
+  ring
+
+/-- **The top moves (H177).** Near its top `s = 1` the trailing lobe `s·e^(-s²/2)` has
+curvature `-2e^(-1/2)`, and `b·e^(-s²/2)` has slope `-b·e^(-1/2)` there: the top moves by
+`δ = -b/2`, and the gain, `-(slope)²/(2·curvature)`, is `b² e^(-1/2)/4`, i.e. `b²/4` of the
+top `e^(-1/2)`. -/
+theorem top_moves_gain (b E : ℝ) (hE : E ≠ 0) :
+    -(-b * E) / (-2 * E) = -b / 2 ∧ -((-b * E) ^ 2) / (2 * (-2 * E)) / E = b ^ 2 / 4 := by
+  have h2 : (-2 : ℝ) * E ≠ 0 := mul_ne_zero (by norm_num) hE
+  constructor
+  · rw [div_eq_iff h2]
+    ring
+  · rw [div_div, div_eq_iff (mul_ne_zero (mul_ne_zero two_ne_zero h2) hE)]
+    ring
+
+/-! ### H175: the amounts left over in H42, followed to larger n -/
+
+/-- **Where an orbit is freed (H175).** On a radial orbit of `n` the place is
+`r = n² ρ` with `ρ = 1 − cos η` (η the eccentric angle); after the charge drops by `q`
+the energy there is `−1/(2n²) + q/(n² ρ)`, which is above zero exactly when `ρ < 2q`:
+the same stretch of the orbit (`1 − cos η < 0.4` for the drop 1 → 0.8) at every `n`. -/
+theorem freed_where (n ρ q : ℝ) (hn : n ≠ 0) (hρ : 0 < ρ) :
+    0 < -1 / (2 * n ^ 2) + q / (n ^ 2 * ρ) ↔ ρ < 2 * q := by
+  have hn2 : 0 < n ^ 2 := lt_of_le_of_ne (sq_nonneg n) (Ne.symm (pow_ne_zero 2 hn))
+  have hρ' : ρ ≠ 0 := hρ.ne'
+  have hb : 0 < 2 * n ^ 2 * ρ := by nlinarith [mul_pos hn2 hρ]
+  have e : -1 / (2 * n ^ 2) + q / (n ^ 2 * ρ) = (2 * q - ρ) / (2 * n ^ 2 * ρ) := by
+    first | (field_simp; ring) | field_simp
+  rw [e, div_pos_iff]
+  constructor
+  · rintro (⟨h1, _⟩ | ⟨_, h2⟩)
+    · linarith
+    · linarith
+  · intro h
+    left
+    exact ⟨by linarith, hb⟩
+
+/-- **The 3-4-5 corner of the drop 1 → 0.8 (H175).** The orbit is freed while
+`1 − cos η < 2·(1 − 0.8)`, i.e. `cos η > 3/5`; at the edge `sin η = 4/5`, so one orbit
+sampled evenly in time is free the share `(η − 4/5)/π` of its period (0.0405 at any n),
+with mean freed energy `−1/2 + (1/5)·η/(η − 4/5)` in units of `1/n²` (0.957). -/
+theorem freed_edge_sine (η : ℝ) (hc : Real.cos η = 3 / 5) (hs : 0 ≤ Real.sin η) :
+    Real.sin η = 4 / 5 := by
+  have h := Real.sin_sq_add_cos_sq η
+  rw [hc] at h
+  nlinarith [h, hs]
+
+/-- **The swing's period is one over the freed share (H175).** The area between the old
+orbit and the new atom's orbit of zero energy, `2((2θ + sin 2θ) − 2√(2·Z₁·r_x))` with
+`2θ = η` and, for the drop 1 → 0.8, `√(2·0.8·0.4) = 4/5 = sin η`, is `2(η − sin η)`:
+`2π` times the orbit's freed share `(η − sin η)/π`. So the freed share of a single level
+swings with the period `1 / 0.0405 = 24.7` in n (a free fit on n = 70–130 gives 24.76). -/
+theorem swing_area (η : ℝ) :
+    2 * ((η + 4 / 5) - 2 * Real.sqrt (2 * (4 / 5) * (2 / 5))) = 2 * Real.pi * ((η - 4 / 5) / Real.pi) := by
+  have hs : Real.sqrt (2 * (4 / 5) * (2 / 5) : ℝ) = 4 / 5 := by
+    rw [show (2 * (4 / 5) * (2 / 5) : ℝ) = (4 / 5) ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
+  have hp : Real.pi ≠ 0 := Real.pi_ne_zero
+  rw [hs]
+  first | (field_simp; ring) | field_simp
+
+/-- **The swing's envelope (H175).** The orbit's share per unit energy at zero, `(2/5)/π`,
+over the slope of the area, `4/15`, and the orbit's share `(η − 4/5)/π`, is
+`3 / (2(η − 4/5))` (11.78 for `η = arccos 0.6`): the freed share of level n differs from
+the orbit's by at most about `11.8/n` of it (fitted: 1.005 times that). -/
+theorem swing_envelope (η : ℝ) (hη : η - 4 / 5 ≠ 0) :
+    (2 / 5 / Real.pi) / (4 / 15 * ((η - 4 / 5) / Real.pi)) = 3 / (2 * (η - 4 / 5)) := by
+  have hp : Real.pi ≠ 0 := Real.pi_ne_zero
+  first | (field_simp; ring) | field_simp
+
+/-- **The density at one crossing (H175, after an independent check).** Both waves go as
+`sin(∫p dr − π/4)` near the nucleus, so their overlap at the one crossing goes as
+`cos(A/2 − π/4)`, and its square is `(1 + sin A)/2`: the freed part's density is
+`P(E)·(1 + sin(n·A(E)))`. -/
+theorem crossing_density (x : ℝ) : Real.cos (x / 2 - Real.pi / 4) ^ 2 = (1 + Real.sin x) / 2 := by
+  rw [Real.cos_sq]
+  have h : 2 * (x / 2 - Real.pi / 4) = x - Real.pi / 2 := by ring
+  rw [h, Real.cos_sub_pi_div_two]
+  ring
+
+/-- **The swing's phase (H175).** Integrating `P(E) sin(n A(E))` by parts from zero, where
+`A′ < 0`, leaves `−(P(0)/(n|A′(0)|))·cos(n A(0))`, which is the swing
+`(11.8/n)·sin(n A(0) − π/2)`: the phase −π/2 with no free number. -/
+theorem swing_phase (y : ℝ) : -Real.cos y = Real.sin (y - Real.pi / 2) := by
+  rw [Real.sin_sub_pi_div_two]
+
+/-- **The mean freed energy of one orbit (H175).** With `X = η − sin η` the time spent free
+(in the eccentric angle, `dM = (1 − cos η) dη`), the energy summed over that time is
+`−X/2 + q η`, so the mean is `−1/2 + q η / X`. -/
+theorem freed_orbit_mean (η X q : ℝ) (hX : X ≠ 0) :
+    (-(1 / 2) * X + q * η) / X = -1 / 2 + q * η / X := by
+  first | (field_simp; ring) | field_simp
+
+/-! ### H176: the two thresholds of the pendulums on a rolling plate -/
+
+/-- **Kuramoto's threshold for a bell (H176).** For frequencies spread as a bell of width `σ`,
+`g(0) = 1 / (√(2π) σ)`, and `K_c = 2 / (π g(0)) = (2 √(2π) / π) σ`, whose factor squared is
+`8 / π`: so `K_c = √(8/π) σ ≈ 1.596 σ`. -/
+theorem bell_threshold_factor :
+    (2 * Real.sqrt (2 * Real.pi) / Real.pi) ^ 2 = 8 / Real.pi := by
+  have hp : (0 : ℝ) < Real.pi := Real.pi_pos
+  have hs : Real.sqrt (2 * Real.pi) ^ 2 = 2 * Real.pi := Real.sq_sqrt (by positivity)
+  rw [div_pow, mul_pow, hs]
+  first | (field_simp; ring) | field_simp
+
+/-- **The cancelling state of alike pendulums (H176), first-harmonic averaged equations.** Its
+first-harmonic perturbations obey `Λ² + μ Λ + c = 0` with `c = (κ/2)(κ/2 − b)`; when the swing's
+slowing `b` exceeds `κ/2`, `c < 0` and the root `(−μ + √(μ² − 4c))/2` is positive: the state is
+unstable. (A statement of that approximation only: in the full equations the evenly spread state is
+also weakly unstable through its third harmonic at every swing.) -/
+theorem cancelling_unstable {μ c : ℝ} (hμ : 0 < μ) (hc : c < 0) :
+    ∃ Λ : ℝ, 0 < Λ ∧ Λ ^ 2 + μ * Λ + c = 0 := by
+  have hD : 0 ≤ μ ^ 2 - 4 * c := by nlinarith
+  set s := Real.sqrt (μ ^ 2 - 4 * c) with hs
+  have hs2 : s ^ 2 = μ ^ 2 - 4 * c := Real.sq_sqrt hD
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+  have hsμ : μ < s := by nlinarith
+  refine ⟨(-μ + s) / 2, by linarith, ?_⟩
+  nlinarith [hs2]
+
+/-- **The swing threshold for small swings (H176), first order in m/M and first harmonic.** With the swing's slowing `b = a²/8` and the
+plate's pull `k (1/2 − 9a²/16)`, the cancelling state is unstable exactly when
+`a² (1/8 + 9k/16) > k/2`, i.e. above `a² = (k/2) / (1/8 + 9k/16)`. -/
+theorem swing_threshold_small {k a2 : ℝ} (hk : 0 < k) :
+    a2 / 8 > k * (1 / 2 - 9 * a2 / 16) ↔ a2 > (k / 2) / (1 / 8 + 9 * k / 16) := by
+  have hd : 0 < 1 / 8 + 9 * k / 16 := by positivity
+  rw [gt_iff_lt, gt_iff_lt, div_lt_iff₀ hd]
+  constructor <;> intro h <;> nlinarith
+
+/-- **The numbers (H176).** At plate mass 30 with nine others, `k = 9 / 60 = 0.15`, and the
+small-swing threshold `a² = 0.075 / 0.209375` lies between `0.598²` and `0.599²`. -/
+theorem swing_threshold_at_30 :
+    (0.598 : ℝ) ^ 2 < (0.15 / 2) / (1 / 8 + 9 * 0.15 / 16) ∧
+    (0.15 / 2 : ℝ) / (1 / 8 + 9 * 0.15 / 16) < 0.599 ^ 2 := by
+  constructor <;> norm_num
+
+/-! ### H172: the block's heat as one field -/
+
+/-- **Two listeners that share their heat (H172).** Two records with noise of the
+same size `σ` and the share `r` in common, added and halved, keep the noise
+`σ²(1 + r)/2`: the pair is worth `2/(1 + r)` independent listeners. With
+`r = 0` it is H161's rule, with `r = 1` the second listener adds nothing. -/
+theorem two_listeners_share (σ r : ℝ) :
+    (σ ^ 2 + σ ^ 2 + 2 * r * σ ^ 2) / 4 = σ ^ 2 * (1 + r) / 2 := by
+  ring
+
+/-- **A shared part that the fit does not see (H172).** In the sound summed once
+(displacement) the heat at two listeners `d` apart is shared as a step: the same
+small amount at every lag shorter than `d/c`. A fit whose weights `g` add to
+nothing (it fits a level and a slope) and whose lags all lie inside that step
+takes `∑ₖ ∑ₗ gₖ gₗ c = (∑ g)² c = 0` from it: such far pairs cost nothing; only
+pairs whose step edge comes within the fit's reach do. -/
+theorem shared_step_unseen {n : ℕ} (g : Fin n → ℝ) (c : ℝ) (h : ∑ k, g k = 0) :
+    ∑ k, ∑ l, g k * g l * c = 0 := by
+  calc ∑ k, ∑ l, g k * g l * c = ∑ k, g k * ((∑ l, g l) * c) := by
+        apply Finset.sum_congr rfl
+        intro k _
+        rw [Finset.sum_mul, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro l _
+        ring
+    _ = 0 := by simp [h]
+
+/-- **The heat as one field, the counts (H172).** With 2402 listeners on the
+faces and the heat built as one field (strength 0.2, 1 % misread, Terfenol-D
+0.1 T, quiet block): H160's fit summed twice needs q 0.2361 where independent
+heat gives 0.1996, so it is worth about 1717 independent listeners (between
+1700 and 1720), and it gains 1.0080/0.2361 over the 98 listeners, between 4.2
+and 4.3 (not 4.95). The best linear listener with the true covariance and a
+sensor floor of 0.07 needs 0.1184 against 0.1346 with independent heat: worth
+more than 3100. And 0.1184 lies under H166's ceiling at a radius of 1.25 widths
+with H168's kept share 0.37, `0.0426·(4π/3)·1.25³·0.37`, here with π taken as
+3.14 (under π, so the ceiling is understated). -/
+theorem heat_field_account :
+    (0.1996 / 0.2361 : ℝ) ^ 2 * 2402 > 1700 ∧ (0.1996 / 0.2361 : ℝ) ^ 2 * 2402 < 1720 ∧
+    (1.0080 / 0.2361 : ℝ) > 4.2 ∧ (1.0080 / 0.2361 : ℝ) < 4.3 ∧
+    (0.1346 / 0.1184 : ℝ) ^ 2 * 2402 > 3100 ∧
+    (0.1184 : ℝ) < 0.0426 * (4 / 3) * 3.14 * 1.25 ^ 3 * 0.37 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- **With records as long as H159's window (H172).** On closed sets of listeners 5
+widths apart the best listener is worth about `N` (a cube of side 20: 100 of 98 with
+70-unit records, against 159 with endless ones). Then at 2402 listeners it needs the q
+of the best listener with independent heat, 0.133 to 0.136 for Terfenol-D 0.1 T. That
+is over H166's ceiling with H168's kept share at a radius of 1.25 widths (0.129, π
+taken as 3.15, over π, so the ceiling is overstated), and 0.133 is within it at 1.28
+widths with the kept share 0.3604 (π taken as 3.14, under π). Over H161's 1.04 it is a
+factor under 0.131, against the 0.135 H166 carried. -/
+theorem practical_records_account :
+    (100 : ℝ) / 98 < 1.03 ∧ (159 : ℝ) / 98 > 1.6 ∧
+    (0.133 : ℝ) > 0.0426 * (4 / 3) * 3.15 * 1.25 ^ 3 * 0.37 ∧
+    (0.133 : ℝ) < 0.0426 * (4 / 3) * 3.14 * 1.28 ^ 3 * 0.3604 ∧
+    (0.136 : ℝ) / 1.04 < 0.131 ∧ (0.133 : ℝ) / 1.04 > 0.127 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end Movement

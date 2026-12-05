@@ -21,7 +21,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H11 | A strong push travels faster than sound, at `U + √(U² + c_s²)` | **holds** to 1–4 % (7 % for the weakest push) |
 | H12 | When the push stops, the front slows toward the speed of sound, not below | **holds** (within the noise of the front) |
 | H13 | A whip: a row of ever lighter balls; the tip's speed is `(2/(1+r))^K`, up to `√(m_first/m_tip)` | **holds** exactly; Lean for each link |
-| H14 | The whip for waves: a tapered string gains as `ρ^(−1/4)`; light in a narrowing guide gains field as `1/(w v_g)` until half a wavelength, then nothing passes | **holds**: string 5.9 against 5.6; light to 0.7 % |
+| H14 | The whip for waves: a tapered string gains as `ρ^(−1/4)`; light in a narrowing guide gains field as `1/(w v_g)` until half a wavelength, then nothing passes | **holds**: string 5.9 against 5.6; light to 0.7 % (the string's excess resolved in H177: grid error, second order, plus a real excess of about 13 %/taper length from the taper's own phase) |
 | H15 | Squeezing light (or a ball) between walls keeps frequency × length (speed × length) if done slowly, and gives more if done fast | **holds, and more strongly**: kept exactly at any speed; Lean |
 | H16 | A pendulum whose string is pulled in keeps energy/frequency if pulled slowly, not if fast; de Broglie's clock gives `λ = h/p` | **holds**: 1.000 ± 0.003 slowly, 0.14 to 8.0 fast; Lean |
 | H17 | A sudden change of the nucleus sends the electron to other states (bound: a jump; free: shaken off) by the overlaps; a slow change keeps it | **holds**: 0.7032 against 512/729 = 0.7023; slowly 0.997 |
@@ -49,7 +49,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H39 | The vacuum as a medium (Euler–Heisenberg): light meeting a light beam head-on is slowed 4 times as much as by a static field of the same size; light moving the same way is not touched | **holds** (derived): 16 and 28 against 4 and 7, 0 for the same way; a 10²³ W/cm² laser gives `n − 1` = 3·10⁻¹⁰ |
 | H40 | Light on light in the vacuum: a probe meeting a pulse head-on is delayed by `8aω∫E²dx`; moving the same way, nothing | **holds**: 0.2829 / 1.1325 against 0.2836 / 1.1344; same way 0.043 → 0.009 as the grid is halved (a grid error going to 0) |
 | H41 | Light in a plasma ramp turns like a ball rolling up a hill (a mass that grows with x) | **holds**: echo delay 84.24 / 56.37 against 84.00 / 55.20 |
-| H42 | The torn-loose part of H18b is most energetic when the change comes at the nucleus | **refuted**: its mean energy falls steadily through the passage (11.8 → 6.3·10⁻⁴), the classical estimate stays at 11·10⁻⁴; not understood |
+| H42 | The torn-loose part of H18b is most energetic when the change comes at the nucleus | **refuted**: its mean energy falls steadily through the passage (11.8 → 6.3·10⁻⁴), the classical estimate stays at 11·10⁻⁴; the remaining difference swings with n (H175) |
 | H43 | An electron in a crystal pushed by a constant force swings instead of speeding up (Bloch) | **holds**: swing 80.12 against W/F = 80.20, period 126 against 125.7 |
 | H44 | Sheets at random spacings damp light exponentially at every frequency (Anderson) | **holds**: damping per sheet constant from 10 to 80 sheets; ordered stacks clear at the same frequencies |
 | H45 | The original resampling's bias follows redraws per unit time over walkers, `1/(Nτ)`; systematic resampling is flat | **holds in τ** (doubles as the step halves, at 1000 and 3000 walkers), **not clearly in N** (1000 and 3000 walkers alike); systematic flat to 0.2 milli |
@@ -179,6 +179,12 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H169 | The push with a long weak pull (a ball of 1, 5, 25 pulse lengths, H124) in the lasting stream: the pull piles up only to a steady level equal to the mean push, but lags at the stream's ends and leaves a write's clumps whole | **holds** for the pile-up (mean field in the middle of the stream within 0.002 of zero for every ball, with 160 and 320 writes; push alone 0.29, 0.44, 0.58 at every 6, 4, 3); **refuted** for the spacing foretold: ball of 25 leaves 1 to 6 of some 4100 places past 0.4 at every 6 and 373 to 1241 at every 3, and is not clean at every 9 when started all at once (set 13: 4 places); with a gentle start every 6 is the edge (0, 0, 0, 0, 4, 1 places in six sets); ball of 5 every 6; ball of 1 every 6 (every 4 but for a rare stray at the threshold); push alone not clean at 18; clump factor 1.3; H131's "5000 places" were 4042 and 4171 |
 | H170 | Cells that differ by a few per cent lose the senders' sum; H155's remembered "under 1 % at 4 %" is wrong | **refuted** (the claim, under every reading in speed: 4.5–27 % lost, 4.5–9 % in H155's own reading of written against empty differing 4 % in speed) / **holds** (1), (2), (4), (8); (3), (7) nearly; (5) half; (6) refuted for random cells: with each cell 4 % rms off, cells 2–4 widths across leave a share of 0.73–0.84 (rays, H115's block); the full wave loses 0.8–1.3 times as much (2D, and a small 3D check by the independent checker); a tenth lost at δ = 3.0, 2.5, 2.2 % (cells 2, 3, 4), as 1/√(path); cells written at random: g = 0.6–0.9; half written: g = 0.17, restored to 0.99 by the map or by measuring; measured times move the tenth to δ ≈ 5 % |
 | H171 | A lasting stream of 4000 writes to cells 3 widths apart (98 and 218 senders, a write every 6, 4, 3 pulse lengths, 5596 places, threshold element) | typical field **holds** in size (within 7 % of the root law) and is **refuted** in its dependence on the senders (98/218 = 1.42, the law 1.28; the field is the plain uncorrelated sum of the pulses in flight, to 1.3 % and 6 %); no creep, as the model requires (a check of the code); lost targets **refuted** in pattern (the next write to a next cell lowers a target by 0.21 at every 4, 0.10 at every 3; cured by an order rule, after which 1 of 48 000 is lost); background lower than foretold (none past 0.4 with 218 senders); the limit is the next cells: 12-15, 54-69, 164-224 of 4096 hit at moments not their own with 98 senders, 0-2, 3-7, 10-23 with 218 (±40 % for ±0.01 in the threshold); cells 4 widths apart (the check, one set): 98 senders none hit at every 6 |
+| H172 | The block's heat as one field: with the heat shared between listeners as one field (H161's count, a point inside), does √N of the listeners hold? | **refuted for H160's fit summed twice, holds as it comes and for the best listener with practical records, which gains beyond it only with endless records**: 2402 listeners on the faces are worth 1717 to the fit summed twice (q 0.236 against 0.200 if independent; Terfenol-D 0.1 T, strength 0.2, 1 %), and 980 scattered are worth 703 to 720; as it comes they are worth 2404; the best linear listener with the true covariance and endless records is worth 3105 (floor 0.07; 4771 with 0.001) and needs q 0.118; with records as long as H159's window it is worth about N (closed sets 5 widths apart: 1.00 to 1.02·N, an independent check and a repeat), q about 0.13 to 0.135 (0.01 T: 0.042), a ball of about 1.27 widths by H168's shrinking answer, just over H166's ceiling at r = 1.25 (q 0.129); a patch 0.5 widths apart is worth 17 of 1024 to the fit summed twice, 355 to the best listener; the guess of a gain near 2 from 98 to 2402 is refuted (4.27 to 5.71) |
+| H173 | A 77 K block, with the materials' own low-temperature numbers, shrinks the needed clump as H166 assumed | **holds for Galfenol, refuted for Terfenol-D as made for room temperature**: Galfenol's radius factor 0.75 to 0.77 (0.61 to 0.65 with the shrinking answer) against the assumed 0.797 (0.685); Tb0.3Dy0.7Fe2 at 77 K strains under 0.2 of 300 K even at 11 kOe and has an uncompensated anisotropy, writable only below 12.6 to 18 kJ/m³ (a third of its room-temperature K1), and even at a 0.1 T hold its radius would grow 1.36 to 1.49 times; a Tb-richer alloy made for 77 K (Tb0.45Dy0.55Fe1.9, at least 2000 ppm at 77 K) is not ruled out and would by the same arithmetic do better (0.60 to 0.76), not shown; Galfenol 0.1 T with all three ways still needs 1.38 widths (shrinking answer) |
+| H174 | The measured gaps (tunnelling, and apart from it infrared, microwaves, ultrasound, heat, the critical-field curve) of Al, Zn, Ga, Cd, In, Sn, Hg, Pb, V, Nb, Ta against 3.528 and H108's column | (1) **holds** for the seven metals with a tunnelling value: Al 3.44, Zn 3.53 (films), Ga 3.51, In 3.68 (3.725, outside, without Giaever and Megerle's films), Sn 3.55, V 3.50, Ta 3.62; bulk Cd: no tunnelling value found (compilation 3.2); (2) **holds**: Pb 4.32–4.49 (mean 4.37), Hg 4.60, Nb 3.73–3.93; (3) **holds** for seven of eight (H108 within 2–6 %, Pb −9 %, Hg −12 %), Ga −14 %; (4) gallium **holds**: measured 3.43–3.60, and its field was measured (56.5, 57.8 gauss, 1966), so the 58-gauss table is right and 51 is not; with it H108's route gives 3.36–3.44; zinc open (tunnelling only on films: 3.53; disordered films lower; compilation and microwaves 3.0–3.2); cadmium open; (5) **refuted** by In (7.9 %) and Pb (3.9 %) (Nb 5.3 % only with T_c 9.50 K, 2.1 % with 9.20 K); Kittel's gaps for Sn, Ta, Nb, Hg, In are those of the papers, and four of its printed ratios use T_c other than its own table's |
+| H175 | H42's leftover 10–20 % between waves and classical ensemble is a swing of one level's sudden change, not a fading correction | **holds** (found after the first run, then foretold): one level's freed share swings about the orbit's 0.0405 as (11.8/n)·sin(0.2546 n − π/2), all three numbers foretold (period 1/0.0405 = 24.7; a free fit on n = 70–130: 24.76 and 11.8/n; the full integral fits n = 16–130 to rms 0.0075); the packet at the passage equals its middle level to 0.01: waves/ensemble 0.99, 1.18, 1.07, 0.93 at n = 30–120 (box level at zero split; 1.04 and 1.17 raw); "shrinks steadily" **refuted** |
+| H176 | H64's two thresholds derived: the plate's push pulls the pendulums into step through the size of their swing (Kuramoto with a lag, coupling ∝ (m/M)·b/μ′) | **mass threshold holds**: all lock below M = 260 to 300 and 300 to 350 against 274 and 347 foretold; **swing threshold refuted as a threshold**: seed 19 changes at turning angle 0.59 to 0.60 as foretold (0.593 to 0.603), seed 20 at 0.64 to 0.70; the start decides below 0.65 (twelve draws: 1, 2, 7, 12 of 12 in step at 0.56, 0.62, 0.68, 0.74); in the averaged equations the cancelling state of exactly ten dies at 0.650 (evenly spread) to 0.801 (two groups); in the full equations 0.612 and 0.780, and the evenly spread state is weakly unstable at every swing; derived mass threshold good to about 15 % (variants 245 to 364); Lean `bell_threshold_factor`, `cancelling_unstable`, `swing_threshold_small` |
+| H177 | H14a's excess over `ρ^(−1/4)` carried to zero grid spacing: part grid, part a real excess of the finite taper's top, `5.623 (1 + b − 8.91 b²)` with `b = βσ = κ(c_tip − 1)σ/16` | **holds**: limits 5.7951, 5.6897, 5.6472 for tapers 3, 10, 30 (grid, order 2.00, reached only from h = 2.5e-4) against 5.7951, 5.6897, 5.6472 solved by frequencies, 3.05, 1.18, 0.42 % above the rule; first order 5.874, 5.698, 5.648 (taper 3 misses by 1.3 %, explained by the second order); the energy that comes through is at or below the rule; the grid added 0.07 to 0.35 at H14a's spacing |
 
 ## Tested earlier
 
@@ -618,7 +624,7 @@ Pure n = 30, which has no place in the orbit: 0.0417, against the classical 0.04
 
 ### H14a revisited
 
-The string's tip speed stayed 2–7 % above `ρ^(−1/4)` = 5.62: 5.87, 5.84, 6.00 for tapers 3, 10, 30. The cutoff of an exponential taper (`κc/2`) was suspected and is **not** the cause (longer tapers do not come closer). Halving the grid spacing at taper 10 gives 5.84 → 5.73, and the pulse width moves it by ±0.03: part of the excess is the grid. Not resolved.
+The string's tip speed stayed 2–7 % above `ρ^(−1/4)` = 5.62: 5.87, 5.84, 6.00 for tapers 3, 10, 30. The cutoff of an exponential taper (`κc/2`) was suspected and is **not** the cause (longer tapers do not come closer). Halving the grid spacing at taper 10 gives 5.84 → 5.73, and the pulse width moves it by ±0.03: part of the excess is the grid. Not resolved. *Later:* resolved in H177: at zero spacing the tip's peak is 5.795, 5.690, 5.647 for tapers 3, 10, 30, the grid error is second order (and reached that order only below the spacing used here), and the rest is a real excess of 5.623·(b − 8.91 b²), b = 0.1322/taper, a change of the pulse's shape rather than more energy.
 
 ### H1 revisited
 
@@ -1121,7 +1127,7 @@ Threshold found: 0.984–0.987 of the predicted for ω = 0.9, 1.064–1.066 for 
 | n = 60, spread 5 (the same shape, twice as classical) | 1.431 | 1.315 | 1.09 |
 | n = 60, spread 2.5 | 1.152 | 1.096 | 1.05 |
 
-**Holds**: the excess goes from 54 % to 9 % and 5 %. The fall itself is the sorting; what the waves add on top is an effect of the packet being made of few levels, and it fades as the levels become many. Not closed: the levels of the two do not agree as well as the falls do (at n = 60, spread 5, the waves' freed energy runs from 0.76 to 0.53 in units of 1/n², the ensemble's from 0.84 to 0.64), and the freed share at the passage is 0.205 against 0.177. So there remains a difference of 10–20 % in the amounts, which we have not followed to larger n.
+**Holds**: the excess goes from 54 % to 9 % and 5 %. The fall itself is the sorting; what the waves add on top is an effect of the packet being made of few levels, and it fades as the levels become many. Not closed: the levels of the two do not agree as well as the falls do (at n = 60, spread 5, the waves' freed energy runs from 0.76 to 0.53 in units of 1/n², the ensemble's from 0.84 to 0.64), and the freed share at the passage is 0.205 against 0.177. So there remains a difference of 10–20 % in the amounts, which we have not followed to larger n. *Later, corrected in H175:* followed to n = 90 and 120 it does not fade but swings: the fall ratio (waves over ensemble) is 1.505, 1.097, 0.821, 0.910 at n = 30, 60, 90, 120, and the freed share at the passage 0.99, 1.18, 1.07, 0.93. The 54 % → 9 % here was that swing seen at two n (and the 1.54 came from random draws of the ensemble; by quadrature 1.505). The cause is one level's freed share swinging about the orbit's as (11.8/n)·sin(0.2546 n − π/2), foretold with no free number from the waves going in and coming out at the nucleus.
 
 ## Queue: documented strange properties still to test
 
@@ -1129,7 +1135,7 @@ Asked for on 29 November: properties that are well documented, strange, and bear
 
 | property | what it would test | size of the job |
 |---|---|---|
-| The measured gaps of real superconductors against 3.528 (H73), directly | how far real metals are from weak attraction The order of five metals by gap ratio (Al, Sn, In, Pb, Hg) agrees with the order by coupling strength in a review (arXiv:cond-mat/0106143, fig. 25); numbers still only in figures | compared through the critical field in H108 (eight metals); a table of gaps measured by tunnelling is still not fetched (the one found was an image). One metal from the text of the HyperPhysics page: vanadium, T_c = 5.38 K, for which 3.528·k·T_c = 1.64 meV (our arithmetic); the page gives 1.3 meV from the slope of the heat capacity (2.8 k·T_c) and says the value by other methods is close to 1.6 |
+| The measured gaps of real superconductors against 3.528 (H73), directly | how far real metals are from weak attraction The order of five metals by gap ratio (Al, Sn, In, Pb, Hg) agrees with the order by coupling strength in a review (arXiv:cond-mat/0106143, fig. 25); numbers still only in figures | compared through the critical field in H108 (eight metals); a table of gaps measured by tunnelling is still not fetched (the one found was an image); fetched and compared in H174. One metal from the text of the HyperPhysics page: vanadium, T_c = 5.38 K, for which 3.528·k·T_c = 1.64 meV (our arithmetic); the page gives 1.3 meV from the slope of the heat capacity (2.8 k·T_c) and says the value by other methods is close to 1.6 |
 | The whole chain in the block with real storing elements | H127: write, read, erase, read again with magnetic grains, all in streams: writing and erasing without fault, reading 37 to 40 of 40. H155: the grains' answers make the block softer, unlike for written and unwritten grains; the senders must have the speed right to 2 %, which limits the share of the volume that is grain unless the timing follows what is stored. H156: one write turns everything within 1.25 pulse widths, so cells lie 2 to 4 widths apart and the block holds 16 000 to 125 000, not a million. H157: the burst of sound from a clump as it turns spares the neighbours for clumps up to 0.4 to 0.8 pulse widths across (short pulses), so the spot is what binds. H158: cells 2 to 6 widths apart are read right when the sound is taken as it comes and not summed twice (the plain listener 162 of 162 on a quiet block; in a stream with the others counted in, every bit), but at 2 widths not with a read every pulse length. H159: the older streams (cells far apart) read again: the listener who knows reads 880 of 880 with the sound as it comes (871 summed twice), the plain one 815 (854). H160: with noise in every listener's record two rounds stand a noise at one listener of 5 to 9 times a cell's answer there (1 % misread), each way of listening standing the noise flat in its own quantity. H161: the block's own heat then asks for a clump of q = 0.3 to 1 in every cell (Terfenol-D, 0.01 to 0.1 T, 98 listeners), near H157's limit for the hardest grain; one grain is thousands of times too faint. Open: a clump of many unlike grains read against the heat; more listeners; the sensor's own noise; how well the listener must know the block and the grain; the grains of one clump acting on each other; many unlike grains to a cell in the dynamics; writing and reading in the same stream | mostly done |
 | A lasting stream (hundreds of writes) with 98 or more senders | H115: 160 writes 3 pulse lengths apart, all written (two sets). H131: against some 4100 places a set, a write every 6 pulse lengths leaves the worst place at 0.27 to 0.30 of 0.4; every 3: no stray past the threshold, one target of 320 lost. Every 5 and every 4 clean in four sets each. Not done: thousands of writes, 218 senders | mostly done |
 | Whether a sender in a solid can push without pulling | H124: no; the pull has the push's area, and a sender 25 pulse lengths across can spread it to 0.09 of the push. The stream with such pulses (strong push, long weak pull) is not run | answered |
@@ -1176,7 +1182,7 @@ Asked for on 29 November: properties that are well documented, strange, and bear
 | 0.6 | sin x | linear | 0.0000 | 1.000 |
 | 0.6 | x | linear | 0.0065 | 0.037 |
 
-With a restoring force proportional to the angle the pendulums never fall into step, however they push on the plate. With the real force, sin x, they do, at the larger swing even with the simplest push. What sin x brings is a frequency that depends on the size of the swing: a pendulum can then change its frequency by changing its swing, and so can give way to the others; an ideal spring cannot. The real push through cos x lowers the swing needed. That is an attribution by switching terms, not a derivation, and the threshold is not predicted. H70 (d) gives a rule for the cancelling state (the state that loses least to the common field wins). Three things are needed for swingers to come into step: something movable in common, a supply of energy to each, and a coupling above a threshold; and even then the step they find may be the cancelling one.
+With a restoring force proportional to the angle the pendulums never fall into step, however they push on the plate. With the real force, sin x, they do, at the larger swing even with the simplest push. What sin x brings is a frequency that depends on the size of the swing: a pendulum can then change its frequency by changing its swing, and so can give way to the others; an ideal spring cannot. The real push through cos x lowers the swing needed. That is an attribution by switching terms, not a derivation, and the threshold is not predicted. *Later:* H176 derives the plate-mass threshold beforehand (all ten in step below about 274 and 347 for the two draws, seen at 260–300 and 300–350; good to about 15 %), and finds the swing "threshold" is not one: below a turning angle of about 0.6 the outcome depends on the starting phases (the 0.52–0.63 here came from this draw's starts). H70 (d) gives a rule for the cancelling state (the state that loses least to the common field wins). Three things are needed for swingers to come into step: something movable in common, a supply of energy to each, and a coupling above a threshold; and even then the step they find may be the cancelling one.
 
 ## H70. When the push takes time to arrive
 
@@ -1260,7 +1266,7 @@ What this says of a material. Atoms in a solid are about a thousandth of a wavel
 | Δ(T_c/2)/Δ(0) | 0.961 | 0.959 | 0.957 | 0.957 | 0.957 |
 | Δ(0.98 T_c)/(T_c√0.02) | 3.33 | 3.12 | 3.04 | 3.038 | 3.038 |
 
-**Holds.** The gap changes 330-fold over the table and the ratio settles at 3.5278; the last row is 0.7 % below 3.06, as it should be a little way below T_c. Not done: the comparison with measured gaps. From memory, tin and aluminium lie near 3.5 and lead near 4.3 (strong attraction, as the λ = 1 column leans); the table we tried to fetch was an image.
+**Holds.** The gap changes 330-fold over the table and the ratio settles at 3.5278; the last row is 0.7 % below 3.06, as it should be a little way below T_c. Not done: the comparison with measured gaps. From memory, tin and aluminium lie near 3.5 and lead near 4.3 (strong attraction, as the λ = 1 column leans); the table we tried to fetch was an image. *Later:* H174 fetches the measured ratios (tunnelling and other methods) and compares them metal by metal.
 
 ## H74. The flux quantum is h/2e because the carriers are pairs
 
@@ -1859,7 +1865,7 @@ For the plate of H104 this means the assumed rule is the easy case, and a rewrit
 
 **Holds in the model, and mostly against measurement.** From three measured numbers for each metal and no fitted one, aluminium, zinc, cadmium and tin come within 6 to 12 % of the model, indium within 16 %, and lead and mercury lie 29 and 31 % above, as predicted for strong attraction (their measured gaps are 4.3 and 4.6 k·T_c, from memory; the last column, which reads the gap off the critical field through the weak-attraction formula, gives 4.0 for both). Gallium is 27 % below, outside what we predicted. Checked afterwards against a second table (Wikipedia's list of superconductors, fetched): it gives gallium T_c = 1.083 K and a critical field of 58 gauss where the first table has 51, and with those C is 0.452, 0.96 of the model's; cadmium (0.52 K, 28 gauss there) comes to 0.92, as before. So for gallium the two sources disagree by 14 % in the field, which is 29 % in C, and we cannot say from here which is right; the other six metals have only one digit in the second table. Gallium's γ (0.596, below the free-electron value) is not checked against a second source. The densities are room-temperature values from memory and are good to a per cent or two.
 
-*Addition (30 Nov 2026), an outside order to compare with:* a review of the theory with retarded attraction (Marsiglio and Carbotte, arXiv:cond-mat/0106143, fig. 25 and eq. 111) orders the conventional superconductors by the strength of the coupling, and with it by the gap ratio 2Δ/kT_c, which rises from the weak-attraction 3.53 to over 5; it lists, in rising order, Al, V, Ta, Sn, Tl, In, Nb, …, Pb, …, Hg, and says measured ratios agree with that theory within 10 %. Five of our eight metals are in its list, and the ratios our critical-field route gives them are in the same order: Al 3.63, Sn 3.63, In 3.80, Pb 4.00, Hg 4.03. The review has the ratios in a figure only, so a table of measured gaps is still not compared number by number; Zn, Cd and Ga, which came out below 3.53 here, are not in its list.
+*Addition (30 Nov 2026), an outside order to compare with:* a review of the theory with retarded attraction (Marsiglio and Carbotte, arXiv:cond-mat/0106143, fig. 25 and eq. 111) orders the conventional superconductors by the strength of the coupling, and with it by the gap ratio 2Δ/kT_c, which rises from the weak-attraction 3.53 to over 5; it lists, in rising order, Al, V, Ta, Sn, Tl, In, Nb, …, Pb, …, Hg, and says measured ratios agree with that theory within 10 %. Five of our eight metals are in its list, and the ratios our critical-field route gives them are in the same order: Al 3.63, Sn 3.63, In 3.80, Pb 4.00, Hg 4.03. The review has the ratios in a figure only, so a table of measured gaps is still not compared number by number; Zn, Cd and Ga, which came out below 3.53 here, are not in its list. *Later:* H174 compares with measured gaps metal by metal; gallium's field is settled at about 58 gauss by a direct measurement (Gregory, Sheahen and Cochran 1966), and the T_c used here for Al (1.140 K) and Zn (0.875 K) look off against fetched values (1.175 K, 0.850 K), which would give 3.52 and 3.41 (a pointer, not rerun here).
 
 ## H109. Writes in a stream
 
@@ -3425,6 +3431,8 @@ Checks. The fast gathering against H158's own, on made-up sounds (98, 218 and 30
 
 Not tested and so not claimed: counts above 2402; listeners anywhere but on the faces; the grains' time step (H158, H159 varied it for 98 listeners); a clump of grains instead of one grain; noise that is not independent from listener to listener (a common hum, or the block's heat seen by listeners close together; at 2402 listeners on a block a hundred widths across they are some 5 widths apart, several of the answer's wavelengths, so the heat at neighbouring listeners should be nearly independent there; with listeners about one width apart, some 60 000 of them, it would not be, and the gain would stop short of √N). Both the worked-out noise and the records take each listener's noise sample at the delay rounded to the record's grid, while the sound is interpolated; an idealisation, the same at every count.
 
+*Later, from H172:* the heat as one field is shared between listeners. For H160's fit summed twice 2402 listeners on the faces are worth 1717 independent ones (q 18 % above √N); as it comes they are worth 2404. A best linear listener that knows the heat's covariance does better than √N only with very long records; with records as long as H159's window it is worth about N.
+
 ## H164. The sensor's own noise against the block's heat (an estimate from looked-up figures)
 
 *Statement:* H161 left the sensor's own noise open: is a real sensor quieter than the block's heat where the reading pulses are? The noise floors of real sensors were looked up on 5 Dec 2026. Each source and the figure quoted from it are listed in the code (`SENSORS`). Each floor is set against the heat in the same quantity, first at the sensor's own frequency and then at a reading pulse's frequencies, where the q a cell needs is worked out as in H161.
@@ -3751,6 +3759,8 @@ The near miss the check names, with no untested way: Terfenol-D 0.01 T, cells 4 
 What could change this, not tested: clumps drawn out along z (end-to-end neighbours favour standing alike); materials with a larger λ²ρc²/M_s²; grains with a nonmagnetic shell; domain walls instead of grains.
 
 Not in this test, and so not claimed: clumps of more than 64 grains (a clump 0.85 µm across at f = 0.025 holds about 70 cubes or 136 balls of 60 nm, and some 1000 cubes of 25 nm); friction other than 0.1 (the check: the write limit halves at 0.05); easy axes that differ from grain to grain (all lay along z here); heat (H125) acting on grains whose hold the neighbours lower; writes in a stream (only one write on a quiet block); the lasting part of the strain in a real solid, tried only as a stand-in of assumed form; directions in the sound (scalar wave); grains of other shapes than balls in the sound and points in the magnets. The Terfenol-D magnetisation 1.0 T is from memory (at least 0.77 T from the maker's curve), and the D limits carry over to other values by D = (M_s/B_k)·f/(4π). The reads were scored by the dip of mean m_z² only, not by a listener on the block. The materials part was trimmed after a fuller run did not finish (fewer strengths, one read, one halving, one random f).
+
+*Later, from H172 and H173:* the ways out tried. With 2402 listeners, the best listener and records as long as H159's window, Terfenol-D at 0.1 T needs q of about 0.133 to 0.136 (radius 1.27 to 1.29 widths with H168's shrinking answer, just over the 1.25 that cells 4 widths apart hold) and at 0.01 T 0.042 to 0.043, which fits. A cold block is no way out for Terfenol-D as made for room temperature (its magnetostriction falls below 200 ppm at 77 K); Galfenol at 77 K gains a little more than √T (radius 0.75 to 0.77 of 300 K), but with all three ways at 0.1 T still needs about 1.4 widths; a Tb-richer alloy made for 77 K might do better, not shown.
 
 ## H167. Writing and reading in the same stream
 
@@ -4143,3 +4153,628 @@ Second run, its prediction written before it (in the code): with an order rule �
 **Mostly holds.** The rule removes every loss that the next write caused: none lost with 218 senders in 24 000 writes, none with 98 senders every 4 in 12 000. One target of 12 000 was still lost with 98 senders every 3 (0.396 in the first set; "none" was predicted, and a weakest of 0.40 to 0.45), and with 98 senders every 4 two sets' weakest were 0.432 and 0.440, not over 0.45 as predicted. The cause, found the same way (part `lost` with the rule, 98 senders): that target (write 229) had no other write within 6 widths near its moment, and the rest of the stream took 0.269 off, 4.1 times the spread of that part (0.065), the background edge that H131 found at a write every 3; all 8 targets under 0.45 with the rule were lowered by the rest alone (−0.21 to −0.27), none by a near write. The cells hit change by one to five cells, under a fifth in every case but 4 → 3 (one cell) with 218 senders every 4: the order rule does nothing for the next cells, as foretold. So the order of writes is a free cure for lost targets, and the next cells' hits are the price that stays: they belong to the spacing of 3 widths and to the number of senders, not to the order.
 
 Not tried, and so not claimed: grains (the threshold element of H131 stands in for them; H156 found grains turn a little less than the ideal threshold at the spot's edge); cells 2 widths apart as a lattice (only random places at 2 widths, which pass 0.4 freely), and cells 4 widths apart beyond the check's one set; writes that carry the bit in the pulses' sign; echoes from the faces (the "residue" asked about cannot arise in this model without them, since every pulse leaves the block); more than 4000 writes or a block with more cells; reading.
+
+## H172. The block's heat as one field
+
+*Statement:* H161 took the block's own heat as the least noise in the listening. Each standing wave holds kT, which gives at one point the strain noise kT·ω²/(2π²·C·c³) a unit of frequency. H161 then took that noise as independent from listener to listener, so that N listeners stand √N more. H163 found √N from 98 to 2402 listeners, but with that independence put in, and H166's "ways out" multiplied that √N with the best linear listener of H162's check. But the heat is one field, and two listeners closer than a wavelength feel much of the same heat. Here the heat is built as one field: the sum over the block's standing waves, each holding kT, with H161's count of them.
+
+Which face. H161's count is the count for a point inside the block: it used no face (its caution: the strain is nil at a free face and twice at a held one). That choice is kept here. It also matches the model's answer, which reaches each listener with no reflection. By the image identity, the sum over a box's standing waves equals the sum over mirror images of the field of an unbounded block. For a point inside, only the direct term is left. So the heat at two listeners a distance d apart shares the part sin(kd)/(kd) of its power at the frequency ω, with k = ω/c. That holds in every quantity a listener measures: the sound as it comes (strain, pressure, velocity) and the sound summed once (displacement, H164). Over time, the heat at one listener is flat in the sound summed once, up to the sensor's band, which is cut at the sampling (a sample every half time unit, as in H160 and H161). Each listener's record is taken at the exact delay from the cell. H160 rounded the delay to the record's grid, which changes nothing while the noise is independent.
+
+The setting. The q a clump needs for 1 % (and 0.1 %) misread, for Terfenol-D at B_k = 0.1, 0.03 and 0.01 T (H161's values; 300 K). One read at the strength 0.2 or 0.3 on a quiet block: one grain of hold 1, with H123's pulse laid as H160's code laid it, so that H160's tops come back. The listener is told everything but the cell's own bit (H160's floor, which two rounds reach). Three ways:
+- (a) H161's rule: the heat independent between listeners. Both as H161 and H163 had it, q = 1.04·√(98/N), and worked out here for each cell's own distances.
+- (b) The true covariance with H160's fit. The records are added at their delays, and the cell's answer is fitted with a level and a slope, listening summed twice (as H161 did) and as it comes.
+- (c) The true covariance with the best linear listener that uses it: least squares weighted by the whole covariance, over all listeners and all times. This is the matched filter, worked out frequency by frequency, with the whole answer heard and no level or slope fitted. A sensor floor of 0.001 and 0.07 of the heat in power is added. The 0.07 is the optical SWED's 0.26 of the heat in amplitude (H164). The same listener with independent heat is given for comparison.
+
+Listeners: H163's lattices on the faces (n × n × n, n = 5, 7, 14, 21: 98, 218, 1016 and 2402 listeners), and 980 scattered at random over the faces (two draws). Cells: 27 on a 3 × 3 × 3 lattice 14 widths apart about the middle, where H159's cells lie. The effective number of independent listeners is N times the square of q(independent) over q(true), for the same listeners and the same listener. And a dense patch: 32 × 32 = 1024 listeners on one face, 0.5, 1, 2 and 3 widths apart.
+
+Predictions, written before the run:
+1. **Checks.**
+   - The standing waves of a small held cube, summed one by one, equal the image sum to 10⁻⁶ of the one-point figure.
+   - Inside the block, the single term gives H161's one-point figure within 0.1 %. On a held face it gives twice that, at an edge four times.
+   - The frequency route for (b) agrees with an exact route over time within 0.5 %, and plane waves agree with the matrix within 1 %.
+   - With independent heat and 98 listeners, my quiet-block q is within 5 % of H161's 1.04.
+2. **The heat at two points.** At zero lag, as it comes, with the band to 2π, the shared part is under 0.05 in size beyond 1 width. Summed once, it is under 0.01 at every lag beyond 1 width, but it lasts over all lags under d/c.
+3. **H160's fit summed twice, strength 0.2, 1 %.**
+   - With 98 listeners the true covariance raises q by under 2 %.
+   - With 2402 it raises q by 5 to 40 %: the fit weighs low frequencies, where the displacement heat is shared over 5 widths and more. That is an effective 1200 to 2200 listeners, and a gain from 98 to 2402 of 3.5 to 4.7, not 4.95.
+   - The guess I was handed (a gain well under 4.95, perhaps 2) I expected refuted: 2402 listeners lie 5 widths apart, two to five of the answer's wavelengths.
+4. **The fit as it comes.** The correlation costs less than summed twice at every count, under 10 % at 2402.
+5. **The best listener with the true covariance at 2402.**
+   - Its q is 0.55 to 0.75 of the fit summed twice with independent heat.
+   - Its own cost from the correlation is under 10 %, either sign possible.
+   - The floor 0.001 against 0.07 changes it by under 5 %, beyond the 0.07's own 3.4 %.
+6. **Strength 0.3.** The costs are within 5 % of those at 0.2.
+7. **980 scattered listeners.** Their q is within 5 % of the lattice of 1016 times √(1016/980), in (b) and (c).
+8. **The dense patch.**
+   - The fit summed twice is worth 0.4 to 0.85 of 1024 at 2 widths apart, 0.15 to 0.5 at 1, and 0.05 to 0.2 at 0.5.
+   - The best listener with the floor 0.07 has at least 1.5 times the fit's effective number at 0.5 and 1 width, and more with 0.001.
+9. **For H166.** Terfenol-D 0.1 T, 2402 listeners, the best listener: q 0.11 to 0.18 for 1 %, and 0.035 to 0.06 at 0.01 T. Against the ceiling q = 0.0426·(4π/3)·r³:
+   - by the point law, the 0.1 T grain fits (r 0.85 to 1.0);
+   - with H168's shrinking answer it is short, or at the edge;
+   - 0.01 T fits either way.
+
+*Test:* `python3 -c "import hypotheses as h; h.heat_as_one_field(part=P, ...)"` in analyzer/. The runs:
+- part `checks`;
+- part `main` with sides (5, 7, 14) and 980 scattered listeners (draws 172 and 17);
+- part `main` with sides (21,);
+- part `patch`;
+- part `window`, added after the main runs (below): first on two patches; then, after an independent check, with `wsets=(("cube", 20.0, 5.0),)`, `wwins=((-30.0, 40.0), (-100.0, 150.0))`, `dT=4.0` and three places of the cell (`wshift`).
+
+An independent check (its own code) reproduced the one-point heat, the independent q, the fit's figures at every count and in the patch, and the best listener with endless records (worth 3091 and 4691 against 3105 and 4771, on a coarser frequency grid).
+
+All ran on Modal, 3 to 8 minutes each. The frequency step is 0.001 for the fit and 0.002 for the best listener, up to ω = 2.5 and 1.6. The answer has 2·10⁻⁶ of its power above 1.6, and 7·10⁻⁸ below 0.002.
+
+*Result:* the checks.
+
+A held cube of side 10 widths, with each standing wave's power weighted exp(−(ω/ω₀)²) and 1 367 631 standing waves. Its strain covariance over H161's one-point figure (the bulk count, same band), taken by the standing waves one by one, by the images, and by the single term:
+
+| points | lag 0 | lag 5 | lag 10 |
+|---|---|---|---|
+| inside, one point | 1.000000 / 1.000000 / 1.000000 | −0.333691 (all three) | −0.000969 (all three) |
+| inside, 0.5 widths apart | 0.084805 (all three) | 0.000052 | −0.042402 |
+| on a face, one point | 2.000000 / 2.000000 / 1.000000 | −0.667382 / −0.667382 / −0.333691 | |
+| on a face, 0.5 apart along it | 0.169610 / 0.169610 / 0.084805 | | |
+| on an edge; at a corner | 4.000000; 8.000000 (waves and images); 1 (single term) | | |
+
+So the sum over the standing waves is the image sum to every digit printed. For a point inside, it is the single term of an unbounded block with H161's count. On a held face it is twice that, along the face as well as at one point.
+
+The heat at two points in the unbounded block. The share of the one-point power, at zero lag and at its largest over the lags:
+
+| d (widths) | 0.5 | 1 | 2 | 5 | 25 |
+|---|---|---|---|---|---|
+| summed once (displacement), band to 2π | 0.049; 0.055 | 0.025; 0.027 | 0.012; 0.014 | 0.0050; 0.0054 | 0.0010; 0.0011 |
+| summed once, band to 1 | 0.31; 0.33 | 0.17; 0.17 | 0.077; 0.085 | 0.031; 0.034 | 0.0063; 0.0068 |
+| as it comes (strain), band to 2π | −0.003; 0.021 | −0.0008; 0.011 | −0.0002; 0.005 | 0.0000; −0.002 | 0.0000; 0.0004 |
+| as it comes, band to 1 | −0.057; −0.154 | 0.024; 0.061 | −0.003; −0.032 | −0.001; 0.013 | 0.0000; −0.003 |
+
+In displacement the shared part is a step: the same small amount at every lag shorter than d/c, falling as 1/d. In strain it sits at the lag d/c, when a wave front passes from one listener to the other.
+
+The other checks:
+- **The fit's share-error variance over the independent** (centre cell and a corner cell of the 27, both ways of listening). By frequency (steps 0.001, 0.002, 0.004) against the exact time route (pair by pair and lag by lag, with sine integrals): 1.00048 against 1.00048 (98 listeners); 1.00568 against 1.00568 (218); 1.07801 and 1.11078 against 1.07801 and 1.11078 (1016). The step 0.004 is off by up to 1.3 %.
+- **Plane waves.** The focused heat by plane waves from 1 to 4 million directions equals the matrix to five digits (98 and 218 listeners, ω = 0.05, 0.1, 0.2).
+- **My independent q, 98 listeners:** 1.008 (H161: 1.04 for two rounds in streams; H162's check: 0.989 with a smooth pulse).
+- **A sample every quarter time unit** instead of every half (218 listeners): within 0.2 % for the fit summed twice, 0.7 % as it comes.
+- **The band cut at 1.5:** the fit summed twice unchanged, as it comes 0.5 % lower.
+
+Strength 0.2, 1 % misread, Terfenol-D 0.1 T, quiet block, the listener told everything else (in brackets the effective number of independent listeners):
+
+| listeners | H161's rule | (a) independent | (b) fit summed twice | (b) fit as it comes (independent; true) | (c) best, floor 0.07 (independent; true) | (c) best, floor 0.001, true |
+|---|---|---|---|---|---|---|
+| 98 | 1.040 | 1.008 | 1.008 (98) | 1.122; 1.122 (98) | 0.678; 0.676 (99) | 0.653 (99) |
+| 218 | 0.697 | 0.668 | 0.669 (217) | 0.744; 0.744 (218) | 0.450; 0.446 (222) | 0.429 (224) |
+| 1016 | 0.323 | 0.307 | 0.322 (924) | 0.342; 0.342 (1016) | 0.207; 0.197 (1121) | 0.179 (1278) |
+| 980 scattered, two draws | 0.329 | 0.314, 0.313 | 0.371, 0.365 (703, 720) | 0.349 to 0.351 (974, 975) | 0.212; 0.206, 0.204 (1038, 1050) | 0.195, 0.193 |
+| 2402 | 0.210 | 0.200 | 0.236 (1717) | 0.222; 0.222 (2404) | 0.135; 0.118 (3105) | 0.092 (4771) |
+
+From 98 to 2402 the q needed falls by these factors:
+- (a): 5.05, which is √(2402/98) = 4.95 times 1.02 because the listeners lie a little nearer on average (H163);
+- (b) summed twice: 4.27;
+- (b) as it comes: 5.05;
+- (c) floor 0.07: 5.71;
+- (c) floor 0.001: 7.07.
+
+For 0.1 % misread at 2402: (a) 0.265, (b) summed twice 0.314, (c) floor 0.07 0.157. At 0.03 T and 0.01 T every q is 0.548 and 0.316 times these.
+
+The window and the band (2402 listeners):
+- The fit summed twice on the window −20 to 30 costs 8 %. On −30 to 70 it costs 35 % (0.293 against 0.216). A longer window lets in more of the slow, shared heat.
+- The band cut at 1.5 changes nothing.
+- The answer cut to H159's window, with the heat still taken over endless records: 0.119 against 0.118. This does not test finite records (below).
+
+At the strength 0.3, the same counts:
+
+| | 98 | 218 | 1016 | 2402 |
+|---|---|---|---|---|
+| (a) independent | 0.398 | 0.264 | 0.121 | 0.0788 |
+| (b) fit summed twice, true covariance | 0.398 | 0.264 | 0.127 | 0.0925 (1744) |
+| (b) fit as it comes, true covariance (independent the same) | 0.287 | 0.190 | 0.087 | 0.0567 (2402) |
+| (c) best, floor 0.07: independent; true | 0.213; 0.212 | 0.141; 0.141 | 0.065; 0.063 | 0.042; 0.039 (2751) |
+| (c) best, floor 0.001, true | 0.205 | 0.135 | 0.059 | 0.034 (3540) |
+
+The focused heat over N, at frequencies across the band (2402 listeners, mean over the cells). It is the heat the fit hears after adding the records at their delays:
+
+| ω | 0.02 | 0.05 | 0.1 | 0.15 | 0.2 | 0.3 | 0.5 |
+|---|---|---|---|---|---|---|---|
+| focused heat over N | 8.56 | 1.31 | 1.08 | 0.89 | 0.97 | 0.99 | 1.00 |
+| best listener's gain over independent (floor 0.07) | 1.09 | 2.89 | 1.79 | 1.43 | 1.13 | 1.07 | 1.02 |
+
+The dense patch: 1024 listeners on one face, strength 0.2, effective number (q with independent heat, then q true, for 0.1 T):
+
+| apart (widths) | fit summed twice | fit as it comes | best, floor 0.07 | best, floor 0.001 |
+|---|---|---|---|---|
+| 0.5 | 17 (0.275; 2.148) | 891 (0.306; 0.328) | 355 (0.190; 0.323) | 374 |
+| 1 | 60 (0.279; 1.151) | 1098 (0.311; 0.300) | 857 (0.193; 0.211) | 906 |
+| 2 | 217 (0.296; 0.641) | 1034 | 1300 (0.204; 0.181) | 1367 |
+| 3 | 422 (0.320; 0.499) | 1027 | 1275 (0.220; 0.197) | 1326 |
+
+*A finding not foretold, and its check.* The best listener does better with the true covariance than with independent heat: worth 3105 listeners of 2402 (4771 with the floor 0.001), and 1300 of 1024 in the patch 2 widths apart. That was not foretold, and its cause was looked for before it was explained. The best listener is worked out with endless records, which might be the fault. So it was worked again, after the main runs, by another route:
+- least squares over time with the whole covariance matrix, listener by listener and sample by sample;
+- records of finite length (a sample every 2 time units, the band to π/2);
+- a patch of 225 listeners on one face (15 × 15) and the centre cell.
+
+| patch of 225, floor 0.001 (0.07) | endless records | records 70 time units long | 120 | 160 |
+|---|---|---|---|---|
+| 2 widths apart: effective number | 332 (311) | 307 (293) | 318 (301) | 322 (304) |
+| 1 width apart | 225 (206) | 217 (203) | 220 (204) | 222 (205) |
+
+So the gain is not a fault of the frequency route. But it is a gain for long records, and how long depends on where in frequency it lies.
+
+On one face with listeners 2 widths apart, the gain survives records of 70 time units, because it lies near ω = 0.2. On closed sets 5 widths apart, as on the 2402 lattice, it does not. An independent check found 602 listeners on a closed block of side 50 worth 1159 (floor 0.001) and 763 (0.07) with endless records, and 612 and 611 with records 70 time units long. On a block of side 20 (98 listeners), records of 700 time units gave 121 of the endless 161.
+
+I repeated the block of side 20 myself (a sample every 4 time units, the band to π/4), with the cell at three places:
+
+| cell | endless records, floor 0.001 (0.07) | records 70 time units long | 250 |
+|---|---|---|---|
+| at the cube's centre | 228 (133) | 101 (100) | 119 (115) |
+| centre + (1.3, −0.9, 0.7) | 188 to 196 (122) | 100 (100) | 112 (110) |
+| centre + (3, 2, 1), the independent check's | 159 (116) | 100 (99) | 108 (106) |
+
+These agree with the check: 161 (116), 100 (99) and 108 (106). The figures at the small floor move with the frequency step (188 against 196). The exact centre gains most, where the faces are placed symmetrically about the cell.
+
+On the 2402 lattice the gain lies at ω = 0.03 to 0.15 (table above). That is below what a 70-unit record resolves (2π/70 = 0.09). So the gain at 2402 belongs to records that last about as long as the heat takes to cross the block, some 1000 time units. The 2402 lattice itself was not worked with finite records (it would take 43 000 unknowns or more). From the smaller closed sets (worth 1.00 to 1.02·N with H159's window), records as long as H159's window should leave it worth about N. Then q is that of the best listener with independent heat: 0.133 to 0.136 for Terfenol-D 0.1 T at the floor 0.07 (0.135 with endless heat records, 0.1355 with the answer cut to the window).
+
+More from the independent check:
+- **The floor.** At 2402 the best listener with endless records is worth 7666, 6269, 4691, 3634, 3091, 2905 and 2745 at the floors 10⁻⁶, 10⁻⁴, 10⁻³, 0.01, 0.07, 0.15 and 0.3. At the small floors the gain rests on near-null directions of the heat matrix: below ω ≈ 0.063 the listeners are closer than half a wavelength, and the closed surface adds resonances of its own. Those figures shift with the frequency grid (at 10⁻⁶, q 0.0729 against 0.0782 on a grid twice as coarse).
+- **The covariance known only roughly.** This costs little at the floor 0.07: speed 0.3 % off gives worth 3029, positions 0.1 width off give 3078, both heat and signal jittered give 3005 to 3009. At the floor 0.001 it costs much more: 3385 and 4176 against 4691.
+- **Damping**, with the quality Q of the block's sound. At Q 1000 and 300 the floor-0.07 gain stays (3060, 3017). The small-floor gain shrinks (from 4691 to 3487 and 3253 at 0.001). Damping also raises the q with independent heat itself, from 0.130 to 0.140 at Q 1000 and 0.163 at Q 300, through the answer's loss over 64 widths. The thread's model has no loss, and Terfenol-D's Q is low (from memory, not checked).
+- **One face open** (1961 listeners): worth 1.23·N at the floor 0.07, against 1.29·N closed, and 1.54·N against 3.2·N at 10⁻⁶.
+
+Read after the run, not tested. At the floor 0.07 the gain is mostly directional. The heat comes from all sides, the answer from one, and listeners closer than about a wavelength can be combined into directional listeners: a pair taken as a difference hears a wave along the pair's line up to three times better, against heat from all sides. The part that grows as the floor falls is different: the listener predicts the heat on one face from its passage through the others earlier, the closed surface lying around a heat field with no sources inside. That part needs both the long records and a nearly lossless block. In the patch 1 width apart the floor 0.07 already turns the gain into a loss.
+
+**(1) holds.** The standing waves equal the images to six digits. Inside the block, on a held face, at an edge and at a corner they give 1, 2, 4 and 8 times H161's figure. The frequency route agrees with the time route to five digits at the steps used. Plane waves agree with the matrix to five digits. My independent q at 98 is 1.008, 3 % under H161's 1.04.
+
+**(2) holds as it comes and is refuted summed once.** As it comes, the shared part at zero lag is −0.0008 at 1 width. Summed once it is 0.025 at 1 width and 0.012 at 2, and falls under 0.01 only from about 2.5 widths. It does last over every lag under d/c.
+
+**(3) holds.** With 98 listeners the cost is 0.01 %. With 2402 it is 18 % (worth 1717 listeners), and the gain from 98 to 2402 is 4.27. The guess handed to the test, a gain of about 2, is refuted for every listener tried: 4.27 for H160's fit summed twice, 5.05 as it comes, 5.71 for the best listener.
+
+**(4) holds.** As it comes, the correlation costs nothing at any count (0.9996 to 1.0000), against 18 % summed twice.
+
+**(5) holds for the q and is refuted for the cost and the floor.** With the floor 0.07 the best listener needs 0.593 of the fit summed twice with independent heat (0.118 against 0.200). But the correlation does not cost; it helps, by 12 % in q with the floor 0.07 and 29 % with 0.001. And the floor matters: 0.118 against 0.092. All of this is with endless records. With records as long as H159's window, closed sets 5 widths apart show no gain (1.00 to 1.02·N, in the independent check and in mine).
+
+**(6) holds for the fit and narrowly misses for the best listener.** The fit summed twice costs 17.4 % at 0.3 against 18.3 % at 0.2. The best listener gains 7 % against 12 %.
+
+**(7) holds for the best listener and for the fit as it comes, and is refuted for the fit summed twice.** Scattered listeners give 0.204 to 0.206 against the lattice's 0.201 (within 2.5 %). But summed twice they give 0.365 to 0.371 against 0.328 (11 to 13 % more): random placing puts some listeners close together. An independent check with two other draws found 699 and 689.
+
+**(8) holds in direction and is refuted in size.** In the dense patch the fit summed twice loses far more than foretold: worth 17, 60 and 217 of 1024 at 0.5, 1 and 2 widths apart (foretold 50 to 200, 150 to 500, 400 to 850). The best listener has 21 and 14 times the fit's effective number at 0.5 and 1 width, and more with the floor 0.001. Not foretold: the fit as it comes hardly loses even at 0.5 widths apart (worth 891).
+
+**(9) holds, for endless records and for records as long as H159's window.** With 2402 listeners, the best listener (floor 0.07) and endless records, Terfenol-D 0.1 T needs q = 0.118 and 0.01 T needs 0.037 (0.03 T: 0.065). By the point law that is a ball of radius 0.87, 0.71 and 0.59 widths. With H168's shrinking answer it is about 1.19, 0.88 and 0.69 widths. H166's ceiling at r = 1.25 is q = 0.35 by the point law and 0.129 with the shrinking answer. For endless records, the 0.1 T grain just fits, and only in cells 4 widths apart; the softer grains fit with room. With the floor 0.001: 0.092 and 0.029 (radius about 1.05 for 0.1 T with the shrinking answer).
+
+With records as long as H159's window, the best listener is worth about N. The q is then 0.133 to 0.136 for 0.1 T, 0.073 to 0.074 for 0.03 T, and 0.042 to 0.043 for 0.01 T. By the point law that is a ball of radius 0.91, 0.74 and 0.62 widths. With H168's shrinking answer (its kept share, straight lines between 1, 1.25 and 1.5 widths, as H166 used it) it is about 1.27 to 1.29, 0.93 and 0.73 widths. So the 0.1 T grain is just over H166's ceiling, 3 to 5 % short in q at r = 1.25, and the softer grains fit.
+
+**What this does to H161, H163 and H166.** H161's independence is not right for the listener it was used with. With H160's fit summed twice, 2402 listeners on the faces are worth 1717. That is not because neighbours 5 widths apart share their heat at the answer's frequencies (as it comes they share none). It is because that fit leans on the slow part of the answer, where displacement heat is shared over many widths. For the same reason, scattered listeners (some close) are worth only 703 to 720 of 980. H163's √N was an identity of its model, and the field breaks it for that fit by 18 % in q at 2402.
+
+For the best listener with endless records, independence understates the gain. With the true covariance it needs 0.118 at 2402 (floor 0.07), where H166's arithmetic carried 1.04 × 0.67 × 0.20 = 0.14. That holds on three conditions:
+- records about as long as the heat takes to cross the block (some 1000 time units);
+- sensors near the heat's floor;
+- a block with almost no loss.
+
+Knowing the covariance only roughly costs little at the floor 0.07 (speed 0.3 % off: worth 3029; positions 0.1 width off: 3078; an independent check). At the floor 0.001 it costs much more (3385 and 4176 against 4691).
+
+With records as long as H159's window, the best listener is worth about N. It needs q of about 0.13 to 0.135, within 5 to 7 % of what H166 carried.
+
+Guessed ahead, the user's case of listeners closer than half a wavelength is real: a patch 0.5 widths apart loses a factor 60 in variance with H160's fit summed twice. But it is not the case of 2402 listeners on the faces, and the best listener keeps most of it even there (355 of 1024).
+
+For H166's "best listener and 2402 listeners":
+- **Records as long as H159's window:** the factor on H161's q is 0.128 to 0.131 (0.133 to 0.136 over 1.04), against H166's 0.135. With the shrinking answer that is a radius of about 1.27 widths for Terfenol-D 0.1 T, 0.93 for 0.03 T and 0.73 for 0.01 T, against H166's 1.3, 0.97 and 0.75. H166's arithmetic was about right for any practical record.
+- **Endless records,** with the three conditions above: the factor is 0.114, and the radii are 1.19, 0.88 and 0.69.
+
+Not tested, and so not claimed:
+- **Faces.** A held face, where the heat doubles along the face (shown above for the covariance) and the answer doubles too. To first order that lowers every q by √2 and leaves the correlation along a face as it is; edges were not done here. An independent estimate with a damped image sum on a small block found that held faces lower the effective number by about 7 %. A free face, where the strain is nil. The three kinds of wave of a real solid (one scalar wave here).
+- **The reading.** Streams and two rounds: the reading is of a quiet block, and q here is 3 % under H161's stream figure at 98 listeners. A clump instead of one grain.
+- **The listeners.** Listeners off the faces. Counts above 2402 on the faces; the patch shows where sharing begins. Sensors that average over a face (H164).
+- **The best listener.** It knows the heat's covariance and the answer exactly, and its records are taken at exact delays. How well it must know them is not tried (H165 for the speed of sound).
+- **The directional reading** of the best listener's gain was not tested.
+- **The 2402 lattice with finite records.** Inferred from smaller closed sets, not computed. Nor whether records of some 1000 time units can be had in a stream of reads.
+- **The patch's best-listener figures** (355, 857, 1300, 1275) are not checked independently.
+
+## H173. A cold block with the materials' own numbers (an estimate from looked-up figures)
+
+*Statement:* H161 found that the q a clump needs over the block's heat goes as √T at fixed material, and H166 counted a block at 77 K as a factor √(77/300) = 0.507 in q. That is 0.797 in the radius of a loose-grain ball, and 0.685 with H168's shrinking answer. Every material number was held fixed. Here the numbers at 300, 77 and 4 K were looked up (5 Dec 2026) and put through the repo's own formulas:
+- H161's q for 1 % misread at the reading strength 0.2, with 98 listeners;
+- H166's ceiling κ·f_max, with f_max = 0.02·4π·B_k/M_s, capped at 0.5;
+- the radius of a loose-grain ball with q = ceiling·(4π/3)·r³, by the point law and with H168's shrinking answer;
+- H130's write condition. The stress where the pulses meet, 0.667·K/(1.5λ) with K = B_k·M_s/(2μ₀), is set against the tensile strength (the pulses pull as hard as they push, H124) and against the largest stress the repo has assumed, 120 MPa (H130).
+
+The 300 K values are H130's. The low temperatures enter as ratios to 300 K, taken from these sources:
+- **Galfenol: magnetostriction, magnetisation, modulus.** Restorff et al., J. Appl. Phys. 111, 023905 (2012), Table III, quenched crystals at room temperature and 77 K:
+  - Fe81.8Ga18.2: (3/2)λ₁₀₀ 332 → 375 parts in a million, M_s 1.62 → 1.67 T, c′ 21.25 → 21.9 GPa;
+  - Fe79.4Ga20.6: 370 → 402, 1.53 → 1.58 T, 16.9 → 18.3 GPa;
+  - and the five other quenched 18 to 21 % Ga crystals of the same table with 77 K data (an independent check pointed to them): λ ratios 1.071 to 1.218, M_s ratios 1.031 to 1.037, c′ ratios 1.028 to 1.083.
+- **Galfenol at 4 K.** Clark et al., Materials Transactions 43, 881 (2002): quenched Fe0.81Ga0.19 is about 400 at room temperature and "> 420" at −269 °C, and the magnetisation falls "only a few percent" between −268 °C and 27 °C.
+- **Galfenol's crystal anisotropy.** Rafique, M.S. thesis, Univ. of Maryland (2003), Table 2: Fe-18Ga has K1 = 3.49·10⁴ J/m³ and M_s 1406 emu/cc at room temperature, which is a hold of 2K1/M = 0.050 T. At 20 % Ga K1 is about zero. The rise on cooling is taken as M(T)¹⁰. That exponent is from memory. Clark et al., J. Appl. Phys. 97, 10M316 (2005), whose abstract alone was read, say Fe83.4Ga16.6's K1 follows a power law in M closely.
+- **Galfenol's strength.** Fe-17Ga crystals at room temperature reach 515 MPa in tension ([100] axis, broken after 2 % elongation) and 580 MPa ([110] axis, unbroken at 1.6 %, yielding from 450 MPa) (Kellogg et al., Acta Mater. 52, 5043, 2004).
+- **Terfenol-D's magnetostriction at low temperature.** US patent 6,451,131 B1: Tb0.27Dy0.73Fe2 "exhibits a saturation magnetostriction of less than 200 ppm at 77K and 800 ppm at 4.2K", and its magnetostriction "decreases rapidly below 250K". The patent's figures, read by an independent check:
+  - Fig. 2 (77 K) is under 300 psi (2.1 MPa) with fields to about 11 kOe, and Tb0.27Dy0.73 stays under about 200 ppm over the whole sweep;
+  - Fig. 3 (4.2 K) is under 1300 psi (9 MPa), and no composition gives strain below about 2 to 3 kOe;
+  - Fig. 1 (Tb0.3Dy0.7Fe1.95) shows (3/2)λ₁₁₁ at 220 K of about 400 ppm at 3 kOe and 1800 at 10 kOe.
+  
+  So the 200 ppm at 77 K is a rod strain limited by the field, not an intrinsic λ.
+- **A Tb-richer alloy made for the cold.** The same patent's Tb0.45Dy0.55Fe1.9 has at least about 1000 ppm from below 250 K to 293 K (claim 1) and "at least 2000 ppm at 4.2K and 77K" (claim 3). Its Fig. 4, under 9 MPa, shows the strain at 77 K rising from about 500 Oe as at 293 K, reaching about 2000 ppm at 5 kOe and 2400 at 11 kOe. At 4.2 K it starts only at about 2.5 kOe. The maker's curves (ETREMA, on tdvib.com) show the same shift with Tb content: Tb0.4Dy0.6Fe1.9 peaks near −145 °C at about 2190 ppm and keeps about 900 at −200 °C.
+- **Terfenol-D's easy axis.** It is ⟨100⟩ at 4.2 K and ⟨111⟩ at room temperature (Oderno et al., MRS Proc. 475, 181, 1997, abstract). At room temperature λ₁₀₀ = 90·10⁻⁶ against λ₁₁₁ = 1600·10⁻⁶ (Dapino 2002, Table 2), so in the cold the hold couples to strain through the small λ₁₀₀.
+- **Terfenol-D at room temperature.** K1 = −40 to −60 kJ/m³ and M_s 0.92 to 0.97 T (Thoelke, Ames Laboratory IS-T 1538, 1993). Density 9250 kg/m³. Tensile strength 28 MPa and compressive 700 MPa (Quantum Control Works' pages, citing the Handbook of Giant Magnetostrictive Materials); the maker's table (ETREMA, on tdvib.com) gives 28 to 40 MPa and 300 to 880 MPa. At 40 MPa the writable hold at 77 K is 18 kJ/m³.
+- **Not found for Terfenol-D in any source that could be read:** K1, M_s and the speed of sound at 77 K and at 4 K.
+  - An estimate of K1 at 0 K from first-principles constants (Patrick, Marchant and Staunton, arXiv:2007.15266, Table I, computed): TbFe2 −29.2 MJ/m³, DyFe2 +39.0, mixed by their single-ion rule +20.6 at x = 0.73.
+  - Scaled by TbFe2's measured −12 MJ/m³ (Mougin et al. 2000, as quoted in arXiv:1812.01512, temperature not stated) that is about +8.5 MJ/m³.
+  - A measured order of magnitude: Clark, Abbundi and Gillmor (IEEE Trans. Magn. 14, 542, 1978, abstract) give K1(0) ~ 5·10⁸ erg/cm³ (50 MJ/m³) for single crystals of TbFe2, DyFe2 and Tb0.27Dy0.73Fe2, from the fields needed for saturation. The computed DyFe2 constants that dominate the mix are less reliable than TbFe2's (the same paper's DyFe2 λ₁₀₀ is −780 ppm against −70 measured), so the 8.5 is a rough figure.
+  - M_s is tried at 1.0 and 1.3 times its 300 K value (1.3 from memory). The speed of sound is held.
+- **Ratios used:** Terfenol-D's magnetostriction at 0.2 of 300 K at 77 K (an upper bound; 0.1 also tried) and 0.8 at 4 K. Since the 77 K figure is limited by the field, these ratios stand for the coupling through λ₁₀₀, of which 0.1 is the closer. Galfenol's modulus moves as c′ does (a stand-in).
+
+Predictions, written after the figures were fetched and before the code was first run, by hand. The needed volume goes as √(T·B_k)·M_s/(λ·ρ^½·c^2.5):
+1. Check: at 300 K the code gives H161's q and H166's ceilings and radii within 1 %. With numbers held, 77 K gives 0.507 and 0.797.
+2. Galfenol at 77 K:
+   - q falls by 0.52 to 0.58;
+   - the ceiling rises 1.15 to 1.25 times;
+   - the point-law radius falls by 0.76 to 0.79;
+   - the crystal's own hold rises about 1.3 times and stays under 0.1 T;
+   - the write stress falls 5 to 12 %, far under the tensile strength;
+   - at 4 K the figures are within 2 % of those at 77 K.
+3. Terfenol-D as made for room temperature, at 77 K:
+   - even with a hold of 0.1 T the radius grows 1.35 to 1.5 times and the write stress is at least 88 MPa, over three times the tensile strength;
+   - the writable hold falls under 12.6 kJ/m³ (0.032 T), while the crystal's own anisotropy, no longer compensated, is estimated at MJ/m³: holds of 1 T and more, writes of 1 GPa and more;
+   - so no way out. At 4 K the same holds, from the anisotropy alone.
+
+*Test:* `python3 -c "import hypotheses as h; h.cold_block_materials()"` (arithmetic; k, μ₀ and the electron's gyromagnetic ratio from CODATA). A second run took f capped at 0.3, Terfenol-D's λ at 77 K as 0.1 of 300 K, and Galfenol's 300 K base from the sources (λ = 221·10⁻⁶ from (3/2)λ₁₀₀ = 332, M_s 1.62 T, c from E[100] = 65 GPa).
+
+*Result:* the check and H166's assumption:
+
+| material, B_k | q at 300 K | ceiling (per width³) | radius, point (shrinking) | 77 K, numbers held: factor on q; on the radius |
+|---|---|---|---|---|
+| Terfenol-D, 0.1 T | 1.040 | 0.0426 | 1.80 (4.04) | 0.507; 0.797 (0.685) |
+| Terfenol-D, 0.03 T | 0.570 | 0.0426 | 1.47 (2.89) | 0.507; 0.797 (0.685) |
+| Terfenol-D, 0.01 T | 0.329 | 0.0426 | 1.23 (2.13) | 0.507; 0.797 (0.681) |
+| Galfenol, 0.1 T | 0.113 | 0.0019 | 2.43 (6.66) | 0.507; 0.797 (0.685) |
+| Galfenol, 0.01 T | 0.036 | 0.0019 | 1.65 (3.51) | 0.507; 0.797 (0.685) |
+
+Galfenol with its own numbers:
+
+| alloy (grain) | T (K) | λ, M_s, modulus over 300 K | crystal's hold (T) | q | radius, point (shrinking) | factor on q; on the radius | write stress (MPa) |
+|---|---|---|---|---|---|---|---|
+| Fe-18Ga (0.1 T) | 300 | 1, 1, 1 | 0.050 | 0.113 | 2.43 (6.66) | 1; 1 | 120 |
+| | 77 | 1.130, 1.031, 1.031 | 0.065 | 0.062 | 1.85 (4.25) | 0.551; 0.764 (0.638) | 110 |
+| | 4 | 1.05 (or 1.13), 1.031, 1.031 | 0.065 | 0.013 | 1.16 (1.94) | 0.117; 0.478 (0.292) | 118 (110) |
+| Fe-20.6Ga (0.01 T) | 77 | 1.086, 1.033, 1.083 | about 0 | 0.019 | 1.25 (2.21) | 0.523; 0.758 (0.630) | 11.4 |
+| | 4 | the same | | 0.004 | 0.77 (0.98) | 0.119; 0.463 (0.278) | 11.4 |
+
+With the sourced 300 K base and f capped at 0.3, the Galfenol factors are the same to the digit (0.764; 0.638), and the 300 K write stress is 130 MPa.
+
+Over all seven quenched 18 to 21 % Ga crystals of Restorff's Table III with 77 K data, at 77 K (0.1 T grain; the radius factor is the same at 0.01 T):
+
+| crystal | λ, M_s, c′ over 300 K | factor on q | factor on the radius, point (shrinking) | write stress (MPa) | radius factor with c′ held |
+|---|---|---|---|---|---|
+| Fe82.1Ga17.9, 800 °C | 1.218, 1.031, 1.028 | 0.595 | 0.746 (0.613) | 101.8 | 0.754 |
+| Fe81.8Ga18.2, 1000 °C | 1.130, 1.031, 1.031 | 0.551 | 0.764 (0.638) | 109.8 | 0.773 |
+| Fe81.4Ga18.6, 1000 °C | 1.122, 1.037, 1.034 | 0.543 | 0.766 (0.641) | 111.3 | 0.777 |
+| Fe81Ga19, 1000 °C | 1.071, 1.031, 1.046 | 0.520 | 0.773 (0.651) | 115.9 | 0.787 |
+| Fe79.4Ga20.6, 1000 °C | 1.081, 1.033, 1.083 | 0.520 | 0.759 (0.632) | 114.9 | 0.785 |
+| Fe79.4Ga20.6, 800 °C (a) | 1.103, 1.033, 1.083 | 0.530 | 0.755 (0.625) | 112.7 | 0.780 |
+| Fe79.4Ga20.6, 800 °C (b) | 1.086, 1.033, 1.083 | 0.523 | 0.758 (0.630) | 114.4 | 0.784 |
+
+H166's row "all three ways" (the best listener and 2402 listeners, 0.135 on q, then the 77 K block), now with Galfenol's own 77 K numbers. Radius in widths, point law (shrinking answer):
+
+| | own 77 K numbers | numbers held (H166) |
+|---|---|---|
+| Galfenol 0.1 T (Fe-18Ga) | 0.95 (1.38) | 0.99 (1.50) |
+| Galfenol 0.01 T (Fe-20.6Ga) | 0.64 (0.76) | 0.68 (0.81) |
+
+Terfenol-D with its own numbers. The factor on the radius is against 300 K at 0.1 T. In brackets M_s at 1.3 times:
+
+| T (K) | λ over 300 K | hold B_k (T) | q | radius, point (shrinking) | factor on the radius, point (shrinking) | write stress (MPa) | over the tensile 28 MPa |
+|---|---|---|---|---|---|---|---|
+| 300 | 1 | 0.1 | 1.04 | 1.80 (4.04) | 1 | 17.7 | 0.63 |
+| 77 | 0.2 | 0.1 | 0.105 (0.081) | 2.45 (6.78) | 1.36 (1.68); M_s 1.3: 1.49 (1.94) | 88.5 (115) | 3.2 (4.1) |
+| 77 | 0.2 | 1 | 0.333 | 3.60 (12.9) | 2.00 (3.18) | 885 (1150) | 32 (41) |
+| 77 | 0.2 | 10 | 1.05 | 9.06 (59.7) | 5.0 (14.8) | 8850 | 316 |
+| 77 | 0.1 | 0.1 | 0.053 | 3.09 (9.96) | 1.72 (2.46) | 177 | 6.3 |
+| 4 | 0.8 | 0.1 | 0.096 | 0.94 (1.36) | 0.52 (0.34) | 22.1 (28.8) | 0.79 (1.03) |
+| 4 | 0.8 | 1 | 0.304 | 1.39 (2.62) | 0.77 (0.65) | 221 | 7.9 |
+
+The largest hold whose write stays under 28 MPa:
+- 63 kJ/m³ (0.16 T) at 300 K;
+- 12.6 kJ/m³ (0.032 T, or 0.024 T with M_s 1.3 times) at 77 K; 6.3 kJ/m³ if λ is 0.1 (18.0 and 9.0 kJ/m³ at the maker's 40 MPa);
+- 50 kJ/m³ (0.13 to 0.10 T) at 4 K.
+
+Terfenol-D's room-temperature |K1| is 40 to 60 kJ/m³. The 0 K estimate of 8.5 MJ/m³ is a hold of 16 to 21 T and a write of 4.7 GPa. A tenth of that estimate still needs 1.9 GPa at 77 K, 67 times the tensile strength (`terfenol_cold_unwritable`). Clark 1978's measured 50 MJ/m³ is of the same order or larger.
+
+The Tb-richer alloy made for 77 K (Tb0.45Dy0.55Fe1.9), as a computed row. It assumes a 0.1 T grain whose hold stays as soft as the patent's Fig. 4 suggests, with λ ratio = its 77 K strain over the 1000 ppm used at 300 K, and ρ and c held. **Not shown:** its M_s, speed of sound, strength and anisotropy at 77 K are unknown. The factor is against Terfenol-D at 300 K:
+
+| λ over 300 K | M_s over 300 K | factor on q | factor on the radius, point (shrinking) | radius in widths, point (shrinking) | write stress (MPa) |
+|---|---|---|---|---|---|
+| 1.0 | 1.0 (1.3) | 0.507 (0.390) | 0.797 (0.685); M_s 1.3: 0.870 (0.793) | 1.43 (2.77); 1.57 (3.21) | 17.7 (23.0) |
+| 1.5 (Fig. 4 at 1 to 2 kOe) | 1.0 (1.3) | 0.760 (0.585) | 0.696 (0.547); 0.760 (0.633) | 1.25 (2.21); 1.37 (2.56) | 11.8 (15.3) |
+| 2.0 (claim 3) | 1.0 (1.3) | 1.013 (0.779) | 0.633 (0.466); 0.691 (0.540) | 1.14 (1.89); 1.24 (2.18) | 8.8 (11.5) |
+| 2.4 (Fig. 4 at 11 kOe) | 1.0 (1.3) | 1.216 (0.935) | 0.595 (0.421); 0.650 (0.488) | 1.07 (1.70); 1.17 (1.97) | 7.4 (9.6) |
+
+**(1) holds.** H161's q and H166's radii come back to the digit (Galfenol 0.01 T 1.65 against 1.66).
+
+**(2) holds for Fe-18Ga and narrowly misses for Fe-20.6Ga's radius.**
+- Fe-18Ga: q 0.551, ceiling 1.24 times, radius 0.764 (`galfenol_cold_radius`), crystal's hold 0.050 → 0.065 T, write 120 → 110 MPa, about 4 times under the 450 MPa yield.
+- Over all seven crystals, as the check showed: λ rises 7 to 22 % (outside the 8 to 13 % foretold for the extremes), the radius factor is 0.746 to 0.773, and the writes are 102 to 116 MPa.
+- Fe-20.6Ga: radius 0.758, just under the 0.76 to 0.79 foretold.
+- **"At 4 K within 2 % of 77 K" was wrong as written.** The heat keeps falling as √T, so 4 K gives a radius of 0.47 to 0.48 of 300 K. The two sources' λ ratios also differ by 7 % (1.05 and 1.13, different crystals).
+
+**(3) holds for the alloy made for room temperature, but for "1 T means 1 GPa".** A hold of 1 T means 0.88 GPa with M_s held, 1.15 GPa with 1.3 times. The prediction's "no way out" covered that alloy only. Taken as a claim about Terfenol-type alloys it is not supported: the Tb-richer cold alloy is not ruled out (below).
+
+**The factor a 77 K block really gives in the needed radius:**
+- **Galfenol: about 0.76.** By the point law it is 0.746 to 0.773 over the seven quenched 18 to 21 % Ga crystals of Restorff's Table III with 77 K data; with the shrinking answer 0.61 to 0.65. H166 assumed 0.797 (0.685), so Galfenol does a little better than assumed. Its magnetostriction grows 7 to 22 % on cooling (most crystals 7 to 13 %) and enters the ceiling squared but q needed only once (`needed_volume_scaling`). Its crystal's hold stays under the 0.1 T grain's, and the write gets 4 to 15 % easier.
+- **Terfenol-D as made for room temperature (Tb0.27 to 0.3): none; the cold block is no way out for it.** A Tb-richer alloy made for 77 K is another matter (below).
+  - Below about 250 to 280 K its easy axis turns from ⟨111⟩ to ⟨100⟩. The hold then couples to strain through λ₁₀₀ (90 ppm at room temperature, against λ₁₁₁ = 1600), and a rod at 77 K strains under a fifth of room temperature's even at 11 kOe.
+  - That figure is limited by the field, not an intrinsic λ (at 220 K the same alloy gives 400 ppm at 3 kOe and 1800 at 10 kOe). So the λ ratios 0.2 and 0.1 used here stand for the coupling through λ₁₀₀, of which 0.1 is the closer.
+  - A grain stays writable within the tensile strength only if its hold is under 12.6 kJ/m³. That is a third of the anisotropy Terfenol-D already has at room temperature, where its Tb/Dy ratio cancels most of it, and at 77 K that cancelling no longer holds.
+  - Even if a 0.1 T hold could be kept, the needed radius would grow 1.36 to 1.49 times (1.7 to 1.9 if λ is a tenth), not shrink by 0.80, because q needed falls with λ while the ceiling falls with λ².
+  - The patent's figures make this firmer than the estimate alone: Fig. 2 shows no strain beyond about 200 ppm up to about 11 kOe at 77 K.
+  - At 4 K the magnetostriction partly returns (800 ppm), and a 0.1 T grain would be the best case of all (radius 0.52). But the patent's Fig. 3 rules it out: at 4.2 K no composition strains below about 2 to 3 kOe, so the hold is of tesla order. That is a reading of the curve; no K1 was measured. The estimated anisotropy (MJ/m³) says the same: unwritable by a factor of tens to a hundred.
+- **A Tb-richer alloy made for 77 K (Tb0.45Dy0.55Fe1.9): 0.60 to 0.76 in the radius by the same arithmetic, but not shown.**
+  - With 1.5 to 2.4 times the 1000 ppm and a hold as soft as Fig. 4 suggests, the point law gives 0.60 to 0.76 and the shrinking answer 0.42 to 0.63. Writes are 7 to 15 MPa, under 28 MPa.
+  - That is better than H166 assumed and better than Galfenol.
+  - Its M_s, speed of sound, strength and anisotropy at 77 K were not found, and at 4.2 K it is hard again (Fig. 3, Fig. 4). So it is a 77 K alloy, not a 4 K one.
+
+So of H166's three ways out, the cold block stands for Galfenol, slightly better than counted. It falls for Terfenol-D as made for room temperature. H166's "all three ways" figure for Terfenol-D (radius about 0.9 at 0.1 T) needs the Tb-richer alloy, which this section does not test.
+
+Galfenol 0.1 T with all three ways and its own 77 K numbers needs a radius of about 1.38 widths with the shrinking answer (1.50 with numbers held; 0.95 by the point law), still over 1. Galfenol 0.01 T needs about 0.76 (0.81).
+
+A sideline seen in the run, not a prediction: the grain choices of H130 below the crystal's own hold. Galfenol of 0.01 T is under Fe-18Ga's own 0.05 T and needs an alloy near 20 % Ga, where K1 is about zero; its ratios were taken from Fe-20.6Ga for that reason. Terfenol-D grains of 0.03 and 0.01 T are under the 0.07 to 0.1 T of its room-temperature K1. That figure uses the field 4|K1|/(3M_s) for a ⟨111⟩ easy axis, which is from memory.
+
+Not looked up and so not claimed:
+- what liquid-nitrogen cooling does to the sensors' own noise (H164 only scales the heat's q at 77 K);
+- Terfenol-D's K1, M_s, speed of sound and strength at 77 K and 4 K, for any composition. The conclusion for the room-temperature alloy needs only that its anisotropy at 77 K is not three times smaller than at room temperature, which the patent's curves show;
+- Galfenol's strength and friction in the cold. H166's write limit halves at a friction of 0.05, and Galfenol's is a few hundredths (from memory);
+- whether the rod strains of the patent and of the maker (grain-oriented rods under prestress) stand for a grain's (3/2)λ in H130's sense. The figures were read by eye from scanned plots, to about ±100 ppm and ±500 Oe;
+- whether a strain wave at 0.5 to 2 GHz meets the same λ as these static figures. At 4 K ħω/kT is about 0.03 for the 0.1 T grain's answer, so the heat is still classical there (our arithmetic);
+- the Tb-richer cold alloy beyond its strain curves: its row above is arithmetic on an assumed soft hold.
+
+## H174. The measured gaps of real superconductors against 3.528, number by number
+
+*Statement:* H73 found 2Δ(0)/kT_c = 2π/e^γ = 3.528 for weak attraction, rising when the attraction is strong (3.82 at λ = 1). H108 read the gap off each metal's critical field through the weak-attraction formula. It got 3.63, 3.32, 3.01, 3.37, 3.80, 3.63, 4.03, 4.00 for Al, Zn, Ga, Cd, In, Sn, Hg, Pb. That puts Zn, Cd and Ga below 3.53 and Hg and Pb above. H108 also left open which of two tables is right for gallium's field (51 or 58 gauss).
+
+Here the gaps measured directly are compared with 3.528 and with that column, number by number. The main kind is tunnelling. Other kinds are kept apart: absorption of infrared and microwaves, ultrasound, heat capacity, heat flow, and the shape of the critical-field curve. V, Nb and Ta are added.
+
+How the numbers were gathered:
+- They were fetched as text on 5 Dec 2026: abstracts from the OpenAlex catalogue, two arXiv sources, and the HyperPhysics table of T_c.
+- Kittel's Table 3 ("Energy gaps in superconductors, at T = 0") is a compilation that does not say by which method. It is the one source read from an image, a scan of the printed page.
+- An independent check fetched every value again and found them right. It added four sources: Giaever and Megerle's films, a measured critical field of gallium, a measured T_c of niobium, and Granqvist and Claeson's disordered films. They are in the table below.
+- Where a paper gives only the gap in meV, the ratio uses HyperPhysics' T_c (from Kittel). For Al and Nb, whose HyperPhysics T_c (1.140 and 9.50 K) differ from measured values (1.175 K, Biondi et al. 1964; 9.20 K, Leupold and Boorse 1964), both are shown.
+- Where a paper gives a range along the crystal's axes, the middle of the range is used and the range is shown.
+
+Predictions, written before the numbers were fetched (the expected values are from memory):
+1. The weak-attraction metals (Al, Zn, Ga, Cd, In, Sn, and V and Ta) lie within 5 % of 3.528 by tunnelling, taking the mean of the sources for each metal.
+2. Pb lies at 4.3 to 4.5 and Hg at 4.4 to 4.7 (from memory: 4.3 and 4.6); Nb at 3.7 to 3.9.
+3. H108's column agrees with tunnelling within 10 % for the weak-attraction metals and is 7 to 15 % low for Pb and Hg.
+4. Zn and Cd are measured below 3.53. Ga is measured near 3.5, so H108's 3.01 for Ga comes from the field of 51 gauss, and the other table's 58 gauss is the one that agrees with the gap.
+5. Two tunnelling sources for one metal differ by at most 3 %. For metals whose gap differs along the crystal's axes (Zn, Ga, Cd, Sn) and for aluminium films the limit is 10 %.
+
+*Test:* `python3 -c "import hypotheses as h; h.measured_gaps()"` (in analyzer/). It does no fetching: the fetched table is written into the function with each source. It recomputes H108's column from H108's own T_c, field, γ, atomic weight and density.
+
+*Result:* H108's column comes back to two decimals (3.626, 3.316, 3.010, 3.369, 3.798, 3.634, 4.033, 4.001).
+
+Tunnelling, source by source:
+
+| metal | source | sample | 2Δ (meV) | 2Δ/kT_c | over 3.528 |
+|---|---|---|---|---|---|
+| Al | Chubov, Sov. J. Low Temp. Phys. 5, 273 (1979) | films, two junctions | – | 3.55, 3.53 (±0.04) | +0.3 % |
+| Al | Wells, Jackson, Mitchell, Phys. Rev. B 1, 3636 (1970) | films; [111] 3.41, [100] 3.64 | – | 3.52 | −0.2 % |
+| Al | Giaever and Megerle, Phys. Rev. 122, 1101 (1961) | films, film T_c not given | 0.32 ± 0.03 | 3.26 (T_c 1.140), 3.16 (1.175) | −7.7 % |
+| Zn | Chubov 1979 | films | – | 3.53 ± 0.06 | +0.1 % |
+| Ga | Fohn et al., arXiv:2409.05758 (2024) | α-Ga crystal, scanning tip | 0.326 | 3.50 ± 0.3 | −0.8 % |
+| Ga | Keister, Straus, Gregory, J. Appl. Phys. 42, 642 (1971) | bulk crystals, flat faces 3.4–3.8 (round faces 2.9–3.5) | – | 3.6 (flat faces) | +2.0 % |
+| Ga | Yoshihiro and Sasaki 1969–70, as quoted in the 2024 paper | bulk crystals, ±5 % by axis | 0.320 | 3.43 (T_c 1.083) | −2.8 % |
+| In | Averill, Straus, Gregory, Appl. Phys. Lett. 20, 55 (1972) | bulk polycrystal | – | 3.58 | +1.5 % |
+| In | Walmsley and Campbell, Can. J. Phys. 45, 1541 (1967) | thin films | – | 3.87 ± 0.08 | +9.7 % |
+| In | Giaever and Megerle 1961 | films | 1.05 ± 0.03 | 3.58 | +1.5 % |
+| Sn | Townsend and Sutton, Phys. Rev. 128, 591 (1962) | bulk | 1.15 ± 0.06 | 3.585 | +1.6 % |
+| Sn | Walmsley and Campbell 1967 | thin films | – | 3.67 ± 0.07 | +4.0 % |
+| Sn | Zavaritskii, Zh. Eksp. Teor. Fiz. 45, 1839 (1963) | bulk crystals, 2.7 to 4.3 by axis (T_c 3.73 K) | – | 3.5 (the middle of the extremes, not a mean given by the paper) | −0.8 % |
+| Sn | Giaever and Megerle 1961 | films | 1.11 ± 0.03 | 3.46 | −1.9 % |
+| V | Noer, Phys. Rev. B 12, 4882 (1975) | films | – | 3.5 ± 0.1 | −0.8 % |
+| V | Vedeneev and Pogrebnyakov (1978) | films, T_c 5.0–5.25 K | – | 3.5 | −0.8 % |
+| Ta | Townsend and Sutton 1962 | bulk | 1.40 ± 0.05 | 3.624 | +2.7 % |
+| Nb | Townsend and Sutton 1962 | bulk | 3.05 ± 0.05 | 3.726 (T_c 9.50), 3.847 (9.20) | +5.6 % / +9.0 % |
+| Nb | Bostock et al., J. Appl. Phys. 44, 5567 (1973) | single crystals, 26 axes | 3.12 ± 0.05 | 3.93 | +11.4 % |
+| Pb | Townsend and Sutton 1962 | bulk, two gaps 2.67 and 2.90 | 2.785 (mean) | 4.493 (4.308 and 4.679) | +27.4 % |
+| Pb | Walmsley and Campbell 1967 | thin films | 2.70 ± 0.02 | 4.356 | +23.5 % |
+| Pb | Fohn et al. 2024 | lead tip, measured on gold | 2.68 ± 0.03 | 4.324 | +22.6 % |
+| Pb | Giaever and Megerle 1961 | films | 2.68 ± 0.06 | 4.324 | +22.6 % |
+| Hg | Bermon and Ginsberg, Phys. Rev. 135, A306 (1964) | films | 1.65 ± 0.04 | 4.60 ± 0.11 | +30.4 % |
+
+No tunnelling value for bulk cadmium was found. Granqvist and Claeson (J. Low Temp. Phys. 10, 735 (1973)) tunnelled into disordered, quench-condensed cadmium and zinc films. Their T_c was raised to about 0.9 and 1.4 K, and 2Δ(0)/kT_c was "considerably lower than 3.53"; the authors take this as a sign of uneven films. A 1967 thesis on Cd–Al₂O₃–Al junctions exists; its value was not reached. No bulk tunnelling value for zinc was found either.
+
+Per metal (HyperPhysics' T_c; in brackets with the measured T_c for Al and Nb):
+
+| metal | tunnelling mean | spread between sources | Kittel (printed) | other methods (mean, n) | H108 column | H108 over tunnelling |
+|---|---|---|---|---|---|---|
+| Al | 3.439 (−2.5 %) [3.407, −3.4 %] | 8.2 % [11.1 %] | 3.3 | 3.24 (2, microwaves) | 3.63 | +5.4 % [+6.4 %] |
+| Zn | 3.530 (+0.1 %) | one source (films) | 3.2 | 3.22 (5: microwaves 3.00, 3.01, 3.1; ultrasound 3.36 (a 1965 thesis), 3.61) | 3.32 | −6.1 % |
+| Ga | 3.510 (−0.5 %) | 4.9 % | 3.5 | 3.32 (critical-field curve, 1966) | 3.01 | **−14.2 %** |
+| Cd | no bulk value | – | 3.2 | 3.32 (ultrasound, axes 3.29, 2.80, 3.87) | 3.37 | +5.3 % over Kittel |
+| In | 3.677 (+4.2 %) | 7.9 % | 3.6 | 4.00 (2, infrared) | 3.80 | +3.3 % |
+| Sn | 3.554 (+0.7 %) | 5.9 % | 3.5 | 3.40 (3) | 3.63 | +2.2 % |
+| V | 3.500 (−0.8 %) | 0 | 3.4 | 3.44 (2) | – | – |
+| Ta | 3.624 (+2.7 %) | one source | 3.60 | 3.62 (2; the infrared upper bound ≤ 3.0 left out of the mean) | – | – |
+| Nb | 3.828 (+8.5 %) [3.889, +10.2 %] | 5.3 % [2.1 %] | 3.80 | 3.33 (3: infrared 2.8, heat capacity 3.69, heat flow 3.5) | – | – |
+| Pb | 4.374 (+24.0 %) | 3.9 % (8.4 % with all five lead gaps taken apart) | 4.38 | 4.05 (2, infrared) | 4.00 | −8.5 % |
+| Hg | 4.600 (+30.4 %) | one source | 4.6 | 4.60 (infrared) | 4.03 | −12.3 % |
+
+Gallium:
+- With H108's numbers, 51 gauss at 1.091 K gives 3.010, and the other table's 58 gauss at 1.083 K gives 3.448.
+- The field itself was measured. Gregory, Sheahen and Cochran (Phys. Rev. 150, 315 (1966)) measured H_c(T) of pure single crystals from 0.82 K to T_c = 1.0833 K. Two of their fits extrapolate to 56.48 and 57.81 gauss at T = 0. A third, a quadratic in 1 − t, is meant only near T_c (it would give 64.7).
+- With the measured field, H108's route gives 3.357 to 3.436, 2.6 to 4.8 % under 3.528. The paper's own estimate from the curve's shape is 3.32.
+- Read the other way, the tunnelling ratios (3.43 to 3.60, mean 3.51) mean 57.7 to 60.6 gauss through the weak-attraction formula (59.0 for the mean). That formula's own error on Al, Zn, In and Sn is −6.1 to +6.4 % (−6 to +3 % without Giaever and Megerle's aluminium film). Allowing for it, the gap means 55.5 to 62.9 gauss.
+
+Kittel's compilation checked against itself and against the papers:
+- Its gaps for Sn (1.15 meV) and Nb (3.05) equal Townsend and Sutton's to three digits, and Ta's "14." equals theirs to two. Kittel's own figure of the gap against temperature credits Townsend and Sutton for these three metals.
+- Its Hg (1.65) is Bermon and Ginsberg's, and its In (1.05) is Giaever and Megerle's.
+- So for five metals the compilation is not a second source. For Pb (27.3) none of the four lead gaps matches.
+- With the T_c of Kittel's own table, four of its printed ratios do not follow from its gaps, even allowing for the rounding of both: Al 3.3 (3.46), Sn 3.5 (3.585), Nb 3.80 (3.726), Pb 4.38 (4.404). The T_c they imply are 1.20, 3.81, 9.31 and 7.23 K.
+- For Al, the 1.180 K of Kittel's own figure of the critical field gives 3.34, which prints as 3.3. The ratio column used T_c other than Kittel's table of T_c.
+- Its Cd ratio, from 1.5·10⁻⁴ eV, is 3.11 with T_c 0.56 K and 3.35 with 0.52 K.
+
+**(1) Holds for the seven metals with a tunnelling value; cadmium is not tested.**
+- Al −2.5 % (−3.4 % with T_c 1.175 K), Zn +0.1 % (films), Ga −0.5 %, In +4.2 %, Sn +0.7 %, V −0.8 %, Ta +2.7 %.
+- Indium's verdict depends on which film sources are counted: without Giaever and Megerle's films, its two sources average 3.725 (+5.6 %, outside). Bulk alone gives 3.58.
+- For bulk cadmium no tunnelling value was found. The compilation, of unknown method, gives 3.2 (−9 %; −5 % with T_c 0.52 K).
+
+**(2) Holds.**
+- Pb: four tunnelling sources 4.32 to 4.49, mean 4.37; the two gaps of 1962 taken apart are 4.31 and 4.68.
+- Hg: 4.60 ± 0.11.
+- Nb: 3.73 and 3.93, mean 3.83 with T_c 9.50 K; 3.85 and 3.93, mean 3.89 with 9.20 K, inside 3.9 by a hair.
+
+**(3) Holds for seven of eight.**
+- H108's column lies within 2 to 6 % of the measured values for Al, Zn, In and Sn, and for Cd of the compilation, whose method is unknown.
+- Pb is 8.5 % low and Hg 12.3 % low, as foretold.
+- Gallium is 14 % low, which (4) foretold.
+- A pointer for H108, not a claim here: its T_c for Al (1.140 K) and Zn (0.875 K) look off against fetched values. Al was measured at 1.175 and 1.178 K, and Zn at 0.817 to 0.850 K (0.850 found by the independent check). With 1.175 and 0.850 K, H108's Al and Zn would read 3.52 and 3.41.
+
+**(4) Holds for gallium; zinc not settled; cadmium open.**
+- Gallium's gap is 3.43 to 3.60 in three tunnelling values (two papers, one of them quoting Yoshihiro and Sasaki), and 3.5 in the compilation. The 1971 paper gives 3.35 if its round-faced crystals (2.9–3.5) are counted, which would make the mean 3.43.
+- The measured field (56.5 and 57.8 gauss) decides for the 58-gauss table, and 51 gauss has no support in what was found. So H108's 3.01 comes from the 51-gauss field, as foretold.
+- But with the right field, H108's route gives 3.36 to 3.44, still a few per cent under the tunnelling gap: gallium's field and gap do not agree exactly through the weak-attraction formula.
+- Zinc is not settled by tunnelling. The one source is on films (3.53 ± 0.06), disordered films give less than 3.53, and no bulk value was found. The compilation (3.2) and three microwave papers (3.00, 3.01, 3.1) are below 3.53; ultrasound gives 3.36 to 3.79 by axis.
+- For cadmium nothing direct on bulk metal was found. The compilation gives 3.1 to 3.35 depending on T_c, and ultrasound 2.80 to 3.87 by axis.
+
+**(5) Refuted, by In and Pb.**
+- In spreads 7.9 % (bulk and films) and Pb 3.9 %, whichever T_c is used.
+- Nb is over the limit only with HyperPhysics' T_c of 9.50 K (5.3 %). With the 9.20 K measured on a single crystal, or the 9.21 K the 1973 paper's own numbers imply, it is 2.1 %, within the limit.
+- Al stays within its 10 % with T_c 1.140 K (8.2 %), but is 11.1 % with 1.175 K. The spread comes from Giaever and Megerle's film gap (±9 % itself, film T_c not given).
+- Ga (4.9 %), Sn (5.9 %) and V (0) are within their limits.
+
+So the measured gaps say:
+- The weak-attraction metals sit within a few per cent of H73's 3.528 when measured by tunnelling.
+- Pb and Hg sit 24 and 30 % above it, beyond H73's λ = 1 column (3.82). Weak attraction does not reach them, though H73's own trend leans the right way.
+- H108's critical-field route is good to some 6 % for weak attraction. It falls 9 to 12 % short for strong attraction, where the weak-attraction formula linking field and gap does not hold.
+- For gallium, H108's outlier came from a wrong field in one table.
+
+Not tested and so not claimed:
+- Only one tunnelling value each was found for zinc (films), tantalum and mercury, and none for bulk cadmium or bulk zinc. Kittel's table repeats five of the papers.
+- Films differ from bulk. Films of Al, In and Zn have their own T_c; Chubov's, Walmsley's and Giaever and Megerle's film T_c are not in the abstracts, and ratios built from their gaps with a bulk T_c carry that.
+- The anisotropic metals (Sn 2.7 to 4.3; Ga, Zn, Cd by axis) have no single gap. A mean over sources is a summary, not a property.
+- The Yoshihiro and Sasaki value is taken as the 2024 paper quotes it ("about 160 μeV"), not from the paper itself.
+- Gallium's γ is 0.596 (H108), 0.601 (Seidel and Keesom, Phys. Rev. 112, 1083 (1958)) or 0.60 (Kittel's figure), a 0.4 % effect on the ratio.
+- The searches were of a catalogue of abstracts. Full texts, handbooks with tables of their own (Meservey and Schwartz, Landolt–Börnstein) and Carbotte's table of strong-coupling values were not reached. The gaps in some tantalum and mercury papers, and in the cadmium thesis, are not in their abstracts.
+
+## H175. H42's amounts at larger n: a swing, not a fade
+
+*Statement:* the third round of H42 left a difference of 10–20 % in the amounts: at n = 60, spread 5, the waves' freed energy ran from 0.76 to 0.53 (units of 1/n²) through the passage, the classical ensemble's from 0.84 to 0.64, and the freed share at the passage was 0.205 against 0.177. The same passage (the charge drops suddenly from 1 to 0.8 as a radial packet of s levels passes the nucleus) for packets of one shape, n = 30, 60, 90, 120 with spread n/12, levels n ± 3.2 spreads. Both sides counted two ways: "cut" (0 < E < 18/n², as the waves were counted before) and "all" (every E > 0, as the ensemble's share was counted before; for the waves 1 minus what is kept in the bound states of charge 0.8). Two diagnostics: the single level n alone (no packet, no timing) against the classical orbit of that n sampled evenly in time, whose freed share is `(η − sin η)/π` with `1 − cos η = 2(1 − Z₁)`, 0.0405 at every n; and the share of the cloud inside 0.4 n², where an orbit of n is freed.
+Predictions, written before the run: (1) matching the cut does not close the gap (it moves the ensemble's share by under 0.005 and the waves' by under 0.01); (2) the difference is a quantum correction shrinking as 1/n: waves/ensemble share at the passage 1.11 ± 0.04 at n = 90 and 1.08 ± 0.04 at 120, energy 0.95 ± 0.03 at 120; (3) levels and shares change by under 1 % between two grid spacings and two boxes; (4) the single level shows the same sign and size, shrinking alike; (5) the cloud inside 0.4 n² agrees to 2 %; (6) the solver's vectors all come with their outer lobe positive, so the older runs stand.
+After the first run (n = 30, 60) and before any run at 90 or 120, a reading was formed from what was seen (the single level frees 1.03 times the orbit's share at n = 30 and 1.17 times at 60, and a direct check found 0.56 times at n = 20 and 1.17 at 40): the old level n and the new atom's level of energy E cross in the plane of place and motion at two points, going in and coming out, and the two ways interfere with the phase `n·A(E)`, A the area between the two orbits (in units of n). Summed over the free levels the interference survives only from the edge at zero, a relative share `P(0)/(n·|A′(0)|·0.0405) · sin(n·A(0) + phase)` = `(11.8/n) · sin(0.2546 n + phase)`, with P(0) = 0.1273 the orbit's share per unit energy at zero and `|A′(0)|` = 4/15. Predictions for it, written then: (7) the single level's share over the orbit's, minus 1, swings with the period 24.7 ± 1.5 in n, with the envelope 11.8/n within 30 % from n = 20 to 130 (phase fitted on n ≤ 70 only); (8) the packet's share at the passage follows the single level's swing: from a small fit, 1.02 ± 0.03 at n = 90 and 0.91 ± 0.03 at 120; (9) the energies swing opposite to the shares. A doubt written at the same time: the packets at 90 and 120 are narrower in time than the 0.04 period between going in and coming out through 0.4 n², so the swing might be damped in them.
+*Test:* `python3 -c "import hypotheses as h; h.freed_levels_larger_n(packets=((30, 2.5), (60, 5.0), (90, 7.5), (120, 10.0)))"` and `h.freed_levels_larger_n(part='levels')` (in analyzer/; grid spacing n/120 and n/240, box 3.5 and 5 (n + span)², at n = 120 80 863 to 161 727 points and 1095 to 1604 free states; the levels from 16 to 130 in steps of 2, boxes 3.5 and 5 n², half the spacing at 30, 60, 90, 120; the ensemble by quadrature, 281 values of n by 200 000 points along the orbit, half of each changing it by at most 1.2·10⁻⁴; drawn ensembles of 400 000 orbits, seeds 5 and 6, as a check).
+*Result:* the passage (time 0.5 of the period), the packet. All waves' values are with the box level that straddles zero spread over its cell and split at zero (see the checks); the raw box values are given where they differ:
+
+| n (spread) | 30 (2.5) | 60 (5) | 90 (7.5) | 120 (10) |
+|---|---|---|---|---|
+| freed share, waves all (cut) | 0.1616 (0.1606) | 0.2081 (0.2068) | 0.1911 (0.1902) | 0.1679 (0.1674) |
+| freed share, ensemble all (cut) | 0.1626 (0.1619) | 0.1763 (0.1756) | 0.1791 (0.1784) | 0.1801 (0.1794) |
+| waves / ensemble, share (raw box) | 0.994 (1.039) | 1.181 (1.172) | 1.067 | 0.932 |
+| the single level n alone / the orbit, share | 0.984 | 1.182 | 1.070 | 0.932 |
+| freed energy (cut), waves / ensemble (raw box) | 1.030 (0.985) | 0.767 (0.772) | 0.871 | 1.081 |
+| the single level n alone / the orbit, energy (cut) | 1.041 | 0.764 | 0.869 | 1.081 |
+| freed energy through the passage, waves | 1.106 → 0.590 | 0.752 → 0.530 | 0.715 → 0.668 | 0.773 → 0.648 |
+| freed energy through the passage, ensemble | 0.820 → 0.659 | 0.838 → 0.648 | 0.842 → 0.646 | 0.844 → 0.645 |
+| fall, waves / ensemble (raw box) | 1.505 | 1.097 (1.106) | 0.821 | 0.910 (0.913) |
+| cloud inside 0.4 n², waves / ensemble | 0.965 | 1.016 | 0.990 | 1.008 |
+
+The single levels (split share over the orbit's, minus 1; the envelope 11.8/n in brackets): n = 20: −0.44 (0.59); 24: −0.51 (0.49); 36: +0.31 (0.33); 48: −0.24 (0.25); 62: +0.18 (0.19); 74: −0.16 (0.16); 86: +0.13 (0.14); 98: −0.12 (0.12); 110: +0.10 (0.11); 124: −0.09 (0.095). One amplitude and phase fitted on n ≤ 70: amplitude 1.005 times the envelope, phase −1.20; on n = 72 to 130, foretold by it, the rms difference is 0.026 (0.053 on the fitted part). With the frequency also free: period 25.3, amplitude 11.9/n, rms 0.027; on n = 70–130 alone: period 24.76, amplitude 11.8/n. Seen after the runs and not foretold: `A(0) = 2(η − sin η)`, 2π times the orbit's freed share, so the period in n is 1/0.0405 = 24.7 (`swing_area`, `swing_envelope`; an independent check showed it for every Z₁: the old orbit's action inside the freed stretch is `η + sin η`, the new orbit's at zero energy `2√(2Z₁ρ_c)` = `2 sin η`).
+The phase is foretold as well, which an independent check found after the run and we then derived and computed again ourselves: near the nucleus every s wave of a Coulomb charge goes as `sin(∫p dr − π/4)` (the zero-energy wave `√r·J₁(√(8Zr))`, with `J₁(z) ~ sin(z − π/4)`), the same for both charges; at the one crossing the difference of the two phases has its top, so the overlap goes as `cos(A/2 − π/4)`, the density of the freed part is `P(E)·(1 + sin(n·A(E)))`, and integrated from zero the swing is `(11.8/n)·sin(0.2546 n − π/2)`, with no free number. Against our levels its rms difference is 0.021 for n ≥ 30, 0.0064 for n ≥ 70, 0.0040 for n ≥ 100, where the phase −1.20 fitted on n ≤ 70 gives 0.033, 0.026, 0.024; below n = 30 the 1/n form is poor (at n = 20 −0.22 against −0.44). The full integral `0.0405 + ∫ P(E) sin(n·A(E)) dE`, computed with no fitted number (its two ends check: `∫P dE` = 0.040519, A at zero 0.25459), matches every level from 16 to 130 to rms 0.0075 (0.0048 for n ≥ 30; at n = 20 −0.462 against −0.444, at 60 +0.186 against +0.181). The phase fitted in sliding windows of 24 levels runs −1.15 (n 16–40), −1.39, −1.41, −1.46, −1.47, −1.50, −1.50, −1.51 (n 100–124), towards −π/2: the period 25.3 of a free fit over all n is this slow approach at small n, not the period.
+Checks: halving the spacing changes shares and energies by under 0.3 % at every n; the box changes them by under 1 % from n = 60 on, but at n = 30 by 6 % in the raw share and 7 % in the raw energy, because the box level that straddles zero is counted whole on one side; spread over its cell and split at zero, the share is steady to 0.1 % and the cut energy to 0.2 % in the box at every n (and the single levels to 3–4 digits). An independent check computed the same without a box (the exact bound s functions of charge 0.8 and a free part shot outward from the nucleus, complete to 5·10⁻⁵): it agrees with the split values (the single levels to under 0.9 %, the packet's ratios to 0.002) and shows the raw box share off by up to 15 % at n = 30. In all 12 packet runs none of the levels' vectors (164 levels) came from the solver with its outer lobe negative. The quadrature ensemble agrees with the drawn ones within their scatter; the drawn mean energies scatter by 2 to 4 % between seeds at 100 000 orbits and by 1–2 % at 400 000 (the freed energy has a heavy tail), which is part of the earlier "H42 again" figures (9.00 → 7.40·10⁻⁴ drawn; 9.11 → 7.32 by quadrature).
+
+**(1) holds**: the cut moves the ensemble's share by 0.0007 and the waves' by 0.0010–0.0013. **(2) refuted**: the difference does not fade steadily; waves/ensemble at the passage is 0.99, 1.18, 1.07, 0.93 (split at zero) and the cut energies 1.03, 0.77, 0.87, 1.08: it swings, and turns sign between 90 and 120. **(3) holds** for the spacing, and for the box from n = 60 on; **refuted** at n = 30 for the raw share and energy (6–7 %), mended by the split. **(4) holds**, more closely than foretold: the packet at the passage equals its middle level alone to 0.01 in share at every n, and in energy to 0.011 at n = 30 and 0.003 elsewhere, so the difference sits in the sudden change itself, not in how the ensemble copies the packet. **(5) holds** from n = 60 on (1.6 % at most), **refuted** at 30 (3.5 %). **(6) holds.** **(7) holds**: period 25.3 against 24.7 ± 1.5 (24.76 on n ≥ 70); envelope 1.005 times 11.8/n (fitted), 11.9/n with a free frequency. **(8) refuted at n = 90** (1.067 against 1.02 ± 0.03), **holds at 120** (0.932 against 0.91 ± 0.03): the packet followed its level's own swing (+0.070 and −0.068), but the phase fitted on n ≤ 70 is pulled by the small n where the 1/n form is poor. With the foretold phase −π/2, (8) would have given 1.079 at n = 90 and 0.936 at 120, both within 0.03 of what was found. The doubt (damping in narrow packets) was wrong. **(9) holds** at 54 of 58 levels; the other 4 have share swings under 0.035.
+So H42's leftover difference is a wave effect of the sudden change of one level, an interference between the electron going in and coming out, edged by the threshold at zero. It shrinks as 1/n, but it is a swing with a period of about 25 in n, not a correction of one sign, and at n = 60 it was near a crest. The third round's "the waves' excess fall fades" saw the same swing at two n: the fall ratio goes 1.505, 1.097, 0.821, 0.910 (the third round's 1.54 at n = 30 came from a drawn ensemble, 1.216 against 1.244 by quadrature). The difference has a cause in the physics of the model, not in its numbers: grid, box (with the split, and box-free in an independent check), signs and the ensemble's sampling were checked directly. Envelope, period and phase are all foretold: the swing is (11.8/n)·sin(0.2546 n − π/2), and the full semiclassical integral fits every level to rms 0.0075. Not tested: packets of other shapes (spread 2.5 at large n, the third round's last row), Z₁ other than 0.8 for the levels and packets (the identity gives the period 1 over the orbit's share for any Z₁), the energies' swing as a formula, n beyond 130.
+
+## H176. The two thresholds of the pendulums on a rolling plate, derived
+
+*Statement:* H64 found that its ten real pendulums (sin x, each kept going by its escapement, the plate free to roll) fall into step only on a plate lighter than between 1000 and 300 times one pendulum (swing 1.26), and on a plate of 30 only above a largest swing between 0.52 and 0.63; below that they settle where their pushes on the plate cancel. It attributed this to the swing-dependent frequency by switching terms on and off, "not a derivation", and the thresholds were not predicted. Here both are derived from the equations of motion before any new run. The plate's momentum gives its place exactly as −(m/(M + Nm))·Σ sin x_j, so pendulum i feels, to first order in m/M, the push (m/M)·cos x_i·Σ_j (sin x_j)″. Averaged over one swing (each swing worked out exactly with Jacobi's functions, first Fourier parts kept), this push only shifts the frequency directly (the cosine of the phase difference, no pull into step). The pull into step comes through the size of the swing: a pendulum ahead of the others is pushed to a larger swing (which relaxes at the escapement's rate μ′), and a larger swing is slower (b = −a·dΩ/da, a²/8 for small swings). When the swing follows quickly (heavy plate), what is left is Kuramoto's model with a lag, per pair `k_s·sin + k_r·cos` of the phase difference, `k_s = (m/M)(A_I s₁/2)(b/μ′)(C₀ − C₂/2)` (for small swings `(m/M)·a²/(16μ)`), set against `K_c = 2/(π g(0)) = √(8/π)·σ` for a bell of the realised width σ (the realised spread 0.00737 times Ω(a); the docstring of H64 says 1 %, the draw gave 0.74 %). When it does not (light plate), the full averaged equations decide whether the cancelling state lives; one condition (a dispersion relation over the bell) gives both thresholds. For small swings and alike pendulums the cancelling state dies only if `b > k(1/2 − 9a²/16)`, `k = (N − 1)m/(2M)`.
+Predictions, written before the run: (1) plate mass at th0 = 0.6 (turning angle 1.210): the cancelling state turns unstable below M = 467 (seed 19) and 393 (seed 20); plain Kuramoto gives 478 and 407; all ten lock (phase model, the ten drawn frequencies) below 274 and 347; testable: (1a) the heaviest plate on which all ten lock lies within 20 % of 274 and 347; (1b) at 1.5 times the onset or heavier the spread of frequencies stays at 0.9 of the natural one or more; (1c) in step their mean frequency is 0.9098 + 2.074/M within 0.001 and a tenth of the shift. (2) Swing at plate mass 30: the cancelling state turns unstable above a turning angle 0.603 (th0 0.301; 0.593 with the plate's denominator, second order), the same for both seeds; testable: the change from cancelling (order under 0.2) to step (over 0.9) lies between th0 0.285 and 0.315 for both seeds. (3) The in-step state is stable at every swing: started in step at th0 0.15, 0.2, 0.25 they stay in step. (4) No return of the cancelling state on light plates (M = 20 to 8) at th0 0.6. (5) Tolerance, run length and window move no threshold by more than one step of the scans.
+*Test:* `python3 -c "import hypotheses as h; h.plate_sync_threshold()"` (the predictions and the scans: two seeds, plate masses 1500 to 180 at th0 0.6 and th0 0.22 to 0.35 at plate mass 30, each run with rtol 1e-8 and 1e-10 for T = 3000 and with rtol 1e-8 for T = 12000, the last quarter and the last half as window; `part="predict"` prints only the derived numbers); after the first run `part="after"` (the cancelling state of exactly ten in the averaged equations, those equations run, and swapped starts; seeds 19 to 24) and `part="starts"` (twelve new draws, seeds 31 to 42); after an independent check, `part="floquet"` (multipliers of the plate-still evenly spread state in the full equations).
+*Result:*
+
+| (1) th0 = 0.6, seed 19: plate mass | 1500 | 1000 | 800 | 650 | 550 | 470 | 400 | 350 | 300 | 260 | 180 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| spread of frequencies, T 3000 | 0.0065 | 0.0064 | 0.0060 | 0.0059 | 0.0057 | 0.0045 | 0.0037 | 0.0025 | 0.00035 | 0 | 0 |
+| the same, T 12000, last quarter | 0.0066 | 0.0065 | 0.0063 | 0.0058 | 0.0054 | 0.0047 | 0.0037 | 0.0030 | 0.00092 | 0 | 0 |
+| order, T 12000 | 0.46 | 0.53 | 0.61 | 0.64 | 0.66 | 0.70 | 0.85 | 0.88 | 0.93 | 0.975 | 0.991 |
+
+| (1) th0 = 0.6, seed 20: plate mass | 1500 | 1000 | 800 | 650 | 550 | 470 | 400 | 350 | 300 | 260 | 180 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| spread of frequencies, T 3000 | 0.0078 | 0.0076 | 0.0075 | 0.0072 | 0.0056 | 0.0068 | 0.0020 | 0.00006 | 0 | 0 | 0 |
+| the same, T 12000, last quarter | 0.0077 | 0.0076 | 0.0073 | 0.0070 | 0.0065 | 0.0057 | 0.0043 | 0.00098 | 0 | 0 | 0 |
+| order, T 12000 | 0.36 | 0.33 | 0.38 | 0.37 | 0.41 | 0.46 | 0.58 | 0.57 | 0.94 | 0.966 | 0.988 |
+
+Natural spread at this swing 0.00670 (seed 19) and 0.00788 (seed 20). rtol 1e-10 gives the same numbers as 1e-8 to the digits printed. In step the mean frequency is 0.91670 at M = 260 and 0.92033 at 180 (seed 19; foretold 0.91774 and 0.92128): the slope with 1/M is 0.00363 against 0.00355 foretold, the level 0.0010 to 0.0015 low.
+
+| (2) plate mass 30, th0 (turning angle) | 0.25 (0.501) | 0.28 (0.561) | 0.29 (0.581) | 0.295 (0.591) | 0.30 (0.601) | 0.31 (0.621) | 0.32 (0.641) | 0.35 (0.702) |
+|---|---|---|---|---|---|---|---|---|
+| order, seed 19 | 0.031 | 0.034 | 0.035 | 0.035 | 1.000 | 1.000 | 1.000 | 1.000 |
+| order, seed 20 | 0.065 | 0.060 | 0.061 | 0.061 | 0.062 | 0.064 | 0.109 | 1.000 |
+
+All four columns (two tolerances, two run lengths, two windows) give the same outcome at every point. Started in step at th0 0.15, 0.2, 0.25 they stay in step (order 0.999 to 1.000, both seeds). On plates of 20, 15, 10 and 8 at th0 0.6 they are in step (both seeds).
+
+After the first run, the cause of seed 20 (not foretold). The starts swapped: seed 19's frequencies with seed 20's starts stay cancelling up to th0 0.34 (order 0.18); seed 20's frequencies with seed 19's starts are in step from th0 0.29. Seeds 21 and 22 come into step at 0.34, seed 23 at 0.29 or lower, seed 24 not by 0.34. The averaged equations of ten, run from the same starts, follow the same seeds into or out of step but come into step 0.01 to 0.04 lower in th0 (seed 19 even at 0.26, where the full model cancels). The cancelling state of exactly ten alike pendulums in the averaged equations (not a continuum; the pendulum's push on itself is then cancelled by the others' push, which the continuum count kept):
+
+| arrangement of the ten phases (sum of pushes zero) | evenly spread | 4 + 3 + 3 | two opposite groups of five |
+|---|---|---|---|
+| unstable above a turning angle, averaged equations (first order, first harmonic) | 0.650 | 0.664 | 0.801 |
+| the same, full equations (Floquet; the plate stays still in these states) | 0.612, and weakly unstable at every swing through the third harmonic | not an exact state | 0.780 |
+
+The second row is from an independent check, and the evenly spread state's part of it was verified here (`part="floquet"`, written after the check). The evenly spread ten and the two opposite groups of five are exact periodic solutions of the full equations with the plate still: the swing has only odd harmonics and their sums over these arrangements vanish. So their multipliers over one period need no averaging. For the evenly spread ten at plate mass 30, a slow pair grows at every turning angle tried: +8.7e-4 at 0.40, +2.2e-3 at 0.58, +2.4e-3 at 0.60 (an e-fold in some 60 swings), +3.0e-3 at 0.64 (the check: from 0.30 to 0.84). This is the third harmonic of the push, held exactly neutral by the first-harmonic averaged equations, whose criterion (largest real part above 1e-7) counted it as stable. The oscillating first-harmonic pair is stable at 0.58 and grows at 0.64 (+3.6e-3), crossing at 0.612 (the check's bisection). Two groups of five have no multiplier above 1 up to 0.780, but nine exactly at 1: five opposite pairs at any phases are all plate-still states. The arrangement 4 + 3 + 3 is not an exact state of the full equations (its third harmonics do not cancel).
+
+The in-step state has no growing perturbation at turning angles 0.30, 0.45 and 0.60 (averaged equations; the independent check finds it stable in the full equations too, at th0 0.10 to 0.60). Foretold for twelve new draws before running them: all in step at th0 0.40 and 0.44, some but not all at 0.28 to 0.34, fewer at smaller swings:
+
+| plate mass 30, th0 (turning angle) | 0.20 (0.40) | 0.25 (0.50) | 0.28 (0.56) | 0.31 (0.62) | 0.34 (0.68) | 0.37 (0.74) | 0.40 (0.80) | 0.44 (0.88) |
+|---|---|---|---|---|---|---|---|---|
+| draws in step, of 12 | 1 | 1 | 1 | 2 | 7 | 12 | 12 | 12 |
+| draws cancelling, of 12 | 11 | 11 | 11 | 10 | 4 | 0 | 0 | 0 |
+
+These runs end at T = 3000. At turning angles 0.68 and above that leaves some runs on their way (in the independent check 24 of 240 runs at 0.70 went into step between T = 3000 and 6000), so the in-step share there is a lower bound. The check's own 744 runs (its own integrator, three frequency draws, two styles of start; step halving changed no outcome) give 19 of 240 in step at turning angle 0.5, 33 of 240 at 0.6 and 199 (T 3000) to 223 (T 6000) of 240 at 0.7. With seed 19's frequencies and 80 other starts, 9 are in step at 0.60 and 7 at 0.50.
+
+**(1) holds.** All ten lock on plates of 260 and lighter (seed 19; 300 in the T = 3000 columns) and 300 and lighter (seed 20; 350 in two columns), against 274 and 347 foretold. (1b) is missed by a hair: 24 of 28 entries at 0.90 of the natural spread or more, four at 0.888 to 0.892 (seed 19 at 800 and seed 20 at 650). (1c) holds. H64's mass threshold sits at the light end of its bracket: at 1000 the order of 0.52 was not being in step (the spread there is 0.96 of the natural one); all lock near 300, as the swing-mediated Kuramoto coupling foretells. Plain Kuramoto (`K = 9k_s` against `√(8/π)σ`) and the full relation agree within 4 % (478 and 467, 407 and 393); the lag changes little at this swing. First-order variants of equal standing (first harmonic or all harmonics; the swing following the pull or free) give all ten locked below 245 to 319 (seed 19) and 346 to 364 (seed 20) in the independent check; its first-harmonic phase model gives 279 and 350, with k_s = 0.5758 and k_r = 0.1977 per unit m/M against 0.5684 and 0.2074 here. The higher harmonics of the push are not small at a turning angle of 1.21, so the derived mass threshold is good to about 15 %, and the closeness of 274 and 347 to the brackets is partly luck of where the series was cut.
+**(2) refuted as a threshold.** Seed 19 changes exactly where foretold (between th0 0.295 and 0.300; turning angle 0.591 to 0.601, foretold 0.593 to 0.603), but seed 20 only between 0.32 and 0.35, and over twelve new draws the share in step rises from 1 in 12 at turning angle 0.56 to 7 in 12 at 0.68 and 12 in 12 at 0.74. The swing does not set a threshold: below about 0.65 the start decides: the in-step state is stable, and so are the drifting states whose pushes nearly cancel (the evenly spread state of ten alike pendulums is itself weakly unstable in the full equations, growing some 60 swings per e-fold at turning angle 0.6, through its third harmonic; it is not what the runs settle in); the agreement for seed 19 was that draw's start. Half the draws are in step between turning angles 0.62 and 0.68, about the 0.650 at which, in the first-order averaged equations, the evenly spread cancelling state of exactly ten dies (0.612 in the full equations; a pattern seen after the run). For exactly ten the others' push cancels each pendulum's push on itself; in the averaged equations this raises the threshold to 0.650, but in the full equations the evenly spread state's first-harmonic mode crosses at 0.612, so most of the 0.05 is the first-order averaging (N m/M = 1/3).
+**(3), (4), (5) hold.** The in-step state is stable at every swing tried (both seeds), no cancelling state returns on light plates, and tolerance, length and window move the mass threshold by one step at most and the swing outcome not at all.
+The largest swing in step, 1.257 and 1.275 against the turning angle 1.210 of the escapement alone, is the fastest pendulum slowed to the common frequency by a larger swing: the fastest lies 0.0092 and 0.0134 above the mean, giving 1.267 and 1.293 with b = 0.178 (a rough count, seen after the run). The averages behind every number are first order in m/M (at M = 30, N m/M = 0.33) and keep only first Fourier parts; the escapement's share of the plate's push is taken without its finite-swing corrections. Not tested and so not claimed: other numbers of pendulums, the escapement's strength, a plate on a spring, or how the in-step share depends on the starts' spread; the cancelling arrangements actually visited by the drifting ten were not identified one by one, and their stability was not computed (they are not fixed states).
+
+## H177. The tapered string's excess, carried to zero grid spacing
+
+*Statement:* H14a's tapered string (mass per length falling exponentially from 1 to 1/1000 over the length `taper`, tension 1, a Gaussian pulse of width 0.01) gave a tip speed 2 to 7 % above the rule `ρ^(−1/4)`: 5.87, 5.84, 6.00 for tapers 3, 10, 30. Halving the grid spacing at taper 10 gave 5.84 → 5.73, and the question was left open (H14a revisited). The rule depends only on the two ends, not on the taper's length: the energy flux `Z u_t²` is kept (`Z = √ρ`) and the pulse keeps its length in time, so the sideways speed grows as `Z^(−1/2)`, `1000^(1/4)` = 5.623 for tapers 3, 10 and 30 alike. It is the limit of pulses short against the taper.
+A correction was derived before the run. In the travel time `τ` (`dτ = dx/c`) the string is `Z u_tt = (Z u_τ)_τ`, and `u = Z^(−1/2) ψ` gives `ψ_tt = ψ_ττ − V ψ` with `V = (Z^(1/2))''/Z^(1/2)`. For the exponential taper `Z = 1 − κτ/2` is straight in `τ` (`κ = ln 1000 / taper`), so `V = −κ²c²/16` along the taper, plus spikes of weight `−κ/4` and `+κ c_tip/4` where it starts and ends (`c_tip` = 31.62). All of `V` adds up to `(κ/8)(c_tip − 1)`, so a wave of frequency `ω` comes through with the extra phase `−β/ω`, `β = κ(c_tip − 1)/16`. That phase is the same as adding `−β` times the time integral of the wave: the tip's sideways speed becomes the rule times `u_t − β u`, and since the Gaussian `u` is positive where the trailing half of `u_t` is negative, the largest speed grows by `βσ` (`σ` the pulse width): tip speed = 5.623 (1 + βσ), `βσ = 0.1322 / taper` at width 0.01.
+Predictions, written before the run: (1) the excess does not vanish at zero spacing; it is physical and falls as 1/taper: 5.871, 5.697, 5.648 for tapers 3, 10, 30 (4.4, 1.3, 0.44 % above the rule), 5.772 and 5.660 at taper 10 for widths 0.02 and 0.005; at taper 3 the left-out second order might take 0.2 to 0.5 % off. (The pointer from the mapping, second order in the spacing, 5.69 at taper 10, fits this; first order, 5.62, does not.) (2) The wave equation solved frequency by frequency, with no grid, gives these limits within 0.3 % for tapers 10 and longer, 5.626 at taper 300, and the step's `2Z₁/(Z₁ + Z₂)` = 1.939 with no taper. (3) The grid's part is second order in the spacing (observed order 1.5 to 2.5 at the finest three spacings), it makes the tip speed too large, and it grows with the taper's length, so H14a's 6.00 at taper 30 is mostly grid. (4) Probe position (0.25 to 2 past the taper's end) and a later stopping time change the number by less than 0.05 %; halving the time step at a fixed spacing changes it by less than a tenth of the grid's part.
+*Test:* `python3 -c "import hypotheses as h; h.string_whip_limit()"` (about 21 minutes on 2 cores, of which the run at taper 30 and the finest spacing takes 20 on its own; it was run on Modal as two parts, and the part by frequencies again locally after an independent check). The grid runs are H14a's own scheme (the same grid, time step `0.9 h √ratio`, the same start, probe 0.5 past the taper and stopping time), worked only up to the pulse's front (cells ahead of it, below 1e-250, set to 0); at taper 3 and spacing 1e-3 it agrees with `string_whip` to 5e-10. Spacings 1e-3 halved four times to 6.25e-5 (tapers 3, 10, 30); at taper 10 also width 0.02 with spacings twice as large and width 0.005 with spacings half as large. The observed order from each three successive spacings `p = log₂((f₁ − f₂)/(f₂ − f₃))`, the limit `f₃ + (f₃ − f₂)/(2^p − 1)`. Independently, the same string solved at each frequency: Bessel functions `J₀, Y₀` of `(2ω/κ) e^(−κx/2)` on the taper, plane waves on either side, matched in value and slope at both ends, the incoming pulse's spectrum multiplied by the transmission and turned back into time (energy flux kept to 2e-12 at every frequency), the top found between the time samples by summing the spectrum at any time (golden section; the first version took the largest sample, w/50 apart, which an independent check found up to 2.6e-4 low).
+*Result:*
+
+(a) The limit, solved by frequencies (width 0.01, time span 320; first order = the top of `(s + b) e^(−s²/2)`, `b = βσ`; second order see below):
+
+| taper | first order | `b − 8.91 b²` | by frequencies | above the rule | (excess − b)/b² | same-energy amplitude |
+|---|---|---|---|---|---|---|
+| 0 (step) | — | — | 1.938693 | — | — | 1.93869 |
+| 1 | 6.3909 | 5.4909 | 5.886515 | 4.679 % | −4.89 | 5.43452 |
+| 2 | 6.0012 | 5.7762 | 5.840378 | 3.858 % | −6.30 | 5.55759 |
+| 3 | 5.8740 | 5.7739 | 5.795096 | 3.053 % | −6.97 | 5.58992 |
+| 5 | 5.7731 | 5.7371 | 5.742112 | 2.111 % | −7.63 | 5.60979 |
+| 10 | 5.6980 | 5.6890 | 5.689684 | 1.1785 % | −8.22 | 5.61965 |
+| 20 | 5.6607 | 5.6584 | 5.658486 | 0.6237 % | −8.55 | 5.62242 |
+| 30 | 5.6482 | 5.6472 | 5.647249 | 0.4239 % | −8.67 | 5.62296 |
+| 50 | 5.6383 | 5.6379 | 5.637938 | 0.2583 % | −8.76 | 5.62325 |
+| 100 | 5.6309 | 5.6308 | 5.630761 | 0.1307 % | −8.84 | 5.62337 |
+| 300 | 5.6259 | 5.6259 | 5.625882 | 0.0439 % | −8.89 (−8.93, −8.88 with spans 80, 160) | 5.62341 |
+
+The excess times the taper's length: 9.16, 11.79, 12.72, 13.07, 13.17 % for tapers 3, 10, 30, 100, 300, going to the foretold 13.22. Other widths (span 160): taper 10 at width 0.005 gives 5.658486 and at width 0.02 5.742112, the same to every digit as taper 20 and taper 5 at width 0.01 (the result depends on σ/taper only, as it must); taper 3: 5.725988 and 5.868067; taper 30: 5.635564 and 5.669293. At high frequencies (3/σ to 12/σ) the transfer's phase × ω is 0.9995 to 1.0000 of β and its loss × ω² 0.998 to 1.000 of `2α` (below) for tapers 3 and longer.
+
+(b) Tip speed / incoming on the grid, probe 0.5 past the taper (H14a's number):
+
+| taper, width | h = 1e-3 | 5e-4 | 2.5e-4 | 1.25e-4 | 6.25e-5 | observed order (successive threes) | limit | by frequencies |
+|---|---|---|---|---|---|---|---|---|
+| 3, 0.01 | 6.0656 | 5.8653 | 5.8127 | 5.7995 | 5.7962 | 1.93, 1.99, 2.00 | 5.79509 | 5.79510 |
+| 10, 0.01 | 6.2147 | 5.8379 | 5.7272 | 5.6991 | 5.6920 | 1.77, 1.98, 2.00 | 5.68968 | 5.68968 |
+| 30, 0.01 | 6.4949 | 6.0015 | 5.7406 | 5.6707 | 5.6531 | 0.92, 1.90, 1.99 | 5.64719 | 5.64725 |
+| 10, 0.02 (h twice) | 6.0338 | 5.8180 | 5.7612 | 5.7469 | — | 1.93, 1.99 | 5.74208 | 5.74211 |
+| 10, 0.005 (h half) | — | 5.9449 | 5.7327 | 5.6771 | — | 1.93 | 5.65740 | 5.65849 |
+
+(For the width 0.02 row the spacings are 2e-3 to 2.5e-4, for the width 0.005 row 2.5e-4 to 6.25e-5: the same number of grid points per pulse width as the columns they stand under; that row has only three spacings and its order 1.93, so its limit is the least sure: 5.65859 with order 2 assumed.) The grid's part at h = 5e-4: +0.070, +0.148, +0.354 for tapers 3, 10, 30. The order reaches 2 only from h = 2.5e-4 down (with 1e-3, 5e-4, 2.5e-4 it is 1.77 at taper 10 and 0.92 at taper 30): H14a's spacing 5e-4 was not yet where the error goes as h², which is why a single halving there could not settle the question.
+
+(c) Probe position 0.25, 0.5, 1, 2 past the taper: the same number to 1e-5 in every run (largest spread 1e-5 at h = 1e-3). The largest speed comes 0.07 to 0.125 time units before H14a's stopping time; stopping 0.04 later changes nothing in any run (later still the reflection from the string's far end reaches the farther probes). (d) Halving the time step at h = 5e-4 changes the number by +0.00008, +0.00022, +0.00053 for tapers 3, 10, 30: 0.1 to 0.15 % of the grid's part there.
+
+**(1) holds in its claim, partly in its numbers**: the excess does not vanish at zero spacing; it is physical, and falls as 1/taper as foretold. The first-order numbers hold where `βσ` ≤ 0.013 (taper 10: 5.6897 against 5.698; taper 30: 5.6472 against 5.648; width 0.005: 5.6585 against 5.661) and miss where it is larger: taper 3 is 1.3 % below the first order (0.2 to 0.5 % was allowed), width 0.02 at taper 10 0.5 % below. **(2) holds**: by frequencies 5.6897 at taper 10 and 5.6472 at taper 30 (0.15 % and 0.02 % from the first order), 5.6259 at taper 300, 1.9387 for the step. **(3) holds**: the observed order goes to 2.00 at tapers 3 and 10 and 1.99 at taper 30; the grid always raises the speed; its part grows with the taper (0.070, 0.148, 0.354 at h = 5e-4), so H14a's 6.00 at taper 30 was 0.35 of grid on a limit of 5.647, the lowest of the three. The grid's limits meet the frequencies' to 0.001 % at all three tapers (5.79509, 5.68968, 5.64719 against 5.79510, 5.68968, 5.64725), two methods with nothing in common. **(4) holds** (the later stop tried was 0.04, not the 0.1 written in the prediction, for the reason in (c)).
+
+*Found after the run, by an independent check, and rederived here:* the second order, which explains taper 3. Without the echoes inside the taper, the large-frequency series of the Bessel solution gives the transfer as the rule times `exp(−iβ/ω − 2α/ω²)`, `α = (κ/16)²(c_tip² + 1)`: besides the phase, an amplitude lost at the taper's two ends (the solution here gives loss × ω² = 0.998 to 1.000 of `2α`, table (a)). The transfer is causal, so in time this series is the start of a kernel `δ(t) − β θ(t) + K t θ(t)`, `K = β²/2 + 2α`, and the tip's speed is the rule times `u_t − β u + K ∫u dt`. With `b = βσ` the term `−βu` moves the top by `−b/2`, which adds `b²/4`, and the last term takes off `K σ² √(2π) Φ(1) e^(1/2)` = 3.477 `Kσ²`, with `Kσ² = b² (1/2 + 2(c_tip² + 1)/(c_tip − 1)²)` = 2.635 `b²`. So excess = `b − 8.91 b²`, the coefficient the same for every taper (β² and α both go as κ²). The exact solution's `(excess − b)/b²` runs −6.97, −8.22, −8.67, −8.84, −8.89 for tapers 3, 10, 30, 100, 300, going to −8.91. At taper 3 the first order gives 4.41 %, the second takes 1.73 points off, and the rest, +0.38 points, is `+44 b³` (a third order; the independent check fits about +50 over tapers 3 to 30, not derived). The series grows in its coefficients because its true small number is `κ c_tip σ/2 ≈ 8b`, 0.36 at taper 3: my allowance of 0.2 to 0.5 % for the second order was 3 to 8 times too small.
+
+The rule is about energy flux. The amplitude carrying the same energy as the pulse that came through (its speed squared summed from 1 before the top to H14a's stopping time) is 5.590, 5.620, 5.623 for tapers 3, 10, 30, at or below the rule's 5.623 (the rest of the energy goes back or comes later in echoes). So the excess in the top is a change of the pulse's shape, not more energy getting through: the taper adds `−β u` to the speed, which deepens the pulse's trailing half.
+
+So H14a's excess was two things: the grid (second order, +0.07 to +0.35 at H14a's spacing, which was not yet in the range where the order is 2) and a real excess of the finite taper's top, 3.05, 1.18, 0.42 % for tapers 3, 10, 30, which the rule, a limit of short pulses and a statement about energy, leaves out. The mapping's "second order, about 5.69" was right: 5.6897.
+Not tested and so not claimed: the third order of the correction (only fitted); tapers shaped otherwise than exponentially (the spikes at the ends are a property of this taper); a string with loss.
+
+Status row:
