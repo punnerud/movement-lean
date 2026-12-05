@@ -179,6 +179,8 @@
     hypotheses.py older_reads_as_it_comes H159: the reading streams of H123, H127, H129, H132 read again with the sound as it comes
     hypotheses.py noise_in_the_listening H160: noise in every listener's record, three kinds of sensor: how much each listener stands
     hypotheses.py thermal_noise_of_the_block H161: the block's own heat as noise at the listeners against a cell's answer (an estimate)
+    hypotheses.py unlike_grains_against_the_heat H162: a clump of many unlike grains (hold, tilt, size) read against the block's heat
+    hypotheses.py sensor_noise_against_heat H164: real sensors' own noise against the block's heat, in the reading's band
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -8282,8 +8284,9 @@ def noise_in_the_listening(cache=None, draws=1000, seed=160, parts=("A", "B", "C
     independent from listener to listener and from sample to sample (a sample every half time
     unit, twenty to a pulse width), flat in what the listener's sensor measures. Three kinds of
     sensor: one that measures the sound as it comes (the second rate of change of m_z^2: a
-    pressure or a strain), one that measures it summed once, one that measures it summed twice
-    (a displacement). The noise is given as sigma_1: its size in one sample at one listener over
+    pressure, a strain or a velocity at a far listener), one that measures it summed once (a
+    displacement there, H164), one that measures it summed twice (no common sensor in the far
+    field). The noise is given as sigma_1: its size in one sample at one listener over
     the top of a cell's own up-less-down answer there (quiet answer, in the sensor's own
     quantity, at the mean of one over the distance). The array adds its 98 records, which gains
     the square root of 98; the fit over the window gains the rest. Streams: the 22 of H159 (cells
@@ -8561,6 +8564,707 @@ def thermal_noise_of_the_block(T=300.0, listeners=98):
     a, b = out[("Terfenol-D", 0.1)], out[("Terfenol-D", 0.01)]
     g = out[("Galfenol", 0.1)]
     print(f"Terfenol-D: q needed at 0.01 T over that at 0.1 T: {b[0] / a[0]:.3f} (square root of 0.1: {np.sqrt(0.1):.3f}); strength 0.3 against 0.2: {a[0] / a[1]:.2f} times smaller; Galfenol against Terfenol-D at 0.1 T: q {a[0] / g[0]:.1f} times smaller, clump {g[2]:.2f} against {a[2]:.2f} widths")
+
+
+def unlike_grains_against_the_heat(seeds=(162, 15), grains=3000, sizes=(1, 10, 100, 1000), clumps=4000, dt=0.05, rec=0.25, centre=400.0,
+                                   strengths=(0.2, 0.3, 0.39), heard=(0.2, 0.3), windows=((-30.0, 40.0), (-20.0, 30.0)), T=300.0, listeners=98,
+                                   alpha=0.1, check=False, pulse_grid=None):
+    """H162: a clump of many unlike grains read against the block's heat. H161 took a cell's clump
+    as one grain of strength q (q = kappa V / width^3, H157) and found that 1 % misread against
+    the heat needs q = 1.04 for Terfenol-D at B_k = 0.1 T (0.57 at 0.03 T, 0.33 at 0.01 T) with 98
+    listeners. A real clump is many grains that differ: in their hold k (a bell curve, 1 on
+    average, spread 2, 5 and 10 % as in H126), in the tilt of their easy axis (5 and 15 degrees,
+    a bell curve in each of the two directions across the axis) and in size (the diameter spread
+    as a bell curve in its logarithm, 10 and 30 %). Each grain is the arrow of H119 in the steady
+    field 0.3 at 45 degrees, its hold (k - e) along its own axis n lowered by the read's strain
+    e (H120, H126); it answers with the change of (m.n)^2 (the same coupling both ways), and a
+    clump of total strength q answers with q times the volume-weighted sum of its grains'
+    answers. The grains do not act on each other, so a sample of distinct grains is followed
+    once (up and down, at each strength) and clumps of N grains are formed by summing N of them
+    drawn from the sample. One read on a quiet block at the strength 0.2 or 0.3 (H123's pulse,
+    10 time units wide), heard on the window of H159 with a sample every half time unit; the
+    noise is the block's heat, flat in the sound summed once (H161), at one listener
+    sqrt(kT / (2 pi C c^3 dt)) in strain seconds a sample, 98 listeners, Terfenol-D as in H161.
+    Three listeners, each fitting the sound as it comes (second rate of change) or summed twice,
+    with a level and a slope: the plain one (the quiet answer of the one grain of hold 1, the
+    line halfway to the quiet down grain's share, H123), the one who knows the clump only on
+    average (the template is the mean grain of the spread, up less down; share 1 up, 0 down,
+    the line at one half), and the one who knows this clump exactly (its own up-less-down
+    answer). For each the q at which 1 % (and 0.1 %) of the bits are misread, half of them
+    written, over the clumps drawn; and set against one grain of hold 1 with the same q. The
+    misread at a given q is a sum of tail areas (a fit is linear in what is heard, H160).
+    Also counted: grains turned by the read itself at 0.2, 0.3 and 0.39 (H158's worst lowering
+    in a stream of close cells), over the sample.
+    Predictions, written before the run, by hand (the up grain's dip at 0.2, 0.3, 0.35 from
+    H123 read as a function of the hold's distance to the slow threshold, k - e - 0.6; a
+    10-wide pulse taken to need about 1.12 times the slow lowering to turn a grain, from H123
+    and H158 where 0.39 to 0.42 turned none):
+    (1) Checks: the one grain of hold 1 gives H123's dips (-0.0720 up, -0.0135 down at 0.2;
+    -0.1775, -0.0239 at 0.3) and H160's tops of the quiet up-less-down answer (0.00282, 0.00884,
+    0.0587 at 0.2; 0.0148, 0.0344, 0.156 at 0.3) within 1 %. Its q for 1 % misread on a quiet
+    block, knowing listener, summed twice, Terfenol-D at 0.1 T: between 0.6 and 1.6 (H161 has
+    1.04 for streams and two rounds); the plain listener needs 1.1 to 1.6 times the knowing one.
+    (2) The answers spread widely: one grain's answer (projected on the mean template) has a
+    relative spread of 0.15 to 0.35 at holds 2 %, 0.4 to 0.9 at 5 %, and over 1 at 10 % at the
+    strength 0.2; the mean grain answers more than the grain of hold 1 (the answer is convex in
+    the hold), by 2 to 8 % at 2 % and 8 to 25 % at 5 %. Tilt costs little: 5 degrees moves the
+    mean by under 2 % (45 degrees is the bottom of the turning curve), 15 degrees by under 10 %.
+    (3) Listener who knows the clump exactly: no cost; for N = 100 and 1000 the q needed is 0.75
+    to 1.02 of the one grain's at 2 and 5 % (and tilts), lower at 10 %.
+    (4) Listener who knows it only on average: a single unlike grain (N = 1) cannot be read to 1 %
+    at any q for holds 5 % and 10 % (over 1 % of grains answer under half the mean); for N = 10
+    at 5 % it needs 1.2 to 3 times the one grain's q; for N = 100 within 1.3 times; for N =
+    1000 within 1.05 of the exact listener. At 2 % N = 10 is within 1.3 times.
+    (5) The plain listener behaves like the one who knows on average for N >= 100 (within 15 %),
+    being limited by the written cells, whose answer the spread hardly changes.
+    (6) Listening as it comes loses more to the spread than listening summed twice (the grains'
+    ringing differs in frequency and does not add up in step): the exact listener's ratio at
+    N = 1000, 5 %, is higher as it comes than summed twice.
+    (7) Turned by one read (of the sample, both seeds): at 0.2 none at holds 2 and 5 % and
+    0.5 to 3 % at 10 %; at 0.3 none at 2 %, 0.1 to 2 % at 5 %, 4 to 15 % at 10 %; at 0.39 0.1 to
+    2 % at 2 %, 8 to 30 % at 5 %, 20 to 45 % at 10 %; no written grain turned back anywhere;
+    tilts alone turn none at 0.2 and 0.3. Size spread changes none of the counts (it only
+    weighs the answers) and raises the on-average listener's cost at N = 10 by under 30 % at
+    sizes 30 %.
+    check=True: the first `grains` grains of the first seed followed again with the time step
+    halved and with the read 300 time units later (longer settling), compared grain by grain.
+    After the run (two sets of 3000): the grain of hold 1 needs q = 0.99 (1 %) knowing and 1.00
+    plain (summed twice, 0.2). At 0.2 summed twice, N >= 100, the q needed is 0.99, 0.94, 0.75 of
+    one grain's at holds 2, 5, 10 % (10 %: the grains the read turns counted in; 0.79 to 0.80 with
+    them left out), 1.02 and 1.17 at tilts 5 and 15 degrees, the same within 0.01 for the listener
+    who knows only the mean at holds 2 and 5 % and the tilts (at 10 % 0.79 against 0.76 at N = 100);
+    all for this fit, on a quiet block, the spread in K alone; at N = 10 1.00 to 1.04 (holds 5 %). One grain's
+    answer spreads 0.12, 0.32, 0.86 (less than foretold); the mean grain answers 1.01 and 1.06
+    times the grain of hold 1 (less than foretold); tilts cost more than foretold. As it comes at
+    0.3 the exact listener pays 1.17 to 1.20 and the plain one 3.4 to 4.1 (seen after the run:
+    the near-threshold grains' fast part does not add in step). Turned at 0.2: 0 of 6000 at 5 %,
+    1.7 to 2.0 % at 10 %; at 0.3: 1 % at 5 %, 12 % at 10 %; at 0.39: 5 to 6 % at 2 % (foretold
+    0.1 to 2 %), 25 % at 5 %, 37 % at 10 %; none written turned back. The firmest grain turned
+    has the hold 0.788, 0.883, 0.968: the 10-wide pulse needs about 1.06 times the slow lowering.
+    The checks against H123/H160 differ by 3 to 5 % because the older code laid the pulse as
+    straight lines 2 time units apart (pulse_grid=2.0 gives H160's tops exactly) and took the
+    rest earlier (a constant level, which no fit sees)."""
+    from scipy.special import ndtr
+    import scipy.constants as Cst
+    W, rho_w = 10.0, 64.0
+    shape = lambda x: (x + 1) * np.exp(-(x + 1) ** 2 / 2) * np.exp(0.5)
+    s45, c45 = np.sin(np.pi / 4), np.cos(np.pi / 4)
+    dyn = {"one grain of hold 1": (0.0, 0.0), "holds 2 %": (0.02, 0.0), "holds 5 % (H126)": (0.05, 0.0), "holds 10 %": (0.10, 0.0),
+           "axes tilted 5 degrees": (0.0, 5.0), "axes tilted 15 degrees": (0.0, 15.0), "holds 5 %, tilts 5 degrees": (0.05, 5.0)}
+    cases = [(name, name, 0.0) for name in dyn if name != "one grain of hold 1"] + \
+            [("holds 5 %, tilts 5, sizes 10 %", "holds 5 %, tilts 5 degrees", 0.10), ("holds 5 %, tilts 5, sizes 30 %", "holds 5 %, tilts 5 degrees", 0.30),
+             ("holds 10 %, turned ones left out", "holds 10 %", 0.0)]      # the grains this read turns taken out of the sample (added after the first check run)
+
+    def draw(seed, M):
+        ks, ns, names = [], [], []
+        for j, (name, (hs, tilt)) in enumerate(dyn.items()):
+            m_ = 1 if name == "one grain of hold 1" else M
+            k = 1.0 + hs * np.random.default_rng([seed, j, 0]).standard_normal(m_)
+            t = np.radians(tilt) * np.random.default_rng([seed, j, 1]).standard_normal((m_, 2))
+            n = np.stack([t[:, 0], t[:, 1], np.ones(m_)], axis=1)
+            ks.append(k); ns.append(n / np.linalg.norm(n, axis=1)[:, None]); names += [name] * m_
+        return np.concatenate(ks), np.concatenate(ns), np.array(names)
+
+    def follow(k, n, dt_, centre_, w0, w1):
+        """every grain, up and down, at every strength; (m.n)^2 less its rest on the window"""
+        G = len(k)
+        S = len(strengths)
+        kk = np.tile(k, 2 * S)
+        nx, ny, nz = (np.tile(n[:, i], 2 * S) for i in range(3))
+        sg = np.tile(np.repeat([1.0, -1.0], G), S)
+        amp = np.repeat(np.asarray(strengths, float), 2 * G)
+        mx, my, mz = sg * nx + 1e-3, sg * ny, sg * nz
+        nm = np.sqrt(mx * mx + my * my + mz * mz); mx, my, mz = mx / nm, my / nm, mz / nm
+        a2 = 1.0 + alpha * alpha
+        def rhs(mx, my, mz, tau):
+            hb = 0.3 * min(tau / 50.0, 1.0)
+            if tau <= centre_ - 100.0:
+                e = 0.0
+            elif pulse_grid:                                         # the pulse as the older code laid it: straight lines between points pulse_grid apart
+                x = (tau - centre_) / pulse_grid
+                f = x - np.floor(x)
+                e = amp * ((1 - f) * shape(np.floor(x) * pulse_grid / W) + f * shape((np.floor(x) + 1) * pulse_grid / W))
+            else:
+                e = amp * shape((tau - centre_) / W)
+            a = (kk - e) * (mx * nx + my * ny + mz * nz)
+            hx, hy, hz = hb * s45 + a * nx, a * ny, -hb * c45 + a * nz
+            cx, cy, cz = my * hz - mz * hy, mz * hx - mx * hz, mx * hy - my * hx
+            return (-(cx + alpha * (my * cz - mz * cy)) / a2, -(cy + alpha * (mz * cx - mx * cz)) / a2, -(cz + alpha * (mx * cy - my * cx)) / a2)
+        steps = int(round((centre_ + 100.0) / dt_))
+        i_rest = int(round((centre_ - 100.0) / dt_))
+        i0, every = int(round((centre_ + w0) / dt_)), int(round(rec / dt_))
+        nrec = int(round((w1 - w0) / rec)) + 1
+        out = np.zeros((2 * S * G, nrec))
+        rest = pre = None
+        j = 0
+        for i in range(steps + 1):
+            tau = i * dt_
+            if i == i_rest:
+                mn = mx * nx + my * ny + mz * nz
+                rest, pre = mn * mn, np.sign(mn)
+            if i >= i0 and (i - i0) % every == 0 and j < nrec:
+                mn = mx * nx + my * ny + mz * nz
+                out[:, j] = mn * mn - rest
+                j += 1
+            if i == steps:
+                break
+            k1 = rhs(mx, my, mz, tau)
+            k2 = rhs(mx + dt_ / 2 * k1[0], my + dt_ / 2 * k1[1], mz + dt_ / 2 * k1[2], tau + dt_ / 2)
+            k3 = rhs(mx + dt_ / 2 * k2[0], my + dt_ / 2 * k2[1], mz + dt_ / 2 * k2[2], tau + dt_ / 2)
+            k4 = rhs(mx + dt_ * k3[0], my + dt_ * k3[1], mz + dt_ * k3[2], tau + dt_)
+            mx = mx + dt_ / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
+            my = my + dt_ / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+            mz = mz + dt_ / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])
+            nm = np.sqrt(mx * mx + my * my + mz * mz); mx, my, mz = mx / nm, my / nm, mz / nm
+        post = np.sign(mx * nx + my * ny + mz * nz)
+        rs = lambda A: A.reshape(S, 2, G, *A.shape[1:])
+        return rs(out), rs(pre != sg), rs(post != sg)               # traces; turned by the field alone; turned at the end
+
+    def maps(n, dtau):                                               # flat noise in the sound summed once, carried into each fit (H160)
+        e = np.eye(n)
+        Dm = np.eye(n - 1)[1:] - np.eye(n - 1)[:-1]
+        return {"as it comes": (lambda A: (A[..., 2:] - 2 * A[..., 1:-1] + A[..., :-2]) / dtau ** 2, Dm / dtau),
+                "summed twice": (lambda A: A, dtau * np.tril(np.ones((n, n - 1)), -1))}
+
+    def coef(t):                                                     # first row of the pseudo-inverse of [t, 1, slope], row by row
+        m = t.shape[-1]
+        B = np.stack([np.ones(m), np.linspace(-1, 1, m)], axis=1)
+        tp = t - (t @ np.linalg.pinv(B).T) @ B.T
+        return tp / np.sum(tp * tp, axis=-1, keepdims=True)
+
+    def qfor(r, target):                                             # q (in units of the noise) at which the mean misread reaches the target
+        r = np.ravel(r)
+        floor = np.mean(r < 0) + 0.5 * np.mean(r == 0)
+        if floor >= target:
+            return np.inf
+        lo, hi = 1e-4, 1e7
+        for _ in range(80):
+            mid = np.sqrt(lo * hi)
+            if np.mean(ndtr(-mid * r)) > target:
+                lo = mid
+            else:
+                hi = mid
+        return np.sqrt(lo * hi)
+
+    gam = Cst.physical_constants["electron gyromag. ratio"][0]
+    def sigma_h(Bk, dtau):                                           # heat noise a sample in the gathered record, in the clump's answer summed once at q = 1 (H161)
+        lam, Ms, rho, c = 1000e-6, 1.0, 9250.0, 1800.0               # Terfenol-D as in H130/H161
+        K = Bk * Ms / (2 * Cst.mu_0)
+        Cm = rho * c * c
+        tu = 1 / (gam * Bk)
+        hold = K / (1.5 * lam) / Cm
+        sig_p = np.sqrt(Cst.k * T / (2 * np.pi * Cm * c ** 3 * dtau * tu))
+        return sig_p / (hold * W * W / (4 * np.pi * rho_w) * tu) / np.sqrt(listeners), (1.5 * lam) ** 2 * Cm / K
+
+    listeners_ = ("exactly", "on average", "plain")
+    def judge(U, D, v, u0, d0, dtau, sizes_, rng):
+        """q needed (per unit noise) for each listener, way of listening, N and target"""
+        n = U.shape[1]
+        mp = maps(n, dtau)
+        M = len(v)
+        ubar, dbar = v @ U / v.sum(), v @ D / v.sum()
+        res, extra = {}, {}
+        Ws = {}
+        for N in sizes_:
+            if N == 1:
+                Ws[N] = None
+            else:
+                idx = rng.integers(0, M, (clumps, N))
+                f = v[idx] / v[idx].sum(axis=1, keepdims=True)
+                Wn = np.zeros((clumps, M))
+                np.add.at(Wn, (np.repeat(np.arange(clumps), N), idx.ravel()), f.ravel())
+                Ws[N] = Wn
+        for dom, (F, Mm) in mp.items():
+            c0 = coef(F(u0 - d0))
+            cbar = coef(F(ubar - dbar))
+            cp = coef(F(u0))
+            line = 0.5 * (1 + cp @ F(d0))
+            sb, sp = np.linalg.norm(cbar @ Mm), np.linalg.norm(cp @ Mm)
+            proj = (F(U - D) @ c0)                                     # each grain's answer measured on the template of hold 1
+            extra[dom] = (float(c0 @ F(ubar - dbar)), float(np.std(proj * v / v.mean()) / np.mean(proj * v / v.mean())), float(np.max(proj)), float(np.min(proj)))
+            ref0 = np.linalg.norm(c0 @ Mm)
+            res[(dom, "one grain of hold 1", "exactly")] = {t: qfor(np.full(2, 0.5 / ref0), t) for t in (0.01, 0.001)}
+            res[(dom, "one grain of hold 1", "plain")] = {t: qfor(np.array([cp @ F(u0) - line, line - cp @ F(d0)]) / sp, t) for t in (0.01, 0.001)}
+            for N in sizes_:
+                uC, dC = (U, D) if Ws[N] is None else (Ws[N] @ U, Ws[N] @ D)
+                FuC, FdC = F(uC), F(dC)
+                cx = coef(FuC - FdC)
+                sx = np.linalg.norm(cx @ Mm, axis=1)
+                r = {"exactly": np.concatenate([0.5 / sx, 0.5 / sx]),
+                     "on average": np.concatenate([(FuC - F(dbar)) @ cbar - 0.5, 0.5 - (FdC - F(dbar)) @ cbar]) / sb,
+                     "plain": np.concatenate([FuC @ cp - line, line - FdC @ cp]) / sp}
+                for L in listeners_:
+                    res[(dom, N, L)] = {t: qfor(r[L], t) for t in (0.01, 0.001)}
+                sh = (FuC - F(dbar)) @ cbar
+                extra[(dom, N)] = (float(np.min(sh)), float(np.percentile(sh, 1)), float(np.mean(sx) * ref0 ** -1))
+        return res, extra, Ws
+
+    fmt = lambda x: "  never" if not np.isfinite(x) else f"{x:7.3f}"
+    sh01, kap = sigma_h(0.1, 0.5)
+    print(f"Terfenol-D at B_k = 0.1 T, {T:g} K, {listeners} listeners: heat noise a sample (every 0.5 time units) in the gathered record, "
+          f"in the answer summed once of a clump of q = 1: {sh01:.5f} a time unit; kappa {kap:.3f}")
+    summary = {}
+    seed_list = seeds[:1] if check else seeds
+    for seed in seed_list:
+        k, n, names = draw(seed, grains)
+        w0 = min(a for a, _ in windows); w1 = max(b for _, b in windows)
+        runs = [("base", dt, centre)] + ([("time step halved", dt / 2, centre), ("read 300 later", dt, centre + 300.0)] if check else [])
+        got = {}
+        for lab, dt_, cen in runs:
+            got[lab] = follow(k, n, dt_, cen, w0, w1)
+        tr, pre, post = got["base"]
+        nom = names == "one grain of hold 1"
+        print(f"\nset {seed}: {grains} grains drawn for each spread; time step {dt}, a recorded sample every {rec}, the read at {centre:g} time units")
+        si = {s: i for i, s in enumerate(strengths)}
+        for s in strengths:
+            u0, d0 = tr[si[s], 0, nom][0], tr[si[s], 1, nom][0]
+            dd = u0 - d0
+            print(f"  one grain of hold 1, strength {s}: dip of m_z^2 up {u0.min():+.4f}, down {d0.min():+.4f}; top of the up-less-down answer (a sample every 0.5): "
+                  f"as it comes {np.abs(np.diff(dd[::2], 2)).max() / 0.25:.5f}, summed once {np.abs(np.diff(dd[::2])).max() / 0.5:.5f}, summed twice {np.abs(dd).max():.4f}; "
+                  f"turned by the read: up {int(post[si[s], 0, nom][0])}, down {int(post[si[s], 1, nom][0])}")
+        print("  grains turned (of the sample): by the steady field alone before the read (up / down);  by the read at each strength: up grains, written grains, "
+              "and by H126's slow rule (k - e < 0.6); the firmest grain turned (its hold)")
+        for name in dyn:
+            if name == "one grain of hold 1":
+                continue
+            sel = names == name
+            row = f"    {name:28s} field alone {int(pre[0, 0, sel].sum())} / {int(pre[0, 1, sel].sum())};  "
+            for s in strengths:
+                tu_ = post[si[s], 0, sel] & ~pre[si[s], 0, sel]
+                td_ = post[si[s], 1, sel] & ~pre[si[s], 1, sel]
+                firm = f"{k[sel][tu_].max():.3f}" if tu_.any() else "-"
+                row += f"at {s}: {int(tu_.sum())}, {int(td_.sum())} (rule {int((k[sel] - s < 0.6).sum())}; firmest {firm});  "
+                summary[f"set {seed}, {name}, turned at {s} of {grains}"] = int(tu_.sum())
+            print(row)
+        # where the spread of the answers comes from: each grain's answer (summed twice, on the template of hold 1, window and spacing of H159)
+        # fitted against its hold and its axis's tilt in the field's plane (tx) and across it (ty)
+        a_, b_ = int(round((windows[0][0] - w0) / rec)), int(round((windows[0][1] - w0) / rec)) + 1
+        th = int(round(0.5 / rec))
+        tx, ty = np.degrees(n[:, 0] / n[:, 2]), np.degrees(n[:, 1] / n[:, 2])
+        for s in heard:
+            i = si[s]
+            D_ = (tr[i, 0] - tr[i, 1])[:, a_:b_:th]
+            c0 = coef(D_[nom][0])
+            proj = D_ @ c0
+            print(f"  strength {s}: one grain's answer on the template of hold 1 (summed twice), fitted by least squares over the grains the read left as they were")
+            for name, (hs, tilt) in dyn.items():
+                if name == "one grain of hold 1":
+                    continue
+                sel = (names == name) & ~post[i, 0] & ~pre[i, 0]
+                if hs > 0 and tilt == 0:
+                    X = np.stack([np.ones(sel.sum()), k[sel] - 1, (k[sel] - 1) ** 2], axis=1)
+                    cf = np.linalg.lstsq(X, proj[sel], rcond=None)[0]
+                    print(f"    {name:28s} 1 {cf[0]:+.3f} + {cf[1]:+.2f} (k - 1) + {cf[2]:+.1f} (k - 1)^2   (mean {proj[sel].mean():.3f})")
+                elif tilt > 0 and hs == 0:
+                    X = np.stack([np.ones(sel.sum()), tx[sel], tx[sel] ** 2, ty[sel] ** 2], axis=1)
+                    cf = np.linalg.lstsq(X, proj[sel], rcond=None)[0]
+                    print(f"    {name:28s} {cf[0]:+.3f} {cf[1]:+.4f} tx {cf[2]:+.5f} tx^2 {cf[3]:+.5f} ty^2 (degrees; mean {proj[sel].mean():.3f})")
+            # a direct check, by statics: the up grain's lean (change of cos^2 of its angle) when the hold is lowered by s, in the field's plane,
+            # for the field at 135 degrees from the axis (as here) and turned by -15 to +15 degrees, and for holds 0.9 to 1.1
+            def lean(k_, ph):
+                out_ = []
+                for e_ in (0.0, s):
+                    t_ = 0.0
+                    for _ in range(200):
+                        g_ = (k_ - e_) * np.sin(t_) * np.cos(t_) + 0.3 * np.sin(t_ - ph)
+                        h_ = (k_ - e_) * np.cos(2 * t_) + 0.3 * np.cos(t_ - ph)
+                        t_ -= g_ / h_
+                    out_.append(np.cos(t_) ** 2)
+                return out_[0] - out_[1]
+            ref_ = lean(1.0, np.radians(135))
+            print("    statics, lean over that of hold 1 at 135 degrees: field turned by " + ", ".join(f"{d_:+d} {lean(1.0, np.radians(135 + d_)) / ref_:.3f}" for d_ in (-15, -5, 5, 15))
+                  + ";  holds " + ", ".join(f"{k_:.2f} {lean(k_, np.radians(135)) / ref_:.3f}" for k_ in (0.9, 0.95, 1.05, 1.1)))
+        if check:
+            print("  the same grains with the time step halved and with the read 300 time units later: largest difference of an up-less-down answer "
+                  "over the one grain's top (summed twice; as it comes, a sample every 0.5), and turned counts at each strength")
+            for lab in runs[1:]:
+                tr2, pre2, post2 = got[lab[0]]
+                for s in heard:
+                    i = si[s]
+                    D1, D2 = tr[i, 0] - tr[i, 1], tr2[i, 0] - tr2[i, 1]
+                    a2 = lambda A: np.diff(A[:, ::2], 2, axis=1) / 0.25
+                    ref = D1[nom][0]
+                    keep = ~(post[i, 0] | post2[i, 0])
+                    print(f"    {lab[0]:18s} strength {s}: summed twice {np.abs(D1 - D2)[keep].max() / np.abs(ref).max():.1e}, as it comes "
+                          f"{np.abs(a2(D1) - a2(D2))[keep].max() / np.abs(a2(ref[None])).max():.1e} (grains that turned in neither left out: {int((~keep).sum())}); "
+                          f"turned up grains {int(post[i, 0].sum())} against {int(post2[i, 0].sum())}")
+        for s in heard:
+            i = si[s]
+            for (w0_, w1_) in windows:
+                a_, b_ = int(round((w0_ - w0) / rec)), int(round((w1_ - w0) / rec)) + 1
+                for spacing in (0.5, 0.25):
+                    th = int(round(spacing / rec))
+                    if (w0_, w1_) != windows[0] and spacing != 0.5:
+                        continue
+                    for lab in runs:
+                        if lab[0] != "base" and ((w0_, w1_) != windows[0] or spacing != 0.5):
+                            continue
+                        trx, prex, postx = got[lab[0]]
+                        sl = lambda A: A[..., a_:b_][..., ::th]
+                        u0, d0 = sl(trx[i, 0, nom][0]), sl(trx[i, 1, nom][0])
+                        shh, _ = sigma_h(0.1, spacing)
+                        print(f"\n  set {seed}, strength {s}, window {w0_:g} to {w1_:g}, a sample every {spacing}" + (f", {lab[0]}" if lab[0] != "base" else "")
+                              + ": q for 1 % misread (0.1 % in brackets), Terfenol-D 0.1 T; and over the one grain of hold 1 for the same listener")
+                        rng = np.random.default_rng([seed, 7])
+                        first = True
+                        for cname, dname, ssd in cases:
+                            sel = (names == dname) & ~prex[i, 0] & ~prex[i, 1]
+                            if "turned ones left out" in cname:
+                                sel &= ~postx[i, 0]
+                            v = np.exp(3 * ssd * np.random.default_rng([seed, 99]).standard_normal(sel.sum()))
+                            res, extra, Ws = judge(sl(trx[i, 0, sel]), sl(trx[i, 1, sel]), v, u0, d0, spacing, sizes, rng)
+                            if first:
+                                for dom in ("summed twice", "as it comes"):
+                                    print(f"    one grain of hold 1, listening {dom}: knowing {fmt(shh * res[(dom, 'one grain of hold 1', 'exactly')][0.01])} "
+                                          f"({fmt(shh * res[(dom, 'one grain of hold 1', 'exactly')][0.001]).strip()});  plain {fmt(shh * res[(dom, 'one grain of hold 1', 'plain')][0.01])} "
+                                          f"({fmt(shh * res[(dom, 'one grain of hold 1', 'plain')][0.001]).strip()})")
+                                first = False
+                            tu_ = postx[i, 0, sel]
+                            anyt = "; clumps with a grain turned: " + ", ".join(
+                                f"N={N} {(np.mean(tu_) if Ws[N] is None else np.mean(Ws[N] @ tu_.astype(float) > 0)):.4f}" for N in sizes)
+                            for dom in ("summed twice", "as it comes"):
+                                ex = extra[dom]
+                                print(f"    {cname:30s} listening {dom:12s}: mean grain / grain of hold 1 {ex[0]:.3f}, relative spread of one grain's answer {ex[1]:.3f} "
+                                      f"(largest {ex[2]:.2f}, smallest {ex[3]:+.2f})" + (anyt if dom == "summed twice" else ""))
+                                for L in listeners_:
+                                    ref = res[(dom, "one grain of hold 1", "exactly" if L != "plain" else "plain")]
+                                    row = []
+                                    for N in sizes:
+                                        q1, q01 = res[(dom, N, L)][0.01], res[(dom, N, L)][0.001]
+                                        row.append(f"N={N}: {fmt(shh * q1)} ({fmt(shh * q01).strip()}) x{fmt(q1 / ref[0.01]).strip()} ({fmt(q01 / ref[0.001]).strip()})")
+                                        if spacing == 0.5 and (w0_, w1_) == windows[0] and lab[0] == "base":
+                                            summary[f"set {seed}, {s}, {cname}, {dom}, {L}, N={N}: q 1 %, 0.1 %; ratio 1 %, 0.1 %"] = [
+                                                round(float(shh * q1), 4), round(float(shh * q01), 4), round(float(q1 / ref[0.01]), 4), round(float(q01 / ref[0.001]), 4)]
+                                    print(f"        {L:10s} " + ";  ".join(row))
+                                print(f"        knowing on average, lowest share of an empty clump (and 1st percentile): " + ", ".join(
+                                    f"N={N} {extra[(dom, N)][0]:+.2f} ({extra[(dom, N)][1]:+.2f})" for N in sizes)
+                                      + ";  exact listener's noise over the one grain's: " + ", ".join(f"N={N} {extra[(dom, N)][2]:.3f}" for N in sizes), flush=True)
+                            if spacing == 0.5 and (w0_, w1_) == windows[0] and lab[0] == "base":
+                                for dom in ("summed twice", "as it comes"):
+                                    summary[f"set {seed}, {s}, one grain of hold 1, {dom}: q knowing 1 %, 0.1 %; plain 1 %, 0.1 %"] = [
+                                        round(float(shh * res[(dom, 'one grain of hold 1', L)][t]), 4) for L in ("exactly", "plain") for t in (0.01, 0.001)]
+    return summary
+
+
+def sensor_noise_against_heat(T=300.0, listeners=98, face_hears=2.6, face_at=0.70, n_theta=200000):
+    """H164: the sensor's own noise against the block's heat (an estimate from fetched figures).
+    H161 took the least noise a listener can have, the block's own heat, and found that a cell then
+    needs a clump of q = 1.04 (Terfenol-D, B_k = 0.1 T) down to 0.33 (0.01 T) for 1 % misread with
+    98 listeners; it left the sensor's own noise open. Here the noise floors of real sensors are
+    looked up (sources and quoted figures below, in SENSORS) and set against the heat in the same
+    quantity, at the sensor's own frequency and at the frequencies of a reading pulse.
+    What a sensor measures, in H160's words. A clump's answer reaches a listener 64 pulse widths away
+    (far beyond a wavelength) as an outgoing wave whose strain is e(t) ~ s''(t - r/c) (H157). In such
+    a wave the velocity is -c e and the displacement is -c times the strain summed once in time. So
+    strain, stress (pressure) and velocity are the sound as it comes; displacement is the sound summed
+    once (H160 called it summed twice; its numbers are not touched, only the naming of the sensor);
+    nothing common measures the sound summed twice in the far field. The heat in the scalar wave of
+    H161 is flat in displacement (kT / (pi rho c^3) a hertz at a point), the kind H160 called flat in
+    the sound summed once.
+    A sensor of finite face averages the heat: for an isotropic field of plane waves a disc of radius
+    a keeps the share F(ka) = (1/2) int_{-1}^{1} [2 J1(ka sin t) / (ka sin t)]^2 d(cos t) of the
+    heat's power (2 / (ka)^2 when ka is large); the answer, coming nearly face on, is kept while the
+    face is inside the first Fresnel zone. But a face that is to hear every cell of the block (seen
+    from 64 widths, the block spans some +-38 degrees) must have a beam that wide: ka at most about
+    2.6 (face_hears). Noise per sample and sigma_1 as in H161: a sample every half time unit, noise
+    flat in the sensor's quantity at density n (one-sided, a hertz) has n^2 / (2 dt) in one sample;
+    sigma_1 is that over the top of the quiet answer in the same quantity (strain: hold W^2/(4 pi 64)
+    0.00282 at the strength 0.2; strain summed once: the same with 0.00884 times the time unit;
+    displacement is c times that). What two rounds stand (H160, strength 0.2, 1 % and 0.1 %): noise
+    flat as it comes, listening as it comes 7.44 and 4.64, summed twice 1.18 and 0.80; noise flat
+    summed once, listening as it comes 5.42 and 3.64, summed twice 6.34 and 4.33. The band of the
+    answer is taken as w = 0.2 to 1.5 a time unit with its middle at 1.0 (an estimate: H161 used
+    1.5 as the top, the grain rings at 1.18).
+    Predictions, written before the run, partly from arithmetic by hand (stated where so).
+    (1) Check: the heat spectrum of H161 taken in sea water (the scalar wave is exact there) gives
+    Mellen's level, 25 dB re 1 uPa^2/Hz at 100 kHz, within 1 dB (by hand 25.4 at 290 K).
+    (2) Heat displacement at a point in the block is flat near 5 am/sqrt(Hz) for Terfenol-D (by
+    hand 4.9) and 3 to 4 for Galfenol; the displacement sensors (vibrometer 50 fm/sqrt(Hz), optical
+    interferometers 55 to 360) are 10^4 to 10^5 above it at every grain, so with them a cell needs a
+    q 10^4 to 10^5 times H161's, far past what H157 allows; even a shot-noise-limited interferometer
+    at 10 mW is at least 50 times above the heat.
+    (3) At its own frequency: the piezoelectric acoustic-emission sensor is within a factor 10 of
+    the heat averaged over its face, either side; the PVDF membrane is 10 to 100 times above heat;
+    the silicon waveguide etalon (SWED) within a factor 3 of the heat at a point; the fibre Bragg
+    gratings 10^3 to 10^5 above the heat at their kilohertz (heat strain falls as the frequency).
+    (4) A face that hears the whole block (ka <= 2.6) lowers the heat it hears by less than a factor
+    2 in amplitude.
+    (5) No fetched sensor near the heat reaches the band of the 0.1 T grain (0.6 to 4 GHz); the only
+    ones that reach it are displacement sensors.
+    (6) The pressure sensors quoted as noise times area, scaled to a listener's face (a few um across
+    at the 0.01 T grain): the polymer micro-ring within a factor 10 of the heat, the miniature
+    piezoelectric transducer 10^4 to 10^6 above.
+    (7) Pairing follows from the naming above: a displacement sensor's flat noise is flat summed
+    once (both listenings about level), a strain, pressure or velocity sensor's is flat as it comes
+    (listen as it comes).
+    After the run: (1) holds (25.3 and 25.4 dB at 283 and 293 K). (2) holds for Terfenol-D (4.94
+    am/sqrt(Hz); sensors 1.0e4 to 7.3e4 above, q 3300 to 76 000) and in the order for Galfenol, but
+    Galfenol's heat is 2.77, not 3 to 4, and the 360 fm Michelson is 1.3e5 times its heat; the shot
+    limit at 10 mW is 117 and 208 times above. (3) holds for the AE sensor by its velocity
+    calibration (0.47 of the face's heat), the PVDF membrane (11 at a point, 57 over its face) and
+    the fibre gratings (5000 to 16 000); the SWED is quieter than foretold, 0.26 of the heat at a
+    point (refuted), and the AE sensor's pressure calibration gives 0.04, twelve times below its
+    velocity calibration (the two calibrations disagree; not resolved). (4) holds: 1.73 (1.39 with
+    ka = 2.0). (5) holds. (6) the miniature piezo holds (1.4e5 to 4.2e5); the micro-ring is 13.1
+    times the heat for Terfenol-D and 7.4 for Galfenol at the 0.01 T grain with the middle of the
+    band at w = 1.0, 1.34 and 0.75 with it at 0.32: half refuted, and the figure rests on the face
+    assumed. Seen after the run, not foretold: the answer's top as it comes over summed once
+    (0.00282 / 0.00884) says its weight lies near w = 0.32, not 1.0; with that middle the SWED
+    reaches the 0.01 T band (90 MHz) and PVDF in part; the q's do not change.
+    Revised after an independent check (h164_check.md), the predictions left as written. (a) The
+    band: the check computed the quiet answer's power spectrum (its tops come back as H160's to
+    the digit): 10 / 25 / 50 / 75 / 90 % of the power lies below w = 0.19 / 0.28 / 0.44 / 0.61 /
+    0.70 as it comes and 0.10 / 0.15 / 0.21 / 0.31 / 0.48 summed once, 0.1 % above w = 1. The
+    assumed band 0.2 to 1.5 (middle 1.0) is dropped; a sensor's reach is now the share of the
+    answer's power in its own kind inside the sensor's band (linear between those points), so the
+    SWED reaches the 0.01 T grain, the PVDF membrane does not (it was "in part" in the note above),
+    and the UHF-120 covers about 85 % of the 0.1 T grain's. (b) The face: its gain is weighted
+    over the answer's spectrum (signal over noise as the root of the mean of 1/F), and a cell at
+    the block's edge loses some of its own signal through the face; the heat q's with a face were
+    overstated (0.60 for 1.04). Prediction (4) holds as worded; the gain it implies does not carry
+    into the band. The face for the area-scaled sensors is now ka = 2.6 at w = face_at = 0.70.
+    (c) The AE sensor's pressure-calibration row is dropped: the factor 12 between its two
+    calibrations is water's rho c against the block's (10^4 V/(m/s) over 7.08e-3 V/Pa is
+    1.41e6 Pa s/m), so it was not a second estimate. Its velocity figure is a lower bound on its
+    noise (the 80 dB peak is at 75 kHz, the noise band 135 to 185 kHz). (d) Heat and sensor
+    together are taken one way of listening at a time; a listener fitted to the mixed noise lies
+    between the root-sum-square of each one's best and the better of the two ways."""
+    import scipy.constants as C
+    from scipy.special import j1
+    gam = C.physical_constants["electron gyromag. ratio"][0]
+    kT = C.k * T
+    W, rho_w = 10.0, 64.0
+    tol = {"as it comes": {"as it comes": (7.44, 4.64), "summed twice": (1.18, 0.80)},
+           "summed once": {"as it comes": (5.42, 3.64), "summed twice": (6.34, 4.33)}}
+    a_top = {"as it comes": 0.00282, "summed once": 0.00884}          # H160, strength 0.2, time units
+    # Fetched figures (curl -A curl, 5 Dec 2026). Each: name, quantity, density (SI a sqrt(Hz), one-sided), frequency where
+    # quoted (Hz), band (Hz), face (kind, size in m), note. Derived numbers are computed from the quoted ones just below.
+    r15_v = 1.4e-6 / 10 ** (80 / 20) / np.sqrt(185e3 - 135e3)          # V rms in the band / (V per m/s) / sqrt(band)
+    r15_p = 1.4e-6 / (10 ** (-63 / 20) * 10.0) / np.sqrt(185e3 - 135e3)  # V per ubar -> V per Pa (1 ubar = 0.1 Pa): a water figure, only printed
+    pvdf_p = 200e-6 / 340e-3 * 1e6 / np.sqrt(100e6)                    # 200 uV rms over 100 MHz, 340 mV/MPa
+    lam_l, P_l, eta_l = 1064e-9, 10e-3, 0.8                            # from memory: a shot-noise-limited Michelson
+    shot = lam_l / (4 * np.pi) * np.sqrt(2 * C.h * C.c / lam_l / (eta_l * P_l))
+    SENSORS = [
+        ("piezo AE sensor R15a, 2/4/6 preamp (velocity; a lower bound)", "velocity", r15_v, 160e3, (50e3, 400e3), ("disc", 9.5e-3),
+         "mistrasgroup.com/media/x52n03sc/model_r15a.pdf: 'Peak Sensitivity, Ref V/(m/s) ... 80 dB', 'Resonant Frequency, Ref V/(m/s) ... 75 kHz', "
+         "'Operating Frequency Range ... 50-400 kHz', '19 mm OD'; cse.sc.edu/~adowney2/resources/data_sheets/mistras_2-4-6_Preampliflier_Product_Data_Sheet.pdf: "
+         "noise rti '135k-185k ... 1.4 uV' (40 dB, with R15 sensor). The noise at 135-185 kHz divided by the peak sensitivity at 75 kHz: the true noise in velocity "
+         "is higher (a lower bound). The face is the housing's (the element is smaller, size not given). Its pressure figure ('Ref V/ubar ... -63 dB') is a water "
+         "figure: 80 dB ref V/(m/s) over it is water's rho c, so it is not a second estimate"),
+        ("PVDF membrane hydrophone 0.4 mm (D1604)", "pressure", pvdf_p, 10e6, (0.1e6, 40e6), ("disc", 0.2e-3),
+         "acoustics.co.uk/wp-content/uploads/2022/07/D1604-0.4mm-Differential-Membrane-hydrophone-TDS-V2-0722.pdf: 'approximately 200 uV rms over a 100 MHz bandwidth', "
+         "'Mean sensitivity in the range 2 to 20 MHz 340 mV/MPa', '= 0.6 kPa', 'Hydrophone frequency band 0.1 MHz to 40 MHz' (in water)"),
+        ("silicon waveguide etalon SWED-40 (optical)", "pressure", 12e-3, 88e6, (1e6, 230e6), ("disc", np.sqrt(220e-9 * 500e-9 / np.pi)),
+         "arxiv.org/pdf/1902.04115 (Shnaiderman et al., Nature 585, 372, 2020): 'NEP ... SWED-40 ... 60 Pa (12 mPa/Hz1/2) ... over a 25 MHz bandwidth around the central "
+         "frequency of 88 MHz', 'bandwidth reaching 230 MHz', sensing area 220 nm by 500 nm (in water); the low edge of its band is not given (1 MHz put in). Its Methods: the NEP was measured "
+         "in 5-30 MHz against a needle hydrophone and carried to 88 MHz by the response ratio (~2.2), so it is the sensor's own noise; the water's heat at 88 MHz "
+         "(16 mPa/sqrt(Hz) at a point, 11.6 face on with the chip as a rigid baffle) is not in it"),
+        ("laser Doppler vibrometer Polytec UHF-120", "displacement", 50e-15, 600e6, (10e3, 1.2e9), ("disc", 0.5e-6),
+         "asef.a-star.edu.sg/equipment/characterisation-laser-doppler-vibrometer-system-uhf-120-imre: 'Frequency range: 10 kHz to 1.2 GHz', 'Displacement resolution: 50 fm.Hz-0.5'; "
+         "media.ivam.de/mikrotechnik-10/pdf/20_1620.pdf (Polytec 2010): 'fmax ~ 1,2 GHz', 'Amplitude resolution <2 pm'; spot about 1 um across, from memory"),
+        ("stroboscopic optical sampling (repeated excitation only)", "displacement", 55e-15, 6e9, (25e6, 12e9), ("disc", 0.5e-6),
+         "ncbi.nlm.nih.gov/pmc/articles/PMC8816924: 'noise floor of 55 fm/sqrt(Hz) for frequencies up to 12 GHz' (lock-in on a coherent, repeated drive; "
+         "a single read is not repeated); spot from memory"),
+        ("heterodyne Michelson to 10.4 GHz (as quoted there)", "displacement", 360e-15, 5e9, (10e6, 10.4e9), ("disc", 0.5e-6),
+         "same page: 'a heterodyne Michelson interferometer ... out to 10.4 GHz with a noise floor of 360 fm/sqrt(Hz)'; spot from memory"),
+        ("Michelson at the shot-noise limit, 10 mW, 1064 nm (derived)", "displacement", shot, 1e9, (1e3, 20e9), ("disc", 0.5e-6),
+         "formula lambda/(4 pi) sqrt(2 h nu / (eta P)) from memory (a factor sqrt 2 uncertain); not a fetched figure"),
+        ("slow-light fibre Bragg grating, 21 mm", "strain", 130e-15, 1.5e3, (1e2, 2e4), ("line", 21e-3),
+         "PubMed 28504738 (Skolianos et al., Opt. Lett. 42, 2018, 2017): 'a strain resolution as low as 130 fe/sqrt(Hz) ... at 1.5 kHz', grating 21 mm; 'limited by the extremely low thermodynamic "
+         "phase fluctuations of the fiber': the fibre's own heat at kHz, not to be carried to MHz-GHz"),
+        ("fibre Bragg grating resonator (Gagliardi 2010)", "strain", 1e-13, 1e3, (1e2, 1e4), ("line", 2e-2),
+         "PubMed abstract of Science 330, 1081 (2010): 'strain measurements at the 10(-13) e Hz(-1/2) level'; earlier fibre sensors '10(-9) and 10(-6)'; "
+         "'approaching detection limits set by thermodynamic phase fluctuations in the fiber' (the fibre's own heat at kHz); "
+         "its frequency (about 1 kHz) and grating length (about 2 cm) from memory"),
+        ("capacitive sensor PI D-100 with E-509", "displacement", 0.02e-9, 1e2, (0.0, 3e3), ("disc", 5e-3),
+         "physikinstrumente.com/en/products/sensors-components-accessories/d-050-d-100-capacitive-sensors-500200: 'effective noise factor ... 0.02 nm/sqrt(Hz)', "
+         "'bandwidth of the electronics is up to 3 kHz'; plate radius 5 mm from memory"),
+    ]
+    PER_AREA = [   # noise times area, quoted in arxiv.org/pdf/1902.04115: 'reported to be 1.58x10-2 mPa x mm2/Hz1/2 for polymer micro-rings ... and 509 mPa x mm2/Hz1/2 for a miniaturised piezoelectric transducer for intravascular ultrasound imaging'
+        ("polymer micro-ring (optical), noise x area", 1.58e-2 * 1e-3 * 1e-6),
+        ("miniature piezo (intravascular), noise x area", 509e-3 * 1e-6),
+        ("SWED-40, noise x area (12 mPa x 0.11 um^2)", 12e-3 * 220e-9 * 500e-9),
+    ]
+    mats = (("Terfenol-D", 1000e-6, 1.0, 9250.0, 1800.0), ("Galfenol", 250e-6, 1.7, 7800.0, 2800.0))
+
+    # the share of the heat a face keeps
+    th = np.linspace(0.0, np.pi, n_theta + 1)
+    th_m, dth = 0.5 * (th[1:] + th[:-1]), np.pi / n_theta
+    F_memo = {}
+    def F_disc(ka):
+        key = round(float(ka), 9)
+        if key not in F_memo:
+            F_memo[key] = F_disc_raw(key)
+        return F_memo[key]
+    def F_disc_raw(ka):
+        x = ka * np.sin(th_m)
+        g = np.where(x < 1e-8, 1.0, 2 * j1(np.maximum(x, 1e-300)) / np.maximum(x, 1e-300))
+        return 0.5 * np.sum(g * g * np.sin(th_m)) * dth
+    def F_line(kL):
+        x = 0.5 * kL * np.cos(th_m)
+        return 0.5 * np.sum(np.sinc(x / np.pi) ** 2 * np.sin(th_m)) * dth
+    def F_face(face, k):
+        return F_disc(k * face[1]) if face[0] == "disc" else F_line(k * face[1])
+
+    print("=== checks ===")
+    for TT in (283.0, 293.0):          # sea water 1025 kg/m^3, 1500 m/s (from memory)
+        p2 = (1025.0 * 1500.0 ** 2) ** 2 * C.k * TT * (2 * np.pi * 1e5) ** 2 / (np.pi * 1025.0 * 1500.0 ** 2 * 1500.0 ** 3)
+        print(f"H161's heat spectrum in sea water at {TT:.0f} K, 100 kHz: {10 * np.log10(p2 / 1e-12):.1f} dB re 1 uPa^2/Hz "
+              f"(en.wikipedia.org/wiki/Underwater_acoustics: 'The thermal noise spectral level at 100 kHz is 25 dB re 1 uPa^2/Hz', after Mellen 1952; "
+              f"the same as 4 pi rho kT f^2 / c: {10 * np.log10(4 * np.pi * 1025.0 * C.k * TT * 1e10 / 1500.0 / 1e-12):.1f})")
+    for ka in (0.5, 1.0, 2.6, 5.0, 20.0, 80.0):
+        print(f"share of the heat's power a disc keeps, ka = {ka:5.1f}: {F_disc(ka):.4f}   (2/(ka)^2 = {2 / ka ** 2:.4f})")
+    for kL in (1.0, 10.0, 100.0, 1000.0):
+        print(f"share a line keeps, kL = {kL:6.0f}: {F_line(kL):.4f}   (pi/(kL) = {np.pi / kL:.4f})")
+    th_half = [np.degrees(np.arcsin(min(1.0, 1.616 / ka))) for ka in (2.0, 2.6, 4.0)]
+    print(f"half-power half-angle of a disc's hearing (2 J1(x)/x)^2 = 1/2 at x = 1.616): ka = 2.0, 2.6, 4.0: {th_half[0]:.0f}, {th_half[1]:.0f}, {th_half[2]:.0f} degrees; "
+          f"the block seen from 64 widths spans about {np.degrees(np.arctan(50 / 64)):.0f} degrees either side")
+    F_h = F_disc(face_hears)
+    print(f"a face that hears the whole block (ka = {face_hears}) keeps {F_h:.3f} of the heat's power: {1 / np.sqrt(F_h):.2f} times less in amplitude")
+    print(f"shot-noise-limited Michelson (10 mW, 1064 nm, 0.8 of the light counted): {shot:.2e} m/sqrt(Hz)")
+    print(f"the 2/4/6 preamp with the R15a: {r15_v:.2e} m/s/sqrt(Hz) by the velocity calibration (a lower bound), {r15_p:.2e} Pa/sqrt(Hz) by the pressure one; "
+          f"the two sensitivities' ratio {10 ** 4 / (10 ** (-63 / 20) * 10):.3g} Pa s/m is water's rho c (1.5e6, from memory), not the block's {9250 * 1800:.3g}: the pressure figure is a water figure and is not used; "
+          f"PVDF D1604: {pvdf_p:.3f} Pa/sqrt(Hz)")
+
+    # the answer's power spectrum, as the check (h164_check.md) measured it on the quiet answer of H160 (tops 0.05871, 0.008836, 0.002817):
+    # the w (a time unit) below which 10 / 25 / 50 / 75 / 90 % of the power lies; 0.1 % lies above w = 1. Linear between these points.
+    SPEC = {"as it comes": ((0.0, 0.19, 0.28, 0.44, 0.61, 0.70, 1.0, 1.5), (0.0, 0.10, 0.25, 0.50, 0.75, 0.90, 0.999, 1.0)),
+            "summed once": ((0.0, 0.10, 0.15, 0.21, 0.31, 0.48, 1.0, 1.5), (0.0, 0.10, 0.25, 0.50, 0.75, 0.90, 0.999, 1.0))}
+    def share(kd, w_lo, w_hi):
+        x, y = SPEC[kd]
+        return float(np.interp(w_hi, x, y) - np.interp(w_lo, x, y))
+    def face_gain(kd, ka_at, w_at, edge=False):
+        # signal over noise of a face (ka = ka_at at w = w_at) against a point, for noise with an isotropic field, weighted over the answer's power:
+        # sqrt( sum over the spectrum of share * D / F ), D = 1 for a cell straight ahead, (2 J1(x)/x)^2 with x = ka sin 38 deg for a cell at the edge
+        x, y = SPEC[kd]
+        wg = np.linspace(0.0, 1.5, 301)
+        dens = np.diff(np.interp(wg, x, y))
+        wm = 0.5 * (wg[1:] + wg[:-1])
+        tot = 0.0
+        for w_, d_ in zip(wm, dens):
+            ka = ka_at * w_ / w_at
+            D = 1.0
+            if edge:
+                xe = ka * np.sin(np.radians(38.0))
+                D = (2 * j1(xe) / xe) ** 2 if xe > 1e-8 else 1.0
+            tot += d_ * D / F_disc(ka)
+        return np.sqrt(tot / np.sum(dens))
+    print("\nthe answer's power by kind (from the check): as it comes 10-90 % at w = 0.19-0.70 (middle 0.44); summed once 0.10-0.48 (middle 0.21); 0.1 % above w = 1")
+    for w_at in (1.0, 0.70, 0.48):
+        print(f"a face with ka = {face_hears} at w = {w_at}: signal over heat (flat summed once) gained {face_gain('summed once', face_hears, w_at):.3f} for a cell straight ahead, "
+              f"{face_gain('summed once', face_hears, w_at, edge=True):.3f} for one at the edge (38 deg); over noise flat as it comes {face_gain('as it comes', face_hears, w_at):.3f}, "
+              f"{face_gain('as it comes', face_hears, w_at, edge=True):.3f}")
+    xe = face_hears * np.sin(np.radians(38.0))
+    D_e = (2 * j1(xe) / xe) ** 2
+    print(f"at one frequency (ka = {face_hears}): a cell at the edge keeps {D_e:.3f} of its power, so its gain is {np.sqrt(D_e / F_h):.2f}, not {1 / np.sqrt(F_h):.2f}")
+    print("accelerometers (not fetched) measure one rate of change beyond the sound as it comes; with flat noise they weigh the answer's high end, where it has little power")
+
+    def heat(q, f, rho, c):            # one-sided density a hertz at a point, in the quantity q
+        w = 2 * np.pi * f
+        Se = kT * w * w / (np.pi * rho * c * c * c ** 3)          # strain
+        return np.sqrt({"strain": Se, "pressure": (rho * c * c) ** 2 * Se, "velocity": c * c * Se, "displacement": c * c * Se / max(w * w, 1e-300)}[q])
+    unit = {"strain": "/sqrt(Hz)", "pressure": "Pa/sqrt(Hz)", "velocity": "m/s/sqrt(Hz)", "displacement": "m/sqrt(Hz)"}
+    kind = {"strain": "as it comes", "pressure": "as it comes", "velocity": "as it comes", "displacement": "summed once"}
+
+    print(f"\n=== at the sensor's own frequency: its noise against the block's heat in the same quantity, {T:g} K ===")
+    print("sensor   quantity (H160's kind)   frequency (Hz)   sensor's noise   Terfenol-D heat: at a point; over the face (share kept)   sensor over heat: point; face   Galfenol: point heat; sensor over face-heat")
+    own = {}
+    for name, q, n, f, (flo, fhi), face, src in SENSORS:
+        row = []
+        for mname, lam, Ms, rho, c in mats:
+            hp = heat(q, f, rho, c)
+            Fk = F_face(face, 2 * np.pi * f / c)
+            row.append((hp, hp * np.sqrt(Fk), Fk))
+        (h1, h1f, F1), (h2, h2f, F2) = row
+        own[name] = (n / h1, n / h1f, n / h2f)
+        print(f"{name:62s} {q:12s} ({kind[q]:11s})  {f:9.3g}   {n:.2e} {unit[q]:13s}   {h1:.2e}; {h1f:.2e} ({F1:.1e})   {n / h1:9.2e}; {n / h1f:9.2e}   {h2:.2e}; {n / h2f:9.2e}")
+
+    print(f"\n=== at a reading pulse's frequencies: the q a cell needs for 1 % (0.1 %) misread, strength 0.2, two rounds, {listeners} listeners ===")
+    print("reach = the share of the answer's power, in the sensor's own kind, inside the sensor's band ('reaches' 0.8 and up, 'in part' 0.2 to 0.8, 'no' under 0.2; "
+          "a sensor that does not reach is shown as if its noise held there, in brackets). q from heat alone is H161's (point listener, listening summed twice). "
+          "Heat and sensor together: each way of listening separately (root of the sum of squares of the two q's for that way), and the range a listener fitted "
+          "to the mixed noise lies in (from the root-sum-square of each one's best to the better way)")
+    g_face = face_gain("summed once", face_hears, face_at)
+    g_face_edge = face_gain("summed once", face_hears, face_at, edge=True)
+    print(f"the face for the heat column and the scaled rows: ka = {face_hears} at w = {face_at}; it gains {g_face:.3f} against the heat for a cell straight ahead, {g_face_edge:.3f} at the edge")
+    res = {}
+    for mname, lam, Ms, rho, c in mats:
+        Cm = rho * c * c
+        for Bk in (0.1, 0.03, 0.01):
+            K = Bk * Ms / (2 * C.mu_0)
+            tu = 1 / (gam * Bk)
+            dt = 0.5 * tu
+            hold = K / (1.5 * lam) / Cm
+            width = c * W * tu
+            amp = W * W / (4 * np.pi * rho_w) * hold                 # the answer at a listener per unit s'' (strain), q = 1
+            w2f = lambda w_: w_ / (2 * np.pi * tu)                        # w a time unit -> hertz
+            kf = face_at / tu / c                                          # wavenumber where the face has ka = face_hears
+            gain = np.sqrt(98.0 / listeners)
+            def q_ways(qty, n):                                            # q for 1 % and 0.1 %, each way of listening
+                kd = kind[qty]
+                if kd == "as it comes":
+                    ne = n / {"strain": 1.0, "pressure": Cm, "velocity": c}[qty]
+                    s1 = ne / np.sqrt(2 * dt) / (amp * a_top[kd]) * gain
+                else:
+                    ne = n / c                                             # displacement -> strain summed once
+                    s1 = ne / np.sqrt(2 * dt) / (amp * a_top[kd] * tu) * gain
+                return {way: (s1 / t1, s1 / t01) for way, (t1, t01) in tol[kd].items()}
+            def best(qw):
+                way = min(qw, key=lambda w_: qw[w_][0])
+                return qw[way][0], qw[way][1], way
+            hu = heat("displacement", w2f(1.0), rho, c)                    # flat: any frequency
+            qhw = q_ways("displacement", hu)
+            qh, qh01, _ = best(qhw)
+            print(f"\n{mname}, B_k = {Bk} T: time unit {tu * 1e12:.0f} ps, pulse width {width * 1e6:.2f} um; the answer's power 10-90 %: as it comes "
+                  f"{w2f(0.19) / 1e6:.0f}-{w2f(0.70) / 1e6:.0f} MHz, summed once {w2f(0.10) / 1e6:.0f}-{w2f(0.48) / 1e6:.0f} MHz; the face (ka = {face_hears} at w = {face_at}) "
+                  f"{2 * face_hears / kf * 1e6:.2f} um across")
+            print(f"   heat alone: displacement {hu:.2e} m/sqrt(Hz); q {qh:.2f} ({qh01:.2f}) listening summed twice, {qhw['as it comes'][0]:.2f} as it comes; "
+                  f"with the face {qh / g_face:.2f} straight ahead, {qh / g_face_edge:.2f} at the edge; H157 allows 1.0 / 1.33 / 1.78 (cells 2 / 3 / 4 widths apart)")
+            print("   sensor                                                          share, reach        its noise  best listening   q, sensor alone        with heat: as it comes; summed twice; fitted   sensor over heat (in q)")
+            def row(name, qty, n, sh, reach):
+                qsw = q_ways(qty, n)
+                qs, qs01, how = best(qsw)
+                both = {w_: np.sqrt(qhw[w_][0] ** 2 + qsw[w_][0] ** 2) for w_ in qsw}
+                lo, hi = np.sqrt(qh ** 2 + qs ** 2), min(both.values())
+                br = (lambda s: s) if reach != "no" else (lambda s: "(" + s + ")")
+                b_ac, b_st = both["as it comes"], both["summed twice"]
+                alone = f"{qs:.3g} ({qs01:.3g})"
+                together = f"{b_ac:.3g}; {b_st:.3g}; {lo:.3g} to {hi:.3g}"
+                ratio = f"{qs / qh:.3g}"
+                print(f"   {name:62s} {sh:4.2f} {reach:9s}  {n:.2e}  {how:14s}   {br(alone):22s} {br(together):46s} {br(ratio)}")
+                return qs, lo, hi
+            for name, qty, n, f, (flo, fhi), face, src in SENSORS:
+                kd = kind[qty]
+                sh = share(kd, 2 * np.pi * flo * tu, 2 * np.pi * fhi * tu)
+                reach = "reaches" if sh >= 0.8 else ("in part" if sh >= 0.2 else "no")
+                qs, lo, hi = row(name, qty, n, sh, reach)
+                res[(mname, Bk, name)] = (reach, sh, qs, qs / qh, lo, hi)
+            a_face = face_hears / kf
+            for name, prod in PER_AREA:
+                n = prod / (np.pi * a_face ** 2)
+                qs, lo, hi = row(name + ", scaled to the face", "pressure", n, 1.0, "(scaled)")
+                res[(mname, Bk, name)] = ("scaled", 1.0, qs, qs / qh, lo, hi)
+            res[(mname, Bk, "heat")] = (qh, qh01, qh / g_face, qh / g_face_edge)
+
+    print("\n=== a pressure sensor outside the block, coupled by water ===")
+    Zw = 1000.0 * 1500.0                                               # from memory
+    for mname, lam, Ms, rho, c in mats:
+        Zb = rho * c
+        Tp = 2 * Zw / (Zw + Zb)
+        for f in (88e6, 280e6):
+            hw = heat("pressure", f, 1000.0, 1500.0)
+            hb = heat("pressure", f, rho, c)
+            print(f"{mname}, {f / 1e6:.0f} MHz: the block's stress passes into water times {Tp:.3f}; the water's own heat {hw:.3f} Pa/sqrt(Hz) against the block's {hb:.3f}: "
+                  f"heat over answer {hw / Tp / hb:.2f} times what it is inside the block (and a sensor's own noise counts 1/{Tp:.3f} = {1 / Tp:.1f} times as much)")
+    print("\n=== sources ===")
+    for name, qty, n, f, fr, face, src in SENSORS:
+        print(f"{name}: {src}")
+    t = res[("Terfenol-D", 0.01, "silicon waveguide etalon SWED-40 (optical)")]
+    u = res[("Terfenol-D", 0.1, "laser Doppler vibrometer Polytec UHF-120")]
+    h = res[("Terfenol-D", 0.1, "heat")]
+    print(f"\nsummary: Terfenol-D 0.01 T, SWED-40: {t[0]} ({t[1]:.2f} of the power), q {t[2]:.3g} alone, {t[3]:.3g} times heat's, with heat {t[4]:.3g} to {t[5]:.3g}; "
+          f"UHF-120 at 0.1 T: {u[0]} ({u[1]:.2f}), q {u[2]:.3g}; heat at 0.1 T: {h[0]:.2f}, with the face {h[2]:.2f} (edge cell {h[3]:.2f})")
+    return res
 
 
 def third_curve_first_look():
@@ -10181,7 +10885,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block", "unlike_grains_against_the_heat", "sensor_noise_against_heat"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()

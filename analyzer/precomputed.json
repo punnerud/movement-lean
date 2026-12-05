@@ -11893,6 +11893,506 @@
    "cautions": "an estimate: one scalar wave, a point sensor, factors of a few from the sensor's face and size; H157's source law is for a clump small against the wavelength; a clump is many unlike grains (H126); the sensor's own noise is not looked up; material values as in H130, some from memory",
    "command": "python3 analyzer/hypotheses.py thermal_noise_of_the_block"
   },
+  "H162_unlike_grains_against_the_heat": {
+   "material": "Terfenol-D, B_k = 0.1 T, 300 K, 98 listeners, one read on a quiet block",
+   "grains_per_spread": 3000,
+   "sets": [
+    162,
+    15
+   ],
+   "clumps_per_N": 4000,
+   "one_grain_of_hold_1_q_1pct_0p1pct": {
+    "strength 0.2, knowing, summed twice": [
+     0.989,
+     1.314
+    ],
+    "strength 0.2, plain, summed twice": [
+     1.004,
+     1.334
+    ],
+    "strength 0.2, knowing, as it comes": [
+     1.088,
+     1.445
+    ],
+    "strength 0.2, plain, as it comes": [
+     1.03,
+     1.368
+    ],
+    "strength 0.3, knowing, summed twice": [
+     0.387,
+     0.514
+    ],
+    "strength 0.3, knowing, as it comes": [
+     0.276,
+     0.366
+    ]
+   },
+   "ratio_to_one_grain_1pct_strength_0.2_summed_twice_N1000": {
+    "holds 2 %": {
+     "exactly": [
+      0.991,
+      0.988
+     ],
+     "on average": [
+      0.992,
+      0.988
+     ],
+     "plain": [
+      0.992,
+      0.99
+     ]
+    },
+    "holds 5 %": {
+     "exactly": [
+      0.937,
+      0.937
+     ],
+     "on average": [
+      0.937,
+      0.938
+     ],
+     "plain": [
+      0.952,
+      0.953
+     ]
+    },
+    "holds 10 %": {
+     "exactly": [
+      0.75,
+      0.747
+     ],
+     "on average": [
+      0.754,
+      0.75
+     ],
+     "plain": [
+      0.908,
+      0.908
+     ]
+    },
+    "tilts 5 degrees": {
+     "exactly": [
+      1.021,
+      1.021
+     ]
+    },
+    "tilts 15 degrees": {
+     "exactly": [
+      1.165,
+      1.161
+     ],
+     "plain": [
+      1.174,
+      1.166
+     ]
+    }
+   },
+   "ratio_holds_10pct_turned_left_out_strength_0.2_summed_twice_N1000": {
+    "exactly": [
+     0.793,
+     0.799
+    ],
+    "on average": [
+     0.795,
+     0.801
+    ],
+    "plain": [
+     0.904,
+     0.905
+    ]
+   },
+   "ratio_holds_10pct_strength_0.2_summed_twice_N100": {
+    "exactly": [
+     0.757,
+     0.756
+    ],
+    "on average": [
+     0.794,
+     0.796
+    ]
+   },
+   "assumptions": "spread in the hold (K) alone, lambda and Ms equal for every grain; one read on a quiet block; friction 0.1; listener: H160's least-squares fit with level and slope; smooth read pulse (H160/H161 used straight lines 2 time units apart)",
+   "from_the_independent_check_h162_check_md": {
+    "best_linear_listener_one_grain_q_1pct": {
+     "0.2": 0.664,
+     "0.3": 0.205
+    },
+    "best_linear_listener_ratio_many_grains": {
+     "holds 5 %": {
+      "0.2": 0.959,
+      "0.3": 1.107
+     },
+     "holds 10 %, turned left out": {
+      "0.2": 0.857,
+      "0.3": 1.271
+     },
+     "tilts 15": {
+      "0.2": 1.174,
+      "0.3": 1.238
+     }
+    },
+    "H161_q_with_smooth_pulse": {
+     "0.2": 1.014,
+     "0.3": 0.356
+    },
+    "holds_10pct_turned_left_out_exact_ratio_0.2": 0.823,
+    "lowering_needed_over_slow_threshold_friction_0.05": 1.04
+   },
+   "ratio_on_average_listener_holds_5pct_strength_0.2_summed_twice": {
+    "N1": "never",
+    "N10": [
+     1.001,
+     1.013
+    ],
+    "N100": [
+     0.943,
+     0.944
+    ],
+    "N1000": [
+     0.937,
+     0.938
+    ]
+   },
+   "ratio_exact_listener_holds_5pct_strength_0.3_as_it_comes_N1000": [
+    1.169,
+    1.199
+   ],
+   "ratio_plain_listener_holds_5pct_strength_0.3_as_it_comes_N1000": [
+    3.394,
+    4.099
+   ],
+   "mean_grain_over_hold_1_strength_0.2_summed_twice": {
+    "holds 2 %": [
+     1.008,
+     1.011
+    ],
+    "holds 5 %": [
+     1.062,
+     1.061
+    ],
+    "holds 10 %": [
+     1.356,
+     1.365
+    ],
+    "tilts 5": [
+     0.98,
+     0.98
+    ],
+    "tilts 15": [
+     0.861,
+     0.864
+    ]
+   },
+   "relative_spread_one_grain_strength_0.2_summed_twice": {
+    "holds 2 %": [
+     0.121,
+     0.124
+    ],
+    "holds 5 %": [
+     0.323,
+     0.325
+    ],
+    "holds 10 %": [
+     0.859,
+     0.889
+    ]
+   },
+   "turned_by_one_read_of_3000_sets_162_15": {
+    "0.2": {
+     "holds 2 %": [
+      0,
+      0
+     ],
+     "holds 5 %": [
+      0,
+      0
+     ],
+     "holds 10 %": [
+      52,
+      60
+     ],
+     "tilts": [
+      0,
+      0
+     ]
+    },
+    "0.3": {
+     "holds 2 %": [
+      0,
+      0
+     ],
+     "holds 5 %": [
+      29,
+      28
+     ],
+     "holds 10 %": [
+      366,
+      365
+     ],
+     "holds 5 % tilts 5": [
+      22,
+      24
+     ],
+     "tilts": [
+      0,
+      0
+     ]
+    },
+    "0.39": {
+     "holds 2 %": [
+      149,
+      172
+     ],
+     "holds 5 %": [
+      749,
+      738
+     ],
+     "holds 10 %": [
+      1124,
+      1109
+     ],
+     "tilts": [
+      0,
+      0
+     ]
+    },
+    "written grains turned back": 0,
+    "firmest hold turned at 0.2, 0.3, 0.39": [
+     0.788,
+     0.883,
+     0.968
+    ]
+   }
+  },
+  "H164_sensor_noise_against_heat": {
+   "T_K": 300.0,
+   "listeners": 98,
+   "strength": 0.2,
+   "misread": "1 % (0.1 % in brackets where given)",
+   "mellen_check_dB_re_1uPa2_per_Hz_at_100kHz": {
+    "283K": 25.3,
+    "293K": 25.4,
+    "quoted": 25
+   },
+   "heat_displacement_at_a_point_m_per_rtHz": {
+    "Terfenol-D": 4.94e-18,
+    "Galfenol": 2.77e-18
+   },
+   "answer_power_percentiles_w_per_time_unit_from_check": {
+    "levels": [
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     0.9
+    ],
+    "as_it_comes": [
+     0.19,
+     0.28,
+     0.44,
+     0.61,
+     0.7
+    ],
+    "summed_once": [
+     0.1,
+     0.15,
+     0.21,
+     0.31,
+     0.48
+    ],
+    "share_above_w_1": 0.001
+   },
+   "face_ka2.6_one_frequency": {
+    "heat_power_kept": 0.335,
+    "gain_straight_ahead": 1.73,
+    "gain_edge_cell": 1.23
+   },
+   "face_ka2.6_over_spectrum_gain_vs_heat": {
+    "at_w_1.0": {
+     "straight": 1.077,
+     "edge": 1.027,
+     "check": 1.06
+    },
+    "at_w_0.70": {
+     "straight": 1.19,
+     "edge": 1.051,
+     "check": 1.13
+    },
+    "at_w_0.48": {
+     "straight": 1.448,
+     "edge": 1.065,
+     "check": 1.34
+    }
+   },
+   "sensor_over_heat_at_own_frequency_Terfenol_point_face": {
+    "piezo_AE_R15a_velocity_lower_bound": [
+     0.126,
+     0.468
+    ],
+    "PVDF_membrane_D1604": [
+     11.4,
+     56.7
+    ],
+    "SWED-40": [
+     0.264,
+     0.264
+    ],
+    "LDV_UHF-120": [
+     10100.0,
+     11100.0
+    ],
+    "stroboscopic_55fm": [
+     11100.0,
+     83100.0
+    ],
+    "heterodyne_Michelson_360fm": [
+     72800.0,
+     445000.0
+    ],
+    "shot_noise_Michelson_10mW_derived": [
+     117,
+     151
+    ],
+    "slow_light_FBG": [
+     5020.0,
+     5020.0
+    ],
+    "FBG_resonator_2010": [
+     5790.0,
+     5800.0
+    ],
+    "capacitive_PI_D100": [
+     4050000.0,
+     4050000.0
+    ]
+   },
+   "q_needed_heat_alone_summed_twice": {
+    "Terfenol-D_0.1": [
+     1.04,
+     1.52
+    ],
+    "Terfenol-D_0.03": [
+     0.57,
+     0.83
+    ],
+    "Terfenol-D_0.01": [
+     0.33,
+     0.48
+    ],
+    "Galfenol_0.1": [
+     0.11,
+     0.16
+    ],
+    "Galfenol_0.03": [
+     0.06,
+     0.09
+    ],
+    "Galfenol_0.01": [
+     0.04,
+     0.05
+    ]
+   },
+   "q_needed_heat_alone_as_it_comes": {
+    "Terfenol-D_0.1": 1.22,
+    "Terfenol-D_0.03": 0.67,
+    "Terfenol-D_0.01": 0.38
+   },
+   "q_needed_heat_with_face": {
+    "at_w_1.0": [
+     0.97,
+     0.53,
+     0.31
+    ],
+    "at_w_0.70": [
+     0.87,
+     0.48,
+     0.28
+    ],
+    "at_w_0.48": [
+     0.72,
+     0.39,
+     0.23
+    ],
+    "order": "Terfenol-D 0.1, 0.03, 0.01 T, straight ahead"
+   },
+   "reach_share": {
+    "SWED-40": {
+     "0.1T": 0.04,
+     "0.03T": 0.24,
+     "0.01T": 0.94
+    },
+    "PVDF_D1604": {
+     "0.1T": 0.01,
+     "0.03T": 0.02,
+     "0.01T": 0.07
+    },
+    "LDV_UHF-120": {
+     "0.1T": 0.85,
+     "0.03T": 1.0,
+     "0.01T": 1.0
+    }
+   },
+   "q_needed_sensor_alone": {
+    "LDV_UHF-120": {
+     "Terfenol-D_0.1": 10500.0,
+     "Terfenol-D_0.03": 5760.0,
+     "Terfenol-D_0.01": 3330.0,
+     "Galfenol_0.1": 2030.0,
+     "Galfenol_0.01": 642
+    },
+    "shot_noise_Michelson_10mW_derived": {
+     "Terfenol-D_0.1": 122,
+     "Terfenol-D_0.01": 38.5,
+     "Galfenol_0.01": 7.43
+    },
+    "SWED-40": {
+     "Terfenol-D_0.03": 0.042,
+     "Terfenol-D_0.01": 0.0728,
+     "Galfenol_0.01": 0.0107
+    },
+    "PVDF_D1604_if_it_reached": {
+     "Terfenol-D_0.01": 0.357
+    },
+    "micro_ring_scaled_to_face_w0.70": {
+     "Terfenol-D_0.01": 2.12,
+     "Galfenol_0.01": 0.129,
+     "over_heat_Terfenol-D_0.01": 6.43,
+     "over_heat_Galfenol_0.01": 3.61
+    }
+   },
+   "heat_and_SWED_Terfenol-D_0.01": {
+    "as_it_comes": 0.392,
+    "summed_twice": 0.565,
+    "fitted_range": [
+     0.337,
+     0.392
+    ]
+   },
+   "allowed_by_H157": {
+    "2_widths": 1.0,
+    "3_widths": 1.33,
+    "4_widths": 1.78
+   },
+   "water_coupling_Terfenol": {
+    "stress_transmission": 0.165,
+    "heat_over_answer_worse_by": 2.18,
+    "sensor_noise_counts_times": 6.0
+   },
+   "water_coupling_Galfenol": {
+    "stress_transmission": 0.129,
+    "heat_over_answer_worse_by": 3.81,
+    "sensor_noise_counts_times": 7.8
+   },
+   "at_77K_heat_q_Terfenol-D": [
+    0.53,
+    0.29,
+    0.17
+   ],
+   "at_77K_heat_and_SWED_0.01T": [
+    0.182,
+    0.208
+   ]
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

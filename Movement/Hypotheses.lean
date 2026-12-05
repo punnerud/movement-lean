@@ -1953,4 +1953,53 @@ theorem heat_noise_account :
     (0.316 : ℝ) ^ 2 < 0.1 ∧ (0.1 : ℝ) < 0.317 ^ 2 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! H162: a clump of many unlike grains read against the heat.
+
+`answer_convex_in_the_hold`: a grain's answer, written as a + b (k - 1) + c (k - 1)^2 in its hold k,
+averaged over two grains whose holds lie the same distance s on either side of 1, is a + c s^2:
+the first-order part cancels, and when c > 0 (the answer bends upward, as fitted: c about 21 to 39)
+the mean grain answers more than the grain of hold 1.
+
+`q_needed_scales`: a listener's misread depends on q m / sigma only (q the clump's strength, m the
+margin of its share, sigma the share's error at q = 1); two listeners or clumps that misread alike
+have q2 / q1 = (m1 sigma2) / (m2 sigma1). -/
+
+theorem answer_convex_in_the_hold (a b c s : ℝ) :
+    ((a + b * s + c * s ^ 2) + (a + b * (-s) + c * (-s) ^ 2)) / 2 = a + c * s ^ 2 := by
+  ring
+
+theorem mean_grain_answers_more (a b c s : ℝ) (hc : 0 < c) (hs : s ≠ 0) :
+    a < ((a + b * s + c * s ^ 2) + (a + b * (-s) + c * (-s) ^ 2)) / 2 := by
+  rw [answer_convex_in_the_hold]
+  have : 0 < s ^ 2 := lt_of_le_of_ne (sq_nonneg s) (Ne.symm (pow_ne_zero 2 hs))
+  nlinarith
+
+theorem q_needed_scales (q1 q2 m1 m2 s1 s2 : ℝ) (hm2 : m2 ≠ 0) (hs1 : s1 ≠ 0)
+    (hs2 : s2 ≠ 0) (hq1 : q1 ≠ 0) (h : q1 * m1 / s1 = q2 * m2 / s2) :
+    q2 / q1 = (m1 * s2) / (m2 * s1) := by
+  rw [div_eq_div_iff hs1 hs2] at h
+  rw [div_eq_div_iff hq1 (mul_ne_zero hm2 hs1)]
+  linear_combination -h
+
+/-! H164: the algebra behind the sensor-against-heat estimate (not built here; built on Modal later).
+
+`heat_pressure_is_mellen`: H161's strain spectrum kT w^2 / (pi C c^3) (one-sided, a hertz), turned
+into pressure by C = rho c^2 and with w = 2 pi f, is Mellen's thermal pressure 4 pi rho kT f^2 / c.
+
+`heat_displacement_is_flat`: the same spectrum turned into displacement (u = strain c / w for a wave
+of speed c) is kT / (pi rho c^3), with no frequency left in it: flat in displacement, which is the
+sound summed once. -/
+
+theorem heat_pressure_is_mellen (ρ c k f : ℝ) (hρ : ρ ≠ 0) (hc : c ≠ 0) :
+    (ρ * c ^ 2) ^ 2 * (k * (2 * Real.pi * f) ^ 2 / (Real.pi * (ρ * c ^ 2) * c ^ 3))
+      = 4 * Real.pi * ρ * k * f ^ 2 / c := by
+  have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
+  first | (field_simp; ring) | field_simp
+
+theorem heat_displacement_is_flat (ρ c k w : ℝ) (hρ : ρ ≠ 0) (hc : c ≠ 0) (hw : w ≠ 0) :
+    c ^ 2 * (k * w ^ 2 / (Real.pi * (ρ * c ^ 2) * c ^ 3)) / w ^ 2
+      = k / (Real.pi * ρ * c ^ 3) := by
+  have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
+  first | (field_simp; ring) | field_simp
+
 end Movement

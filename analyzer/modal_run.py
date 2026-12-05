@@ -40,7 +40,7 @@ DAILY_CAP = 4.50          # dollars a day; the limit asked for is 5, the rest is
 LEDGER = Path.home() / ".modal_spend_ledger.jsonl"
 LOCK = Path.home() / ".modal_spend_ledger.lock"
 SLOT_DIR = Path.home() / ".modal_slots"
-SLOTS = 4                 # launcher processes alive at once on this machine
+SLOTS = 8                 # launcher processes alive at once on this machine
 HERE = Path(__file__).resolve().parent
 
 CPU, MEM_GIB, MINUTES = 2.0, 8, 60
