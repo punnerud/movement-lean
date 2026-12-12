@@ -11,9 +11,10 @@ the revision of `lake-manifest.json`, so only the project's own files are compil
 
 The run gets a fixed number of cores and a hard memory limit, so its cost has a ceiling known before it
 starts: minutes x (cores x core rate + GiB x memory rate), the rates fetched from Modal at that moment.
-The run is refused if the workspace's spending today (Modal's own report, all apps in the workspace,
+The run is refused if this project's spending today (Modal's own report for its two apps, OWN_APPS,
 days counted in UTC) plus the ceilings of runs started here in the last three hours (they may not be in
-the report yet) plus this run's ceiling would pass DAILY_CAP. No GPU is ever asked for.
+the report yet) plus this run's ceiling would pass DAILY_CAP. Other projects in the same workspace are
+not counted (changed 12 Dec: the cap is for this project's own runs). No GPU is ever asked for.
 
 With --script a draft file inside analyzer/ is run instead of hypotheses.py (cwd analyzer/, PYTHONPATH set to
 it, so a draft can `from hypotheses import *`).
@@ -36,7 +37,8 @@ from pathlib import Path
 
 import modal
 
-DAILY_CAP = 4.50          # dollars a day; the limit asked for is 5, the rest is margin for the report's delay
+DAILY_CAP = 4.80          # dollars a day for this project's own apps; the limit asked for is 5
+OWN_APPS = ("analyzer-run", "lean-build")
 LEDGER = Path.home() / ".modal_spend_ledger.jsonl"
 LOCK = Path.home() / ".modal_spend_ledger.lock"
 SLOT_DIR = Path.home() / ".modal_slots"
@@ -126,8 +128,10 @@ def _modal(*a):
 
 
 def spent_today():
-    """(Modal's report for today over the whole workspace, ceilings of recent runs from here)."""
-    reported = sum(float(r["cost"]) for r in _modal("billing", "report", "--for", "today"))
+    """(Modal's report for today for this project's apps, ceilings of recent runs from here, whole workspace)."""
+    rows = _modal("billing", "report", "--for", "today")
+    reported = sum(float(r["cost"]) for r in rows if r.get("description") in OWN_APPS)
+    spent_today.workspace = sum(float(r["cost"]) for r in rows)
     recent, now = 0.0, time.time()
     if LEDGER.exists():
         for line in LEDGER.read_text().splitlines():
@@ -160,7 +164,8 @@ def take_slot():
 def main():
     if ARGS == ["--spent"] or not ARGS:
         reported, recent = spent_today()
-        print(f"today (UTC), whole workspace, Modal's report: ${reported:.4f}")
+        print(f"today (UTC), this project's apps, Modal's report: ${reported:.4f}   "
+              f"(whole workspace ${spent_today.workspace:.4f}, not counted)")
         print(f"ceilings of runs from here in the last three hours: ${recent:.4f}   daily cap: ${DAILY_CAP:.2f}")
         if not ARGS:
             print(__doc__)
