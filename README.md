@@ -9,7 +9,7 @@ This repository starts from a sailor's rule of thumb:
 
 It then follows the idea down to the molecular scale (billiard-ball collisions, spinning molecules, diffusion), on to the heat equation, and across to quantum mechanics (the Schrödinger equation, Bohr's electron orbits, and a test of whether spin can be a circulation at light speed). Each step is proved formally in [Lean 4](https://lean-lang.org/) with [Mathlib](https://github.com/leanprover-community/mathlib4).
 
-The proofs are in [`Movement/`](Movement): [`Basic.lean`](Movement/Basic.lean) (sections 1–3), [`Heat.lean`](Movement/Heat.lean) (4), [`Quantum.lean`](Movement/Quantum.lean) (5) [`Bohr.lean`](Movement/Bohr.lean) (6), [`Spin.lean`](Movement/Spin.lean) (7), [`Rotation4D.lean`](Movement/Rotation4D.lean) (8), [`Waveguide.lean`](Movement/Waveguide.lean) (9) [`Atoms.lean`](Movement/Atoms.lean) (10), [`Forces.lean`](Movement/Forces.lean) (11), [`Spectrum.lean`](Movement/Spectrum.lean) (12) and [`Thermal.lean`](Movement/Thermal.lean) (2c, and the oscillator, transport and superconductor theorems used in 10). There is no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The proofs are in [`Movement/`](Movement): [`Basic.lean`](Movement/Basic.lean) (sections 1–3), [`Heat.lean`](Movement/Heat.lean) (4), [`Quantum.lean`](Movement/Quantum.lean) (5) [`Bohr.lean`](Movement/Bohr.lean) (6), [`Spin.lean`](Movement/Spin.lean) (7), [`Rotation4D.lean`](Movement/Rotation4D.lean) (8), [`Waveguide.lean`](Movement/Waveguide.lean) (9) [`Atoms.lean`](Movement/Atoms.lean) (10), [`Forces.lean`](Movement/Forces.lean) (11), [`Spectrum.lean`](Movement/Spectrum.lean) (12) and [`Thermal.lean`](Movement/Thermal.lean) (2c, and the oscillator, transport and superconductor theorems used in 10) and [`Reversible.lean`](Movement/Reversible.lean) (13). There is no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -755,11 +755,48 @@ The gap ratio is the smaller of two neighbouring gaps divided by the larger; it 
 - **The match is not exact at this height.** The zeros lie 3.7 error bars above the complex Hermitian matrices. The first and second half of the zeros give the same value, so within this range it is not visibly closing.
 - **None of this is evidence of proof.** The count shows that the first 4519 zeros are on the line, numerically and without rigorous error bounds. Statistics that resemble an operator's do not produce the operator.
 
+## 13. A simulator that runs backwards exactly
+
+Section 2 proves the collision formulas over the real numbers. A simulator works with integers (fixed point) and has
+to round:
+
+`v₁ = ⌊((m₁ − m₂)u₁ + 2m₂u₂) / M⌋`, `v₂ = ⌊((m₂ − m₁)u₂ + 2m₁u₁) / M⌋`, `M = m₁ + m₂`.
+
+Rounding throws information away, so one would expect that running such a simulation backwards needs every
+rounding remainder stored. [`Reversible.lean`](Movement/Reversible.lean) proves that it does not:
+
+| Theorem | Statement |
+|---|---|
+| `collideInt_rel` | The relative velocity still reverses exactly after rounding: `v₁ − v₂ = u₂ − u₁`. Both velocities therefore have the same remainder `r`. |
+| `collideInt_momentum` | Rounding costs momentum `r`, with `0 ≤ r < M`, and nothing else. |
+| `uncollide_collide` | `r` can be recomputed from the outgoing velocities alone, `r ≡ M v₁ − 2(m₁v₁ + m₂v₂) (mod M)`, and the explicit inverse `uncollideInt` returns `(u₁, u₂)`. |
+| `collideInt_injective` | So the rounded collision is injective on `ℤ²`: two different pasts never give the same present. |
+| `collideInt_equal_masses` | Equal masses swap velocities exactly, with no rounding (`equal_masses_swap` on `ℤ`). |
+| `unstep_step` | A whole time step (collisions on any list of pairs, then every particle moves `x ↦ x + v`) is undone exactly by moving back and un-colliding the same pairs in reverse order. |
+
+The only thing a time step forgets is *which* pairs collided. The simulator
+[`rev_sim.py`](https://github.com/punnerud/rretl-llm/blob/main/rev_sim.py) in the companion repository
+[rretl-llm](https://github.com/punnerud/rretl-llm) keeps just that, as one bit per pair that could have collided
+either way. It runs 64 particles of masses 1 and 4 on a ring, with integer positions and velocities:
+
+| Test | Result |
+|---|---|
+| Random collisions checked with exact fractions against `elastic_formulas`, `equal_masses_swap` and `energy_transfer_fraction`, with momentum and energy conserved | 20 000 of 20 000 |
+| Exhaustive search for other integer pasts of the same outcome (masses 1:1 to 4:131) | exactly 1 every time |
+| 20 000 steps, 9 420 collisions: mean energy of the light and the heavy kind | 0.5 and 0.125 at the start, 0.27 and 0.35 at the end (energy flows to the colder kind, as in section 2c) |
+| Bits kept to run backwards | about 1.2 per step (24 kbit in all); a full log of remainders and pairs would be about 19 KiB |
+| Rewind from the last state, with those bits | bit for bit, after 1, 100 or 20 000 steps |
+| Rewind without them | 2 of 128 numbers wrong after 1 step, 90 after 100 steps, all after 1 000 |
+
+Lean's `/` and `%` on `ℤ` round towards −∞ for a positive divisor, as Python's `//` and `%` do, and
+`#eval collideInt 1 4 5 (-3)` gives `(-8, 0)` in both.
+
 ## What is *not* proved here
 
 - That deterministic hard-sphere collisions in a gas actually *produce* a random walk, or that colliding molecules keep uncorrelated velocities (the assumption behind section 2c). This is the hard part of statistical mechanics.
 - The factor 5/2 between heat conduction and viscosity, the Lamb formula for magnetic shielding, and anything about superconductivity beyond the decay of the field: pairing, the isotope effect and the flux quantum are not here.
 - That the random-walk distribution converges to the heat kernel *as a distribution*. Section 4 now proves that every Fourier mode converges (`walk_mode_tendsto`); the step from there to the distributions themselves (Lévy's continuity theorem) is not formalised here.
+- That the one-bit-per-ambiguous-pair encoding in section 13 reconstructs the list of collisions. `unstep_step` takes the list as given; the encoding is checked numerically in `rev_sim.py`, not proved.
 - The Schrödinger equation with a potential, beyond two special cases: a constant potential (section 10, diffusion with reaction) and the ground state of the oscillator. Nothing about measurement. Section 7 is algebra about a classical model of spin; it does not formalise quantum spin itself.
 
 See [*Where this leads*](https://punnerud.github.io/movement-lean/#further) on the website for the connection to the Boltzmann and Navier–Stokes equations.
