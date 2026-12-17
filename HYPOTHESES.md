@@ -185,6 +185,7 @@ Ideas raised while working on this repository, each with what it predicts, how i
 | H175 | H42's leftover 10–20 % between waves and classical ensemble is a swing of one level's sudden change, not a fading correction | **holds** (found after the first run, then foretold): one level's freed share swings about the orbit's 0.0405 as (11.8/n)·sin(0.2546 n − π/2), all three numbers foretold (period 1/0.0405 = 24.7; a free fit on n = 70–130: 24.76 and 11.8/n; the full integral fits n = 16–130 to rms 0.0075); the packet at the passage equals its middle level to 0.01: waves/ensemble 0.99, 1.18, 1.07, 0.93 at n = 30–120 (box level at zero split; 1.04 and 1.17 raw); "shrinks steadily" **refuted** |
 | H176 | H64's two thresholds derived: the plate's push pulls the pendulums into step through the size of their swing (Kuramoto with a lag, coupling ∝ (m/M)·b/μ′) | **mass threshold holds**: all lock below M = 260 to 300 and 300 to 350 against 274 and 347 foretold; **swing threshold refuted as a threshold**: seed 19 changes at turning angle 0.59 to 0.60 as foretold (0.593 to 0.603), seed 20 at 0.64 to 0.70; the start decides below 0.65 (twelve draws: 1, 2, 7, 12 of 12 in step at 0.56, 0.62, 0.68, 0.74); in the averaged equations the cancelling state of exactly ten dies at 0.650 (evenly spread) to 0.801 (two groups); in the full equations 0.612 and 0.780, and the evenly spread state is weakly unstable at every swing; derived mass threshold good to about 15 % (variants 245 to 364); Lean `bell_threshold_factor`, `cancelling_unstable`, `swing_threshold_small` |
 | H177 | H14a's excess over `ρ^(−1/4)` carried to zero grid spacing: part grid, part a real excess of the finite taper's top, `5.623 (1 + b − 8.91 b²)` with `b = βσ = κ(c_tip − 1)σ/16` | **holds**: limits 5.7951, 5.6897, 5.6472 for tapers 3, 10, 30 (grid, order 2.00, reached only from h = 2.5e-4) against 5.7951, 5.6897, 5.6472 solved by frequencies, 3.05, 1.18, 0.42 % above the rule; first order 5.874, 5.698, 5.648 (taper 3 misses by 1.3 %, explained by the second order); the energy that comes through is at or below the rule; the grid added 0.07 to 0.35 at H14a's spacing |
+| H179 | NbP ribbons (1.5 nm) get less resistive as they narrow (18 ± 4.1 μΩ cm at 6 nm) through surface and edge states insensitive to roughness | **partly refuted**: a two-channel model fitted to the films foretells 24.8 μΩ cm and a fall to 0.83, against 0.49 measured; matching needs walls 2.6–5.2× a surface's share. The measured stack is flat in width (0.00 [−0.29, 0.29] nm), so the whole fall is the seed taken off (seed held wide: flat). 10 nm NbP is flat, its stack rises. Copper's classical model gives 26–66 at 6 × 1.5 nm with grains the size of the thickness (11–84 over all settings tried). The paper itself needs a side-wall factor of 3, 1 and 1/3 at 1.5, 5 and 10 nm. A Weyl lattice falls only in steps of quantised channels (also with arcs on the top and bottom only), and is hurt more than a metal by a disordered skin (4–40× against 1.6–7.5× at T = 4) |
 
 ## Tested earlier
 
@@ -4778,3 +4779,246 @@ So H14a's excess was two things: the grid (second order, +0.07 to +0.35 at H14a'
 Not tested and so not claimed: the third order of the correction (only fitted); tapers shaped otherwise than exponentially (the spikes at the ends are a property of this taper); a string with loss.
 
 Status row:
+
+## H179. NbP ribbons that get better as they narrow: copper's size effect, a two-channel model from the films, and a Weyl lattice
+
+*Statement:* Su et al. (Nature, Nov 2026, doi 10.1038/s41586-026-11288-8) made NbP ribbons 1.5 nm thick, down to about 6 nm wide, by etching. They report 18 ± 4.1 μΩ cm at room temperature at about 9 nm², lower than metals of that size, and a resistivity that falls as the ribbon narrows, unlike copper. They put this down to the growing share of surface and edge states. The press adds that this conduction is "surprisingly insensitive" to roughness and oxidation, with "less backscatter due to spin-momentum locking". The film paper before it (Khan et al., Science 387, 62, 2025, arXiv 2409.17337) found noncrystalline NbP films more conductive as they thin, about 34 μΩ cm at 1.5 nm. It split the films' conductance into a bulk part and a surface part (surface density about 10¹⁶ cm⁻², surface mobility 9.4 ± 3.0 cm²/Vs at 5 K). In both papers the NbP figure is what is left after the Nb seed layer under it is taken off as a parallel conductor, with the seed measured on separate samples.
+
+The numbers used here:
+- **Ribbons.** The ribbon paper's own source data (Stanford Digital Repository, doi 10.25740/dc607yq7436, CC BY), read 17 Dec 2026:
+  - the seed ribbons alone (3.4 nm Nb);
+  - the stack (NbP on the seed) at NbP thicknesses 1.5, 5 and 10 nm;
+  - the NbP layer as extracted;
+  - resistance against length at five widths;
+  - the paper's copper line.
+- **Films.** Digitised by eye from the film paper's figures, to about 2 % of full scale:
+  - Fig. 1E, six thicknesses from 1.5 to 80 nm;
+  - Fig. 3D at 300 K, the Hall bars of 4.3 to 80 nm;
+  - Fig. 3F, the paper's own split into bulk and surface.
+
+  The independent check found that a pixel digitisation (circle and tick detection) agrees within 2 %. Fig. 1E and the log-scale Fig. 1F of the same paper differ by 9 % at 4.3 nm and at 18 nm; the foretold fall (0.82 to 0.83) does not change with either.
+- **Copper.** Bulk 1.7 μΩ cm and mean free path 39 nm, and an epitaxial Cu(001) layer about 10 nm thick at 3.48 ± 0.26 μΩ cm. All three are from Milosevic and Gall, IEEE TED 66, 2692 (2019).
+- **The paper's own text.** The article is behind a paywall, but its Supplementary Information is open (read 17 Dec 2026). It says:
+  - the seed was taken off with a Fuchs–Sondheimer and Mayadas–Shatzkes fit to the bare seed ribbons, tending to 56.3 μΩ cm at large width (Supplementary Note 1);
+  - the flat stack is itself part of the argument: a seed only capped by NbP would still get worse as it narrows, so a channel not hurt by the walls must be present (Supplementary Note 2);
+  - for 10 nm NbP "ρ_NbP increases as width is decreased below ~30 nm" (Supplementary Note 2);
+  - the side walls need r_s ≈ 3, 1 and 1/3 times the top and bottom surfaces' conductance at 1.5, 5 and 10 nm, where r_s is defined as q is here (Supplementary Note 2);
+  - about 7 nm of side-wall oxide in all is taken off the width, and the width carries a standard error of 1.2 nm (Supplementary Note 4);
+  - "the conductance of the Nb seed layer within NbP/Nb stacks cannot be independently measured … the extracted NbP resistivity relies, by necessity, on the model used" (caption of Supplementary Fig. 19, whose Pt/Nb control stacks vary in thickness, not width).
+
+The test has three parts:
+- **(copper)** Fuchs–Sondheimer on all four walls of a rectangular line, done as Chambers' path integral with the walls crossed again and again by mirror images, plus Mayadas–Shatzkes grains.
+- **(film)** A two-channel model. A bulk channel with its own size effect (mean free path 0 to 2 nm) is joined by a sheet conductance on every surface. It is fitted only to the films and then used to foretell the ribbons.
+- **(lattice)** A tight-binding Weyl semimetal against a plain cubic metal, in ribbons a few sites thick:
+  - the Weyl model is two blocks of the textbook two-band model, one the time reverse of the other, joined by a term λ s_x σ_y;
+  - so time reversal is kept, inversion is broken and the arc states on a wall come in pairs of opposite spin running opposite ways;
+  - Anderson disorder U, and two kinds of rough wall: 30 % of the wall sites removed, or an extra disorder of width 3 on the outer layer;
+  - conductance by recursive Green's functions with clean leads, and resistivity from the slope of the mean resistance against length.
+
+Predictions, written before the first run:
+1. **Copper.**
+   - The rectangle code gives the film formula when the width is large, and 1 at p = 1.
+   - A 10 nm epitaxial film comes out at 2.4 to 2.9 times bulk at p = 0, so the measured film needs p ≈ 0.2 to 0.4.
+   - At 6 × 1.5 nm copper is 20 to 80 μΩ cm with grains, and at 6 × 10 nm it is 8 to 20. It always rises as the line narrows.
+   - The paper's copper line (10.9 at 100 nm²) is met within 30 %.
+2. **Film fit.**
+   - Fitted to the Hall bars, the bulk comes out at 270 to 300 μΩ cm and the surface at 0.007 to 0.008 S.
+   - That fit foretells about 20 μΩ cm at 1.5 nm against 34 to 36 seen.
+   - Fitted to Fig. 1E, the surface comes out at 0.004 to 0.005 S.
+3. **The ribbons foretold, with no further fit.** Each side wall is a sheet with half the films' surface conductance.
+   - 25 to 32 μΩ cm at 6.2 × 1.5 nm, which is outside 18 ± 4.1.
+   - A fall of only 15 to 25 % from the wide ribbon, against about 50 % in the data.
+   - The walls would need 3 to 6 times a surface's share. That is not plausible as the same kind of surface.
+4. **The 10 nm series.**
+   - Its trend has the opposite sign to the 1.5 nm series, or none.
+   - Sheet walls foretell a fall there.
+   - A dead side layer of 1 to 3 nm can mend 10 nm but then spoils 1.5 nm.
+5. **The seed.**
+   - The 1.5 nm stack is flat within ±5 %.
+   - With the seed held at its wide value, the extracted NbP falls by under 20 %.
+6. **Lattice checks.**
+   - The clean transmission equals the count of ribbon states (to 10⁻⁶).
+   - Time reversal holds, with nodes at kx = ky = 0, cos kz = c₀.
+7. **Lattice metal.**
+   - With smooth walls the resistivity is flat in width, within 25 % for W ≥ 6.
+   - Rough walls raise it 1.5 to 3 times at W = 4 and under 1.3 times at W = 24.
+8. **Lattice Weyl (λ = 0.3).**
+   - At T = 2 and E = 0.1 the resistivity falls by at least 30 % from W = 24 to 4. At T = 4 the fall is weaker but still a fall, so there is no 10 nm reversal.
+   - Rough walls raise it less than the metal: under 1.3 times at W = 4.
+   - With λ = 0 the slope is smaller still.
+
+*Test:* in analyzer/, four commands:
+- `python3 -c "import hypotheses as h; h.semimetal_wires(part='copper,film,lattice_check', qt_T=(2,4,6), qt_E=(0.1,0.4,0.7))"` (5 min on 2 cores);
+- `python3 -c "import hypotheses as h; h.semimetal_wires(part='lattice', qt_models=('weyl2',), qt_T=(4,), qt_W=(4,6,8,12,16), qt_E=(0.1,0.4,0.7), qt_U=(1.0,), qt_rough=('smooth','rm0.3','lay3'), draws=32, Lmax=160, Lstep=10)"` (14 min). The same was run with T = 2 (W to 24, U 1 and 2), T = 4 with U = 2, and T = 6 (W to 12);
+- `python3 -c "import hypotheses as h; h.semimetal_wires(part='lattice', qt_models=('metal',), qt_metal_E=(-2.15,-4.1), qt_T=(2,4,6), qt_W=(4,6,8,12,16,24,32), qt_U=(1.0,2.0), qt_rough=('smooth','rm0.3','lay3'), draws=32, Lmax=160, Lstep=10)"`;
+- `python3 -c "import hypotheses as h; h.semimetal_wires(part='lattice', qt_models=('weyl2','weyl1'), qt_lam=(0.0,0.8), qt_T=(4,), qt_W=(4,6,8,12,16), qt_E=(0.1,0.4), qt_U=(1.0,), qt_rough=('smooth','rm0.3'), draws=32, Lmax=160, Lstep=10)"`.
+
+Repeats:
+- seed 2 for the core settings;
+- seed 5 with lengths to 240, the slope fitted from 60 and η = 10⁻⁷.
+
+Each setting has 32 draws.
+
+*Result:*
+
+**Copper**, μΩ cm, grains as large as the thinner side. "sum" adds the excesses; "chain" lets the walls act on the mean free path the grains leave, and gives the same within 2 to 8 %:
+
+| height | p | grains | w 6 | 10 | 20 | 50 | 100 | 300 |
+|---|---|---|---|---|---|---|---|---|
+| 1.5 nm | 0 | none | 25.4 | 22.2 | 19.4 | 17.4 | 16.7 | 16.2 |
+| | 0 | R 0.2 | 40.2 | 37.0 | 34.2 | 32.2 | 31.5 | 31.1 |
+| | 0.5 | none | 11.4 | 10.2 | 9.1 | 8.4 | 8.2 | 8.0 |
+| | 0.5 | R 0.4 | 50.8 | 49.6 | 48.5 | 47.8 | 47.6 | 47.4 |
+| 10 nm | 0 | none | 10.0 | 8.1 | 6.4 | 5.3 | 4.9 | 4.7 |
+| | 0 | R 0.4 | 20.0 | 14.0 | 12.4 | 11.3 | 10.9 | 10.7 |
+| | 0.5 | R 0.2 | 9.0 | 6.7 | 6.0 | 5.6 | 5.4 | 5.3 |
+
+Checks against the sources:
+- The rectangle meets the film formula to 0.11 % or better.
+- The 10 nm film at p = 0 comes out at 4.57. The measured 3.48 ± 0.26 needs p = 0.24 to 0.41.
+- The paper's copper line, against a square line with p = 0 and grains R 0.2 (p = 0.5 and R 0.4 in brackets):
+
+| cross-section | paper's line | model |
+|---|---|---|
+| 100 nm² | 10.9 | 10.3 (10.4) |
+| 389 nm² | 6.4 | 6.1 (6.2) |
+| 960 nm² | 4.5 | 4.5 (4.6) |
+
+**The films and the ribbons**, μΩ cm at 300 K. The film fits, with a bulk mean free path of 1 nm; 0 and 2 nm change G_s by 4 % and ρ_b by under 0.2 %:
+
+| fitted to | ρ_b | G_s (S) | ρ at 1.5 nm, model/data | ribbon 6.2 × 1.5 foretold | 6.2 over 250 nm, foretold |
+|---|---|---|---|---|---|
+| Fig. 1E (1.5 to 80 nm) | 230 | 0.0045 | 30/36 | 24.8 | 0.83 |
+| Fig. 3D (Hall bars, 4.3 to 80 nm) | 254 | 0.0069 | 20.4/36 | 16.7 (wide 20.4) | 0.82 |
+| the paper's own split | about 280 | 0.0073 | | | |
+
+The ribbons as measured. The trend is the b/a of 1/ρ = a + b/w, in nm with 95 % bootstrap limits; a positive value means the ribbon falls as it narrows:
+
+| series | under 12 nm | 12–25 | 25–45 | 45–90 | 90–160 | over 160 | b/a |
+|---|---|---|---|---|---|---|---|
+| NbP 1.5 nm (extracted) | 20.4 | 25.3 | 27.7 | 30.1 | 35.9 | 36.4 | +5.70 [4.99, 7.00] (a) |
+| stack 1.5 nm (measured) | 53.7 | 54.8 | 53.8 | 52.9 | 54.7 | 53.6 | 0.00 [−0.29, 0.29] |
+| NbP 5 nm | – | 54.2 | 53.0 | 57.7 | 62.6 | 61.1 | +2.60 [1.72, 4.01] |
+| stack 5 nm | – | 69.6 | 63.7 | 64.9 | 65.8 | 63.6 | −1.36 [−1.81, −0.76] |
+| NbP 10 nm | – | 96.8 | 93.8 | 89.3 | 97.8 | 96.5 | −0.40 [−1.09, 0.44] |
+| stack 10 nm | – | 100.6 | 94.0 | 86.5 | 89.8 | 86.9 | −3.02 [−3.43, −2.56] |
+
+(a) The fit is unweighted, so the wide ribbons pull on it. The independent check found +8.3 [6.9, 10.4] when weighted with the paper's own error formula and a fitted scatter.
+
+The 7 narrowest over the 7 widest:
+- NbP: 0.56 (20.4/36.3) at 1.5 nm, 0.88 at 5 nm, 1.00 (97.1/97.3) at 10 nm;
+- stack: 1.01, 1.10 and 1.17.
+
+The 1.5 nm stack checked by length: its resistance against length at 43, 64, 108, 185 and 305 nm gives 53.3 to 53.9 μΩ cm, assuming the stack is 4.9 nm thick.
+
+The paper's extraction comes back to the digit with the seed taken as 63.3 + 1008/w μΩ cm (a fit to the seed ribbons alone; 186 measured at 8.6 nm, 226 by the fit at 6.2 nm). This is an unweighted A + B/w fit, not the Fuchs–Sondheimer and Mayadas–Shatzkes curve the paper describes, which tends to 56.3 rather than 63.3. The independent check found that every implied seed lies within 0.23 μΩ cm of it. It also found that other smooth fits to the seed ribbons (A + B/wⁿ, A + B/w + C/w², the paper's own form) give the same fall: 0.57 to 0.58 for the 7 narrowest over the 7 widest, against 1.02 with the seed held wide.
+
+The paper's ± 4.1 is 23 % of 18. Of that, 19 % is the 1.2 nm width error on a 6.2 nm ribbon, carried through its formula (the independent check redid it: 17.95 ± 4.23). It does not include the choice of seed model.
+
+The 1.5 nm NbP under other choices of seed:
+
+| seed taken as | narrowest | mean under 12 nm | over 160 nm | b/a (nm) |
+|---|---|---|---|---|
+| the fit, as the paper | 18.0 | 20.4 | 36.4 | +5.70 |
+| its rise halved | 20.0 | 23.2 | 38.0 | +4.90 |
+| held at its wide value | 33.4 | 40.2 | 39.9 | +0.01 [−0.67, 0.77] |
+
+What the walls must carry to match the 1.5 nm ribbons (a fit to the ribbons, not a foretelling):
+- q = 2.6 times a surface's share through the Fig. 1E fit, with an rms misfit of 13 % against a scatter of 6 %.
+- 3.8 times from the ribbons alone, where 1/ρ = a + b/w gives an edge of 0.0124 S nm, which is 0.0083 S per nm of a 1.5 nm wall.
+- The independent check found 4.6 to 5.2 times when matched at the narrow end instead of over all ribbons (7 narrowest over 7 widest, or the 6.2 nm ribbon over the wide mean).
+- The paper itself fits r_s ≈ 3 at 1.5 nm, 1 at 5 nm and 1/3 at 10 nm. So the wall factor it needs changes ninefold with thickness and is not a property of one kind of surface.
+
+At the films' surface mobility scaled to 300 K (2.9 cm²/Vs, from G_s(300 K)/G_s(5 K) = 0.0073/0.024), that is:
+- as a density: 2.5 to 3.6 × 10²³ cm⁻³ in a 0.5 nm skin, against about 8.5 × 10²² for copper (from memory);
+- as a mobility: 7 to 11 cm²/Vs at half the paper's surface density per wall.
+
+As a check of the paper's numbers: e·n_s·μ_s = 0.015 S against 0.024 S read from its Fig. 3F at 5 K.
+
+The shapes ρ(w)/ρ(wide):
+- **Sheet walls** foretell 0.58 at the narrowest 10 nm ribbon against 1.02 measured. No dead layer up to 3 nm brings it over 0.71.
+- **Edges as lines** of fixed conductance with a dead layer of 1 nm fit 10 nm (rms 0.063 against a scatter of 0.036), but then put 1.5 nm at 0.68 against 0.49.
+- **Jointly over 1.5, 5 and 10 nm**, sheet walls do best at q = 1, d = 0 (rms 0.127). Lines do best at g = 0.030 S nm with d = 2.5 nm (rms 0.073, scatters 0.036 to 0.058). That d is the edge of the allowed range and leaves 1.2 nm of the 6.2 nm ribbon.
+
+**The lattice** (h/e² × site; U = 1; length 10 to 160 sites; 32 draws). With smooth walls, ρ(W) is given; for rough walls the factor over smooth (removed sites / disordered layer):
+
+| | W 4 | 6 | 8 | 12 | 16 | 24 | 32 |
+|---|---|---|---|---|---|---|---|
+| metal T 4, E −2.15, smooth | 0.029 | 0.056 | 0.045 | 0.048 | 0.044 | 0.043 | 0.043 |
+| rough over smooth | localised | 9.3 / 7.5 | 4.9 / 3.7 | 2.6 / 2.5 | 2.2 / 2.0 | 1.8 / 1.6 | 1.6 / 1.5 |
+| Weyl T 4, E 0.4, smooth (seed 179; seed 2) | 0.041; 0.041 | 0.019; 0.018 | 0.023; 0.022 | 0.064; 0.063 | 0.054; 0.055 | | |
+| rough over smooth | 1.6 / 17 | 2.5 / 40 | 1.4 / 16 | 0.9 / 4.1 | 1.3 / 5.9 | | |
+| Weyl T 4, E 0.1, smooth (179; 2; 5 at length 240) | 0.023; 0.025; 0.020 | 0.018; 0.021 | 0.012; 0.016; 0.015 | 0.016; 0.019 | 0.028; 0.020; 0.029 | | |
+| Weyl T 6, E 0.4, smooth | 0.021 | 0.016 | 0.021 | 0.059 | | | |
+| Weyl T 2, E 0.4, smooth | 0.004 | 0.003 | 0.025 | 0.046 | 0.035 | 0.049 | |
+
+Clean channels for the Weyl ribbons at T = 4, E = 0.4: 4, 6, 6, 6 and 8 at W 4 to 16, of which 4, 5, 5, 3 are wall states at W 4, 8, 16. At T = 2, E = 0.1 there are only 2, both wall states, at every width. There the ribbon is near ballistic for W ≥ 6, with mean conductance 1.99 to 2.00 of 2 at length 160 sites. That holds at U = 1 with smooth walls, with removed sites and with a disordered layer, and at U = 2 with smooth walls and removed sites from W 8. At U = 2 with a disordered layer it holds only from W 16 (1.30 to 1.76 at W 6 to 12). At W = 4 the two walls meet and it localises.
+
+Variants at T = 4, E = 0.1, removed sites over smooth, at W 6 to 16:
+- λ = 0: 0.6 to 0.85;
+- λ = 0.8: 1.4 to 4.0;
+- the two-band model alone (time reversal broken): 0.5 to 0.8.
+
+**(1) holds.**
+
+**(2) holds in part.**
+- The Hall-bar fit gives a bulk of 254 μΩ cm, not 270 to 300, and a surface of 0.0067 to 0.0070 S. It foretells 20.4 at 1.5 nm against 36.
+- The Fig. 1E fit gives a surface of 0.0043 to 0.0046 S, as foretold. Even so, no single sheet conductance fits Fig. 1E: 30 against 36 at 1.5 nm, 69 against 58 at 4.3 nm.
+
+**(3) holds.**
+- The foretold ribbon is 24.8 at 6.2 × 1.5 nm, against the paper's 18 ± 4.1. Its fall is 0.83 of the wide ribbon against 0.49 measured.
+- The walls must carry 2.6 to 3.8 times a surface's share: 4.6 to 5.2 matched at the narrow end (the independent check), and about 3 by the paper's own fit. As a density at the films' own mobility that is 3 to 4 times copper's; as a mobility at their density it is 2.5 to 3.6 times theirs.
+- The Hall-bar fit lands at 16.7 for the 6.2 nm ribbon, inside 18 ± 4.1, but for the wrong reason: it puts the wide ribbon at 20 against 36.
+
+**(4) holds as to the data and the sheet walls; the mending by a dead layer is refuted.**
+- The 10 nm NbP as the paper extracts it is flat (7 narrowest 97.1, 7 widest 97.3), though the paper's text says it rises below about 30 nm. It rises only against a dip in the 45–90 nm bin (89.3). What rises as it narrows is the 10 nm stack, from 87 to 101.
+- The widths already have about 7 nm of side-wall oxide taken off, so a dead layer of 2.5 nm per wall would come on top of that.
+- No sheet-wall model with a dead layer fits 10 nm.
+- Edges as lines plus a dead layer fit the three thicknesses only at d = 2.5 nm, the edge of the range, with an edge 2.4 times the 1.5 nm ribbons' own.
+
+**(5) holds, and more strongly than foretold.**
+- The 1.5 nm stack is flat to ±2 % from 6 to 290 nm, by width and by length.
+- With the seed held at its wide value, the extracted NbP is flat as well (+0.01 nm).
+- The whole fall from 36 to 18 is the same statement as "the stack stays flat while a bare seed ribbon's resistivity triples". Whether the seed under NbP narrows as a bare seed ribbon does cannot be measured, as the paper itself says. Its Pt/Nb controls check the subtraction against thickness, not width.
+- The paper reads the flat stack the other way: a seed only capped by NbP would still get worse as it narrows. That holds only if the seed under NbP has the bare seed's wall scattering, which is the same untested assumption.
+
+**(6) holds.** The clean transmission equals the state count to 10⁻⁶. The recursion agrees to 10 digits with a direct inversion of the whole device. Time reversal holds to 0, and the nodes sit at kx = ky = 0, kz = ±1.369 with a linear gap. Two things to note:
+- With λ = 0.3 the nodes sit at E = ±0.358, and a further touching appears at E = 0 off the axis.
+- The first joining term tried, λ sin k_y s_x σ_x, left a touching at E = 0 on the plane k_y = 0, with a gap growing as the square of the distance. It was replaced before any transport run.
+
+**(7) holds for smooth walls but not for the factors foretold.**
+- With smooth walls the metal is flat: 0.043 to 0.056 at T = 4, W ≥ 6.
+- Rough walls give the copper-like rise as it narrows, but at W = 4 the metal localises, and at W = 24 the factor is 1.6 to 1.8, not under 1.3.
+
+**(8) refuted as written.** The Weyl ribbon does fall as it narrows, but in steps that follow its bulk channels, not as 1/W:
+- **T = 4, E = 0.4:** from 0.054 to 0.018 to 0.023, about a third, from W 16 to 6–8. Seeds 179 and 2 agree to 0.002. The independent check found that a third seed (11, lengths to 200) gives 0.021, 0.023, 0.049 and 0.052 at W 6, 8, 12 and 16. So the step itself holds, but the W 12 value does not (0.049 against 0.063, about 2.3 combined standard errors; it sits on the step).
+- **T = 6:** from 0.059 to 0.016.
+- **T = 2, E = 0.4:** from 0.035 to 0.049 down to 0.003.
+- **Narrowest, W = 4:** it rises again.
+- **T = 2, E = 0.1:** with one Kramers pair per wall and no bulk channel, nothing falls. The ribbon is ballistic, and there is no resistivity to speak of.
+- **Thickness:** the fall persists at T = 6, so the model gives no 10 nm reversal, as foretold.
+
+Roughness:
+- **Removed wall sites** raise the Weyl ribbon less than the metal: 0.8 to 2.9 times against 2.2 to 10 at W 6 to 16. They raise it not at all when λ = 0 or when there is one pair per wall.
+- **A disordered outer layer** raises it more than the metal at W 6 to 16: 4 to 40 times at E 0.1 and 0.4 (1.6 to 6 at E 0.7), against 1.6 to 7.5 for the metal at either energy. The wall states live in that layer.
+
+The independent check, with its own Weyl models, disorder 1.5 and 3, other energies and seeds, found:
+- **Steps.** The same steps appear when the arc states sit on the top and bottom faces instead of the walls, so the steps are not evidence for side-wall states.
+- **Time reversal kept.** With spin-mixing disorder the narrow ribbons are flat, not falling.
+- **Roughness.** Removed wall sites hurt the Weyl ribbon less than the metal, most clearly at the wide end. A disordered outer layer hurts it as much or more.
+
+So "insensitive to roughness" holds in this model for missing atoms at the walls. It does not hold for a disordered skin such as an oxide, except where a single protected pair per wall carries everything.
+
+What this means for the claim:
+- **Copper.** Copper's classical size effect is as large as said. Here it is 26 to 66 μΩ cm at 6 × 1.5 nm with grains the size of the thickness (R 0.2 to 0.4), and 11 to 25 without grains. The independent check found 11 to 84 over p 0 to 0.5 and grain settings up to R 0.5. NbP's 18 is below copper's model at that size unless copper's walls are half specular and either grain-free (11.4) or with grains as wide as the line and weak reflection (15.1, the independent check).
+- **The width trend.** The 1.5 nm trend in the ribbons rests wholly on the seed taken off. The measured stack does not change with width (7 narrowest over 7 widest 1.01), and the 5 and 10 nm stacks get worse as they narrow (1.10 and 1.17). The paper says so itself: its extracted resistivity "relies, by necessity, on the model used".
+- **The film model.** A film model with the films' own surface carries a third of the extracted fall. The rest needs side walls three to five times as conductive per unit height as the top and bottom. The paper's own fit needs a factor of 3 at 1.5 nm but 1/3 at 10 nm.
+- **The lattice.** A Weyl lattice gives a resistivity that falls with narrowing, and protection against missing wall atoms. It gives both through quantised bulk channels and protected wall pairs, in ribbons a few sites across. It does not give the 10 nm reversal, and it is hurt more than a metal by a disordered skin. An independent model gives the same steps with the arc states on the top and bottom faces only, so the steps are not evidence for side-wall states.
+
+Not tested and so not claimed:
+- **The material.** The films are noncrystalline, and the lattice tests the proposed mechanism in a crystal, not NbP.
+- **Scale.** The lattice ribbons are 2 to 6 sites thick with an arbitrary lattice constant. No mapping to nanometres or μΩ cm was attempted.
+- **Temperature.** Phonons and heat are absent from the lattice. Its near-ballistic ribbons say nothing about 300 K.
+- **The seed.** Whether the seed under NbP has the bare seed ribbons' size effect, which the paper says cannot be measured.
+- **The 10 nm claim.** The paper's Supplementary Information states it, but its main text was not read. Its Supplementary Fig. 19 and its calculations with oxidised walls (Supplementary Note 9: static spectra, not transport) were read only as captions and text.
+- **The film figures** were read by eye from the PDF, so the film fit carries about 2 % of full scale in each point.

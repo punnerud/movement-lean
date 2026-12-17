@@ -2713,4 +2713,37 @@ theorem practical_records_account :
     (0.136 : ℝ) / 1.04 < 0.131 ∧ (0.133 : ℝ) / 1.04 > 0.127 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-! ### H179: the arithmetic of a ribbon with two channels (not built here) -/
+
+/-- **When a ribbon gets better as it narrows (H179).** A ribbon of width `w` and thickness `t`
+whose inside conducts as a film of sheet conductance `G` over the width `w - 2d` left after a dead
+layer `d` on each side wall, and whose two side walls each add an edge conductance `g`, has the
+resistivity `ρ(w) = w t / (G (w - 2d) + 2g)`. Of two widths `w₁ < w₂` the narrower is the better
+conductor exactly when the edge beats what the dead layer takes away: `G d < g`. With no dead
+layer that is any `g > 0`; the paper's 10 nm ribbons, flat in width, sit at `g ≈ G d`. -/
+theorem ribbon_falls_iff (t G g d w₁ w₂ : ℝ) (ht : 0 < t) (hw : w₁ < w₂)
+    (h₁ : 0 < G * (w₁ - 2 * d) + 2 * g) (h₂ : 0 < G * (w₂ - 2 * d) + 2 * g) :
+    w₁ * t / (G * (w₁ - 2 * d) + 2 * g) < w₂ * t / (G * (w₂ - 2 * d) + 2 * g) ↔ G * d < g := by
+  rw [div_lt_div_iff₀ h₁ h₂]
+  have hp : 0 < t * (w₂ - w₁) := mul_pos ht (by linarith)
+  constructor
+  · intro h
+    by_contra hc
+    push_neg at hc
+    nlinarith [mul_nonneg hp.le (by linarith : (0 : ℝ) ≤ G * d - g)]
+  · intro h
+    nlinarith [mul_pos hp (by linarith : (0 : ℝ) < g - G * d)]
+
+/-- **The seed taken off (H179).** The paper gets the NbP layer's resistivity from the stack's as
+`ρ_N = t_N / (t_tot / ρ_stack - t_S / ρ_S)`, the seed `S` measured on separate ribbons. At a fixed
+stack, the more resistive the seed is taken to be, the less resistive the NbP comes out: a seed
+whose resistivity triples as it narrows turns a stack that is flat in width into an NbP layer
+that falls. -/
+theorem seed_more_nbp_less (tN A tS ρ₁ ρ₂ : ℝ) (htN : 0 < tN) (htS : 0 < tS)
+    (h₁ : 0 < ρ₁) (h₁₂ : ρ₁ < ρ₂) (hd : 0 < A - tS / ρ₁) :
+    tN / (A - tS / ρ₂) < tN / (A - tS / ρ₁) := by
+  have hs : tS / ρ₂ < tS / ρ₁ := div_lt_div_of_pos_left htS h₁ h₁₂
+  have hlt : A - tS / ρ₁ < A - tS / ρ₂ := by linarith
+  exact div_lt_div_of_pos_left htN hd hlt
+
 end Movement

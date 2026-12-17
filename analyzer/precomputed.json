@@ -16931,6 +16931,387 @@
    },
    "modal_ceilings_dollars": 0.253
   },
+  "H179": {
+   "sources": {
+    "ribbons": "Su et al., Nature (2026), doi 10.1038/s41586-026-11288-8; source data doi 10.25740/dc607yq7436 (Fig. 1f, 2a-2d)",
+    "films": "Khan et al., Science 387, 62 (2025), arXiv 2409.17337 (Fig. 1E, 3D, 3F digitised by eye, about 2 % of full scale)",
+    "copper": "Milosevic and Gall, IEEE TED 66, 2692 (2019): rho_0 1.7 micro-ohm cm, mean free path 39 nm, epitaxial Cu(001) about 10 nm 3.48 +- 0.26",
+    "ribbons_SI": "Supplementary Information, open: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-11288-8/MediaObjects/41586_2026_11288_MOESM1_ESM.pdf"
+   },
+   "copper": {
+    "rect_vs_film_formula_worst_percent": 0.11,
+    "film_10nm_p0": 4.57,
+    "p_for_3.48_at_10nm": 0.321,
+    "p_range_for_3.22_to_3.74": [
+     0.237,
+     0.409
+    ],
+    "w6_h1.5": {
+     "no_grains_p0_0.25_0.5": [
+      25.36,
+      17.63,
+      11.39
+     ],
+     "grains_R0.2_sum_p0": 40.19,
+     "grains_R0.4_sum_p0": 64.75,
+     "range_with_grains": [
+      26.2,
+      66.1
+     ]
+    },
+    "w6_h10": {
+     "no_grains_p0": 10.04,
+     "range_with_grains": [
+      9.02,
+      19.97
+     ]
+    },
+    "paper_line_100nm2": 10.91,
+    "model_square_p0_R0.2_100nm2": 10.33,
+    "model_square_p0_R0.4_100nm2": 14.03
+   },
+   "film_fit_300K": {
+    "fig1E": {
+     "rho_b": 230.0,
+     "G_s": 0.00449,
+     "lambda_b_nm": 1.0,
+     "rho_1.5nm_model_data": [
+      30,
+      36
+     ]
+    },
+    "fig3D_hall": {
+     "rho_b": 254.0,
+     "G_s": 0.00687,
+     "lambda_b_nm": 1.0,
+     "rho_1.5nm_foretold": 20.4
+    },
+    "paper_split": {
+     "sigma_b_S_per_cm": [
+      3023,
+      3444,
+      3611,
+      3600
+     ],
+     "G_s_300K": 0.0073,
+     "G_s_5K": 0.024
+    }
+   },
+   "ribbons_measured": {
+    "nbp_1.5nm_narrowest_6.2nm": 17.95,
+    "nbp_1.5nm_under_10nm_mean": 20.4,
+    "nbp_1.5nm_over_160nm_mean": 36.35,
+    "trend_b_over_a_nm_95": {
+     "nbp_1.5": [
+      5.7,
+      4.99,
+      7.0
+     ],
+     "stack_1.5": [
+      0.0,
+      -0.29,
+      0.29
+     ],
+     "nbp_5": [
+      2.6,
+      1.72,
+      4.01
+     ],
+     "stack_5": [
+      -1.36,
+      -1.81,
+      -0.76
+     ],
+     "nbp_10": [
+      -0.4,
+      -1.09,
+      0.44
+     ],
+     "stack_10": [
+      -3.02,
+      -3.43,
+      -2.56
+     ]
+    },
+    "stack_1.5nm_by_length_43_to_305nm": [
+     53.3,
+     53.9
+    ],
+    "seed_fit": "63.3 + 1008 / w micro-ohm cm, reproduces the paper's extracted values to the digit",
+    "nbp_1.5nm_seed_held_wide": {
+     "narrowest": 33.4,
+     "under_12nm": 40.2,
+     "over_160nm": 39.9,
+     "b_over_a": [
+      0.01,
+      -0.67,
+      0.77
+     ]
+    },
+    "seven_narrowest_over_seven_widest": {
+     "nbp": {
+      "1.5": [
+       20.4,
+       36.3,
+       0.56
+      ],
+      "5": [
+       53.3,
+       60.8,
+       0.88
+      ],
+      "10": [
+       97.1,
+       97.3,
+       1.0
+      ]
+     },
+     "stack": {
+      "1.5": [
+       53.7,
+       53.2,
+       1.01
+      ],
+      "5": [
+       69.7,
+       63.2,
+       1.1
+      ],
+      "10": [
+       101.8,
+       87.1,
+       1.17
+      ]
+     }
+    },
+    "error_bar": {
+     "paper": "18 +- 4.1 (23 %)",
+     "width_part": 0.194,
+     "check_redone": "17.95 +- 4.23",
+     "seed_model_included": false
+    }
+   },
+   "ribbons_foretold": {
+    "fig1E_fit_q1": {
+     "rho_6.2x1.5": 24.8,
+     "ratio_6.2_over_250": 0.83,
+     "rho_10nm_16.5_over_250": 0.78
+    },
+    "fig3D_fit_q1": {
+     "rho_6.2x1.5": 16.7,
+     "rho_wide_1.5": 20.4
+    },
+    "measured_ratio_6.2_over_wide": 0.49,
+    "q_needed": {
+     "through_fig1E_fit": 2.57,
+     "ribbons_alone": 3.8,
+     "narrow_end_check": [
+      4.6,
+      5.2
+     ],
+     "paper_r_s_1.5nm": 3.0
+    },
+    "edge_ribbons_alone_S_nm": 0.0124,
+    "wall_density_cm3_in_0.5nm": [
+     2.5e+23,
+     3.6e+23
+    ],
+    "copper_density_from_memory": 8.5e+22,
+    "wall_mobility_at_half_ns_cm2Vs": [
+     7.2,
+     10.4
+    ],
+    "surface_mobility_300K_scaled": 2.9,
+    "joint_sheet_walls": {
+     "q": 1.0,
+     "d": 0.0,
+     "rms": 0.127
+    },
+    "joint_line_edges": {
+     "g_S_nm": 0.03,
+     "d_nm": 2.5,
+     "rms": 0.073,
+     "at_grid_edge": true
+    },
+    "data_scatter_about_wide": {
+     "1.5": 0.058,
+     "5": 0.04,
+     "10": 0.036
+    }
+   },
+   "lattice": {
+    "units": "rho in h/e^2 x site; U = 1 unless given; 32 draws; lengths 10 to 160",
+    "metal_T4_E-2.15_smooth_W4_6_8_12_16_24_32": [
+     0.0294,
+     0.0556,
+     0.0453,
+     0.0483,
+     0.0438,
+     0.0434,
+     0.0428
+    ],
+    "metal_T4_E-2.15_rm0.3_over_smooth_W6_8_12_16_24_32": [
+     9.28,
+     4.87,
+     2.56,
+     2.2,
+     1.78,
+     1.58
+    ],
+    "metal_T4_E-2.15_lay3_over_smooth_W6_8_12_16_24_32": [
+     7.54,
+     3.7,
+     2.46,
+     2.03,
+     1.62,
+     1.53
+    ],
+    "weyl2_T4_E0.4_smooth_W4_6_8_12_16": {
+     "seed179": [
+      0.0412,
+      0.0194,
+      0.0228,
+      0.0638,
+      0.0544
+     ],
+     "seed2": [
+      0.0409,
+      0.018,
+      0.0221,
+      0.0632,
+      0.0545
+     ]
+    },
+    "weyl2_T4_E0.4_rm0.3_over_smooth": {
+     "seed179": [
+      1.55,
+      2.52,
+      1.41,
+      0.88,
+      1.34
+     ],
+     "seed2": [
+      1.68,
+      2.87,
+      1.58,
+      0.84,
+      1.24
+     ]
+    },
+    "weyl2_T4_E0.4_lay3_over_smooth_seed179": [
+     16.65,
+     40.32,
+     15.54,
+     4.12,
+     5.88
+    ],
+    "weyl2_T4_E0.1_smooth_W4_6_8_12_16": {
+     "seed179": [
+      0.0233,
+      0.0181,
+      0.012,
+      0.0163,
+      0.0284
+     ],
+     "seed2": [
+      0.0245,
+      0.021,
+      0.0159,
+      0.0186,
+      0.0199
+     ],
+     "seed5_L240_W4_8_16": [
+      0.0199,
+      0.0151,
+      0.0289
+     ]
+    },
+    "weyl2_T6_E0.4_smooth_W4_6_8_12": [
+     0.0207,
+     0.0164,
+     0.0214,
+     0.0585
+    ],
+    "weyl2_T2_E0.1_G160_over_2_W6_to_24": "1.99 to 2.00 with smooth walls, removed sites and a disordered layer",
+    "weyl2_T2_E0.4_smooth_W4_6_8_12_16_24": [
+     0.0036,
+     0.0028,
+     0.0251,
+     0.0459,
+     0.0347,
+     0.0494
+    ],
+    "weyl2_T4_E0.1_rm_over_smooth": {
+     "lam0": [
+      null,
+      0.59,
+      0.85,
+      0.72,
+      0.66
+     ],
+     "W4_note": "both localise at W 4 with removed sites",
+     "lam0.8": [
+      null,
+      3.95,
+      1.99,
+      1.52,
+      1.39
+     ]
+    },
+    "nodes_lam0.3": "kx = ky = 0, kz = +-1.369, E = +-0.358; extra touching at E = 0 off the axis"
+   },
+   "modal_ceilings_dollars": 0.495,
+   "paper_SI_says": {
+    "seed_model_described": "FS-MS fit to bare Nb ribbons, rho(inf) 56.3, rho0 15.5, lambda 25 nm, p 0.5 (Note 1)",
+    "seed_model_used_per_source_data": "63.3 + 1008/w (unweighted A + B/w); implied seeds within 0.23",
+    "r_s_1.5_5_10nm": [
+     3.0,
+     1.0,
+     0.333
+    ],
+    "ten_nm_quote": "for 10 nm thick NbP, rho_NbP increases as width is decreased below ~30 nm (Note 2)",
+    "model_dependence_quote": "the extracted NbP resistivity relies, by necessity, on the model used (Supplementary Fig. 19 caption)",
+    "sidewall_oxide_total_nm": 7,
+    "width_error_nm": 1.2,
+    "pt_nb_control": "thickness series of films, not widths"
+   },
+   "independent_check": {
+    "verdicts": "agrees with all",
+    "copper_6x1.5_all_settings": [
+     11,
+     84
+    ],
+    "copper_grains_as_wide_as_line_p0.5_R0.2": 15.1,
+    "q_at_narrow_end": [
+     4.6,
+     5.2
+    ],
+    "nbp_1.5_b_over_a_weighted": [
+     8.33,
+     6.95,
+     10.38
+    ],
+    "other_seed_fits_ratio_7v7": [
+     0.57,
+     0.58
+    ],
+    "seed_held_wide_ratio_7v7": 1.02,
+    "film_fall_any_digitisation": [
+     0.82,
+     0.83
+    ],
+    "fig1E_vs_fig1F_differ_percent": 9,
+    "weyl2_T4_E0.4_smooth_seed11_W6_8_12_16": [
+     0.0207,
+     0.0233,
+     0.0488,
+     0.0518
+    ],
+    "w12_note": "0.049 with seed 11 against 0.063 with seeds 179 and 2 (about 2.3 combined s.e.)",
+    "lattice_steps_also_with_arcs_top_bottom_only": true,
+    "time_reversal_kept_spin_mixing_disorder_narrow": "flat"
+   }
+  },
   "coincidences": {
    "koide_Q": [
     0.6666645,

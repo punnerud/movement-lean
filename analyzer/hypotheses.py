@@ -196,6 +196,7 @@
     hypotheses.py freed_levels_larger_n H175: H42's remainder followed to larger n: the freed share of one level swings (sudden change of charge)
     hypotheses.py plate_sync_threshold H176: the threshold of H64's pendulums on a plate derived before the scan (plate mass, swing)
     hypotheses.py heat_as_one_field H172: the block's heat as one field: correlated between listeners, and the best listener that uses it
+    hypotheses.py semimetal_wires H179: NbP nanoribbons against copper: the paper's extraction, the classical size effect, a two-channel model from the films, a Weyl lattice ribbon
     hypotheses.py transport     H8-H10: spreading of the heavy ball in time, the cage, Green-Kubo
 
 Each prints what it finds; nothing is fitted to the references.
@@ -15042,6 +15043,906 @@ def heat_as_one_field(part="main", sides=(5, 7, 14), scattered=(980,), seeds=(17
     return out
 
 
+# ---------------------------------------------------------------------------------------------
+# H179 data. Su et al., Nature (2026), doi 10.1038/s41586-026-11288-8, source data in the Stanford
+# Digital Repository, doi 10.25740/dc607yq7436 (CC BY 4.0), read 17 Dec 2026: width (nm) : resistivity
+# (micro-ohm cm) at room temperature. SEED = the 3.4 nm Nb seed ribbons alone (their Fig. 2b); STACK =
+# NbP on the seed, resistivity over the whole stack thickness (Fig. 2c; NbP 1.5, 5, 10 nm); NBP = the NbP
+# layer after the paper took the seed off as a parallel conductor (Fig. 2d).
+_SW_SEED = ("8.6:185.79 9.6:158.04 10.9:213.44 11.2:140 13:120.38 13.1:144.23 13.3:134.33 14:116.37 14.2:101.55 "
+    "15.8:139.66 16.4:116.18 16.5:138.81 17.7:144.24 17.7:100.33 18.7:139.38 19.5:112.88 20.5:113.93 "
+    "20.8:103.62 21.7:114.49 22.6:103.38 34.9:79.59 35.8:82.59 40.8:86.24 67.1:76.34 70.9:76.23 "
+    "77.2:83.82 104.9:73.94 108.4:74.42 115.4:75.75 151.1:67.58 154.1:65.94 159:68.57 168:74.48 "
+    "169.7:75.29 209.9:67.72 210.2:68.25 211.9:69.71 213.9:71.71 257.2:64.92 258.6:72.7 259:67.59 "
+    "260.4:66.48 262.4:66.23")
+_SW_STACK = {1.5: ("6.2:49.69 6.6:54.5 7.2:55.63 8:55.55 8.4:55.04 8.7:54.64 9.5:50.97 18.4:54.86 18.7:55.92 18.7:50.44 "
+    "21.7:57.9 24.7:54.7 26:52.31 31.2:56.03 31.6:53.15 31.9:52.42 32.7:52.01 32.9:54.47 36.1:55.61 "
+    "37.8:47.65 38.8:56 42.2:57.02 42.4:54.89 45.9:54.31 50.2:51.65 54.7:51.7 59.2:48.42 60.3:55.44 "
+    "63:53.76 65.5:51.92 65.8:52.98 66.1:51.13 70:54.84 73.6:54.98 79.5:53.33 121.5:50.42 122.6:56.15 "
+    "123.5:54.96 123.8:56.13 124.2:55.58 125.4:55.21 170.2:51.61 174.1:51.36 174.4:55.09 179.3:54.52 "
+    "185.1:55.56 186.6:54.25 231.3:55.22 233.3:53.47 235:54.19 235.3:53.24 240.6:52.69 245:51.75 "
+    "278.4:54.05 286.7:54.32 293.6:53.37 293.7:53.25"),
+    5.0: ("14.2:71.8 14.2:72.16 15.8:68.93 15.9:72.5 16.1:71 16.8:70.3 17.6:61.28 19.6:67.48 20.5:71.54 "
+    "21.2:71.32 21.8:66.9 21.9:71.85 22.1:67.16 29:60.32 30.2:60.33 32.6:62.67 33.3:62.69 33.5:63.18 "
+    "33.8:64.54 33.9:69.9 34.2:66.32 41.2:58.94 42.1:59.49 42.7:67.99 42.9:69.14 43.9:65.66 44.3:60.69 "
+    "45.5:65.77 47.2:67.05 50.5:58.67 51.1:59.32 51.6:63.86 54.2:65.9 55.1:60.95 55.5:62.53 56.6:67.72 "
+    "56.9:68.34 69.2:66.12 70.1:67.07 72.3:66.32 72.4:64.38 75.9:62.92 79.9:66.98 82.9:67.33 83.7:66.87 "
+    "128.8:64.87 129:65.55 132.4:66.46 132.7:66.22 182.9:65.54 183.7:61.83 186:64.27 186.9:65.82 "
+    "231.4:63.49 235.7:67.47 236.3:63.37 240.3:63.53 288.8:62.43 289.4:61.61 289.5:61.18 291.2:62.55"),
+    10.0: ("16.5:103.69 16.7:101.05 17.2:107.06 18.4:107.69 19.2:101.91 19.5:98.38 20.4:92.96 20.9:97.45 "
+    "20.9:94.44 21:100.7 22.5:102.53 23.8:100.78 24.6:99.55 25.6:100.71 26.1:101.42 26.5:95.39 26.5:90.39 "
+    "27.2:94.38 27.3:96.46 28.9:104.87 29.8:97.98 31.9:93.14 34.9:99.19 41.3:83.11 41.9:87.95 44:89.99 "
+    "44.3:89.12 44.6:85.97 49.2:81.51 49.3:88.7 50:83.3 50.3:89.74 50.6:91.32 51.7:88.48 52.1:91.91 55:89.91 "
+    "56.4:84.62 57.7:90.42 59.2:87.15 62.4:85.73 62.7:84.93 65.4:80.89 65.6:83.37 66.1:87.69 72.1:86.95 "
+    "81.7:83.12 83.7:80.77 84.9:83.02 85.9:88.51 86.3:86.16 87.8:91.02 89.5:85.92 90.2:90.38 90.3:91.04 "
+    "91.4:87.65 91.6:89.43 104.3:89.58 143.9:88.91 144.8:89.1 147.6:90.99 151.4:90.71 164.8:84.89 "
+    "204.2:85.46 204.5:83.72 230.5:87.55 244.5:89.19 247.2:87.41 253.5:85.56 254:87.82 254:88.42 "
+    "263.6:87.36 264.4:86.77 308.6:84.06 318.7:85.19 322.6:89.06 334.7:84.77 361.9:89.23 370.3:90.79")}
+_SW_NBP = {1.5: ("6.2:17.95 6.6:20.22 7.2:21.02 8:21.36 8.4:21.29 8.7:21.22 9.5:19.72 18.4:24.78 18.7:25.59 18.7:22.01 "
+    "21.7:27.96 24.7:26.35 26:24.85 31.2:28.9 31.6:26.55 31.9:26.02 32.7:25.82 32.9:27.89 36.1:29.49 "
+    "37.8:23.06 38.8:30.34 42.2:31.95 42.4:29.86 45.9:29.79 50.2:27.72 54.7:28.2 59.2:25.47 60.3:32.67 "
+    "63:31.06 65.5:29.31 65.8:30.45 66.1:28.53 70:32.88 73.6:33.35 79.5:31.81 121.5:30.17 122.6:37.72 "
+    "123.5:36.05 123.8:37.74 124.2:36.96 125.4:36.47 170.2:32.72 174.1:32.45 174.4:37.72 179.3:36.97 "
+    "185.1:38.69 186.6:36.71 231.3:38.95 233.3:36.23 235:37.36 235.3:35.92 240.6:35.17 245:33.87 "
+    "278.4:37.6 286.7:38.11 293.6:36.68 293.7:36.49"),
+    5.0: ("14.2:54.54 14.2:54.9 15.8:52.57 15.9:56.17 16.1:54.76 16.8:54.39 17.6:45.92 19.6:52.71 20.5:57.34 "
+    "21.2:57.39 21.8:52.9 21.9:58.27 22.1:53.27 29:47.81 30.2:48.04 32.6:51.04 33.3:51.2 33.5:51.79 "
+    "33.8:53.38 33.9:59.78 34.2:55.54 41.2:48.17 42.1:48.91 42.7:59.21 42.9:60.73 43.9:56.47 44.3:50.55 "
+    "45.5:56.86 47.2:58.73 50.5:48.85 51.1:49.67 51.6:55.24 54.2:58.16 55.1:52 55.5:53.99 56.6:60.88 "
+    "56.9:61.76 69.2:59.96 70.1:61.36 72.3:60.49 72.4:57.82 75.9:56.1 79.9:62 82.9:62.72 83.7:62.1 "
+    "128.8:61.18 129:62.22 132.4:63.72 132.7:63.35 182.9:63.46 183.7:57.83 186:61.53 186.9:63.98 "
+    "231.4:60.92 235.7:67.37 236.3:60.78 240.3:61.06 288.8:59.75 289.4:58.5 289.5:57.85 291.2:59.95"),
+    10.0: ("16.5:98.14 16.7:95.13 17.2:102.81 18.4:104.56 19.2:97.91 19.5:93.77 20.4:87.73 20.9:93.43 "
+    "20.9:89.77 21:97.54 22.5:100.76 23.8:99.22 24.6:98.03 25.6:100.05 26.1:101.25 26.5:93.52 26.5:87.18 "
+    "27.2:92.5 27.3:95.23 28.9:107.35 29.8:98.26 31.9:92.55 34.9:101.81 41.3:81.64 41.9:88.14 44:91.35 "
+    "44.3:90.2 44.6:85.98 49.2:80.75 49.3:90.51 50:83.24 50.3:92.14 50.6:94.43 51.7:90.58 52.1:95.54 "
+    "55:93.1 56.4:85.85 57.7:94.23 59.2:89.73 62.4:88.08 62.7:86.99 65.4:81.65 65.6:85.08 66.1:91.28 "
+    "72.1:90.8 81.7:86 83.7:82.78 84.9:86.06 85.9:94.24 86.3:90.74 87.8:98.26 89.5:90.59 90.2:97.43 "
+    "90.3:98.46 91.4:93.31 91.6:96.05 104.3:97.07 143.9:97.67 144.8:98 147.6:101.2 151.4:100.86 "
+    "164.8:91.83 204.2:93.45 204.5:90.69 230.5:97.24 244.5:100.15 247.2:97.21 253.5:94.23 254:97.97 "
+    "254:98.98 263.6:97.31 264.4:96.34 308.6:92.21 318.7:94.05 322.6:100.5 334.7:93.36 361.9:100.81 "
+    "370.3:103.49")}
+# Fig. 2a: resistance (kilo-ohm) against length (micrometre) at five widths, read here as the 1.5 nm stack
+_SW_TLM = {43: "0.18:1.178 0.35:1.541 0.59:2.139 0.83:2.716 1.1:3.545 2.13:6.071 3.18:8.822 4.23:11.57 5.26:14.059",
+           64: "0.18:0.988 0.35:1.226 0.59:1.668 0.83:2.15 1.1:2.658 2.13:4.223 3.18:6.343 4.23:8.013 5.26:9.577",
+           108: "0.18:0.852 0.35:1.01 0.59:1.259 0.83:1.491 1.1:1.768 2.13:2.876 3.18:3.699 4.23:5.025 5.26:5.953",
+           185: "0.18:0.853 0.35:0.863 0.59:0.994 0.83:1.112 1.1:1.298 2.13:2.008 3.18:2.69 4.23:3.103 5.26:3.773",
+           305: "0.18:0.718 0.35:0.763 0.59:0.859 0.83:0.931 1.1:1.026 2.13:1.428 3.18:1.769 4.23:2.151 5.26:2.536"}
+# Fig. 1f's copper line (cross-section nm^2 : micro-ohm cm), every tenth point of 201; the paper's own reference
+_SW_CU_REF = ("100:10.91 125.4:9.99 157.2:9.15 197.1:8.37 247.2:7.66 310:7.01 388.6:6.42 487.3:5.88 610.9:5.38 "
+              "766:4.93 960.4:4.51 1204.2:4.13 1510:3.78 1893.2:3.47 2373.8:3.18 2976.4:2.92 3732:2.68 "
+              "4679.4:2.46 5867.2:2.26 7356.6:2.08")
+# Khan et al., Science 387, 62 (2025), arXiv 2409.17337 v-latest, read 17 Dec 2026. Digitised here by eye from the
+# PDF's figures (+-2 % of full scale): Fig. 1E, red circles (NbP on 4 nm Nb, seed taken off), room temperature:
+_SW_FILM_E = ((1.5, 36.0), (2.6, 44.0), (4.3, 58.0), (9.0, 105.0), (17.0, 123.0), (80.0, 230.0))   # (nm, micro-ohm cm)
+# Fig. 3D at 300 K: sheet conductance (S) of the NbP layer, seed taken off, Hall bars:
+_SW_FILM_H = ((4.3, 0.0087), (9.0, 0.0096), (18.0, 0.0146), (80.0, 0.0379))
+# Fig. 3F at 300 K, the paper's own two-channel split: bulk sheet conductance per thickness and the surface's
+_SW_FILM_F = {"bulk": ((4.3, 0.0013), (9.0, 0.0031), (18.0, 0.0065), (80.0, 0.0288)), "surface_300K": 0.0073,
+              "surface_5K": 0.024}
+
+
+def _sw_series(s):
+    a = np.array([[float(v) for v in p.split(":")] for p in s.split()])
+    return a[:, 0], a[:, 1]
+
+
+def _sw_fs_film(kappa, p):
+    """Fuchs-Sondheimer: sigma / sigma_0 of a film of thickness kappa mean free paths, specularity p."""
+    from scipy.integrate import quad
+    if kappa <= 0:
+        return 0.0
+    f = lambda t: (1 / t ** 3 - 1 / t ** 5) * (1 - np.exp(-kappa * t)) / (1 - p * np.exp(-kappa * t))
+    val = quad(f, 1, np.inf, limit=400)[0]
+    return 1 - 3 * (1 - p) / (2 * kappa) * val
+
+
+def _sw_fs_rect(w, h, lam, p, n=24, nphi=48, ntheta=24, kmax=None):
+    """sigma / sigma_0 of a rectangular wire w x h (Chambers' path integral, the Fuchs-Sondheimer rule on all four
+    walls): an electron arriving at a point has run since its last diffuse wall hit; a wall hit is specular with
+    chance p. Back along the path the walls are crossed at 3D distances L_1 < L_2 < ... (mirror images), and the
+    point's share is 1 - (1 - p) sum_k p^(k-1) exp(-L_k / lam). Averaged over the cross-section and over directions
+    with the weight 3 cos^2(theta) / 4 pi (theta from the wire's axis). Midpoint rules in x, y, phi; Gauss in cos(theta)."""
+    if lam <= 0:
+        return 1.0
+    if kmax is None:
+        kmax = 1 if p <= 0 else int(min(80, max(2, np.ceil(np.log(1e-9) / np.log(p)))))
+    xs = (np.arange(n) + 0.5) / n * w
+    ys = (np.arange(n) + 0.5) / n * h
+    ph = (np.arange(nphi) + 0.5) / nphi * (np.pi / 2)
+    X, Y, PH = np.meshgrid(xs, ys, ph, indexing="ij")
+    X, Y, PH = X.ravel(), Y.ravel(), PH.ravel()
+    c, s = np.cos(PH), np.sin(PH)
+    k = np.arange(kmax)
+    sx = (X[:, None] + k[None, :] * w) / c[:, None]
+    sy = (Y[:, None] + k[None, :] * h) / s[:, None]
+    s2 = np.sort(np.concatenate([sx, sy], axis=1), axis=1)[:, :kmax]
+    u, wu = np.polynomial.legendre.leggauss(ntheta)
+    u, wu = 0.5 * (u + 1), 0.5 * wu                     # cos(theta) on (0, 1)
+    pk = (1 - p) * p ** k
+    tot = 0.0
+    for ui, wi in zip(u, wu):
+        st = np.sqrt(1 - ui * ui)
+        g = 1 - (np.exp(-s2 / (lam * st)) * pk[None, :]).sum(axis=1)
+        tot += wi * ui * ui * g.mean()
+    return 3 / (4 * np.pi) * 8 * (np.pi / 2) * tot      # 8 octants, phi range pi/2
+
+
+def _sw_ms(D, lam, R):
+    """Mayadas-Shatzkes: rho / rho_0 for grains of size D, reflection R at a grain boundary."""
+    if R <= 0 or D <= 0:
+        return 1.0
+    a = lam / D * R / (1 - R)
+    if a < 3:
+        br = 1 / 3 - a / 2 + a * a - a ** 3 * np.log1p(1 / a)
+    else:                                                # the same bracket as a series in 1/a (no cancellation)
+        br = sum((-1) ** j / (j * a ** (j - 3)) for j in range(4, 60))
+    return 1 / (3 * br)
+
+
+def _sw_cu(w, h, p, D, R, rho0, lam, rule="sum", **q):
+    """Copper's resistivity of a w x h line: surfaces by _sw_fs_rect, grains by _sw_ms. rule 'sum': the excesses add
+    (Matthiessen); rule 'chain': the surfaces act on the mean free path the grains leave."""
+    ms = _sw_ms(D, lam, R)
+    if rule == "sum":
+        return rho0 * (ms + 1 / _sw_fs_rect(w, h, lam, p, **q) - 1)
+    return rho0 * ms / _sw_fs_rect(w, h, lam / ms, p, **q)
+
+
+def _sw_wfit(w, r, nboot=2000, seed=179):
+    """1/rho = a + b / w by least squares; b > 0: falls with narrowing. Bootstrap 2.5-97.5 % of b / a (nm)."""
+    A = np.vstack([np.ones_like(w), 1 / w]).T
+    sol = np.linalg.lstsq(A, 1 / r, rcond=None)[0]
+    rng = np.random.default_rng(seed)
+    bs = []
+    for _ in range(nboot):
+        i = rng.integers(0, len(w), len(w))
+        s_ = np.linalg.lstsq(A[i], 1 / r[i], rcond=None)[0]
+        bs.append(s_[1] / s_[0])
+    return sol[0], sol[1], np.percentile(bs, [2.5, 97.5])
+
+
+# ------------------------------------------- the lattice ---------------------------------------------
+_SW_S0 = np.eye(2, dtype=complex)
+_SW_SX = np.array([[0, 1], [1, 0]], dtype=complex)
+_SW_SY = np.array([[0, -1j], [1j, 0]], dtype=complex)
+_SW_SZ = np.array([[1, 0], [0, -1]], dtype=complex)
+
+
+def _sw_hops(model, prm):
+    """On-site matrix and the hops +x, +y, +z (c_{r+d}^+ t_d c_r) of one site. H(k) = eps + sum_d t_d e^{-ik_d} + h.c.
+    metal: one orbital, hops -1 (a plain cubic metal, spin left out).
+    weyl1: h(k) = sin kx sx + sin ky sy + gamma sin kz + (cos kz - c0 + m (2 - cos kx - cos ky)) sz; Weyl nodes at
+           kz = +-arccos(c0), time reversal broken (the textbook two-band model; the arcs live on the x and y faces).
+    weyl2: h(k) in one spin block, its time-reversed copy h*(-k) in the other, joined by lam sin ky sx(spin) sx(orbital):
+           time reversal kept (i s_y K), inversion broken by gamma, so four Weyl nodes; the arc states on a face come in
+           pairs of opposite spin running opposite ways (spin-momentum locking); lam lets the scalar disorder turn one
+           into the other. The joining term is lam sx(spin) sy(orbital) on every site (mix 1, the default); mix 0 gives
+           lam sin ky sx(spin) sx(orbital), which leaves the two blocks crossing at E = 0 on the plane ky = 0."""
+    m, c0, gam, lam = prm.get("m", 1.0), prm.get("c0", 0.2), prm.get("gamma", 0.2), prm.get("lam", 0.3)
+    if model == "metal":
+        o = -np.ones((1, 1), dtype=complex)
+        return np.zeros((1, 1), dtype=complex), o, o, o
+    eps = (2 * m - c0) * _SW_SZ
+    tx = 0.5j * _SW_SX - 0.5 * m * _SW_SZ
+    ty = 0.5j * _SW_SY - 0.5 * m * _SW_SZ
+    tz = 0.5 * _SW_SZ + 0.5j * gam * _SW_S0
+    if model == "weyl1":
+        return eps, tx, ty, tz
+    if model == "weyl2":
+        E = np.kron(_SW_S0, eps)
+        Tx = np.kron(_SW_SZ, 0.5j * _SW_SX) + np.kron(_SW_S0, -0.5 * m * _SW_SZ)
+        Ty = np.kron(_SW_S0, ty)
+        if prm.get("mix", 1) == 0:                       # lam sin ky sx(spin) sx(orbital): vanishes on the plane ky = 0
+            Ty = Ty + lam * np.kron(_SW_SX, 0.5j * _SW_SX)
+        else:                                            # lam sx(spin) sy(orbital) on every site
+            E = E + lam * np.kron(_SW_SX, _SW_SY)
+        Tz = np.kron(_SW_S0, 0.5 * _SW_SZ) + gam * np.kron(_SW_SZ, 0.5j * _SW_S0)
+        return E, Tx, Ty, Tz
+    raise ValueError(model)
+
+
+def _sw_bulk_h(model, prm, k):
+    eps, tx, ty, tz = _sw_hops(model, prm)
+    H = eps.copy()
+    for t, kk in zip((tx, ty, tz), k):
+        H = H + t * np.exp(-1j * kk) + t.conj().T * np.exp(1j * kk)
+    return H
+
+
+def _sw_slices(model, prm, W, T):
+    """Slice Hamiltonian (cross-section W sites along y, T along z) and the hop V from slice n to n + 1."""
+    eps, tx, ty, tz = _sw_hops(model, prm)
+    Iw, It = np.eye(W), np.eye(T)
+    Sy, Sz = np.eye(W, k=-1), np.eye(T, k=-1)
+    H0 = np.kron(np.kron(Iw, It), eps)
+    A = np.kron(np.kron(Sy, It), ty) + np.kron(np.kron(Iw, Sz), tz)
+    H0 = H0 + A + A.conj().T
+    V = np.kron(np.eye(W * T), tx)
+    return H0, V, eps.shape[0]
+
+
+def _sw_surface(E, H0, t_out, eta=1e-9, maxit=400, tol=1e-13):
+    """Surface Green's function of a clean semi-infinite lead (Lopez Sancho - Rubio decimation)."""
+    n = H0.shape[0]
+    z = (E + 1j * eta) * np.eye(n)
+    es, e, a, b = H0.copy(), H0.copy(), t_out.copy(), t_out.conj().T.copy()
+    for it in range(maxit):
+        g = np.linalg.inv(z - e)
+        agb, bga = a @ g @ b, b @ g @ a
+        es, e = es + agb, e + agb + bga
+        a, b = a @ g @ a, b @ g @ b
+        if np.abs(a).max() < tol and np.abs(b).max() < tol:
+            break
+    return np.linalg.inv(z - es), it
+
+
+def _sw_transport(E, H0, V, onsite_list, checks, eta=1e-9, dense=False, leads=None):
+    """Transmission through slices 1..n with clean leads of the same cross-section, at every n in checks, in one sweep.
+    onsite_list[n] is the vector of on-site energies of slice n (one per orbital). V = 1 (x) t_x is block diagonal, so
+    V g V^+ and G V^+ are done block by block (dense=True does them as full products, for a check)."""
+    n = H0.shape[0]
+    no = next(c for c in (1, 2, 4, n) if n % c == 0 and np.allclose(V, np.kron(np.eye(n // c), V[:c, :c])))
+    tx = V[:no, :no]
+    M = n // no
+    txd = tx.conj().T
+
+    def vgv(g):          # V g V^+
+        if dense:
+            return V @ g @ V.conj().T
+        X = g.reshape(M, no, M, no).transpose(0, 2, 1, 3)
+        return (tx @ X @ txd).transpose(0, 2, 1, 3).reshape(n, n)
+
+    def vdgv(g):         # V^+ g V
+        if dense:
+            return V.conj().T @ g @ V
+        X = g.reshape(M, no, M, no).transpose(0, 2, 1, 3)
+        return (txd @ X @ tx).transpose(0, 2, 1, 3).reshape(n, n)
+
+    def gvd(G):          # G V^+
+        if dense:
+            return G @ V.conj().T
+        return (G.reshape(n, M, no) @ txd).reshape(n, n)
+
+    if leads is None:
+        gL, _ = _sw_surface(E, H0, V, eta)
+        gR, _ = _sw_surface(E, H0, V.conj().T, eta)
+        leads = (gL, gR)
+    gL, gR = leads
+    SL, SR = vgv(gL), vdgv(gR)
+    GL, GR = 1j * (SL - SL.conj().T), 1j * (SR - SR.conj().T)
+    z = (E + 1j * eta) * np.eye(n)
+    out = {}
+    g_prev, G1 = None, None
+    cs = set(checks)
+    for i, d in enumerate(onsite_list):
+        Hn = H0 + np.diag(d)
+        sig = SL if i == 0 else vgv(g_prev)
+        if (i + 1) in cs:
+            Gnn = np.linalg.inv(z - Hn - sig - SR)
+            G1n = Gnn if i == 0 else gvd(G1) @ Gnn
+            out[i + 1] = float(np.real(np.sum((GL @ G1n) * (GR @ G1n.conj().T).T)))
+        g = np.linalg.inv(z - Hn - sig)
+        G1 = g if i == 0 else gvd(G1) @ g
+        g_prev = g
+    return out
+
+
+def _sw_modes(model, prm, W, T, E, nk=1201, edge_rows=1):
+    """Ribbon bands against kx: right-moving states at E (= clean transmission) and how many sit on the side walls
+    (more than half their weight in the outer edge_rows rows of y on either side)."""
+    H0, V, no = _sw_slices(model, prm, W, T)
+    ks = np.linspace(-np.pi, np.pi, nk)
+    ev = np.array([np.linalg.eigvalsh(H0 + V * np.exp(-1j * k) + V.conj().T * np.exp(1j * k)) for k in ks]) - E
+    right, edge = 0, 0
+    for j in range(ev.shape[1]):
+        idx = np.where((ev[:-1, j] < 0) & (ev[1:, j] >= 0))[0]
+        for i in idx:
+            right += 1
+            k = ks[i] - ev[i, j] * (ks[i + 1] - ks[i]) / (ev[i + 1, j] - ev[i, j])
+            w_, vec = np.linalg.eigh(H0 + V * np.exp(-1j * k) + V.conj().T * np.exp(1j * k))
+            v = vec[:, np.argmin(np.abs(w_ - E))]
+            p = (np.abs(v) ** 2).reshape(W, T, no).sum(axis=(1, 2))
+            if p[:edge_rows].sum() + p[W - edge_rows:].sum() > 0.5:
+                edge += 1
+    return right, edge
+
+
+def _sw_density(model, prm, E, nk=40):
+    """Carriers per site and per spin at E: electrons in the upper half of the bands below E plus holes in the lower
+    half above E (weyl), or electrons below E (metal)."""
+    k1 = 2 * np.pi * (np.arange(nk) + 0.5) / nk - np.pi
+    K = np.array(np.meshgrid(k1, k1, k1, indexing="ij")).reshape(3, -1).T
+    if model == "metal":
+        e = -2 * np.cos(K).sum(axis=1)
+        return float(np.mean(e < E))
+    eps, tx, ty, tz = _sw_hops(model, prm)
+    Hs = np.broadcast_to(eps, (len(K),) + eps.shape).copy()
+    for t, j in zip((tx, ty, tz), range(3)):
+        ph = np.exp(-1j * K[:, j])[:, None, None]
+        Hs += t[None] * ph + t.conj().T[None] * ph.conj()
+    ev = np.linalg.eigvalsh(Hs)
+    nb = ev.shape[1] // 2
+    n = (ev[:, nb:] < E).sum(axis=1) + (ev[:, :nb] > E).sum(axis=1)
+    return float(n.mean()) / (2 if model == "weyl2" else 1)
+
+
+def _sw_task(args):
+    """One setting: all draws, R at every checkpoint. Returns (key, array draws x checks, mode count, seconds)."""
+    import time as _t
+    key, model, prm, W, T, E, U, rough, draws, seed, checks, eta = args
+    t0 = _t.time()
+    H0, V, no = _sw_slices(model, prm, W, T)
+    leads = (_sw_surface(E, H0, V, eta)[0], _sw_surface(E, H0, V.conj().T, eta)[0])
+    Lmax = max(checks)
+    rng = np.random.default_rng(seed)
+    side = np.zeros((W, T), bool)
+    side[0, :] = side[W - 1, :] = True
+    rm, lay = rough
+    Rs = np.zeros((draws, len(checks)))
+    for d in range(draws):
+        ons = []
+        for _ in range(Lmax):
+            v = rng.uniform(-U / 2, U / 2, (W, T))
+            if lay > 0:
+                v = v + side * rng.uniform(-lay / 2, lay / 2, (W, T))
+            if rm > 0:
+                v = np.where(side & (rng.random((W, T)) < rm), 1e4, v)
+            ons.append(np.repeat(v.ravel(), no))
+        tr = _sw_transport(E, H0, V, ons, checks, eta, leads=leads)
+        Rs[d] = [1 / max(tr[c], 1e-300) for c in checks]
+    clean = _sw_transport(E, H0, V, [np.zeros(H0.shape[0])] * 2, [2], eta, leads=leads)[2]
+    return key, Rs, clean, _t.time() - t0
+
+
+def _sw_slope(Ls, Rs, fit_from, nboot=300, seed=1):
+    """Resistance against length: slope of the mean R (and of 1 / mean G) over L >= fit_from; bootstrap over draws."""
+    Ls = np.asarray(Ls, float)
+    sel = Ls >= fit_from
+    f = lambda R: np.polyfit(Ls[sel], R[sel], 1)[0]
+    b = f(Rs.mean(axis=0))
+    bg = f(1 / (1 / Rs).mean(axis=0))
+    rng = np.random.default_rng(seed)
+    bb = [f(Rs[rng.integers(0, len(Rs), len(Rs))].mean(axis=0)) for _ in range(nboot)]
+    half = Ls[sel][len(Ls[sel]) // 2]
+    s1 = np.polyfit(Ls[sel & (Ls <= half)], Rs.mean(axis=0)[sel & (Ls <= half)], 1)[0]
+    s2 = np.polyfit(Ls[sel & (Ls >= half)], Rs.mean(axis=0)[sel & (Ls >= half)], 1)[0]
+    return b, float(np.std(bb)), bg, s2 / s1 if s1 > 0 else np.inf
+
+
+def semimetal_wires(part="all", cu_rho0=1.7, cu_mfp=39.0, cu_p=(0.0, 0.25, 0.5), cu_R=(0.2, 0.4),
+                    cu_widths=(6.0, 10.0, 20.0, 50.0, 100.0, 300.0), cu_heights=(1.5, 10.0), fs_n=24, fs_nphi=48, fs_ntheta=24,
+                    nbp_mfp=(0.0, 1.0, 2.0), dead=(0.0, 0.5, 1.0, 2.0, 3.0),
+                    qt_models=("metal", "weyl2"), qt_T=(2, 4), qt_W=(3, 4, 6, 8, 12, 16, 24), qt_E=(0.1, 0.4), qt_U=(1.5, 2.5),
+                    qt_rough=("smooth", "rm0.3"), qt_lam=(0.3,), qt_metal_E=(-2.15, -4.1), qt_match=False, qt_prm=None,
+                    draws=32, seed=179, Lmax=96, Lstep=8, fit_from=None, eta=1e-9, workers=2):
+    """H179: do NbP ribbons get better as they narrow because of their surfaces and edges, and is that a topological
+    effect? Su et al. (Nature 2026, doi 10.1038/s41586-026-11288-8) measured NbP ribbons 1.5 nm thick down to about
+    6 nm wide: 18 +- 4.1 micro-ohm cm at about 9 nm^2, falling as the ribbon narrows, unlike copper, put down to the
+    growing share of surface and edge states; the press adds that the surface conduction is "surprisingly
+    insensitive" to roughness and oxidation, with "less backscatter due to spin-momentum locking". The film paper
+    before it (Khan et al., Science 387, 62, 2025, arXiv 2409.17337) found noncrystalline NbP films more conductive as
+    they thin (about 34 micro-ohm cm at 1.5 nm), split their conductance into a bulk part and a surface part
+    (surface density about 1e16 per cm^2, surface mobility 9.4 +- 3.0 cm^2/Vs at 5 K), with the Nb seed layer taken
+    off as a parallel conductor measured on separate samples.
+    Three parts. (copper) The classical size effect: Fuchs-Sondheimer on all four walls of a rectangular line (by
+    Chambers' path integral) and Mayadas-Shatzkes grains, with copper's bulk resistivity 1.7 micro-ohm cm and mean
+    free path 39 nm (Milosevic and Gall, IEEE TED 66, 2692 (2019), which uses both). (film) A two-channel model: a
+    bulk channel with its own size effect (mean free path from 0 to 2 nm) plus a sheet conductance on every surface,
+    fitted only to the film paper's thickness series (digitised from its figures) and then used to foretell the
+    ribbons, set against the ribbon paper's own source data. (lattice) A tight-binding Weyl semimetal against a plain
+    cubic metal: ribbons of a few sites thick, Anderson disorder, rough side walls; conductance by recursive Green's
+    functions with clean leads, resistivity from the slope of the mean resistance against length.
+    Predictions, written before the first run:
+    (1) Copper. The rectangle code gives the exact film formula when the width is large (within 0.5 %) and 1 at p = 1.
+        A 10 nm epitaxial film (no grains) at p = 0 comes out 2.4 to 2.9 times bulk, 4.1 to 4.9 micro-ohm cm, above
+        the measured 3.48 +- 0.26 of the source, so the measured film needs p of about 0.2 to 0.4. At 1.5 nm thickness
+        the classical model gives copper 20 to 80 micro-ohm cm at a width of 6 nm (p 0 to 0.5, grains the size of the
+        thickness), always rising as it narrows; at 10 nm thickness 8 to 20 at width 6 nm. The paper's own copper
+        line (10.9 at 100 nm^2) is matched within 30 % by p = 0 and grains as wide as the line, R 0.2 to 0.4.
+    (2) Film fit. Fitted to the Hall bars (4.3 to 80 nm), the bulk channel comes out near 270 to 300 micro-ohm cm and
+        the surface's sheet conductance near 0.007 to 0.008 S (the paper's own split: about 280 and 0.0073). That fit
+        overshoots the 1.5 nm film's conductance (it foretells about 20 micro-ohm cm there against the 34 to 36 seen):
+        a constant surface sheet conductance does not hold below about 4 nm. Fitted to Fig. 1E's six points
+        (1.5 to 80 nm) the surface comes out smaller, 0.004 to 0.005 S.
+    (3) Ribbons foretold with no further fit (each side wall a sheet of half the film's surface conductance, no dead
+        layer): at 6.2 x 1.5 nm 25 to 32 micro-ohm cm (outside 18 +- 4.1) with the Fig. 1E fit, and a fall from the
+        wide ribbon of only 15 to 25 %, against about 50 % in the data. To match, a side wall must carry 3 to 6 times
+        the sheet conductance of a top or bottom surface; at the paper's own surface mobility that is a carrier
+        density per unit volume above copper's in a 0.5 nm skin, so not plausible as the same kind of surface.
+    (4) The 10 nm series. In the extracted data it is flat or rising as it narrows (to be measured here: the fitted
+        1/w term has the opposite sign to the 1.5 nm series' or is consistent with zero). The same model with side
+        walls as sheets foretells a fall there (larger walls), so it cannot give the opposite trend; a damaged side
+        layer of 1 to 3 nm can, but the same layer then spoils the 1.5 nm fall, so no single pair (wall sheet, dead
+        layer) fits 1.5, 5 and 10 nm within the scatter.
+    (5) The seed. The stack itself (NbP on Nb, 1.5 nm) is flat within +-5 % from 6 to 290 nm; the falling NbP figure
+        comes from taking off a seed whose resistivity triples as it narrows. With the seed held at its wide value the
+        extracted NbP falls by under 20 % instead of 50 %.
+    (6) Lattice checks: the clean transmission is the count of right-moving ribbon states (to 1e-6); weyl2 keeps time
+        reversal to 1e-12 and has nodes at kx = ky = 0, cos kz = c0 (gap under 1e-6 there, growing linearly off it).
+    (7) Lattice, plain metal: with smooth walls the resistivity is nearly flat in width (within 25 % for W >= 6 in the
+        diffusive range); rough walls raise it most in the narrowest ribbons (at W = 4 by 1.5 to 3 times, at W = 24 by
+        under 1.3). In narrow ribbons with few channels the mean resistance grows faster than linearly (localisation),
+        which must not be read as a resistivity.
+    (8) Lattice, Weyl (weyl2, lam = 0.3), thin (T = 2): edge states form a larger share of the channels as the ribbon
+        narrows, and the resistivity falls with narrowing at E = 0.1 (near the nodes) by at least 30 % from W = 24 to
+        W = 4; at E = 0.4 (more bulk) the fall is weaker. At T = 4 the fall is weaker than at T = 2 but still a fall
+        (the edge share in this model goes as 1 / W at any thickness), so the model does not give the 10 nm reversal.
+        Rough walls raise the Weyl ribbon's resistivity less than the metal's (ratio rough / smooth at W = 4 under
+        1.3, against 1.5 to 3 for the metal). With lam = 0 (no spin mixing) the edge pairs cannot be turned back and
+        the slope is smaller still.
+    Numerics: Chambers' integral on n x n points, nphi angles, ntheta Gauss points (each doubled once); the lattice
+    with clean leads (Sancho-Rubio, eta 1e-9), checkpoints every Lstep slices to Lmax, the slope fitted from
+    fit_from = Lmax / 4, draws per setting, a second seed, the slope of 1 / mean(G) beside that of mean(R), and the
+    ratio of the slopes of the second and first half of the range (near 1 when diffusive, above 1.5 when localising).
+    After the run (seeds 179, 2 and 5; 32 draws; lengths to 160 and to 240):
+    (1) holds: the rectangle gives the film formula to 0.11 % or better, 1 at p = 1; the 10 nm film at p = 0 is 4.57
+        (2.69 times bulk) and the measured 3.48 +- 0.26 needs p = 0.24 to 0.41; at 6 x 1.5 nm 26 to 66 with grains
+        (11 to 25 without); at 6 x 10 nm 9.0 to 20.0; the paper's line at 100 nm^2 (10.9) against 10.3 (p 0, R 0.2).
+    (2) holds in part: the Hall-bar fit gives 254 micro-ohm cm (not 270 to 300) and G_s 0.0067 to 0.0070 (just under
+        0.007), and foretells 20.4 at 1.5 nm against the 36 seen; the Fig. 1E fit gives G_s 0.0043 to 0.0046.
+    (3) holds: 24.8 at 6.2 x 1.5 nm (Fig. 1E fit; the edge of 25 to 32), a fall to 0.83 of the wide ribbon against 0.49
+        seen. The walls must carry q = 2.6 (a fit through the film) to 3.8 (the ribbons alone) times a surface's share,
+        just under the 3 to 6 foretold at the low end. As a density at the paper's 300 K mobility that is 2.5e23 to
+        3.6e23 per cm^3 in a 0.5 nm skin, three to four times copper's; as a mobility at half the paper's density per
+        wall, 7 to 11 cm^2/Vs against 2.9 for the films' surfaces at 300 K. The Hall-bar fit cannot be used at all: it
+        puts the wide 1.5 nm ribbon at 20 against 36 measured, so its walls would need a negative conductance.
+    (4) holds in part: the extracted 10 nm series is flat (1/w term -0.40 nm, 95 % from -1.09 to +0.44), the 1.5 nm
+        series falls (+5.70, from +4.99 to +7.00); sheet walls foretell a fall at 10 nm (0.58 at 16.5 nm against 1.02
+        seen) and no dead layer up to 3 nm mends that; edges as lines of fixed conductance with a dead layer of about
+        1 nm fit 10 nm (rms 0.063, scatter 0.036) but then spoil 1.5 nm; a joint fit of lines and dead layer (rms 0.073
+        against scatters 0.036 to 0.058) sits at the edge of its range, d = 2.5 nm of a 6.2 nm ribbon.
+    (5) holds: the 1.5 nm stack is flat (1/w term 0.00 nm, from -0.29 to +0.29; bins 52.9 to 54.8; the paper's
+        resistance against length gives 53.3 to 53.9 at 43 to 305 nm); with the seed held at its wide value the
+        extracted NbP is flat too (+0.01 nm). The paper's numbers come back to the digit with the seed taken as
+        63.3 + 1008 / w. The 10 nm stack rises as it narrows (-3.0 nm, 87 to 101); the 10 nm NbP as extracted is flat.
+    (6) holds for the two nodes at kx = ky = 0, cos kz = c0 (gap 1e-12, growing 2 x the distance); with lam 0.3 they
+        sit at E = +-0.358 and a further touching appears at E = 0 off the axis. The first joining term tried,
+        lam sin ky sx sx, left the blocks crossing at E = 0 on the plane ky = 0 (gap growing as the square of the
+        distance); it was replaced by lam sx sy on every site before any transport run.
+    (7) holds for smooth walls (U = 1, W >= 6: 0.043 to 0.056 at T = 4, 0.036 to 0.055 at T = 2); not for the numbers on rough
+        walls: at W = 4 the rough metal localises (ratio hundreds or more), at W = 24 rough over smooth is 1.6 to 1.8
+        at U = 1 (1.3 at U = 2).
+    (8) refuted as written. At T = 2 and E = 0.1 there is one Kramers pair of edge states per wall and no bulk channel:
+        for W >= 6 the ribbon is near ballistic (G(160) = 1.99 to 2.00 of 2) with smooth walls, removed sites or a
+        disordered outer layer, so no resistivity exists to fall; at W = 4 the two walls meet and it rises. Where it
+        falls, it falls in steps with the bulk subbands: T = 4, E = 0.4 from 0.054 at W 16 to 0.018 to 0.023 at W 6 to 8
+        (both seeds to 0.002), T = 6 from 0.059 at W 12 to 0.016 at W 6, T = 2, E = 0.4 from 0.035 to 0.050 (W 12 to
+        24, a bulk subband open) to 0.003 (W 4 to 6, edges only); and up again at W = 4. Removed wall sites raise the
+        Weyl ribbon less than the metal (T = 4, W 6 to 16: 0.8 to 2.9 times against 2.2 to 10); a disordered outer
+        layer raises it more (4 to 40 times at E 0.1 and 0.4 against 1.6 to 7.5), unless one protected pair per wall
+        is all there is. With
+        lam = 0 removed sites change it by 0.6 to 1.0, with lam = 0.8 by 1.4 to 4.
+    After the independent check (own code; agrees with every verdict) and the paper's open Supplementary Information:
+    copper at 6 x 1.5 nm is 11 to 84 over all settings (26 to 66 only for grains the size of the thickness, R 0.2
+    to 0.4); grains as wide as the line with weak reflection give 15.1, under NbP's 18. Matched at the narrow end
+    the walls need 4.6 to 5.2 times a surface's share; the paper fits the same factor as r_s ~ 3, 1, 1/3 at 1.5, 5,
+    10 nm. The paper describes an FS-MS seed tending to 56.3 but subtracted 63.3 + 1008 / w; other smooth seed fits
+    give the same fall. Its 10 nm text (rises below ~30 nm) is only a rise against a dip at 45 to 90 nm (7 narrowest
+    97.1, 7 widest 97.3). Its +-4.1 is mostly the width error and leaves out the seed model; it says the extraction
+    'relies, by necessity, on the model used'. A third seed (11) keeps the lattice step at W 6 to 8 but moves W 12
+    from 0.063 to 0.049. The steps also appear with arcs only on the top and bottom faces, and with time reversal
+    kept and spin-mixing disorder the narrow ribbons are flat.
+    """
+    import time as _time
+    t_start = _time.time()
+    parts = set(part.split(","))
+    want = lambda x: "all" in parts or x in parts
+    fsq = dict(n=fs_n, nphi=fs_nphi, ntheta=fs_ntheta)
+    if want("copper"):
+        print("H179 (copper). Fuchs-Sondheimer on four walls (Chambers' path integral) and Mayadas-Shatzkes grains")
+        print(f"bulk rho_0 = {cu_rho0} micro-ohm cm, mean free path {cu_mfp} nm (Milosevic and Gall 2019)")
+        print("\n(a) checks: the rectangle code against the exact film formula (width 1e5 x the height), p = 1, and its grid")
+        for kap in (0.05, 0.3, 1.0, 3.0):
+            for p in (0.0, 0.5):
+                h = kap * cu_mfp
+                ex = _sw_fs_film(kap, p)
+                r1 = _sw_fs_rect(1e5 * h, h, cu_mfp, p, **fsq)
+                r2 = _sw_fs_rect(1e5 * h, h, cu_mfp, p, n=2 * fs_n, nphi=2 * fs_nphi, ntheta=2 * fs_ntheta)
+                print(f"  kappa {kap:5.2f}, p {p}: film formula {ex:.5f}; rectangle {r1:.5f} (grid doubled {r2:.5f}); "
+                      f"difference {100 * (r2 / ex - 1):+.2f} %")
+        print(f"  p = 1, 6 x 1.5 nm: {_sw_fs_rect(6, 1.5, cu_mfp, 1.0, kmax=1):.6f} (kmax 1, the sum's first term is zero)")
+        for (w, h) in ((6.0, 1.5), (10.0, 10.0)):
+            vals = [_sw_fs_rect(w, h, cu_mfp, 0.25, n=a, nphi=b, ntheta=c) for a, b, c in
+                    ((fs_n, fs_nphi, fs_ntheta), (2 * fs_n, fs_nphi, fs_ntheta), (fs_n, 2 * fs_nphi, fs_ntheta), (fs_n, fs_nphi, 2 * fs_ntheta))]
+            print(f"  {w:g} x {h:g} nm, p 0.25: sigma/sigma0 {vals[0]:.5f}; x2 points {vals[1]:.5f}, x2 angles {vals[2]:.5f}, x2 theta {vals[3]:.5f}")
+        print("\n(b) copper's resistivity (micro-ohm cm) against width; grains as large as the thinner side (D = min(w, h));")
+        print("    'sum' adds the two excesses, 'chain' lets the walls act on the mean free path the grains leave")
+        cu_tab = {}
+        for h in cu_heights:
+            print(f"  height {h:g} nm")
+            hdr = "   p   grains       " + "".join(f"{w:>9g}" for w in cu_widths)
+            print(hdr)
+            for p in cu_p:
+                for R in (0.0,) + tuple(cu_R):
+                    for rule in (("sum",) if R == 0 else ("sum", "chain")):
+                        row = [_sw_cu(w, h, p, min(w, h), R, cu_rho0, cu_mfp, rule, **fsq) for w in cu_widths]
+                        cu_tab[(h, p, R, rule)] = row
+                        lab = "none        " if R == 0 else f"R {R:.1f} {rule:5s} "
+                        print(f"  {p:4.2f}  {lab}" + "".join(f"{v:9.2f}" for v in row))
+        print("\n(c) against measurements")
+        print("  epitaxial Cu(001) about 10 nm thick, 3.48 +- 0.26 (four layers); 3.82 at 9.3 nm (Milosevic and Gall 2019, citing")
+        print("  their ref. 26). Film formula, no grains, at 10 nm and 9.3 nm:")
+        for p in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5):
+            print(f"    p {p:.1f}: {cu_rho0 / _sw_fs_film(10 / cu_mfp, p):.2f}  {cu_rho0 / _sw_fs_film(9.3 / cu_mfp, p):.2f}")
+        from scipy.optimize import brentq as _bq
+        for tgt in (3.48 - 0.26, 3.48, 3.48 + 0.26):
+            pp = _bq(lambda p: cu_rho0 / _sw_fs_film(10 / cu_mfp, p) - tgt, 0.0, 0.99)
+            print(f"    p that gives {tgt:.2f} at 10 nm: {pp:.3f}")
+        print("  the ribbon paper's copper line (its Fig. 1f; a reference line, its own origin not checked here), against")
+        print("  square and 2:1 (height = 2 width) lines, grains D = width:")
+        A, rr = _sw_series(_SW_CU_REF)
+        for Aq in (100.0, 388.6, 960.4, 4679.4):
+            ref = float(np.interp(Aq, A, rr))
+            out = []
+            for ar in (1.0, 2.0):
+                w = np.sqrt(Aq / ar)
+                for p in (0.0, 0.5):
+                    for R in cu_R:
+                        out.append(f"AR{ar:g} p{p:g} R{R:g}: {_sw_cu(w, ar * w, p, w, R, cu_rho0, cu_mfp, 'sum', **fsq):5.2f}")
+            print(f"    {Aq:7.1f} nm^2, line {ref:5.2f}: " + "; ".join(out))
+        print("  'a 400 % rise as the cross-section falls to 400 nm^2' (van der Veen et al. 2016, as quoted by Milosevic and")
+        print("  Gall): 5 x 1.7 = 8.5 micro-ohm cm if 400 % is the rise; the line above gives 6.4 at 389 nm^2")
+        print(f"  [{_time.time() - t_start:.0f} s]")
+
+    if want("film"):
+        print("\nH179 (film). Two channels: bulk sigma_b t F(t) plus a surface sheet conductance G_s; fitted to the films only")
+        tE = np.array([a for a, b in _SW_FILM_E])
+        GE = 0.1 * tE / np.array([b for a, b in _SW_FILM_E])     # S: t (nm) 1e-7 cm / (rho 1e-6 ohm cm)
+        tH = np.array([a for a, b in _SW_FILM_H])
+        GH = np.array([b for a, b in _SW_FILM_H])
+        print("(a) the film data (digitised): Fig. 1E rho (micro-ohm cm) -> sheet conductance (S); Fig. 3D sheet conductance")
+        print("   " + "; ".join(f"{t:g} nm: {r:g} -> {g:.4f}" for (t, r), g in zip(_SW_FILM_E, GE)))
+        print("   " + "; ".join(f"{t:g} nm: {g:.4f} (rho {0.1 * t / g:.0f})" for t, g in zip(tH, GH)))
+        fb = _SW_FILM_F["bulk"]
+        print("   the paper's own split at 300 K (Fig. 3F): bulk " + ", ".join(f"{t:g} nm {g:.4f} (sigma_b {g / (t * 1e-7):.0f} S/cm)" for t, g in fb)
+              + f"; surface {_SW_FILM_F['surface_300K']} S (5 K: {_SW_FILM_F['surface_5K']})")
+        fits = {}
+        for lb in nbp_mfp:
+            for nm_, tt, GG in (("1E", tE, GE), ("3D", tH, GH), ("1E-without-1.5", tE[1:], GE[1:])):
+                F = np.array([_sw_fs_film(t / lb, 0.0) if lb > 0 else 1.0 for t in tt])
+                A_ = np.vstack([tt * 1e-7 * F, np.ones_like(tt)]).T / GG[:, None]
+                sb, Gs = np.linalg.lstsq(A_, np.ones_like(tt), rcond=None)[0]
+                fits[(lb, nm_)] = (sb, Gs)
+                mod = sb * tt * 1e-7 * F + Gs
+                print(f"   bulk mean free path {lb:g} nm, fitted to {nm_:15s}: rho_b {1e6 / sb:6.1f} micro-ohm cm, G_s {Gs:.5f} S; "
+                      "rho model/data: " + ", ".join(f"{t:g}:{0.1 * t / m:.0f}/{0.1 * t / g:.0f}" for t, m, g in zip(tt, mod, GG)))
+
+        def rib(w, t, sb, Gs, lb, q=1.0, d=0.0, line=None):
+            """micro-ohm cm of a ribbon: bulk and top/bottom over the width w - 2d left, plus two side walls each carrying
+            q (G_s / 2) per unit height (or, with line, a fixed edge conductance line (S nm) each)."""
+            we = max(w - 2 * d, 1e-6)
+            F = _sw_fs_rect(we, t, lb, 0.0, n=16, nphi=32, ntheta=16) if lb > 0 else 1.0
+            Gp = sb * 1e-7 * we * t * F + Gs * we + (2 * q * Gs / 2 * t if line is None else 2 * line)
+            return 0.1 * w * t / Gp
+
+        print("\n(b) the ribbons as the paper measured them (seed taken off), and the trend 1/rho = a + b / w (b / a in nm, 95 %)")
+        bins = ((0, 12), (12, 25), (25, 45), (45, 90), (90, 160), (160, 400))
+        trend = {}
+        for t in (1.5, 5.0, 10.0):
+            w, r = _sw_series(_SW_NBP[t])
+            a, b, ci = _sw_wfit(w, r, seed=seed)
+            ws, rs = _sw_series(_SW_STACK[t])
+            a2, b2, ci2 = _sw_wfit(ws, rs, seed=seed + 1)
+            trend[t] = (b / a, ci)
+            bm = []
+            for lo, hi in bins:
+                s = (w >= lo) & (w < hi)
+                bm.append(f"{r[s].mean():5.1f}({s.sum()})" if s.any() else "   -   ")
+            print(f"  NbP {t:g} nm: b/a {b / a:+6.2f} nm [{ci[0]:+.2f}, {ci[1]:+.2f}]; bins <12,12-25,25-45,45-90,90-160,>160: " + " ".join(bm))
+            bm = []
+            for lo, hi in bins:
+                s = (ws >= lo) & (ws < hi)
+                bm.append(f"{rs[s].mean():5.1f}({s.sum()})" if s.any() else "   -   ")
+            print(f"  stack {t:g} nm: b/a {b2 / a2:+6.2f} nm [{ci2[0]:+.2f}, {ci2[1]:+.2f}]; bins: " + " ".join(bm))
+        w15, r15 = _sw_series(_SW_NBP[1.5])
+        wide15 = r15[w15 > 160].mean()
+        print(f"  1.5 nm: narrowest {w15.min():g} nm {r15[np.argmin(w15)]:.2f}; mean of the seven under 10 nm {r15[w15 < 10].mean():.2f}; "
+              f"mean over 160 nm {wide15:.2f}")
+
+        print("\n(c) the ribbons foretold from the film fits (side walls each q = 1: half the film's G_s per unit height; no dead layer)")
+        pred = {}
+        for (lb, nm_), (sb, Gs) in fits.items():
+            if nm_ == "1E-without-1.5":
+                continue
+            row = [rib(w, 1.5, sb, Gs, lb) for w in (6.2, 9.0, 20.0, 60.0, 250.0)]
+            r10 = [rib(w, 10.0, sb, Gs, lb) for w in (16.5, 30.0, 60.0, 250.0)]
+            pred[(lb, nm_)] = (row, r10)
+            print(f"  lambda_b {lb:g}, fit {nm_}: 1.5 nm at w 6.2/9/20/60/250: " + "/".join(f"{v:.1f}" for v in row)
+                  + f"  (6.2 over 250: {row[0] / row[-1]:.2f}); 10 nm at 16.5/30/60/250: " + "/".join(f"{v:.1f}" for v in r10))
+        print(f"  measured 1.5 nm: 17.95 at 6.2 nm (paper 18 +- 4.1), over 160 nm {wide15:.1f}, ratio {17.95 / wide15:.2f}")
+
+        print("\n(d) what the side walls must carry to match the 1.5 nm ribbons (a fit to the ribbons, not a foretelling)")
+        need = {}
+        for (lb, nm_), (sb, Gs) in fits.items():
+            if nm_ == "1E-without-1.5":
+                continue
+            # 1/rho = (G_film + 2 q (G_s/2) t / w) / (0.1 t): linear in q given the film's own sheet conductance
+            Gf = np.array([0.1 * 1.5 / rib(w, 1.5, sb, Gs, lb, q=0.0) for w in w15])
+            y = 0.1 * 1.5 / r15 - Gf
+            x = Gs * 1.5 / w15
+            q = float(np.sum(x * y) / np.sum(x * x))
+            need[(lb, nm_)] = q
+            res = np.sqrt(np.mean((0.1 * 1.5 / (Gf + q * x) / r15 - 1) ** 2))
+            print(f"  lambda_b {lb:g}, fit {nm_}: q = {q:.2f} (rms misfit {100 * res:.1f} %); side wall sheet {q * Gs / 2:.4f} S")
+        # with the ribbons' own wide end in place of the film: 1/rho = a + b / w
+        a, b, ci = _sw_wfit(w15, r15, seed=seed)
+        g_line = b * 0.1 * 1.5 / 2            # S nm per edge
+        print(f"  the ribbons alone: 1/rho = a + b/w gives a wide-ribbon {1 / a:.1f} micro-ohm cm and an edge conductance of "
+              f"{g_line:.2e} S nm per edge ({g_line / 1.5:.4f} S per nm of wall height on a 1.5 nm wall)")
+        Gs_p = _SW_FILM_F["surface_300K"]
+        mu5, ns = 9.4, 1e16
+        mu300 = mu5 * _SW_FILM_F["surface_300K"] / _SW_FILM_F["surface_5K"]
+        print(f"  the paper's surface: n_s about 1e16 cm^-2, mu_s 9.4 +- 3.0 cm^2/Vs at 5 K: e n mu = {1.602e-19 * ns * mu5:.4f} S, against the")
+        print(f"  digitised G_s(5 K) {_SW_FILM_F['surface_5K']}; at 300 K, mu scaled by G_s(300)/G_s(5): {mu300:.1f} cm^2/Vs")
+        for (lb, nm_), q in need.items():
+            Gw = q * fits[(lb, nm_)][1] / 2
+            nw = Gw / (1.602e-19 * mu300)
+            print(f"  lambda_b {lb:g}, fit {nm_}: wall sheet {Gw:.4f} S needs at mu {mu300:.1f}: {nw:.2e} cm^-2 = {nw / 0.5e-7:.2e} cm^-3 "
+                  f"in a 0.5 nm skin (copper about 8.5e22, from memory); or at n_s/2 per wall, mu = {Gw / (1.602e-19 * ns / 2):.1f}")
+        print(f"  the ribbons-alone edge as a wall sheet: {g_line / 1.5:.4f} S, {g_line / 1.5 / (1.602e-19 * mu300) / 0.5e-7:.2e} cm^-3 in 0.5 nm")
+
+        print("\n(e) thicker ribbons and a damaged side layer d (one more number, an added assumption)")
+        print("    shapes rho(w) / rho(wide), the model with the 1E fit (lambda_b 1 nm when given), q from (d); data binned as in (b)")
+        lb0 = 1.0 if 1.0 in nbp_mfp else nbp_mfp[0]
+        sb, Gs = fits[(lb0, "1E")]
+        q15 = need[(lb0, "1E")]
+        for t in (1.5, 5.0, 10.0):
+            w, r = _sw_series(_SW_NBP[t])
+            wide = r[w > 160].mean()
+            for var in ("sheet", "line"):
+                for d in dead:
+                    if var == "sheet":
+                        m = np.array([rib(x, t, sb, Gs, lb0, q=q15, d=d) / rib(400.0, t, sb, Gs, lb0, q=q15, d=d) for x in w])
+                    else:
+                        m = np.array([rib(x, t, sb, Gs, lb0, d=d, line=g_line) / rib(400.0, t, sb, Gs, lb0, d=d, line=g_line) for x in w])
+                    rms = np.sqrt(np.mean((m - r / wide) ** 2))
+                    narrow = m[np.argmin(w)]
+                    print(f"  {t:4g} nm {var:5s} d {d:3.1f}: model at the narrowest ({w.min():g} nm) {narrow:.2f}, data {r[np.argmin(w)] / wide:.2f}; "
+                          f"rms misfit over all {rms:.3f} (data scatter about the wide mean {np.std(r[w > 120] / wide):.3f})")
+        print("  joint best (q, d) for the three thicknesses together, sheet walls (grid q 0..10, d 0..2.5: the 6.2 nm ribbon must keep some width):")
+        best = None
+        for qq in np.arange(0.0, 10.01, 0.25):
+            for d in np.arange(0.0, 2.51, 0.125):
+                tot = 0.0
+                for t in (1.5, 5.0, 10.0):
+                    w, r = _sw_series(_SW_NBP[t])
+                    wide = r[w > 160].mean()
+                    ref = rib(400.0, t, sb, Gs, 0.0, q=qq, d=d)
+                    m = np.array([rib(x, t, sb, Gs, 0.0, q=qq, d=d) for x in w]) / ref
+                    tot += np.mean((m - r / wide) ** 2)
+                if best is None or tot < best[0]:
+                    best = (tot, qq, d)
+        print(f"    best q {best[1]:.2f}, d {best[2]:.2f} nm, rms misfit {np.sqrt(best[0] / 3):.3f} (bulk size effect left out here)")
+        for t in (1.5, 5.0, 10.0):
+            w, r = _sw_series(_SW_NBP[t])
+            wide = r[w > 160].mean()
+            ref = rib(400.0, t, sb, Gs, 0.0, q=best[1], d=best[2])
+            m = np.array([rib(x, t, sb, Gs, 0.0, q=best[1], d=best[2]) for x in w]) / ref
+            print(f"    {t:g} nm: narrowest model {m[np.argmin(w)]:.2f}, data {r[np.argmin(w)] / wide:.2f}; rms {np.sqrt(np.mean((m - r / wide) ** 2)):.3f}")
+
+        print("  joint best (g, d) for the three thicknesses together, edges as lines of g (S nm) each whatever the height:")
+        best = None
+        for gg in np.arange(0.0, 0.1001, 0.0025):
+            for d in np.arange(0.0, 2.51, 0.125):
+                tot = 0.0
+                for t in (1.5, 5.0, 10.0):
+                    w, r = _sw_series(_SW_NBP[t])
+                    wide = r[w > 160].mean()
+                    ref = rib(400.0, t, sb, Gs, 0.0, d=d, line=gg)
+                    m = np.array([rib(x, t, sb, Gs, 0.0, d=d, line=gg) for x in w]) / ref
+                    tot += np.mean((m - r / wide) ** 2)
+                if best is None or tot < best[0]:
+                    best = (tot, gg, d)
+        print(f"    best g {best[1]:.3f} S nm, d {best[2]:.2f} nm, rms misfit {np.sqrt(best[0] / 3):.3f}")
+        for t in (1.5, 5.0, 10.0):
+            w, r = _sw_series(_SW_NBP[t])
+            wide = r[w > 160].mean()
+            ref = rib(400.0, t, sb, Gs, 0.0, d=best[2], line=best[1])
+            m = np.array([rib(x, t, sb, Gs, 0.0, d=best[2], line=best[1]) for x in w]) / ref
+            print(f"    {t:g} nm: narrowest model {m[np.argmin(w)]:.2f}, data {r[np.argmin(w)] / wide:.2f}; rms {np.sqrt(np.mean((m - r / wide) ** 2)):.3f}")
+
+        print("\n(f) the seed: the paper's extraction redone, and what it rests on")
+        ws_, rs_ = _sw_series(_SW_SEED)
+        A_ = np.vstack([np.ones_like(ws_), 1 / ws_]).T
+        cs = np.linalg.lstsq(A_, rs_, rcond=None)[0]
+        print(f"  seed ribbons alone: rho = {cs[0]:.1f} + {cs[1]:.0f}/w micro-ohm cm (fit); at 6.2 nm {cs[0] + cs[1] / 6.2:.0f}, 8.6 nm {cs[0] + cs[1] / 8.6:.0f}, "
+              f"wide {cs[0]:.0f}; measured at 8.6 nm {rs_[0]:.0f}")
+        for t in (1.5, 5.0, 10.0):
+            w, rst = _sw_series(_SW_STACK[t])
+            w2, rn = _sw_series(_SW_NBP[t])
+            tt = t + 3.4
+            implied = 3.4 / (tt / rst - t / rn)
+            seedfit = cs[0] + cs[1] / w
+            nb_wide = t / (tt / rst - 3.4 / cs[0])
+            nb_half = t / (tt / rst - 3.4 / (cs[0] + 0.5 * cs[1] / w))
+            redo = t / (tt / rst - 3.4 / seedfit)
+            s = np.argsort(w)
+            print(f"  {t:g} nm: seed the paper used (implied), at the narrowest {implied[s[0]]:.0f}, 20 nm {np.interp(20, w[s], implied[s]):.0f}, wide {implied[w > 160].mean():.0f}; "
+                  f"redone with the seed fit, narrowest {redo[s[0]]:.1f} (paper {rn[s[0]]:.1f})")
+            for nm2, arr in (("seed as fitted", redo), ("seed rise halved", nb_half), ("seed held wide", nb_wide)):
+                a, b, ci = _sw_wfit(w, arr, seed=seed)
+                print(f"     {nm2:17s}: narrowest {arr[s[0]]:6.1f}, mean under 12 nm {arr[w < 12].mean() if (w < 12).any() else float('nan'):6.1f}, "
+                      f"over 160 nm {arr[w > 160].mean():6.1f}; b/a {b / a:+.2f} nm [{ci[0]:+.2f}, {ci[1]:+.2f}]")
+        print("  the 1.5 nm stack by length (Fig. 2a), slope x width x 4.9 nm (stack thickness assumed):")
+        for wd, s_ in _SW_TLM.items():
+            L, R = _sw_series(s_)
+            sl = np.polyfit(L, R, 1)
+            print(f"    w {wd} nm: {sl[0]:.3f} kOhm/um -> {sl[0] * 1e9 * wd * 1e-9 * 4.9e-9 * 1e8:.1f} micro-ohm cm, contact part {sl[1]:.2f} kOhm")
+        print(f"  [{_time.time() - t_start:.0f} s]")
+
+    prm0 = dict(m=1.0, c0=0.2, gamma=0.2, lam=qt_lam[0])
+    if qt_prm:
+        prm0.update(qt_prm)
+    if want("lattice_check"):
+        print("\nH179 (lattice checks). Parameters", prm0)
+        rng = np.random.default_rng(seed)
+        err_h, err_t, err_f = 0.0, 0.0, 0.0
+        Th = np.kron(1j * _SW_SY, _SW_S0)
+        for _ in range(50):
+            k = rng.uniform(-np.pi, np.pi, 3)
+            H2 = _sw_bulk_h("weyl2", prm0, k)
+            err_h = max(err_h, np.abs(H2 - H2.conj().T).max())
+            err_t = max(err_t, np.abs(Th @ H2.conj() @ Th.conj().T - _sw_bulk_h("weyl2", prm0, -k)).max())
+            h1 = _sw_bulk_h("weyl1", prm0, k)
+            m_, c0, g_ = prm0["m"], prm0["c0"], prm0["gamma"]
+            an = (np.sin(k[0]) * _SW_SX + np.sin(k[1]) * _SW_SY + g_ * np.sin(k[2]) * _SW_S0
+                  + (np.cos(k[2]) - c0 + m_ * (2 - np.cos(k[0]) - np.cos(k[1]))) * _SW_SZ)
+            err_f = max(err_f, np.abs(h1 - an).max())
+        print(f"  weyl2 hermitian to {err_h:.1e}; time reversal i s_y K to {err_t:.1e}; weyl1 hops against the formula {err_f:.1e}")
+        print(f"  inversion broken: |P H(k) P - H(-k)| with P = sz(orbital): "
+              f"{np.abs(np.kron(_SW_S0, _SW_SZ) @ _sw_bulk_h('weyl2', prm0, (0.3, 0.2, 0.7)) @ np.kron(_SW_S0, _SW_SZ) - _sw_bulk_h('weyl2', prm0, (-0.3, -0.2, -0.7))).max():.3f}")
+        from scipy.optimize import minimize
+        k0 = np.arccos(prm0["c0"])
+        for lam in (0.0,) + tuple(qt_lam):
+            p_ = dict(prm0, lam=lam)
+            out = []
+            for kz in (k0, -k0):
+                for j in range(3):
+                    f = lambda k: np.diff(np.linalg.eigvalsh(_sw_bulk_h("weyl2", p_, k)))[j]
+                    r = minimize(f, (0.01, 0.01, kz), method="Nelder-Mead", options=dict(xatol=1e-9, fatol=1e-12, maxiter=4000))
+                    if r.fun < 1e-5:
+                        e = np.linalg.eigvalsh(_sw_bulk_h("weyl2", p_, r.x))[j]
+                        g1 = np.diff(np.linalg.eigvalsh(_sw_bulk_h("weyl2", p_, r.x + (0.01, 0, 0))))[j]
+                        g2 = np.diff(np.linalg.eigvalsh(_sw_bulk_h("weyl2", p_, r.x + (0.02, 0, 0))))[j]
+                        out.append(f"k ({r.x[0]:+.3f},{r.x[1]:+.3f},{r.x[2]:+.3f}) E {e:+.3f} gap {r.fun:.0e} (x+0.01: {g1:.4f}, x+0.02: {g2:.4f})")
+            print(f"  weyl2 lam {lam}: band touchings found near kz = +-{k0:.3f}: {len(out)}")
+            for o in out:
+                print("     " + o)
+        print("  carriers per site and spin (k grid 40^3, and 60^3):")
+        dens = {}
+        for E in qt_E:
+            for lam in qt_lam:
+                n1 = _sw_density("weyl2", dict(prm0, lam=lam), E)
+                n2 = _sw_density("weyl2", dict(prm0, lam=lam), E, nk=60)
+                dens[(E, lam)] = n1
+                Em = brentq(lambda x: _sw_density("metal", {}, x) - n1, -6.0, 0.0)
+                print(f"    weyl2 lam {lam} E {E}: {n1:.5f} ({n2:.5f}); a metal with as many: E = {Em:.3f}")
+            print(f"    weyl1 E {E}: {_sw_density('weyl1', prm0, E):.5f}")
+        for Em in qt_metal_E:
+            print(f"    metal E {Em}: {_sw_density('metal', {}, Em):.5f}")
+        for model, E in (("weyl2", qt_E[0]), ("metal", qt_metal_E[0])):
+            H0, V, no = _sw_slices(model, prm0, 6, 2)
+            ons = [np.repeat(rng.uniform(-1.5, 1.5, 12), no) for _ in range(12)]
+            a = _sw_transport(E, H0, V, ons, [4, 12], eta)
+            b = _sw_transport(E, H0, V, ons, [4, 12], eta, dense=True)
+            c = _sw_transport(E, H0, V, ons[:4], [4], eta, dense=True)
+            # the whole 4-slice device inverted at once, leads as self-energies: no recursion at all
+            gL, gR = _sw_surface(E, H0, V, eta)[0], _sw_surface(E, H0, V.conj().T, eta)[0]
+            n_ = H0.shape[0]
+            Hf = np.zeros((4 * n_, 4 * n_), complex)
+            for j in range(4):
+                Hf[j * n_:(j + 1) * n_, j * n_:(j + 1) * n_] = H0 + np.diag(ons[j])
+                if j < 3:
+                    Hf[(j + 1) * n_:(j + 2) * n_, j * n_:(j + 1) * n_] = V
+                    Hf[j * n_:(j + 1) * n_, (j + 1) * n_:(j + 2) * n_] = V.conj().T
+            SLf, SRf = V @ gL @ V.conj().T, V.conj().T @ gR @ V
+            Hf[:n_, :n_] += SLf
+            Hf[-n_:, -n_:] += SRf
+            Gf = np.linalg.inv((E + 1j * eta) * np.eye(4 * n_) - Hf)[:n_, -n_:]
+            Tf = np.real(np.trace(1j * (SLf - SLf.conj().T) @ Gf @ (1j * (SRf - SRf.conj().T)) @ Gf.conj().T))
+            print(f"  block products against full products, {model} W 6 T 2, disorder 3: T(4) {a[4]:.10f} / {b[4]:.10f} "
+                  f"(a 4-slice run alone {c[4]:.10f}; the whole device inverted at once {Tf:.10f}), T(12) {a[12]:.10f} / {b[12]:.10f}")
+        print("  clean ribbons: right-moving states at E (side-wall states among them) against the clean transmission")
+        for model in ("metal", "weyl1", "weyl2"):
+            for T in qt_T:
+                for E in (qt_E if model != "metal" else qt_metal_E):
+                    row = []
+                    for W in (4, 8, 16):
+                        n, e = _sw_modes(model, prm0, W, T, E, edge_rows=1 if W < 8 else 2)
+                        H0, V, no = _sw_slices(model, prm0, W, T)
+                        tr = _sw_transport(E, H0, V, [np.zeros(H0.shape[0])] * 3, [1, 3], eta)
+                        row.append(f"W{W}: {n} ({e}) T {tr[3]:.6f}")
+                    print(f"    {model} T {T} E {E}: " + "; ".join(row))
+        print(f"  [{_time.time() - t_start:.0f} s]")
+
+    if want("lattice"):
+        import multiprocessing as mp
+        checks = list(range(Lstep, Lmax + 1, Lstep))
+        ff = fit_from if fit_from is not None else Lmax / 4
+        rmap = {}
+        for rs in qt_rough:
+            rm, lay = 0.0, 0.0
+            for tok in rs.split("+"):
+                if tok.startswith("rm"):
+                    rm = float(tok[2:])
+                elif tok.startswith("lay"):
+                    lay = float(tok[3:])
+            rmap[rs] = (rm, lay)
+        tasks = []
+        menergies = {}
+        for model in qt_models:
+            lams = qt_lam if model == "weyl2" else (None,)
+            for lam in lams:
+                p_ = dict(prm0) if lam is None else dict(prm0, lam=lam)
+                if model == "metal":
+                    Es = []
+                    for E in (qt_E if qt_match else ()):
+                        if (E, "match") not in menergies:
+                            n1 = _sw_density("weyl2", dict(prm0, lam=qt_lam[0]), E)
+                            menergies[(E, "match")] = brentq(lambda x: _sw_density("metal", {}, x) - n1, -6.0, 0.0)
+                        Es.append((f"match{E:g}", menergies[(E, "match")]))
+                    Es += [(f"{E:g}", E) for E in qt_metal_E]
+                else:
+                    Es = [(f"{E:g}", E) for E in qt_E]
+                for T in qt_T:
+                    for elab, E in Es:
+                        for U in qt_U:
+                            for rs in qt_rough:
+                                for W in qt_W:
+                                    key = (model, lam, T, elab, U, rs, W)
+                                    sd = int(np.random.SeedSequence([seed, T, W, int(1000 * U), sum(map(ord, rs)), qt_models.index(model), int(1000 * (lam or 0)), int(1000 * E) + 100000]).generate_state(1)[0])
+                                    tasks.append((key, model, p_, W, T, E, U, rmap[rs], draws, sd, checks, eta))
+        tasks.sort(key=lambda a: -(a[3] * a[4] * (4 if a[1] == "weyl2" else 2 if a[1] == "weyl1" else 1)) ** 3)
+        print(f"\nH179 (lattice). {len(tasks)} settings, {draws} draws each, seed {seed}, lengths {checks[0]}..{Lmax} step {Lstep}, "
+              f"slope from L >= {ff:g}; parameters {prm0}")
+        for k_, v in menergies.items():
+            print(f"  metal at the weyl2 carrier count of E = {k_[0]}: E = {v:.3f}")
+        res = {}
+        ctx = mp.get_context("fork")
+        with ctx.Pool(workers) as pool:
+            for key, Rs, clean, sec in pool.imap_unordered(_sw_task, tasks):
+                res[key] = (Rs, clean, sec)
+        print(f"  [{_time.time() - t_start:.0f} s; the largest setting took {max(v[2] for v in res.values()):.0f} s]")
+        print("  rho = slope of mean R (h/e^2 per slice) x W x T (h/e^2 x site); +- from draws; 'G' the slope of 1/mean(G);")
+        print("  'curv' the slope of the second half over the first (above 1.5: localising); N clean modes; G(Lmax) mean conductance;")
+        print("  ell = 1 / (N slope), a mean-free-path-like length in sites")
+        groups = {}
+        for key in res:
+            groups.setdefault(key[:6], []).append(key[6])
+        for gk in sorted(groups, key=str):
+            model, lam, T, elab, U, rs = gk
+            print(f"\n  {model}{'' if lam is None else ' lam ' + str(lam)}  T {T}  E {elab}  U {U}  walls {rs}")
+            for W in sorted(groups[gk]):
+                Rs, clean, sec = res[gk + (W,)]
+                b, be, bg, curv = _sw_slope(checks, Rs, ff)
+                G_end = (1 / Rs[:, -1]).mean()
+                ell = 1 / (clean * b) if b > 0 and clean > 0.5 else float("inf")
+                rL = (Rs[:, -1].mean() - 1 / max(clean, 1e-9)) * W * T / checks[-1]
+                flag = "no channel" if clean < 0.5 else "localising" if (curv > 1.5 or G_end < 0.5) else \
+                    "near ballistic" if G_end > 0.8 * clean else ""
+                print(f"    W {W:3d}: rho {b * W * T:9.4f} +- {be * W * T:7.4f}  G {bg * W * T:9.4f}  at Lmax {rL:9.4f}  curv {curv:5.2f}  "
+                      f"N {clean:6.2f}  G(Lmax) {G_end:7.3f}  ell {ell:7.1f}  [{sec:.0f} s] {flag}")
+        print("\n  ratios: rho(W) / rho(widest) with smooth walls, and rough over smooth at each W")
+        for gk in sorted(groups, key=str):
+            model, lam, T, elab, U, rs = gk
+            if rs != qt_rough[0]:
+                continue
+            Ws = sorted(groups[gk])
+            base = _sw_slope(checks, res[gk + (Ws[-1],)][0], ff)[0] * Ws[-1] * T
+            row = []
+            for W in Ws:
+                b0 = _sw_slope(checks, res[gk + (W,)][0], ff)[0] * W * T
+                s = f"W{W}: {b0 / base:5.2f}"
+                for rs2 in qt_rough[1:]:
+                    k2 = (model, lam, T, elab, U, rs2, W)
+                    if k2 in res:
+                        s += f" ({_sw_slope(checks, res[k2][0], ff)[0] * W * T / b0:4.2f})"
+                row.append(s)
+            print(f"  {model}{'' if lam is None else ' lam ' + str(lam)} T {T} E {elab} U {U}: " + "; ".join(row))
+    print(f"\n[total {_time.time() - t_start:.0f} s]")
+
+
 def third_curve_first_look():
     """A first look for the test after H149 (not a test): how much of the other odd states'
     standing sum lies in the second odd state alone, and what its gap is. Supposed beforehand:
@@ -16660,7 +17561,7 @@ def main():
                  "two_curves_up_the_ladder", "two_curves_other_limit", "other_odd_states_moving",
                  "two_curves_dt", "third_curve_first_look", "whole_at_once",
                  "whole_other_settings", "mass_ladder", "like_remainders",
-                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block", "unlike_grains_against_the_heat", "sensor_noise_against_heat", "more_listeners", "how_well_the_listener_knows", "grains_of_one_clump", "writing_and_reading_together", "burst_from_a_clump", "clump_turning_times", "long_pull_in_the_lasting_stream", "uneven_cells_and_the_timing", "lasting_stream_thousands_of_writes", "cold_block_materials", "measured_gaps", "string_whip_limit", "freed_levels_larger_n", "plate_sync_threshold", "heat_as_one_field"):
+                 "like_remainders_other_settings", "first_order_stage", "stiffness_from_the_grains", "size_of_the_spot", "spot_in_the_stream", "burst_from_a_turning_grain", "burst_parts", "reading_close_cells", "older_reads_as_it_comes", "noise_in_the_listening", "thermal_noise_of_the_block", "unlike_grains_against_the_heat", "sensor_noise_against_heat", "more_listeners", "how_well_the_listener_knows", "grains_of_one_clump", "writing_and_reading_together", "burst_from_a_clump", "clump_turning_times", "long_pull_in_the_lasting_stream", "uneven_cells_and_the_timing", "lasting_stream_thousands_of_writes", "cold_block_materials", "measured_gaps", "string_whip_limit", "freed_levels_larger_n", "plate_sync_threshold", "heat_as_one_field", "semimetal_wires"):
         globals()[arg]()
     elif arg == "jumps":
         jumps()
